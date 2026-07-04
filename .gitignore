@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode (the project is generated from project.yml)
+*.xcodeproj/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Build output
+Build/
+
+# Signing
+*.provisionprofile
