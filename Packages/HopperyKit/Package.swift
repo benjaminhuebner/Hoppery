@@ -1,0 +1,35 @@
+// swift-tools-version: 6.2
+//
+//  Package.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 06.07.26.
+//
+
+import PackageDescription
+
+// Library targets (models, services, backends) are nonisolated by default so heavy work
+// (JSON parsing, process I/O, downloads) never lands on the main actor by accident.
+// UI targets default to MainActor isolation, matching SwiftUI.
+let uiSettings: [SwiftSetting] = [
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+]
+
+let package = Package(
+    name: "HopperyKit",
+    defaultLocalization: "en",
+    platforms: [.macOS(.v26)],
+    products: [
+        .library(
+            name: "HopperyKit",
+            targets: [
+                "BrewCore",
+            ]
+        ),
+    ],
+    targets: [
+        // Contracts: models, service protocols, observable app model, process runner, preview fixtures.
+        .target(name: "BrewCore"),
+    ]
+)

@@ -10,6 +10,9 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
+packages:
+  HopperyKit:
+    path: Packages/HopperyKit
 targets:
   Hoppery:
     type: application
@@ -18,6 +21,9 @@ targets:
     sources:
       - path: Hoppery
         type: syncedFolder
+    dependencies:
+      - package: HopperyKit
+        product: HopperyKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery
