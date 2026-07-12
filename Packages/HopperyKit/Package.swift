@@ -24,12 +24,15 @@ let package = Package(
         .library(
             name: "HopperyKit",
             targets: [
-                "BrewCore",
+                "BrewCore", "BrewCatalog",
             ]
         ),
     ],
     targets: [
         // Contracts: models, service protocols, observable app model, process runner, preview fixtures.
         .target(name: "BrewCore"),
+
+        // Catalog: Homebrew JSON API, analytics/charts, Hoppery API, third-party taps, metadata, merging.
+        .target(name: "BrewCatalog", dependencies: ["BrewCore"], resources: [.process("Resources")]),
     ]
 )
