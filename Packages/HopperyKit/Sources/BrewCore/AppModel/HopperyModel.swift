@@ -187,6 +187,27 @@ public final class HopperyModel {
         self.sources = persistence?.loadSources() ?? PackageSource.defaults
     }
 
+    // MARK: - Lookup
+
+    public func app(_ id: AppID) -> CatalogApp? {
+        if let app = snapshot.app(id) {
+            // A tap package Homebrew doesn't describe yet is listed by its name only; once it is installed, its own
+            // app and version say more.
+            if app.version == nil, let pkg = installed[id], id.tap != nil {
+                return placeholderApp(for: pkg, offers: app.offers)
+            }
+            return app
+        }
+        // Installed packages that aren't in the catalog (third-party taps) still get a page.
+        if let pkg = installed[id] { return placeholderApp(for: pkg) }
+        return nil
+    }
+
+    /// Whether the app should appear in store listings with the current settings.
+    public func isVisible(_ app: CatalogApp) -> Bool {
+        !app.offers.isEmpty && (preferences.showCommandLineTools || !app.isCommandLine)
+    }
+
     public func apps(_ ids: [AppID]) -> [CatalogApp] {
         ids.compactMap { app($0) }.filter(isVisible)
     }
@@ -199,10 +220,20 @@ public final class HopperyModel {
         }
     }
 
+    /// If the app can't be installed because a package manager is missing, which one.
+    public func missingManager(for app: CatalogApp) -> SourceKind? {
+        guard effectiveOffer(for: app) == nil else { return nil }
+        return app.offers.first?.sourceKind
+    }
+
     public func source(_ id: SourceID) -> PackageSource? { sources.first { $0.id == id } }
 
     public func sourceName(of id: SourceID) -> String {
         source(id)?.name ?? sourceKind(of: id).displayName
+    }
+
+    public func sourceKind(of id: SourceID) -> SourceKind {
+        id == .zerobrew ? .zerobrew : .homebrew
     }
 
     // MARK: - Install state
@@ -230,10 +261,69 @@ public final class HopperyModel {
         latestManagerOperation(for: manager).flatMap { $0.kind == .bootstrap ? $0 : nil }
     }
 
+    public func installState(for id: AppID) -> InstallState {
+        if let op = activeOperation(for: id) {
+            return op.state == .queued ? .queued(op.kind) : .working(op.kind, progress: op.progress)
+        }
+        // An app moved to the Trash by hand isn't installed for the user, whatever Homebrew still lists
+        // (`isAppMissing`): it says Get again, and `install(_:)` puts it back from where it came.
+        if let pkg = installed[id], !isAppMissing(id) {
+            if let update = updates[id] {
+                return .updateAvailable(installed: update.installedVersion ?? pkg.installedVersion, available: update.availableVersion)
+            }
+            return .installed(version: pkg.installedVersion)
+        }
+        if externallyInstalled[id] != nil { return .installedExternally }
+        return .notInstalled
+    }
+
+    /// Updates shown to the user: installed, not a dependency, on this Mac, and visible with the current settings.
+    /// An app moved to the Trash by hand (`isAppMissing`) has none, so neither Update All, automatic updates nor
+    /// HopperyAgent put it back.
+    public var pendingUpdates: [PendingUpdate] {
+        // Register observation on the inputs, then serve the memoized result while they're unchanged.
+        _ = installed; _ = updates; _ = snapshot.generatedAt; _ = openableApps; _ = hasFoundAppBundles
+        let showCLI = preferences.showCommandLineTools
+        let key = [installedRevision, updatesRevision, snapshotRevision, openableRevision, showCLI ? 1 : 0]
+        if let cache = pendingCache, cache.key == key { return cache.value }
+        let visible = updates.values.filter { update in
+            guard let pkg = installed[update.appID], !pkg.isDependency else { return false }
+            guard !isAppMissing(update.appID) else { return false }
+            if !showCLI, app(update.appID)?.isCommandLine ?? (update.kind == .formula) { return false }
+            return true
+        }
+        let names = Dictionary(uniqueKeysWithValues: visible.map { ($0.appID, Self.sortKey(app($0.appID)?.name ?? $0.token)) })
+        let value = visible.sorted { (names[$0.appID] ?? "") < (names[$1.appID] ?? "") }
+        pendingCache = (key, value)
+        return value
+    }
+
+    /// The key the model's lists sort names by: case, diacritics and character width don't count.
+    public static func sortKey(_ name: String) -> String {
+        name.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+    }
+
     /// Installed packages without the apps moved to the Trash by hand (`isAppMissing`): what Installed, this Mac's
     /// list for other Macs and the recommendations count as installed.
     var packagesOnThisMac: [InstalledPackage] {
         installed.values.filter { !isAppMissing($0.appID) }
+    }
+
+    /// Installed apps that are on this Mac (GUI first unless command line tools are visible), sorted by name.
+    public var installedApps: [CatalogApp] {
+        _ = installed; _ = snapshot.generatedAt; _ = openableApps; _ = hasFoundAppBundles
+        let showCLI = preferences.showCommandLineTools
+        let key = [installedRevision, snapshotRevision, openableRevision, showCLI ? 1 : 0]
+        if let cache = installedAppsCache, cache.key == key { return cache.value }
+        let apps = packagesOnThisMac
+            .filter { !$0.isDependency }
+            .compactMap { app($0.appID) }
+            .filter { showCLI || !$0.isCommandLine }
+            .map { (Self.sortKey($0.name), $0) }
+            .sorted { $0.0 < $1.0 }
+            .map(\.1)
+        installedAppsCache = (key, apps)
+        return apps
     }
 
     /// The package of an app or tool that is installed and on this Mac; nil for an app moved to the Trash by hand, so
