@@ -264,6 +264,37 @@ private struct WindowToolbarVisibility: NSViewRepresentable {
     }
 }
 
+/// The root page of the detail stack: search results while a query is typed, otherwise the selected destination.
+///
+/// Every destination has its own identity: two pinned categories render through the same view type, and without it
+/// the next one would take over the previous one's scroll position, sort choice and, for a frame, its apps.
+private struct DetailRoot: View {
+    @Environment(AppNavigation.self) private var navigation
+
+    var body: some View {
+        if navigation.isSearching {
+            SearchPage()
+        } else {
+            page(navigation.selection)
+                .id(navigation.selection)
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ item: SidebarItem) -> some View {
+        switch item {
+        case .discover: DiscoverView()
+        case .charts(let kind): ChartsView(kind: kind)
+        case .categories(let kind): CategoriesView(kind: kind)
+        case .updates: UpdatesView()
+        case .installed: InstalledView()
+        case .otherMacs: OtherMacsView()
+        case .category(let category, let kind): StoreRouteView(route: .category(category, kind: kind))
+        case .homebrew: HomebrewView()
+        }
+    }
+}
+
 /// While the onboarding is up, a quit request takes it down first (`AppDelegate.quit`): AppKit drops a quit while a
 /// sheet is attached.
 private struct QuitTakesOnboardingDown: ViewModifier {
@@ -278,6 +309,14 @@ private struct QuitTakesOnboardingDown: ViewModifier {
                 AppDelegate.hideOnboardingForQuit = nil
             }
         }
+    }
+}
+
+extension View {
+    /// Fills the detail column with the window background, keeps the console's height free, sets the page's app
+    /// actions and declares the toolbar's activity indicator.
+    fileprivate func canvasPage(_ page: PageEnvironment) -> some View {
+        modifier(CanvasPage(page: page))
     }
 }
 
@@ -324,4 +363,13 @@ private struct CanvasPage: ViewModifier {
         .environment(AppListTransfer())
         .frame(width: 1240, height: 820)
         .preferredColorScheme(.light)
+}
+
+#Preview("Main window · dark") {
+    RootView()
+        .environment(HopperyModel.preview())
+        .environment(AppNavigation())
+        .environment(AppListTransfer())
+        .frame(width: 1240, height: 820)
+        .preferredColorScheme(.dark)
 }
