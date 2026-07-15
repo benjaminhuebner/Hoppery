@@ -34,5 +34,8 @@ let package = Package(
 
         // Catalog: Homebrew JSON API, analytics/charts, Hoppery API, third-party taps, metadata, merging.
         .target(name: "BrewCatalog", dependencies: ["BrewCore"], resources: [.process("Resources")]),
+
+        .testTarget(name: "BrewCoreTests", dependencies: ["BrewCore"]),
+        .testTarget(name: "BrewCatalogTests", dependencies: ["BrewCatalog", "BrewCore"]),
     ]
 )
