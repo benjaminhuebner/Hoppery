@@ -213,6 +213,49 @@ enum HomebrewNormalizer {
         return sawWord
     }
 
+    /// Drops price and license words, with their commas and "and", from the comma-separated words a text starts with:
+    /// "Offline, open-source, document manager" → "Offline document manager". A leading one is left to
+    /// `droppingLeadingWords`.
+    private static func droppingFromLeadingSeries(_ text: String) -> String {
+        var series: [(word: Substring, separator: Substring)] = []
+        var rest = text[...]
+        var removedAny = false
+        var removedSinceLastKept = false
+        while true {
+            if let match = leadingPriceOrLicenseWord(rest) {
+                guard !series.isEmpty else { return text }
+                guard let separator = seriesSeparator(after: match.after) else { break }
+                removedAny = true
+                removedSinceLastKept = true
+                rest = match.after.dropFirst(separator.count)
+                continue
+            }
+            let word = rest.prefix { !$0.isWhitespace && $0 != "," && $0 != "/" }
+            guard !word.isEmpty, let separator = seriesSeparator(after: rest.dropFirst(word.count)) else { break }
+            series.append((word, separator))
+            removedSinceLastKept = false
+            rest = rest.dropFirst(word.count + separator.count)
+        }
+        guard let last = series.last else { return text }
+
+        // After the series come the words its last adjective belongs to ("open-source platform for …").
+        var head = rest
+        if let match = leadingPriceOrLicenseWord(head), match.after.first?.isWhitespace == true {
+            let after = match.after.drop(while: \.isWhitespace)
+            if !after.isEmpty, match.word != "free" || !otherSensesOfFree.contains(after.prefix(while: \.isLetter).lowercased()) {
+                head = after
+                removedAny = true
+                removedSinceLastKept = true
+            }
+        }
+        guard removedAny else { return text }
+
+        var result = ""
+        for item in series.dropLast() { result += item.word + item.separator }
+        // The last adjective left now stands right before its words.
+        return result + last.word + (removedSinceLastKept ? " " : last.separator) + head
+    }
+
     /// What joins two words of a series: a comma (an "and" or "or" may follow it), a slash, or " and ".
     private static func seriesSeparator(after text: Substring) -> Substring? {
         if text.first == "/" { return text.prefix(1) }
@@ -373,5 +416,61 @@ enum HomebrewNormalizer {
         guard let first = candidate.split(separator: ".").first, (2...12).contains(first.count),
               first.allSatisfy(\.isLetter) else { return false }
         return true
+    }
+}
+
+/// Derives likely bundle identifiers of a cask's app from its uninstall/zap stanzas.
+enum BundleIDHeuristics {
+    /// Zap folders whose next path component is usually the bundle id, with a weight.
+    private static let zapPatterns: [(prefix: String, suffix: String?, weight: Int)] = [
+        ("~/Library/Preferences/", ".plist", 3),
+        ("~/Library/Containers/", nil, 2),
+        ("~/Library/Saved Application State/", ".savedState", 2),
+        ("~/Library/Caches/", nil, 1),
+        ("~/Library/HTTPStorages/", nil, 1),
+        ("~/Library/WebKit/", nil, 1),
+        ("~/Library/Application Scripts/", nil, 1),
+        ("~/Library/Cookies/", ".binarycookies", 1),
+        ("~/Library/Application Support/", nil, 1),
+    ]
+
+    private static let helperWords = ["helper", "launcher", "updater", "crashreporter", "agent", "installer", "uninstaller", "daemon", "login"]
+
+    static func rank(quit: [String], zapTrash: [String], appNames: [String], token: String) -> [String] {
+        var scores: [String: Int] = [:]
+        var order: [String] = []
+        func add(_ id: String, _ weight: Int) {
+            if scores[id] == nil { order.append(id) }
+            scores[id, default: 0] += weight
+        }
+
+        for id in quit { add(id, 4) }
+        for path in zapTrash {
+            guard let match = zapPatterns.first(where: { path.hasPrefix($0.prefix) }) else { continue }
+            var component = String(path.dropFirst(match.prefix.count).split(separator: "/").first ?? "")
+            if let suffix = match.suffix {
+                guard component.hasSuffix(suffix) else { continue }
+                component.removeLast(suffix.count)
+            } else if component.hasSuffix(".binarycookies") {
+                component.removeLast(".binarycookies".count)
+            }
+            guard !component.contains("*"), HomebrewNormalizer.isPlausibleBundleID(component) else { continue }
+            add(component, match.weight)
+        }
+        guard !scores.isEmpty else { return [] }
+
+        let names = Set((appNames.map { ($0 as NSString).deletingPathExtension } + [token]).map(\.simplified))
+        for id in order {
+            let last = String(id.split(separator: ".").last ?? "").simplified
+            if names.contains(last) { scores[id, default: 0] += 2 }
+            if helperWords.contains(where: { last.contains($0) }) { scores[id, default: 0] -= 2 }
+        }
+        let position = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        return order
+            .filter { (scores[$0] ?? 0) > 0 }
+            .sorted { lhs, rhs in
+                let l = scores[lhs] ?? 0, r = scores[rhs] ?? 0
+                return l != r ? l > r : (position[lhs] ?? 0) < (position[rhs] ?? 0)
+            }
     }
 }
