@@ -36,6 +36,10 @@ public enum VersionComparator {
         return longerIsA ? .orderedDescending : .orderedAscending
     }
 
+    public static func isNewer(_ candidate: String, than installed: String) -> Bool {
+        compare(candidate, installed) == .orderedDescending
+    }
+
     /// Strips Homebrew's `,build` suffix and `_revision` from a version string: "5.2.1,1234" → "5.2.1".
     public static func marketing(_ version: String) -> String {
         var v = version
@@ -97,5 +101,62 @@ public enum VersionComparator {
         }
         flush()
         return result
+    }
+
+    /// Pads the leading numeric run of the shorter version with ".0" components.
+    private static func pad(_ a: inout [Part], _ b: inout [Part]) {
+        func leadingNumbers(_ p: [Part]) -> Int {
+            var count = 0
+            for part in p {
+                switch part {
+                case .number: count += 1
+                case .separator: continue
+                case .string: return count
+                }
+            }
+            return count
+        }
+        func insertionIndex(_ p: [Part]) -> Int {
+            // Index right after the last number in the leading numeric run.
+            var idx = 0
+            for (i, part) in p.enumerated() {
+                switch part {
+                case .number: idx = i + 1
+                case .separator: continue
+                case .string: return idx
+                }
+            }
+            return idx
+        }
+        let na = leadingNumbers(a)
+        let nb = leadingNumbers(b)
+        guard na != nb, na > 0, nb > 0 else { return }
+        if na < nb {
+            let idx = insertionIndex(a)
+            a.insert(contentsOf: Array(repeating: [Part.separator, .number("")], count: nb - na).flatMap { $0 }, at: idx)
+        } else {
+            let idx = insertionIndex(b)
+            b.insert(contentsOf: Array(repeating: [Part.separator, .number("")], count: na - nb).flatMap { $0 }, at: idx)
+        }
+    }
+
+    private static func compare(_ a: Part, _ b: Part) -> ComparisonResult {
+        switch (a, b) {
+        case let (.number(x), .number(y)):
+            if x.count != y.count { return x.count < y.count ? .orderedAscending : .orderedDescending }
+            return x == y ? .orderedSame : (x < y ? .orderedAscending : .orderedDescending)
+        case let (.string(x), .string(y)):
+            return x == y ? .orderedSame : (x < y ? .orderedAscending : .orderedDescending)
+        case (.separator, .separator):
+            return .orderedSame
+        case (.string, _):
+            return .orderedAscending
+        case (_, .string):
+            return .orderedDescending
+        case (.number, .separator):
+            return .orderedDescending
+        case (.separator, .number):
+            return .orderedAscending
+        }
     }
 }
