@@ -52,6 +52,63 @@ struct RawArtifact: Decodable {
     }
 }
 
+struct RawCask: Decodable {
+    var token: String
+    var names: [String] = []
+    var desc: String?
+    var homepage: String?
+    var url: String?
+    var version: String?
+    var autoUpdates = false
+    var deprecated = false
+    var disabled = false
+    var caveats: String?
+    /// The download's checksum; "no_check" when the cask has none.
+    var sha256: String?
+    var macOSRequirement: [String: StringList] = [:]
+    var artifacts: [RawArtifact] = []
+    var oldTokens: [String] = []
+    /// Runs on Linux only (`supported_platforms` lists only Linux, or `depends_on.linux`), e.g. AppImage casks.
+    var linuxOnly = false
+
+    var isFont: Bool { token.hasPrefix("font-") }
+
+    private enum CodingKeys: String, CodingKey {
+        case token, name, desc, homepage, url, version, caveats, artifacts, deprecated, disabled, sha256
+        case autoUpdates = "auto_updates"
+        case dependsOn = "depends_on"
+        case oldTokens = "old_tokens"
+        case supportedPlatforms = "supported_platforms"
+    }
+
+    private enum DependsOnKeys: String, CodingKey { case macos, linux }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        token = try c.decode(String.self, forKey: .token)
+        disabled = (try? c.decodeIfPresent(Bool.self, forKey: .disabled)) ?? false
+        let platforms = (try? c.decodeIfPresent(StringList.self, forKey: .supportedPlatforms))?.values ?? []
+        let depends = try? c.nestedContainer(keyedBy: DependsOnKeys.self, forKey: .dependsOn)
+        linuxOnly = (!platforms.isEmpty && platforms.allSatisfy { $0.contains("linux") }) || depends?.contains(.linux) == true
+        // Fonts, disabled and Linux-only casks never reach the store; skip the expensive fields.
+        if isFont || disabled || linuxOnly { return }
+        names = (try? c.decodeIfPresent(StringList.self, forKey: .name))?.values ?? []
+        desc = try? c.decodeIfPresent(String.self, forKey: .desc)
+        homepage = try? c.decodeIfPresent(String.self, forKey: .homepage)
+        url = try? c.decodeIfPresent(String.self, forKey: .url)
+        version = try? c.decodeIfPresent(String.self, forKey: .version)
+        autoUpdates = (try? c.decodeIfPresent(Bool.self, forKey: .autoUpdates)) ?? false
+        deprecated = (try? c.decodeIfPresent(Bool.self, forKey: .deprecated)) ?? false
+        caveats = try? c.decodeIfPresent(String.self, forKey: .caveats)
+        sha256 = try? c.decodeIfPresent(String.self, forKey: .sha256)
+        if let depends {
+            macOSRequirement = (try? depends.decodeIfPresent([String: StringList].self, forKey: .macos)) ?? [:]
+        }
+        artifacts = (try? c.decodeIfPresent([Lenient<RawArtifact>].self, forKey: .artifacts))?.compactMap(\.value) ?? []
+        oldTokens = (try? c.decodeIfPresent(StringList.self, forKey: .oldTokens))?.values ?? []
+    }
+}
+
 struct RawFormula: Decodable {
     var name: String
     var desc: String?
