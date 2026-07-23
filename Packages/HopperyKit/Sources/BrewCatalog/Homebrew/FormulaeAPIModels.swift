@@ -136,6 +136,17 @@ struct RawFormula: Decodable {
     private enum URLKeys: String, CodingKey { case stable }
     private enum StableURLKeys: String, CodingKey { case url }
 
+    struct Requirement: Decodable {
+        var name: String?
+        var version: String?
+        private enum CodingKeys: String, CodingKey { case name, version }
+        init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            name = try? c.decodeIfPresent(String.self, forKey: .name)
+            version = try? c.decodeIfPresent(String.self, forKey: .version)
+        }
+    }
+
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
