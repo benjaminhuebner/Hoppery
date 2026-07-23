@@ -312,6 +312,25 @@ private struct QuitTakesOnboardingDown: ViewModifier {
     }
 }
 
+/// The search results page. Reads the query here, so a keystroke re-renders only this page.
+private struct SearchPage: View {
+    @Environment(AppNavigation.self) private var navigation
+
+    var body: some View {
+        // Clear Search empties the toolbar's field itself: it is AppKit's, which `dismissSearch` doesn't reach.
+        SearchResultsView(query: navigation.searchText, clearSearch: { navigation.searchText = "" })
+    }
+}
+
+/// What the window hands every page of the detail column.
+private struct PageEnvironment {
+    /// The toolbar's activity indicator, shared by every page's item.
+    let activity: ActivityIndicatorState
+    let showAppDetails: AppAction
+    let openStoreRoute: StoreRouteAction
+    let requestUninstall: AppAction
+}
+
 extension View {
     /// Fills the detail column with the window background, keeps the console's height free, sets the page's app
     /// actions and declares the toolbar's activity indicator.
