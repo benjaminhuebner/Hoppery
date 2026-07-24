@@ -141,6 +141,11 @@ private struct LiquidGetFace: View {
             Task { await swellOnce() }
         }
     }
+
+    private var isFlowing: Bool {
+        if case .pouring = face { return true }
+        return false
+    }
 }
 
 /// An installed command line tool (nothing to open): "Installed" in quiet text where the pill would be, in the pill's
@@ -155,6 +160,14 @@ struct InstalledMark: View {
             .lineLimit(1)
             .fixedSize()
             .frame(minWidth: size.minWidth, minHeight: size.height, maxHeight: size.height)
+    }
+}
+
+struct GetPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        PressScale(isPressed: configuration.isPressed, scale: 0.97) {
+            configuration.label
+        }
     }
 }
 
