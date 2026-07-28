@@ -117,6 +117,19 @@ enum Fixtures {
         return Data(#"{"category":"x","total_items":\#(rows.count),"items":[\#(items.joined(separator: ","))]}"#.utf8)
     }
 
+    // MARK: Builders for merge tests
+
+    static func cask(_ token: String, name: String? = nil, desc: String? = "Test app",
+                     kinds: [String] = ["app", "zap"], disabled: Bool = false, deprecated: Bool = false,
+                     quit: [String] = [], version: String = "1.0", skipsChecksum: Bool = false) -> HomebrewPackage {
+        HomebrewPackage(token: token, kind: .cask, names: [name ?? token.capitalized], desc: desc,
+                        homepage: URL(string: "https://example.com/\(token)"), version: version,
+                        isDeprecated: deprecated, isDisabled: disabled,
+                        appArtifacts: kinds.contains("app") ? ["\(name ?? token.capitalized).app"] : [],
+                        bundleIdentifiers: quit, hasZap: kinds.contains("zap"), artifactKinds: kinds,
+                        skipsChecksum: skipsChecksum, zapPaths: ["~/Library/Caches/\(token)"], quitBundleIdentifiers: quit)
+    }
+
     static func formula(_ token: String) -> HomebrewPackage {
         HomebrewPackage(token: token, kind: .formula, names: [token], desc: "Command line tool", version: "1.0",
                         license: "MIT")
