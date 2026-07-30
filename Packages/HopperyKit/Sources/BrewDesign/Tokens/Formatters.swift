@@ -1,0 +1,92 @@
+//
+//  Formatters.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 30.07.26.
+//
+
+import BrewCore
+import Foundation
+
+/// Display formatting for counts, dates, sizes and versions, consistent with the English UI.
+///
+/// Everything formats with `Formatters.locale`: English with US number and date conventions, so a German system
+/// still reads "11.9K", "1,234", "1.4 GB" and "Jun 12, 2025" (an `en_DE` locale would give "11,9K" and
+/// "12. Jun 2025" inside English sentences). The user's clock (12/24 h) and first weekday are kept.
+/// Pure functions, safe from any context.
+nonisolated public enum Formatters {
+    /// The display locale: English, US number/date patterns, the user's hour cycle and first weekday.
+    public static let locale: Locale = {
+        var components = Locale.Components(languageCode: .english, languageRegion: .unitedStates)
+        components.hourCycle = Locale.current.hourCycle
+        components.firstDayOfWeek = Locale.current.firstDayOfWeek
+        return Locale(components: components)
+    }()
+
+    // MARK: Numbers
+
+    /// Compact count: `987`, `11.9K`, `1.2M`.
+    public static func compactCount(_ value: Int) -> String {
+        value.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).locale(locale))
+    }
+
+    /// Whole percent for progress: `0.423` → `"42%"`.
+    public static func percent(_ fraction: Double) -> String {
+        min(max(fraction, 0), 1).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
+
+    /// Growth factor as a change: `1.8` → `"+80%"`, `0.9` → `"−10%"`.
+    public static func growth(_ factor: Double) -> String {
+        let change = factor - 1
+        let text = abs(change).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+        return change >= 0 ? "+\(text)" : "−\(text)"
+    }
+
+    /// File size: `"4 KB"`, `"412 MB"`, `"1.4 GB"`.
+    public static func byteSize(_ bytes: Int64) -> String {
+        bytes.formatted(.byteCount(style: .file).locale(locale))
+    }
+
+    /// "2 of 6", for progress through a batch (Update All).
+    public static func progressCount(_ done: Int, of total: Int) -> String {
+        "\(count(done)) of \(count(total))"
+    }
+
+    // MARK: Dates
+
+    /// Absolute date: `"Jun 12, 2025"`.
+    public static func date(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+    }
+
+    /// Date and time: `"Jun 12, 2025 at 14:05"` (clock style follows the system).
+    public static func dateTime(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale))
+    }
+
+    /// Relative time in English: `"Just now"`, `"5 min ago"`, `"3 hours ago"`, `"Yesterday"`, `"Last week"`,
+    /// and the absolute date (`"Jun 12, 2025"`) after 30 days.
+    public static func relativeDate(_ date: Date, now: Date = .now) -> String {
+        let seconds = now.timeIntervalSince(date)
+        if seconds < 0 { return relativePhrase(date, now: now) }
+        if seconds >= 30 * 86_400 { return Self.date(date) }
+        let phrase = relativePhrase(date, now: now)
+        return phrase.prefix(1).uppercased() + phrase.dropFirst()
+    }
+
+    /// Relative time for the middle of a sentence: `"just now"`, `"5 min ago"`, `"yesterday"`, `"last week"`. For
+    /// the last 30 days; `relativeDate` switches to the absolute date after that.
+    public static func relativePhrase(_ date: Date, now: Date = .now) -> String {
+        let seconds = now.timeIntervalSince(date)
+        if seconds >= 0, seconds < 60 { return "just now" }
+        if seconds >= 60, seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
+        return date.formatted(.relative(presentation: .named, unitsStyle: .wide).locale(locale))
+    }
+
+    // MARK: Versions
+
+    /// Display version without Homebrew's build suffix: `"5.2.1,1234"` → `"5.2.1"`.
+    public static func version(_ version: String) -> String {
+        VersionComparator.marketing(version)
+    }
+}
