@@ -41,6 +41,14 @@ import Testing
         #expect(result.lastErrorLine == "err")
     }
 
+    @Test func streamDeliversLinesInOrder() async throws {
+        let collected = LineCollector()
+        _ = try await ProcessRunner.stream(
+            ShellCommand(executable: "/bin/sh", arguments: ["-c", "for i in 1 2 3; do echo line$i; done"])
+        ) { collected.append($0.text) }
+        #expect(collected.lines == ["line1", "line2", "line3"])
+    }
+
     @Test func cancellationTerminatesProcess() async throws {
         let start = Date()
         let task = Task {
@@ -50,6 +58,34 @@ import Testing
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(Date().timeIntervalSince(start) < 5)
+    }
+
+    @Test func timeoutStopsProcess() async throws {
+        await #expect(throws: BrewError.self) {
+            try await ProcessRunner.run(ShellCommand(executable: "/bin/sleep", arguments: ["30"]), timeout: .milliseconds(300))
+        }
+    }
+
+    @Test func launchFailureThrows() async {
+        await #expect(throws: BrewError.self) {
+            try await ProcessRunner.run(ShellCommand(executable: "/nonexistent/tool"))
+        }
+    }
+
+    @Test func preCancelledRunDoesNotLaunch() async throws {
+        let marker = FileManager.default.temporaryDirectory.appending(path: "hoppery-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: marker) }
+        let start = ContinuousClock.now
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await ProcessRunner.run(ShellCommand(
+                executable: "/bin/sh", arguments: ["-c", "sleep 2; touch \"$1\"", "sh", marker.path]
+            ))
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(ContinuousClock.now - start < .milliseconds(500))
+        try await Task.sleep(for: .seconds(2.5))
+        #expect(!FileManager.default.fileExists(atPath: marker.path))
     }
 
     @Test(arguments: [
@@ -72,6 +108,16 @@ import Testing
         #expect(command.arguments == ["-A", "-k", "--", "/bin/sh", "-c", script])
         #expect(command.environment["SUDO_ASKPASS"] == askpass.path)
         #expect(command.environment[AdminRunner.askpassMessageVariable] == "Hoppery wants to install Homebrew.")
+    }
+
+    /// sudo 1.9 when the askpass program exits without a password, and after three wrong ones.
+    @Test(arguments: [
+        ("sudo: no password was provided\nsudo: a password is required\n", true),
+        ("sudo: 3 incorrect password attempts\n", false),
+        ("installer: Error - the package path specified was invalid\n", false),
+    ])
+    func sudoCancelIsRecognized(stderr: String, isCancel: Bool) {
+        #expect(AdminRunner.isSudoCancel(stderr: stderr) == isCancel)
     }
 
     /// A root script's failure line is only ever a sentence Hoppery wrote: sudo's, mv's or installer's own lines
