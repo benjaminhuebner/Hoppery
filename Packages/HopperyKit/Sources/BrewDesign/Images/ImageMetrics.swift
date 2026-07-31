@@ -28,6 +28,31 @@ nonisolated public enum ImageMetrics {
         return orientation >= 5 ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
     }
 
+    /// Whether the image has a headline set into it: text with letters taller than 4.5 % of the image (an app's own
+    /// interface text is far smaller). Nil when it couldn't tell, never "clean" by default.
+    @concurrent
+    private static func hasHeadline(_ data: Data) async -> Bool? {
+        let options = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, options),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceThumbnailMaxPixelSize: 800,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+              ] as CFDictionary) else { return nil }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .fast
+        request.usesLanguageCorrection = false
+        do {
+            try VNImageRequestHandler(cgImage: image).perform([request])
+        } catch {
+            return nil
+        }
+        return (request.results ?? []).contains { observation in
+            observation.boundingBox.height > 0.045
+                && (observation.topCandidates(1).first?.string.count ?? 0) >= 6
+        }
+    }
+
     /// Whether the screenshot at `url`, whose bytes the caller already holds, has a headline set into it. Answers are
     /// kept across launches, so the Vision pass runs once per screenshot; nil (couldn't tell) isn't kept.
     public static func hasHeadline(_ data: Data, url: URL) async -> Bool? {
