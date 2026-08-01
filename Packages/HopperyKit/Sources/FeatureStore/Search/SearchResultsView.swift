@@ -1,0 +1,227 @@
+//
+//  SearchResultsView.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 01.08.26.
+//
+
+import BrewCore
+import BrewDesign
+import SwiftUI
+
+/// Search results for the window's search field: 'Results for "x"' with the count, in expert mode the scope control
+/// (All | Casks | Formulae) in the control row under it, matching categories as chips after a "Categories" label,
+/// then the apps as plain rows, best match first, side by side when there's room. Typing is debounced, and the search
+/// runs off the main actor on a `SearchIndex`.
+///
+/// When nothing at all matches, the page is only the system's no-results view (no header, no scope control, the
+/// query said once) with one way on: the app it probably meant, expert mode (which has the command line tools), or
+/// Clear Search. When only the chosen scope has nothing, the header and the scope control stay and "Search All"
+/// widens it.
+public struct SearchResultsView: View {
+    private let query: String
+    private let clearSearch: (() -> Void)?
+
+    @EnvironmentModel private var model
+    @Environment(\.dismissSearch) private var dismissSearch
+    @State private var scope: SearchScope = .all
+    @State private var outcome: SearchOutcome?
+
+    private static let resultLimit = 200
+    private static let debounce: Duration = .milliseconds(150)
+
+    /// - Parameters:
+    ///   - query: the search field's text.
+    ///   - clearSearch: empties the search field (Clear Search on the no-results page). Without it the page asks the
+    ///     search field to end its search (`dismissSearch`), which works only while the field is in use.
+    public init(query: String, clearSearch: (() -> Void)? = nil) {
+        self.query = query
+        self.clearSearch = clearSearch
+    }
+
+    public var body: some View {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let showsCommandLine = model.preferences.showCommandLineTools
+        let request = SearchRequest(query: trimmed, scope: showsCommandLine ? scope : .all, stamp: CatalogStamp(model))
+        // The heading names the query the shown results belong to, so title, count and list always agree while a
+        // newer query is still being looked up (the field shows what's being typed).
+        let shownQuery = outcome?.request.query ?? trimmed
+        let state = state(trimmed: trimmed, current: request)
+
+        CatalogGate(title: "Search") {
+            if case .nothingFound(let outcome) = state {
+                SearchEmptyState(query: outcome.request.query, suggestion: outcome.suggestion,
+                                 clear: clearSearch ?? { dismissSearch() })
+                    .storePageChrome("Search")
+            } else {
+                SearchPageLayout(
+                    title: trimmed.isEmpty ? "Search" : "Results for “\(shownQuery)”",
+                    summary: outcome?.summary,
+                    showsScope: showsCommandLine,
+                    scope: $scope
+                ) {
+                    switch state {
+                    case .idle:
+                        EmptyStateView("Search Hoppery", systemImage: "magnifyingglass",
+                                       message: "Find Mac apps by name, developer or what they do.")
+                    case .loading(let text):
+                        LoadingStateView(text, layout: .list(rows: 6))
+                    case .nothingInScope:
+                        EmptyStateView("No Results", systemImage: "magnifyingglass",
+                                       message: "Nothing in \(scope.title) matches.") {
+                            Button("Search All") { scope = .all }
+                                .pillButton(.neutral)
+                        }
+                        // Centered in what's left of the window under the header.
+                        .containerRelativeFrame(.vertical, alignment: .center) { length, _ in
+                            max(length - 260, 240)
+                        }
+                    case .results(let outcome):
+                        if !outcome.categories.isEmpty {
+                            CategoryMatchChips(matches: outcome.categories)
+                                .padding(.bottom, Theme.Spacing.itemGap)
+                        }
+                        if !outcome.apps.isEmpty {
+                            SearchResultRows(apps: outcome.apps, namesFormulae: outcome.request.scope == .all)
+                        }
+                    case .nothingFound:
+                        EmptyView()
+                    }
+                }
+            }
+        }
+        .task(id: request) { await perform(request) }
+    }
+
+    /// What the page shows for the shown outcome and the current request.
+    private func state(trimmed: String, current: SearchRequest) -> PageState {
+        guard !trimmed.isEmpty else { return .idle }
+        // Only before the first outcome, while the index is built.
+        guard let outcome else { return .loading("Searching…") }
+        guard outcome.apps.isEmpty && outcome.categories.isEmpty else { return .results(outcome) }
+        // "No Results" would be premature while the catalog changed since the lookup (a new one is running), or
+        // expert mode was just turned on and the formula index is still downloading.
+        let includesFormulae = current.stamp.showsCommandLine && current.scope.includes(.formula)
+        let formulaeJustShown = current.stamp.showsCommandLine && !outcome.request.stamp.showsCommandLine
+        if includesFormulae && (model.isLoadingFormulae || formulaeJustShown) {
+            return .loading("Loading formulae…")
+        }
+        if outcome.request.stamp != current.stamp { return .loading("Searching…") }
+        return outcome.request.scope == .all ? .nothingFound(outcome) : .nothingInScope
+    }
+
+    private enum PageState {
+        case idle
+        case loading(String)
+        case results(SearchOutcome)
+        /// Nothing in the chosen scope (Casks or Formulae); everything might have something.
+        case nothingInScope
+        /// Nothing anywhere.
+        case nothingFound(SearchOutcome)
+    }
+}
+
+struct SearchOutcome: Equatable {
+    let request: SearchRequest
+    let apps: [CatalogApp]
+    let categories: [CategoryMatch]
+    let suggestion: CatalogApp?
+    let isTruncated: Bool
+
+    var summary: String? {
+        guard !apps.isEmpty else { return nil }
+        if isTruncated { return "Top \(apps.count) results" }
+        return apps.count == 1 ? "1 result" : "\(Formatters.count(apps.count)) results"
+    }
+}
+
+// MARK: - Views
+
+/// Matching categories as chips after a "Categories" label that marks them as links rather than a second filter row.
+/// The formulae's categories say so: "Developer Tools (Formulae)".
+private struct CategoryMatchChips: View {
+    let matches: [CategoryMatch]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("Categories")
+                .secondaryText()
+                .padding(.top, 4)
+            ChipFlow {
+                ForEach(matches) { match in
+                    Chip(
+                        match.kind == .formula ? "\(match.category.title) (Formulae)" : match.category.title,
+                        systemImage: match.category.symbolName,
+                        route: .category(match.category, kind: match.kind),
+                        controlSize: .regular
+                    )
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Nothing matches anywhere: the system's no-results view, centered in the window, with one way on. A close match
+/// ("Show “Firefox”"), else expert mode with its command line tools, else Clear Search.
+private struct SearchEmptyState: View {
+    let query: String
+    let suggestion: CatalogApp?
+    let clear: () -> Void
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        let showsCommandLine = model.preferences.showCommandLineTools
+        EmptyStateView("No Results for “\(query)”", systemImage: "magnifyingglass",
+                       message: message(showsCommandLine: showsCommandLine)) {
+            if let suggestion {
+                NavigationLink(value: suggestion.id) {
+                    Text("Show “\(suggestion.name)”")
+                }
+                .pillButton(.neutral)
+            } else if !showsCommandLine {
+                Button("Turn On Expert Mode") { model.setExpertMode(true) }
+                    .pillButton(.neutral)
+            } else {
+                Button("Clear Search", action: clear)
+                    .pillButton(.neutral)
+            }
+        }
+    }
+
+    private func message(showsCommandLine: Bool) -> String {
+        if let suggestion {
+            return "Did you mean \(suggestion.name)?"
+        }
+        if !showsCommandLine {
+            return "Check the spelling or try a shorter name. Command line tools are part of expert mode."
+        }
+        return "Check the spelling or try a shorter name."
+    }
+}
+
+#Preview("Search in expert mode: scopes and categories") {
+    NavigationStack {
+        SearchResultsView(query: "dev")
+    }
+    .frame(width: 1000, height: 760)
+    .environment(HopperyModel.preview(expertMode: true))
+}
+
+#Preview("No results") {
+    NavigationStack {
+        SearchResultsView(query: "firefoz")
+    }
+    .frame(width: 900, height: 520)
+    .environment(HopperyModel.preview())
+}
+
+#Preview("Search results, dark") {
+    NavigationStack {
+        SearchResultsView(query: "o")
+    }
+    .frame(width: 1100, height: 760)
+    .environment(HopperyModel.preview())
+    .preferredColorScheme(.dark)
+}
