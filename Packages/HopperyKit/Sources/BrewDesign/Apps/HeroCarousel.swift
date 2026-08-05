@@ -85,6 +85,38 @@ public struct HeroCarousel: View {
             }
         }
     }
+
+    private func select(_ index: Int) {
+        guard items.indices.contains(index) else { return }
+        withBrewAnimation(Theme.Motion.page) {
+            currentID = items[index].id
+        }
+    }
+}
+
+/// Page dots: the current page a capsule, the others dots in the secondary color (they are buttons, so not the
+/// tertiary color, which fails contrast). Each names its app in its tooltip and for VoiceOver.
+private struct PageDots: View {
+    let names: [String]
+    let current: Int
+    let select: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(names.indices, id: \.self) { index in
+                Button {
+                    select(index)
+                } label: {
+                    EmptyView()
+                }
+                .buttonStyle(PageDotStyle(isCurrent: index == current))
+                .help(names[index])
+                .accessibilityLabel("Show \(names[index])")
+                .accessibilityAddTraits(index == current ? .isSelected : [])
+            }
+        }
+        .brewAnimation(Theme.Motion.page, value: current)
+    }
 }
 
 /// One page dot. The hover state lives in the style, so only the dot under the pointer redraws.
