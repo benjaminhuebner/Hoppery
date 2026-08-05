@@ -27,6 +27,20 @@ final class AppNavigation {
     /// The search's own stack (a product page opened from the results).
     private var searchPath = NavigationPath()
 
+    enum Stack: Hashable {
+        case search
+        case destination(SidebarItem)
+
+        /// The identity of its `NavigationStack`: every destination gets a fresh one, so switching never animates a
+        /// push or pop.
+        var id: String {
+            switch self {
+            case .search: "search"
+            case .destination(let item): item.id
+            }
+        }
+    }
+
     var currentStack: Stack { isSearching ? .search : .destination(selection) }
 
     /// The path of the shown stack.
@@ -35,11 +49,40 @@ final class AppNavigation {
         set { setPath(newValue, of: currentStack) }
     }
 
+    /// The path of `stack`, for that stack's `NavigationStack`. Only the shown stack writes: a stack that is being
+    /// taken down (the destination's when a search starts, the search's when it is cleared) can hand back an empty
+    /// path, which must not throw away the page the destination was left on.
+    func binding(for stack: Stack) -> Binding<NavigationPath> {
+        Binding(
+            get: { [unowned self] in self.path(of: stack) },
+            set: { [unowned self] in
+                guard stack == self.currentStack else { return }
+                self.setPath($0, of: stack)
+            }
+        )
+    }
+
     private func path(of stack: Stack) -> NavigationPath {
         switch stack {
         case .search: searchPath
         // A destination that isn't shown has no pages: its stack is on its way out.
         case .destination(let item): item == selection ? destinationPath : NavigationPath()
+        }
+    }
+
+    private func setPath(_ newValue: NavigationPath, of stack: Stack) {
+        let old = path(of: stack)
+        // Going back remembers the page for Forward; opening another page forgets it.
+        if !isMovingThroughHistory {
+            if newValue.count < old.count, let page = old.codable {
+                forward[stack, default: []].append(page)
+            } else if newValue.count > old.count {
+                forward[stack] = []
+            }
+        }
+        switch stack {
+        case .search: searchPath = newValue
+        case .destination(let item): if item == selection { destinationPath = newValue }
         }
     }
 
@@ -92,6 +135,22 @@ final class AppNavigation {
         #endif
     }
 
+    /// Shows a sidebar destination's start page, also for the destination already shown: ends the search, pops every
+    /// page and clears Forward.
+    func show(_ item: SidebarItem) {
+        if !searchText.isEmpty { searchText = "" }
+        if selection != item { selection = item }
+        if !destinationPath.isEmpty { destinationPath = NavigationPath() }
+        if !forward.isEmpty { forward = [:] }
+    }
+
+    /// Ends the search and pushes a page another window asked for (Settings → Sources → Show Apps) onto the current
+    /// destination's stack.
+    func open(_ route: StoreRoute) {
+        if !searchText.isEmpty { searchText = "" }
+        path.append(route)
+    }
+
     /// Pops the top page of the detail stack (Forward brings it back).
     func goBack() {
         guard !path.isEmpty else { return }
@@ -104,6 +163,14 @@ final class AppNavigation {
         isMovingThroughHistory = true
         path = NavigationPath(page)
         isMovingThroughHistory = false
+    }
+
+    func focusSearch() {
+        searchFocusRequest &+= 1
+    }
+
+    private static func isQuery(_ text: String) -> Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     #if DEBUG
