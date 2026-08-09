@@ -318,6 +318,83 @@ private struct AppShelf: View {
     }
 }
 
+/// Popular apps from the categories of the installed apps, none of them already shown above. The one line under the
+/// title says why, once for the whole row ("Because you use Xcode and Docker Desktop"); each lockup's tooltip names
+/// the app it's based on.
+private struct RecommendedShelf: View {
+    /// Apps the sections above already show.
+    let excluded: Set<AppID>
+    let columns: Int
+
+    @EnvironmentModel private var model
+    @State private var picks = Memo<RecommendationKey, Recommendation>()
+
+    struct Recommendation {
+        let items: [AppShelf.Item]
+        /// "Because you use A and B"; nil when no pick is based on an installed app.
+        let reason: String?
+    }
+
+    var body: some View {
+        if model.hasLoadedInstalled {
+            // Keyed by what's installed too: an app just installed leaves the shelf, and "Because you use X" goes
+            // when X is removed.
+            let key = RecommendationKey(stamp: CatalogStamp(model), basis: model.recommendationBasis,
+                                        excluded: excluded)
+            let recommendation = picks(key, make)
+            if recommendation.items.count >= 3 {
+                AppShelf(title: "Recommended for You", subtitle: recommendation.reason, seeAll: nil,
+                         items: recommendation.items, columns: columns)
+            }
+        }
+    }
+
+    private func make() -> Recommendation {
+        let installed = model.installedApps.filter { !$0.isCommandLine }
+        guard !installed.isEmpty else { return Recommendation(items: [], reason: nil) }
+        let apps = model.recommendations(limit: 12 + excluded.count)
+            .filter { !excluded.contains($0.id) }
+            .prefix(12)
+        // Each pick's basis: the first installed app that shares a category with it.
+        var explained: [AppID: Int] = [:]
+        var bases: [CatalogApp] = []
+        let items = apps.map { app in
+            let basis = installed.first { other in other.categories.contains { app.categories.contains($0) } }
+            if let basis {
+                if explained[basis.id] == nil { bases.append(basis) }
+                explained[basis.id, default: 0] += 1
+            }
+            return AppShelf.Item(app: app, help: basis.map { "Because you use \($0.name)" })
+        }
+        // The apps that explain the most picks first; ties keep the order they first appeared in.
+        let ranked = bases.enumerated()
+            .sorted { lhs, rhs in
+                let left = explained[lhs.element.id] ?? 0, right = explained[rhs.element.id] ?? 0
+                return left != right ? left > right : lhs.offset < rhs.offset
+            }
+            .map(\.element.name)
+        return Recommendation(items: items, reason: Self.reason(ranked))
+    }
+
+    /// "Because you use A", "Because you use A and B", "Because you use A, B and others".
+    static func reason(_ names: [String]) -> String? {
+        switch names.count {
+        case 0: nil
+        case 1: "Because you use \(names[0])"
+        case 2: "Because you use \(names[0]) and \(names[1])"
+        default: "Because you use \(names[0]), \(names[1]) and others"
+        }
+    }
+}
+
+/// Keys the cached recommendations: the catalog version, the installed apps they were picked for and the apps the
+/// sections above show.
+struct RecommendationKey: Equatable {
+    let stamp: CatalogStamp
+    let basis: RecommendationBasis
+    let excluded: Set<AppID>
+}
+
 // MARK: - Tile shelves
 
 /// A section of tiles in one row that scrolls sideways and runs to the page's edges: as many tiles side by side as
@@ -489,4 +566,20 @@ private struct CategoryTiles: View {
             }
         }
     }
+}
+
+// MARK: - Shelf scrolling
+
+extension View {
+    /// What every sideways row of Discover (the hero, the shelves) does with its scroll view: it is clipped to the
+    /// page's column, so what scrolls past the leading edge isn't drawn under the sidebar's glass.
+    func discoverRowScrolling() -> some View {
+        clipped()
+    }
+}
+
+#Preview("Discover page") {
+    NavigationStack { DiscoverPage() }
+        .frame(width: 1240, height: 1100)
+        .environment(HopperyModel.preview())
 }
