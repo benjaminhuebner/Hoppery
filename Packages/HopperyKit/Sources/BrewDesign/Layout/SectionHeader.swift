@@ -58,6 +58,13 @@ public struct SectionHeader<Trailing: View>: View {
     }
 }
 
+extension SectionHeader where Trailing == SeeAllLink {
+    /// A header whose "See All" pushes `seeAll`; nil hides the link.
+    public init(_ title: String, count: Int? = nil, subtitle: String? = nil, seeAll: StoreRoute?) {
+        self.init(title, count: count, subtitle: subtitle) { SeeAllLink(route: seeAll) }
+    }
+}
+
 // MARK: - Sections
 
 /// A titled block of a page: `SectionHeader`, then the content `titleGap` below.
@@ -174,4 +181,19 @@ public struct SeeAllLink: View {
                 .buttonStyle(.brewText)
         }
     }
+}
+
+#Preview("Section headers") {
+    BrewPreviewPair {
+        VStack(spacing: Theme.Spacing.groupGap) {
+            SectionHeader("Mac Essentials", seeAll: .collection("essentials"))
+            SectionHeader("Top Apps", subtitle: "Most downloaded in the last 30 days", seeAll: .chart(.topCasks))
+            SectionHeader("Available Updates", count: 3) {
+                Button("Update All") {}.pillButton(.primary)
+            }
+            SectionHeader("Information", seeAll: nil)
+        }
+        .frame(width: 400)
+    }
+    .frame(width: 900, height: 340)
 }
