@@ -26,6 +26,16 @@ struct CatalogSources: Sendable {
     }
 }
 
+struct MergeResult: Sendable {
+    var snapshot: CatalogSnapshot
+    /// Download URLs on github.com by app, for the detail page's GitHub lookup.
+    var downloadURLs: [AppID: URL]
+    /// Mac App Store ids from the curated catalog.
+    var appStoreIDs: [AppID: Int]
+    /// Every cask's download address, for the product page's download size (`DownloadSizeProbe`).
+    var caskDownloadURLs: [AppID: URL]
+}
+
 /// Builds the de-duplicated `CatalogSnapshot` (rules documented on `CatalogService.loadSnapshot`).
 struct CatalogMerger {
     let input: CatalogBuildInput
@@ -44,6 +54,79 @@ struct CatalogMerger {
         } else {
             iconTokens = curated ?? sources.caskFlow.iconTokens
         }
+    }
+
+    func merge() -> MergeResult {
+        let now = Date.now
+        // In priority order.
+        let enabled = input.sources.filter(\.isEnabled)
+        let caskSources = enabled.filter { $0.kind == .homebrew && capabilities(.homebrew).contains(.cask) }
+        // Casks that are only command line binaries: zerobrew can install them too.
+        let binaryCaskSources = enabled.filter { capabilities($0.kind).contains(.cask) }
+        let formulaSources = enabled.filter { capabilities($0.kind).contains(.formula) }
+
+        let caskInstalls30 = table(.caskInstall, .days30).countsByToken
+        let toolInstalls30 = table(.installOnRequest, .days30).countsByToken
+
+        var apps: [AppID: CatalogApp] = [:]
+        apps.reserveCapacity(sources.casks.packages.count + (sources.formulae?.packages.count ?? 0))
+        var aliases: [AppID: AppID] = [:]
+        var downloadURLs: [AppID: URL] = [:]
+        var caskDownloadURLs: [AppID: URL] = [:]
+
+        for package in sources.casks.packages where package.kind == .cask && !package.isDisabled && !package.isFont {
+            let sources = package.isZerobrewInstallable ? binaryCaskSources : caskSources
+            let offers = sources.map { offer(from: $0, token: package.token, kind: .cask, version: package.version) }
+            let app = makeApp(package, offers: offers, installs30: caskInstalls30[package.token])
+            apps[app.id] = app
+            if let url = package.downloadURL {
+                caskDownloadURLs[app.id] = url
+                if GitHubRepository(url: url) != nil { downloadURLs[app.id] = url }
+            }
+        }
+        if let formulae = sources.formulae {
+            for package in formulae.packages where package.kind == .formula && !package.isDisabled {
+                let offers = formulaSources.map {
+                    offer(from: $0, token: package.token, kind: .formula, version: package.version)
+                }
+                let app = makeApp(package, offers: offers, installs30: toolInstalls30[package.token])
+                apps[app.id] = app
+                if let url = package.downloadURL, GitHubRepository(url: url) != nil { downloadURLs[app.id] = url }
+            }
+        }
+        for (old, current) in sources.casks.renamed where apps[.cask(old)] == nil && apps[.cask(current)] != nil {
+            aliases[.cask(old)] = .cask(current)
+        }
+        for (old, current) in sources.formulae?.renamed ?? [:] where apps[.formula(old)] == nil && apps[.formula(current)] != nil {
+            aliases[.formula(old)] = .formula(current)
+        }
+
+        // Third-party taps last: their full names never take an entry of Homebrew's own.
+        let taps = tapApps()
+        for (id, app) in taps.apps where apps[id] == nil {
+            apps[id] = app
+            guard let url = taps.downloadURLs[id] else { continue }
+            if app.kind == .cask { caskDownloadURLs[id] = url }
+            if GitHubRepository(url: url) != nil { downloadURLs[id] = url }
+        }
+
+        let snapshot = CatalogSnapshot(
+            apps: apps,
+            aliases: aliases,
+            stories: stories(apps: apps, aliases: aliases),
+            collections: collections(apps: apps, aliases: aliases),
+            categoryIndex: categoryIndex(apps),
+            analytics: analytics(apps: apps),
+            generatedAt: now
+        )
+        var appStoreIDs: [AppID: Int] = [:]
+        for (key, entry) in sources.curated.apps {
+            guard let storeID = entry.appStoreID else { continue }
+            let id = AppID(rawValue: key)
+            appStoreIDs[aliases[id] ?? id] = storeID
+        }
+        return MergeResult(snapshot: snapshot, downloadURLs: downloadURLs, appStoreIDs: appStoreIDs,
+                           caskDownloadURLs: caskDownloadURLs)
     }
 
     // MARK: Offers
@@ -115,6 +198,31 @@ struct CatalogMerger {
             searchText: Self.searchText(name: name, token: id.token, subtitle: subtitle, summary: package.desc,
                                         tags: tags, developer: developer, extra: extraNames)
         )
+    }
+
+    // MARK: Metadata helpers
+
+    private func hasCaskFlowIcon(_ token: String) -> Bool {
+        iconTokens?.contains(token) ?? true
+    }
+
+    private func categories(for package: HomebrewPackage, curated: CuratedEntry?) -> [AppCategory] {
+        if let explicit = curated?.categories, !explicit.isEmpty { return Self.distinct(explicit) }
+        if let bulk = sources.curated.categories[package.id.rawValue], !bulk.isEmpty { return Self.distinct(bulk) }
+        if package.kind == .cask, let flow = sources.caskFlow.categories[package.token], !flow.isEmpty {
+            return Self.distinct(flow)
+        }
+        let text = [package.desc, package.names.first, package.token].compactMap { $0 }.joined(separator: " ")
+        if package.isCommandLine { return CategoryMapper.guessToolCategories(text) }
+        let guessed = CategoryMapper.guessAppCategories(text)
+        return guessed.isEmpty ? [.other] : guessed
+    }
+
+    /// `categories` without repeats, in their order. "utilities" and "Utilities" are one category (`AppCategory`
+    /// lower-cases its id); listed twice, the app would appear twice on its category page.
+    static func distinct(_ categories: [AppCategory]) -> [AppCategory] {
+        var seen = Set<AppCategory>()
+        return categories.filter { seen.insert($0).inserted }
     }
 
     /// Homebrew `desc` as a subtitle: first letter capitalized (unless it's a word like "macOS"), no trailing period.
@@ -212,5 +320,23 @@ struct CatalogMerger {
             collection.appIDs = resolve(collection.appIDs, apps: apps, aliases: aliases)
             return collection.appIDs.isEmpty ? nil : collection
         }
+    }
+}
+
+extension CatalogMerger {
+    /// Appends the channel of a versioned cask ("Ghostty Tip" for `ghostty@tip`), so search results and charts don't
+    /// show two identical names.
+    private static func variantName(_ name: String, token: String) -> String {
+        guard let at = token.firstIndex(of: "@") else { return name }
+        let suffix = token[token.index(after: at)...]
+        guard !suffix.isEmpty else { return name }
+        let label = suffix.split(whereSeparator: { $0 == "-" || $0 == "_" })
+            .map { part -> String in
+                let word = String(part)
+                return word.first?.isNumber == true ? word : word.prefix(1).uppercased() + word.dropFirst()
+            }
+            .joined(separator: " ")
+        if name.localizedCaseInsensitiveContains(label) { return name }
+        return "\(name) \(label)"
     }
 }
