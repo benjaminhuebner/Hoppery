@@ -163,6 +163,60 @@ nonisolated private struct ChartColumnMetrics: Equatable, Sendable {
     }
 }
 
+/// One ranked app in a period column: rank, icon, the name on up to two lines over "55.4K downloads", the Get pill
+/// (not in compact rows). The whole row opens the product page (a link layer behind it); the pill stays its own
+/// button.
+private struct PeriodRow: View {
+    let entry: ChartEntry
+    let metrics: ChartColumnMetrics
+
+    var body: some View {
+        HStack(spacing: metrics.spacing) {
+            HStack(spacing: metrics.spacing) {
+                // "10" never wraps onto two lines ("1 / 0" at 940 pt): one line at its own width.
+                Text(verbatim: "\(entry.rank)")
+                    .font(Theme.Typography.rank)
+                    .foregroundStyle(.brewTextTertiary)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(width: metrics.rankWidth, alignment: .leading)
+                AppIconView(app: entry.app, size: metrics.iconSize)
+                VStack(alignment: .leading, spacing: 1) {
+                    // Two lines fit beside the 48 pt icon with the count under them, so the row doesn't grow.
+                    Text(entry.app.name)
+                        .rowTitle()
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(downloads)
+                        .secondaryText()
+                        .lineLimit(1)
+                }
+                // The text takes all the width up to the pill (a spacer beside it would split the room).
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .allowsHitTesting(false)
+            if !metrics.isCompact {
+                GetButton(app: entry.app)
+            }
+        }
+        .padding(.vertical, metrics.rowPadding)
+        // No content shape on the row itself: it would catch the click in front of the link behind it.
+        .background {
+            NavigationLink(value: entry.app.id) { Color.clear.contentShape(.rect) }
+                // Not a system button: see `RowLinkStyle`.
+                .rowLinkStyle()
+                .accessibilityLabel("\(entry.rank), \(entry.app.name), \(downloads)")
+                .accessibilityHint("Shows details")
+        }
+        .appContextMenu(entry.app)
+    }
+
+    /// "55.4K downloads".
+    private var downloads: String {
+        Formatters.compactCount(entry.count) + (entry.count == 1 ? " download" : " downloads")
+    }
+}
+
 // MARK: - Period wording
 
 extension ChartPeriod {
@@ -186,10 +240,29 @@ extension ChartPeriod {
     }
 }
 
+// MARK: - Previews
+
+#Preview("Charts") {
+    NavigationStack {
+        ChartsView()
+    }
+    .frame(width: 1100, height: 820)
+    .environment(HopperyModel.preview())
+}
+
 #Preview("Charts at the window's minimum") {
     NavigationStack {
         ChartsView()
     }
     .frame(width: 720, height: 820)
     .environment(HopperyModel.preview())
+}
+
+#Preview("Formula Charts, dark") {
+    NavigationStack {
+        ChartsView(kind: .formula)
+    }
+    .frame(width: 760, height: 820)
+    .environment(HopperyModel.preview(expertMode: true))
+    .preferredColorScheme(.dark)
 }
