@@ -24,7 +24,7 @@ let package = Package(
         .library(
             name: "HopperyKit",
             targets: [
-                "BrewCore", "BrewDesign", "BrewCatalog",
+                "BrewCore", "BrewDesign", "BrewCatalog", "BrewEngine",
                 "FeatureStore",
             ]
         ),
@@ -38,6 +38,9 @@ let package = Package(
 
         // Catalog: Homebrew JSON API, analytics/charts, Hoppery API, third-party taps, metadata, merging.
         .target(name: "BrewCatalog", dependencies: ["BrewCore"], resources: [.process("Resources")]),
+
+        // Engine: zerobrew + Homebrew backends, their installers, askpass, output parsing.
+        .target(name: "BrewEngine", dependencies: ["BrewCore"]),
 
         // Feature UIs. They never depend on each other; navigation goes through BrewCore routes.
         .target(name: "FeatureStore", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
