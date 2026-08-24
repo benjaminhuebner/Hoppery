@@ -61,6 +61,21 @@ import Testing
         #expect(model.recommendations(limit: 12).allSatisfy { !$0.isChannelVariant })
     }
 
+    @Test func categoryTopAppsLeaveOutVariantsAndTheFullListRanksThemLast() {
+        let model = Self.modelWithVariants()
+        let top = model.apps(in: .productivity, limit: 3)
+        #expect(top.map(\.id) == [.cask("raycast"), .cask("obsidian"), .cask("maccy")])
+
+        let all = model.apps(in: .productivity, includingVariants: true)
+        #expect(all.map(\.id) == [
+            .cask("raycast"), .cask("obsidian"), .cask("maccy"), .cask("anytype@alpha"), .cask("anytype@beta"),
+        ])
+        // The count names every app the full list shows.
+        #expect(model.appCount(in: .productivity) == all.count)
+        // A category of nothing but variants has no top apps.
+        #expect(model.apps(in: .writing, limit: 5).map(\.id) == [.cask("obsidian")])
+    }
+
     @Test func searchStillFindsChannelVariants() throws {
         let model = Self.modelWithVariants()
         let nightly = try #require(model.app(.cask("firefox@nightly")))
@@ -202,6 +217,13 @@ import Testing
         #expect(suggestion(for: "visual studoi code") == .cask("visual-studio-code"))
         // One word of a longer name.
         #expect(suggestion(for: "chrme") == .cask("google-chrome"))
+    }
+
+    @Test func didYouMeanNeverSuggestsAPieceOfAWord() {
+        // "fier" sits inside "Proxifier"; that's no reason to suggest it.
+        #expect(suggestion(for: "fier") == nil)
+        #expect(suggestion(for: "xqzvwkj") == nil)
+        #expect(suggestion(for: "kubernetes operator") == nil)
     }
 
     @Test func didYouMeanSkipsQueriesTooShortToCorrect() {

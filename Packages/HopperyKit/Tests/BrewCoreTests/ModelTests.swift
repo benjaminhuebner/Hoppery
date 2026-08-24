@@ -18,12 +18,36 @@ import Testing
         #expect(model.installState(for: .cask("raycast")) == .notInstalled)
     }
 
+    @Test("Command line tools are in the store exactly in expert mode; they have no switch of their own")
+    func commandLineToolsComeWithExpertMode() throws {
+        let jq = try #require(HopperyModel.preview().app(.formula("jq")))
+        #expect(!HopperyModel.preview().isVisible(jq))
+        #expect(HopperyModel.preview(expertMode: true).isVisible(jq))
+
+        let model = HopperyModel.preview()
+        #expect(!model.preferences.showCommandLineTools)
+        model.setExpertMode(true)
+        #expect(model.preferences.showCommandLineTools && model.isVisible(jq))
+        model.setExpertMode(false)
+        #expect(!model.isVisible(jq))
+    }
+
     @Test func effectiveOfferPrefersHigherPrioritySource() throws {
         let model = HopperyModel.preview(expertMode: true)
         let jq = try #require(model.app(.formula("jq")))
         #expect(model.effectiveOffer(for: jq)?.sourceID == .zerobrew)
         model.managerStatus[.zerobrew] = .notInstalled
         #expect(model.effectiveOffer(for: jq)?.sourceID == .homebrew)
+    }
+
+    @Test func missingManagerIsReported() throws {
+        let model = HopperyModel.preview()
+        model.managerStatus[.homebrew] = .notInstalled
+        let firefox = try #require(model.app(.cask("firefox")))
+        #expect(model.effectiveOffer(for: firefox) == nil)
+        #expect(model.missingManager(for: firefox) == .homebrew)
+        #expect(model.install(.cask("firefox")) == nil)
+        #expect(model.bannerMessage?.kind == .problem)
     }
 
     @Test func installRunsThroughLaneAndFinishes() async throws {
@@ -141,6 +165,23 @@ import Testing
         #expect(model.pendingUpdates.contains { $0.appID == iterm })
     }
 
+    @Test("Before the app bundles were looked for, no app counts as missing")
+    func nothingIsMissingBeforeTheBundlesWereLookedFor() {
+        let model = HopperyModel.preview()
+        model.openableApps = []
+        model.hasFoundAppBundles = false
+        #expect(!model.isAppMissing(.cask("iterm2")))
+        #expect(model.pendingUpdates.contains { $0.appID == .cask("iterm2") })
+    }
+
+    @Test func approvalRequiredUpdatesAreNotAutomatic() async {
+        let model = HopperyModel.preview()
+        model.preferences.includeSelfUpdatingApps = true
+        for id in model.updates.keys { model.updates[id]?.requiresApproval = true }
+        await model.updateAll(automatic: true)
+        #expect(model.operations.isEmpty)
+    }
+
     @Test func updatesNeedingAdministratorRightsWaitUnlessTheHelperAnswers() async throws {
         let model = HopperyModel.preview()
         // An installer-package cask, not running (no bundle to match).
@@ -170,6 +211,68 @@ import Testing
         #expect(op.state == .succeeded)
     }
 
+    @Test func dismissedLeftoverPromptDoesNotUndoTheUninstall() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "leftovers-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let leftover = folder.appending(path: "com.example.tool.plist")
+        try Data().write(to: leftover)
+
+        let model = HopperyModel.previewReplacing(leftovers: DismissedPromptLeftovers())
+        let id = AppID.cask("iterm2")
+        let op = try #require(model.uninstall(id, removeData: false,
+                                              leftovers: [LeftoverItem(url: leftover, kind: .preferences)]))
+        await model.wait(for: [op])
+        // The package is gone; only the leftovers stayed.
+        #expect(op.state == .succeeded)
+        #expect(op.log.contains { $0.text.hasPrefix("Skipped: the administrator prompt") })
+        #expect(op.log.contains { $0.text == leftover.path })
+    }
+
+    @Test func installGoesStraightToInstalledWithoutFlicker() async throws {
+        let model = HopperyModel.preview()
+        let op = try #require(model.install(.cask("raycast")))
+        var sawNotInstalledWhileFinalizing = false
+        while !op.isFinished {
+            if op.isFinalizing, model.installState(for: .cask("raycast")) == .notInstalled { sawNotInstalledWhileFinalizing = true }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(!sawNotInstalledWhileFinalizing)
+        #expect(op.state == .succeeded)
+    }
+
+    @Test func inMemoryPreferencesDoNotPersist() {
+        let prefs = Preferences.inMemory()
+        prefs.expertMode = true
+        #expect(prefs.expertMode)
+        #expect(UserDefaults(suiteName: "com.benjaminhuebner.Hoppery.volatile")?.object(forKey: "Hoppery.expertMode") == nil)
+        #expect(Preferences.inMemory().expertMode == false)
+    }
+
+    @Test("Each side of the store has its own categories in the sidebar; the formulae's start empty")
+    func formulaCategoriesArePinnedOnTheirOwn() {
+        let prefs = Preferences.inMemory()
+        #expect(prefs.pinnedCategories(of: .formula).isEmpty)
+        #expect(prefs.pinnedCategories(of: .cask) == Preferences.defaultPinnedCategories)
+
+        // Developer Tools exists on both sides: pinning the formulae's leaves the apps' as it is.
+        prefs.setPinned(.shell, true, kind: .formula)
+        prefs.setPinned(.developerTools, true, kind: .formula)
+        prefs.setPinned(.developerTools, true, kind: .formula)
+        #expect(prefs.pinnedCategories(of: .formula) == [.shell, .developerTools])
+        #expect(prefs.isPinned(.shell, kind: .formula) && !prefs.isPinned(.shell))
+        #expect(prefs.pinnedCategories == Preferences.defaultPinnedCategories)
+
+        prefs.setPinned(.developerTools, false, kind: .formula)
+        #expect(prefs.pinnedCategories(of: .formula) == [.shell])
+        #expect(prefs.isPinned(.developerTools), "the apps' Developer Tools is still pinned")
+
+        // Shared between the user's Macs like the apps' categories, and gone with Reset Settings.
+        #expect(prefs.sharedSettings().entries["pinnedFormulaCategories"]?.value == .strings(["shell"]))
+        prefs.resetToDefaults()
+        #expect(prefs.pinnedCategories(of: .formula).isEmpty)
+    }
+
     @Test func pinningCategoriesKeepsOrder() {
         let prefs = Preferences.inMemory()
         #expect(prefs.pinnedCategories == Preferences.defaultPinnedCategories)
@@ -193,6 +296,14 @@ import Testing
         #expect(model.operations.contains { $0.sourceID == .homebrew && $0.state == .succeeded })
     }
 
+    @Test func maintenanceLeavesTurnedOffManagerAlone() async {
+        let model = HopperyModel.preview()
+        model.setSource(.zerobrew, enabled: false)
+        await model.performScheduledMaintenance()
+        #expect(!model.operations.contains { $0.sourceID == .zerobrew })
+        #expect(model.operations.contains { $0.kind == .maintenance && $0.sourceID == .homebrew })
+    }
+
     /// Homebrew is the package manager for Mac apps: it can't be turned off. zerobrew starts off and can be.
     @Test func homebrewIsRequiredAndZerobrewStartsOff() {
         let model = HopperyModel(services: .preview, preferences: .inMemory(), persistsSources: false)
@@ -210,6 +321,19 @@ import Testing
         await model.resumeIfDue()
         #expect(model.operations.isEmpty)
         #expect(model.preferences.lastUpdateCheck == nil)
+    }
+
+    @Test func overlappingMaintenanceRunsOnePass() async {
+        let catalog = CountingCatalog()
+        let model = HopperyModel.previewReplacing(catalog: catalog)
+        model.preferences.lastHomebrewUpdate = .now
+        model.preferences.lastZerobrewUpdate = .now
+        model.preferences.autoUpdateApps = false
+        async let first = model.performScheduledMaintenance()
+        async let second = model.performScheduledMaintenance()
+        #expect(await (first, second) == (true, true))
+        #expect(catalog.snapshotLoads.count == 1)
+        #expect(model.preferences.lastUpdateCheck.map { $0 > .now.addingTimeInterval(-60) } == true)
     }
 
     @Test func failedSourceKeepsItsUpdates() async {
@@ -266,6 +390,19 @@ import Testing
         #expect(model.installed[.cask("raycast")] == raycast)
         #expect(!model.hasLoadedInstalled)
         #expect(!model.isRefreshingInstalled)
+    }
+
+    @Test func sharedBundleNameBelongsToTheMainCask() {
+        func cask(_ token: String, installs: Int) -> CatalogApp {
+            CatalogApp(id: .cask(token), kind: .cask, name: "Firefox", installs30d: installs, appArtifacts: ["Firefox.app"])
+        }
+        let main = cask("firefox", installs: 500), beta = cask("firefox@beta", installs: 900), esr = cask("firefox@esr", installs: 900)
+        for order in [[main, beta, esr], [main, esr, beta], [beta, main, esr], [beta, esr, main], [esr, main, beta], [esr, beta, main]] {
+            #expect(HopperyModel.artifactIndex(for: order)["firefox.app"] == .cask("firefox"))
+        }
+        // Among variants: the more popular one, then the id.
+        #expect(HopperyModel.artifactIndex(for: [esr, beta])["firefox.app"] == .cask("firefox@beta"))
+        #expect(HopperyModel.artifactIndex(for: [cask("firefox@esr", installs: 901), beta])["firefox.app"] == .cask("firefox@esr"))
     }
 
     @Test func recommendationsFollowChosenAppsNotDependencies() {
