@@ -126,6 +126,12 @@ enum CategoryMapper {
         appMatcher.guess(text)
     }
 
+    /// Best-matching command line tool categories (subset of `AppCategory.toolCategories`).
+    static func guessToolCategories(_ text: String) -> [AppCategory] {
+        let guessed = toolMatcher.guess(text)
+        return guessed.isEmpty ? [.utilities] : guessed
+    }
+
     private static let appMatcher = KeywordMatcher(appRules)
     private static let toolMatcher = KeywordMatcher(toolRules)
 }

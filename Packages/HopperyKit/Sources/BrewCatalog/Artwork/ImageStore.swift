@@ -46,12 +46,45 @@ final class ImageStore: Sendable {
         }
     }
 
+    func setMemory(_ data: Data, for key: String) {
+        memoryState.withLock { state in
+            state.tick &+= 1
+            if let old = state.entries[key] { state.bytes -= old.data.count }
+            state.entries[key] = (data, state.tick)
+            state.bytes += data.count
+            guard state.bytes > maxMemoryBytes else { return }
+            let target = maxMemoryBytes * 3 / 4
+            for (oldKey, entry) in state.entries.sorted(by: { $0.value.tick < $1.value.tick }) {
+                guard state.bytes > target else { break }
+                state.entries[oldKey] = nil
+                state.bytes -= entry.data.count
+            }
+        }
+    }
+
+    // MARK: Disk
+
+    private func fileURL(_ key: String) -> URL {
+        directory.appending(path: String(key.sha256Hex.prefix(40)) + ".img")
+    }
+
     func disk(_ key: String) -> Data? {
         let url = fileURL(key)
         guard let data = try? Data(contentsOf: url) else { return nil }
         // Modification date doubles as "last used" for the LRU trim.
         try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: url.path)
         return data
+    }
+
+    func setDisk(_ data: Data, for key: String) {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard (try? data.write(to: fileURL(key), options: .atomic)) != nil else { return }
+        let needsTrim = diskBytes.withLock { known -> Bool in
+            let current = (known ?? measureDisk()) + data.count
+            known = current
+            return current > maxDiskBytes
+        }
+        if needsTrim { trimDisk() }
     }
 
     private func measureDisk() -> Int {
@@ -86,6 +119,17 @@ final class ImageStore: Sendable {
         try? FileManager.default.removeItem(at: directory)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         diskBytes.withLock { $0 = 0 }
+    }
+
+    // MARK: Failures
+
+    func isFailing(_ key: String) -> Bool {
+        failures.withLock { failures in
+            guard let until = failures[key] else { return false }
+            if until > .now { return true }
+            failures[key] = nil
+            return false
+        }
     }
 
     func markFailed(_ key: String, for interval: TimeInterval) {
