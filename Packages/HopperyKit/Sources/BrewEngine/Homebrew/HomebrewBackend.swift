@@ -1,0 +1,305 @@
+//
+//  HomebrewBackend.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 24.08.26.
+//
+
+import BrewCore
+import Foundation
+
+/// Homebrew (https://brew.sh): Mac apps (casks) and command line tools (formulae).
+///
+/// Every call is argv-based, runs with a fixed environment (no auto-update, no ask mode, askpass for sudo) and
+/// never on the main actor. Installs, upgrades and removals run in a pseudo-terminal so Homebrew draws byte
+/// progress, which `BrewOutputParser` turns into phases and a progress fraction.
+public struct HomebrewBackend: PackageBackend {
+    public var kind: SourceKind { .homebrew }
+
+    static let appleSiliconLocation = "/opt/homebrew/bin/brew"
+    static let intelLocation = "/usr/local/bin/brew"
+    /// Standard locations, Apple silicon first.
+    static let defaultLocations = [appleSiliconLocation, intelLocation]
+
+    static let queryTimeout: Duration = .seconds(180)
+    static let versionTimeout: Duration = .seconds(20)
+
+    private let customPath: String?
+    let executor: any CommandExecuting
+    /// Installs (if needed) and locates the askpass helper. Tests pass none, so they never write it.
+    private let askpass: @Sendable () -> URL?
+    /// How long commands wait out another Homebrew process (`HomebrewLock`).
+    let lockWait: LockWait
+    /// Runs repairs that need administrator rights (`AdminRunner`; tests record them instead).
+    let administrator: AdministratorAccess
+    /// When `brew doctor` last ran after a failure, and its report until the model takes it.
+    let health = HomebrewHealthState()
+
+    public init() {
+        self.init(executablePath: nil, executor: LiveCommandExecutor(),
+                  askpass: { AskpassHelper.forSudo() })
+    }
+
+    init(executablePath: String?, executor: any CommandExecuting,
+         askpass: @escaping @Sendable () -> URL? = { nil }, lockWait: LockWait = .standard,
+         administrator: AdministratorAccess = .live) {
+        self.customPath = executablePath
+        self.executor = executor
+        self.askpass = askpass
+        self.lockWait = lockWait
+        self.administrator = administrator
+    }
+
+    /// The `brew` executable that will be used, if any.
+    var executablePath: String? {
+        FileManager.default.firstExecutable(preferring: customPath, in: Self.defaultLocations)
+    }
+
+    /// `--cask` or `--formula`.
+    static func flag(for kind: PackageKind) -> String {
+        switch kind {
+        case .cask: "--cask"
+        case .formula: "--formula"
+        }
+    }
+
+    func requirePath() throws -> String {
+        guard let path = executablePath else { throw BrewError.managerNotInstalled(.homebrew) }
+        return path
+    }
+
+    // MARK: - Console
+
+    /// A command typed into the console. Its `sudo` always asks in Hoppery's password dialog, never using the
+    /// password the helper keeps.
+    public func runConsoleCommand(_ arguments: [String],
+                                  onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32 {
+        let path = try requirePath()
+        let dialog = askpass() == nil ? nil : try? AskpassHelper.install()
+        let command = ShellCommand(executable: path, arguments: arguments, environment: Self.environment(askpass: dialog))
+        return try await executor.stream(command, onLine: onLine).exitCode
+    }
+
+    // MARK: - Detection
+
+    public func detect() async -> BackendStatus {
+        guard let path = executablePath else { return .notInstalled }
+        do {
+            let result = try await executor.run(command(["--version"], at: path), timeout: Self.versionTimeout)
+            guard result.succeeded, let version = Self.parseVersion(result.stdout) else {
+                let reason = result.lastErrorLine ?? "exit code \(result.exitCode)"
+                return BackendStatus(isInstalled: false, executablePath: path,
+                                     note: "Homebrew was found but doesn’t work: \(reason)")
+            }
+            return BackendStatus(isInstalled: true, version: version, executablePath: path,
+                                 lastUpdated: Self.lastUpdated(brewPath: path), supportedKinds: [.cask, .formula],
+                                 blocker: await blocker())
+        } catch {
+            return BackendStatus(isInstalled: false, executablePath: path,
+                                 note: "Homebrew was found but doesn’t work: \(error.brewMessage)")
+        }
+    }
+
+    /// What keeps a working Homebrew from running its commands, checked the way `brew.sh` does: `xcrun --find clang`
+    /// fails and names the license until Xcode's agreement is accepted (`brew --version` answers regardless).
+    /// `xcrun` isn't asked without selected developer tools: macOS would then show its install dialog.
+    private func blocker() async -> BackendBlocker? {
+        let selected = try? await executor.run(
+            ShellCommand(executable: "/usr/bin/xcode-select", arguments: ["--print-path"]), timeout: Self.versionTimeout)
+        guard let selected, selected.succeeded,
+              !selected.stdout.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let probe = try? await executor.run(
+            ShellCommand(executable: "/usr/bin/xcrun", arguments: ["--find", "clang"]), timeout: Self.versionTimeout)
+        guard let probe, !probe.succeeded,
+              (probe.stdout + probe.stderr).localizedCaseInsensitiveContains("license") else { return nil }
+        return .xcodeLicense
+    }
+
+    /// Accepts Xcode's license agreement (`xcodebuild -license accept`) with administrator rights. The caller has
+    /// shown the user what they agree to.
+    public func resolve(_ blocker: BackendBlocker, reporter: OperationReporter) async throws {
+        switch blocker {
+        case .xcodeLicense:
+            try await AdminRunner.run("/usr/bin/xcodebuild -license accept",
+                                      prompt: "Hoppery wants to accept the Xcode license agreement.",
+                                      reporter: reporter)
+        }
+    }
+
+    /// "Homebrew 7.0.13-138-g097e0b5" → "7.0.13".
+    static func parseVersion(_ output: String) -> String? {
+        guard let line = output.split(whereSeparator: \.isNewline).first(where: { $0.contains("Homebrew") }),
+              let range = line.range(of: #"\d+(\.\d+)+"#, options: .regularExpression) else { return nil }
+        return String(line[range])
+    }
+
+    /// Last `brew update` (git fetch) or API data refresh, whichever is newer.
+    private static func lastUpdated(brewPath: String) -> Date? {
+        let fm = FileManager.default
+        let repository = URL(fileURLWithPath: brewPath).resolvingSymlinksInPath()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        var dates: [Date] = []
+        if let fetched = fm.modificationDate(atPath: repository.appending(path: ".git/FETCH_HEAD").path) {
+            dates.append(fetched)
+        }
+        let apiCache = ShellEnvironment.homeDirectory.appending(path: "Library/Caches/Homebrew/api")
+        for dir in [apiCache, apiCache.appending(path: "internal")] {
+            let files = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
+            for file in files where file.hasSuffix(".jws.json") {
+                if let date = fm.modificationDate(atPath: dir.appending(path: file).path) { dates.append(date) }
+            }
+        }
+        return dates.max()
+    }
+
+    // MARK: - Installed & outdated
+
+    public func installedPackages() async throws -> [InstalledPackage] {
+        let path = try requirePath()
+        let result = try await runQuery(command(["info", "--json=v2", "--installed"], at: path))
+        let home = ShellEnvironment.homeDirectory
+        let filesystem = HomebrewFilesystem(prefix: HomebrewFilesystem.prefix(forBrewAt: path), home: home)
+
+        guard let response = try? HomebrewInfoResponse.decode(result.stdout) else {
+            // brew couldn't produce JSON at all (e.g. a broken tap): read the Caskroom and Cellar directly.
+            let scanned = filesystem.casks(excluding: []) + filesystem.formulae(excluding: [])
+            if scanned.isEmpty, !result.succeeded {
+                throw Self.queryFailure(result, command: "brew info --json=v2 --installed")
+            }
+            return scanned
+        }
+
+        var packages = response.casks.map { HomebrewMapping.installedPackage($0, home: home) }
+        packages += response.formulae.compactMap(HomebrewMapping.installedPackage)
+        // Formulae from untrusted taps fail to load and are left out of the JSON; they're still installed.
+        packages += filesystem.formulae(excluding: Set(response.formulae.flatMap(\.allNames)))
+        packages += filesystem.casks(excluding: Set(response.casks.flatMap(\.allTokens)))
+        return packages
+    }
+
+    static func queryFailure(_ result: ProcessResult, command: String) -> BrewError {
+        let lines = (result.stderr + "\n" + result.stdout).split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let errors = lines.compactMap { BrewOutputParser.dropPrefix($0, "Error:") }
+        if result.succeeded, errors.isEmpty {
+            return .commandFailed(command: command, exitCode: result.exitCode,
+                                  message: "Homebrew returned data Hoppery couldn’t read.")
+        }
+        return BrewOutputParser.failure(errorLines: errors, otherLines: lines, tool: .homebrew,
+                                        exitCode: result.exitCode, command: command, token: nil)
+    }
+
+    // MARK: - Package operations
+
+    /// Arguments for an action, or nil when Homebrew can't perform it for this kind.
+    private static func arguments(for action: PackageAction, token: String, kind: PackageKind) -> [String]? {
+        let flag = Self.flag(for: kind)
+        switch action {
+        case .install: return ["install", flag, token]
+        case .upgrade: return ["upgrade", flag, token]
+        case .uninstall: return ["uninstall", flag, token]
+        case .uninstallRemovingData: return kind == .cask ? ["uninstall", "--cask", "--zap", token] : ["uninstall", flag, token]
+        case .adopt: return kind == .cask ? ["install", "--cask", "--adopt", token] : nil
+        }
+    }
+
+    /// The arguments an install really runs: `brew reinstall --cask` for a cask still in the Caskroom whose app is
+    /// gone (`brew install` would only say it's already installed), the planned arguments otherwise.
+    static func installArguments(_ arguments: [String], action: PackageAction, token: String, kind: PackageKind,
+                                 brewPath: String) -> [String] {
+        guard action == .install, kind == .cask else { return arguments }
+        // The Caskroom folder has the cask's short name, also for a tap's cask ("user/tap/name" → "name").
+        let folder = HomebrewFilesystem.prefix(forBrewAt: brewPath).appending(path: "Caskroom")
+            .appending(path: TapName.shortName(token))
+        guard FileManager.default.isDirectory(atPath: folder.path) else { return arguments }
+        return ["reinstall", "--cask", token]
+    }
+
+    public func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
+        try await perform(.adopt, token: token, kind: kind, reporter: reporter)
+    }
+
+    private func perform(_ action: PackageAction, token: String, kind: PackageKind,
+                         reporter: OperationReporter) async throws {
+        let token = try PackageToken.validated(token)
+        guard let planned = Self.arguments(for: action, token: token, kind: kind) else {
+            throw BrewError.unsupported("Homebrew can only adopt Mac apps, not command line tools.")
+        }
+        let path = try requirePath()
+        let arguments = Self.installArguments(planned, action: action, token: token, kind: kind, brewPath: path)
+        let removes = action == .uninstall || action == .uninstallRemovingData
+        reporter.phase(removes ? "Removing" : "Preparing")
+        if action == .install || action == .adopt {
+            try await requireTrust(for: token, kind: kind)
+        }
+        // Read before the package is gone: its install receipt goes with it.
+        let dependencies = removes ? await installedDependencies(of: token, kind: kind, at: path) : []
+        try await runWaitingForLock(command(arguments, at: path, pty: true),
+                                    parser: { BrewOutputParser(tool: .homebrew, action: action) },
+                                    token: token, reporter: reporter, repairsOnFailure: true)
+        if !dependencies.isEmpty {
+            await removeOrphanedDependencies(dependencies, of: token, at: path, reporter: reporter)
+        }
+        reporter.progress(1)
+    }
+
+    // MARK: - Maintenance
+
+    public func updateManager(reporter: OperationReporter) async throws {
+        let path = try requirePath()
+        reporter.phase("Updating Homebrew")
+        try await runWaitingForLock(command(["update"], at: path),
+                                    parser: { BrewOutputParser(tool: .homebrew, activity: .maintenance) },
+                                    token: nil, reporter: reporter)
+        // `brew update` can move Homebrew to a new Portable Ruby, which the next brew command installs.
+        await setUpRuby(at: path, reporter: reporter)
+        reporter.progress(1)
+    }
+
+    /// Installs Homebrew's Portable Ruby now if it's missing or outdated (`brew setup-ruby`), in a command of its own.
+    /// Otherwise the next brew commands, run together, would each try to install it and all but one fail on its lock.
+    /// Best effort: if it fails, the next command fails with Homebrew's own message.
+    func setUpRuby(at path: String, reporter: OperationReporter) async {
+        reporter.phase("Setting up Homebrew")
+        _ = try? await runQuery(command(["setup-ruby"], at: path))
+    }
+
+    /// Homebrew's latest release when it is newer than this copy: `brew update` moves to it.
+    public func availableManagerUpdate() async -> String? {
+        guard let path = executablePath, let current = await version(at: path),
+              let latest = try? await GitHubRelease.latest(repository: HomebrewInstaller.repository),
+              VersionComparator.isNewer(latest.version, than: current) else { return nil }
+        return latest.version
+    }
+
+    public func installManager(reporter: OperationReporter) async throws {
+        if let path = executablePath, let current = await version(at: path) {
+            reporter.info("Homebrew \(current) is already installed at \(path).")
+            await setUpRuby(at: path, reporter: reporter)
+            reporter.progress(1)
+            return
+        }
+        let installer = HomebrewInstaller(executor: executor)
+        if ShellEnvironment.isAppleSilicon {
+            try await installer.installFromPackage(reporter: reporter)
+        } else {
+            try await installer.installWithScript(reporter: reporter)
+        }
+        // The queries that follow would otherwise all start installing Portable Ruby at once.
+        if let path = executablePath { await setUpRuby(at: path, reporter: reporter) }
+    }
+
+    public func commandPreview(_ action: PackageAction, token: String, kind: PackageKind) -> String {
+        guard let arguments = Self.arguments(for: action, token: token, kind: kind) else { return "" }
+        return (["brew"] + arguments).map(ShellCommand.quote).joined(separator: " ")
+    }
+
+    /// What `install(token:kind:reporter:)` runs right now (`installArguments`).
+    public func installCommandPreview(token: String, kind: PackageKind) -> String {
+        guard let planned = Self.arguments(for: .install, token: token, kind: kind) else { return "" }
+        let arguments = executablePath.map {
+            Self.installArguments(planned, action: .install, token: token, kind: kind, brewPath: $0)
+        } ?? planned
+        return (["brew"] + arguments).map(ShellCommand.quote).joined(separator: " ")
+    }
+}
