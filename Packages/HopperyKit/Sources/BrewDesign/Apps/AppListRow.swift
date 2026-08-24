@@ -38,6 +38,13 @@ public struct AppListRow: View {
         self.iconSize = iconSize
     }
 
+    /// How far the row's text starts from its leading edge: where a list's hairlines begin.
+    public static func textInset(ranked: Bool = false, iconSize: CGFloat? = nil) -> CGFloat {
+        ranked
+            ? 20 + Theme.Spacing.m + (iconSize ?? Theme.IconSize.ranked) + Theme.Spacing.m
+            : (iconSize ?? Theme.IconSize.listCard) + Theme.Spacing.m
+    }
+
     public var body: some View {
         HStack(spacing: Theme.Spacing.m) {
             NavigationLink(value: app.id) {
