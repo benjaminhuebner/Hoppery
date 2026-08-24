@@ -95,6 +95,54 @@ nonisolated extension ShapeStyle where Self == Color {
     public static var brewVessel: Color { Color.brewVessel }
 }
 
+// MARK: - Dynamic NSColor construction
+
+/// The token values as dynamic `NSColor`s, created once (no asset catalog).
+nonisolated private enum BrewPalette {
+    // Light surfaces, lines and fills are the icon tile's violet gray at a few percent, not black.
+    static let canvas = dynamic("BrewCanvas", light: 0xFBFBFD, dark: 0x1E1E1F)
+    static let surface = dynamic("BrewSurface", light: 0x28244F, lightAlpha: 0.047, dark: 0xFFFFFF, darkAlpha: 0.05)
+    static let surfaceRaised = dynamic("BrewSurfaceRaised", light: 0xFAFAFC, dark: 0x343437)
+    static let hairline = dynamic("BrewHairline", light: 0x28244F, lightAlpha: 0.10, dark: 0xFFFFFF, darkAlpha: 0.07)
+    static let fill = dynamic("BrewFill", light: 0x28244F, lightAlpha: 0.07, dark: 0xFFFFFF, darkAlpha: 0.12)
+    static let textPrimary = NSColor.labelColor
+    static let textSecondary = NSColor.secondaryLabelColor
+    static let textTertiary = NSColor.tertiaryLabelColor
+    static let gold = NSColor.controlAccentColor
+    static let action = dynamic("BrewAction", light: 0xFFC214, dark: 0xFFCA2B)
+    // Dark brown: white doesn't read on a yellow fill (1.5 : 1).
+    static let onAction = dynamic("BrewOnAction", light: 0x1F1407, dark: 0x1F1407)
+    static let lightbox = dynamic("BrewLightbox", light: 0xFFFFFF, dark: 0x111113)
+    // Deep enough for text on the light canvas (5.2 : 1).
+    static let goldText = dynamic("BrewAccentText", light: 0xA85300, dark: 0xFFCA2B)
+    static let liquidTop = dynamic("BrewLiquidTop", light: 0xFFD643, dark: 0xFFD643)
+    static let liquidBottom = dynamic("BrewLiquidBottom", light: 0xFF8E0D, dark: 0xFF8E0D)
+    static let foam = dynamic("BrewFoam", light: 0xFFF8E1, dark: 0xFFF8E1)
+    // A resting button's bezel gray, so only the liquid rising in it changes the install button's look.
+    static let vessel = dynamic("BrewVessel", light: 0x000000, lightAlpha: 0.09, dark: 0xFFFFFF, darkAlpha: 0.16)
+    static let hoverFill = dynamic("BrewHoverFill", light: 0x000000, lightAlpha: 0.045, dark: 0xFFFFFF, darkAlpha: 0.06)
+
+    // Both variants are built up front; the provider only picks one.
+    static func dynamic(
+        _ name: String, light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1
+    ) -> NSColor {
+        let lightColor = srgb(light, alpha: lightAlpha)
+        let darkColor = srgb(dark, alpha: darkAlpha)
+        return NSColor(name: NSColor.Name(name)) { appearance in
+            appearance.isBrewDark ? darkColor : lightColor
+        }
+    }
+
+    static func srgb(_ hex: UInt32, alpha: CGFloat = 1) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: alpha
+        )
+    }
+}
+
 extension NSAppearance {
     // Vibrant and high-contrast variants map onto the two base appearances.
     nonisolated fileprivate var isBrewDark: Bool {

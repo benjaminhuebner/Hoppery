@@ -93,6 +93,31 @@ struct GetPillFace: View {
     }
 }
 
+/// Waiting for its turn: a thin outline with "Waiting"; hover offers Cancel.
+private struct QueuedFace: View {
+    let size: PillSize
+    @State private var isHovered = false
+
+    var body: some View {
+        ZStack {
+            Text("Waiting").opacity(isHovered ? 0 : 1)
+            Text("Cancel").opacity(isHovered ? 1 : 0)
+        }
+        .font(.system(size: 12, weight: .medium))
+        .lineLimit(1)
+        .fixedSize()
+        .foregroundStyle(isHovered ? Color.brewTextPrimary : Color.brewTextSecondary)
+        .padding(.horizontal, 10)
+        .frame(minWidth: size.minWidth, minHeight: size.height, maxHeight: size.height)
+        .background {
+            Capsule(style: .circular).strokeBorder(Color.brewTextSecondary.opacity(isHovered ? 0.7 : 0.45), lineWidth: 1)
+        }
+        .onHover { hovering in
+            withAnimation(Theme.Motion.hover) { isHovered = hovering }
+        }
+    }
+}
+
 /// The liquid pill while working, completing or draining: the percent in its middle, and on hover a stop glyph
 /// beside it.
 private struct LiquidGetFace: View {
@@ -145,6 +170,26 @@ private struct LiquidGetFace: View {
     private var isFlowing: Bool {
         if case .pouring = face { return true }
         return false
+    }
+
+    /// The first 0.3 s: a thin stream pours in and the level starts rising.
+    private func pourIn() async {
+        guard rises, !hasRisen else { return }
+        if reduceMotion {
+            withAnimation(Theme.Motion.crossfade) { hasRisen = true }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.12)) { stream = 1 }
+        withAnimation(Theme.Motion.liquid) { hasRisen = true }
+        try? await Task.sleep(for: .milliseconds(300))
+        withAnimation(.easeIn(duration: 0.2)) { stream = 0 }
+    }
+
+    /// Completion: the foam head swells once and settles.
+    private func swellOnce() async {
+        withAnimation(.easeOut(duration: 0.18)) { swell = 1 }
+        try? await Task.sleep(for: .milliseconds(180))
+        withAnimation(.smooth(duration: 0.4)) { swell = 0.3 }
     }
 }
 
@@ -306,3 +351,37 @@ struct CompletionBubbles: View {
         .accessibilityHidden(true)
     }
 }
+
+// MARK: - Previews
+
+#Preview("Get pill faces") {
+    let faces: [(String, GetFace)] = [
+        ("Get", .get(enabled: true)),
+        ("Missing manager", .get(enabled: false)),
+        ("Waiting", .queued),
+        ("Indeterminate", .pouring(nil)),
+        ("35 %", .pouring(0.35)),
+        ("80 %", .pouring(0.8)),
+        ("Full", .full),
+        ("Open", .open),
+        ("Update", .update),
+    ]
+    return BrewPreviewPair {
+        Grid(alignment: .leading, horizontalSpacing: Theme.Spacing.l, verticalSpacing: Theme.Spacing.s) {
+            ForEach(faces, id: \.0) { name, face in
+                GridRow {
+                    Text(name).secondaryText()
+                    if face.isLabel {
+                        NativeGetButton(face: face, size: .small) {}
+                        NativeGetButton(face: face, size: .large) {}
+                    } else {
+                        GetPillFace(face: face, size: .small)
+                        GetPillFace(face: face, size: .large)
+                    }
+                }
+            }
+        }
+    }
+    .frame(width: 760, height: 420)
+}
+

@@ -54,6 +54,15 @@ public struct ArtworkView: View {
             .clipped()
             .accessibilityHidden(true)
     }
+
+    @ViewBuilder
+    private var stage: some View {
+        if let aspect {
+            Color.brewFill.aspectRatio(aspect, contentMode: .fit)
+        } else {
+            Color.brewFill
+        }
+    }
 }
 
 private struct ArtworkPhaseView: View {
