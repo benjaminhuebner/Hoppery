@@ -42,6 +42,17 @@ extension HomebrewBackend {
         ["upgrade", flag(for: kind)] + tokens
     }
 
+    // MARK: The run
+
+    private struct Run {
+        let result: UpgradeOutputRouter.Result
+        /// Nil when the process was stopped or didn't start.
+        let exitCode: Int32?
+        /// Why the process couldn't run at all.
+        let launchError: (any Error)?
+        let commandLine: String
+    }
+
     private func runUpgrade(_ items: [UpgradeItem], kind: PackageKind, path: String, control: UpgradeControl,
                             session: UpgradeSession) async -> Run {
         let command = command(Self.upgradeArguments(items.map(\.token), kind: kind), at: path, pty: true)
@@ -80,6 +91,12 @@ extension HomebrewBackend {
         guard let result = try? await runQuery(command(arguments + tokens, at: path)),
               let response = try? HomebrewOutdatedResponse.decode(result.stdout) else { return nil }
         return Set((kind == .cask ? response.casks : response.formulae).map(\.name))
+    }
+
+    /// Whether `names` (as `brew outdated` prints them: short tokens for casks, full names for tap formulae)
+    /// contains `token`.
+    static func contains(_ names: Set<String>, _ token: String) -> Bool {
+        names.contains(token) || names.contains(BrewOutputParser.displayName(token))
     }
 
     /// Casks whose caveats tell to reinstall them instead of upgrading, with the reinstall arguments.
