@@ -61,6 +61,13 @@ import Testing
         #expect(model.recommendations(limit: 12).allSatisfy { !$0.isChannelVariant })
     }
 
+    @Test func justAddedLeavesOutChannelVariants() {
+        let model = Self.modelWithVariants()
+        let fresh = model.newApps(limit: 10)
+        #expect(fresh.map(\.id).contains(.cask("orbstack")))
+        #expect(fresh.allSatisfy { !$0.isChannelVariant })
+    }
+
     @Test func categoryTopAppsLeaveOutVariantsAndTheFullListRanksThemLast() {
         let model = Self.modelWithVariants()
         let top = model.apps(in: .productivity, limit: 3)
@@ -106,6 +113,25 @@ import Testing
         // An app turning into a dependency changes what the shelf is based on, not what's owned.
         model.installed[.formula("jq")]?.isDependency = true
         #expect(model.recommendationBasis.owned == afterRemoval.owned)
+    }
+
+    // MARK: Homebrew's own counts
+
+    @Test func homebrewPackageCountCountsHomebrewsOwnPackagesOfASide() {
+        let model = HopperyModel.preview()
+        var snapshot = model.snapshot
+        let ownFormulae = snapshot.apps.values.filter { $0.id.kind == .formula && !$0.id.token.contains("/") }.count
+        let apps = model.homebrewPackageCount(of: .cask)
+        #expect(model.homebrewPackageCount(of: .formula) == ownFormulae)
+
+        // A developer's formula (from a tap) isn't Homebrew's own, and a formula doesn't change the apps' count.
+        let tapFormula = CatalogApp(id: .formula("acme/tools/widget"), kind: .formula, name: "widget", offers: [])
+        let ownFormula = CatalogApp(id: .formula("zz-new-tool"), kind: .formula, name: "zz-new-tool", offers: [])
+        snapshot.apps[tapFormula.id] = tapFormula
+        snapshot.apps[ownFormula.id] = ownFormula
+        model.snapshot = snapshot
+        #expect(model.homebrewPackageCount(of: .formula) == ownFormulae + 1)
+        #expect(model.homebrewPackageCount(of: .cask) == apps)
     }
 
     // MARK: The store's two sides
