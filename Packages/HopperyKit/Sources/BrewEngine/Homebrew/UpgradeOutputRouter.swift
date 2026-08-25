@@ -1,0 +1,192 @@
+//
+//  UpgradeOutputRouter.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 25.08.26.
+//
+
+import BrewCore
+import Foundation
+import Synchronization
+
+/// Splits the output of one `brew upgrade` for several packages into one stream per package, and decides when a
+/// cancel may stop it.
+///
+/// Homebrew first downloads everything in parallel (one progress frame per download, named after its package), then
+/// installs the packages one after another, each under "==> Upgrading <token>". A failing package prints
+/// "Error: <token>: …" and the run goes on. So a line belongs to the package its frame or error names, else to the
+/// package whose section is open, and outside any section to all of them. Each package has its own `BrewOutputParser`;
+/// every logged line is recorded once in the console, and the operations only echo it.
+///
+/// Finishing early: a package is reported done (`UpgradeControl.reportUpgraded`) at its success line, or when its
+/// section ends without an error for it. The JSON check after the run still decides.
+///
+/// Cancelling: during the downloads a cancel stops the process at once. Once a package installs, an interrupt could
+/// leave it half replaced (Homebrew rolls back on errors, not on interrupts), so a cancel waits for the next
+/// "==> Upgrading" heading; the packages still waiting then run again in a new batch.
+final class UpgradeOutputRouter: Sendable {
+    enum Stage: Sendable {
+        /// Downloading, or downloaded and waiting for its turn.
+        case waiting
+        /// Its "==> Upgrading" section is open: past the point of no return.
+        case installing
+        /// Its section is over (whether it worked is decided from JSON afterwards).
+        case done
+    }
+
+    struct Lane: Sendable {
+        let token: String
+        /// The short name Homebrew prints for it ("firefox" for "user/tap/firefox").
+        let name: String
+        let reporter: OperationReporter
+        var parser: BrewOutputParser
+        var stage: Stage = .waiting
+        var inFrame = false
+        /// Its cancel was accepted before it began installing.
+        var cancelHonored = false
+        /// Reported done before the run ended (`UpgradeControl.reportUpgraded`).
+        var reportedUpgraded = false
+    }
+
+    private let state: Mutex<State>
+    private let stopProcess: @Sendable () -> Void
+    private let onUpgraded: @Sendable (String) -> Void
+
+    /// - Parameters:
+    ///   - stop: stops the process (cancels its task; `TerminalProcess` interrupts its process group).
+    ///   - onUpgraded: a package is done before the run is (see "Finishing early").
+    init(items: [UpgradeItem], stop: @escaping @Sendable () -> Void,
+         onUpgraded: @escaping @Sendable (String) -> Void = { _ in }) {
+        let lanes = items.map { item in
+            Lane(token: item.token, name: BrewOutputParser.displayName(item.token), reporter: item.reporter,
+                 parser: BrewOutputParser(tool: .homebrew, activity: .upgrade))
+        }
+        state = Mutex(State(lanes: lanes))
+        stopProcess = stop
+        self.onUpgraded = onUpgraded
+    }
+
+    // MARK: Output
+
+    func consume(_ line: ProcessLine) {
+        let (stop, finished) = state.withLock { state in
+            let stop = state.consume(line)
+            defer { state.finishedToReport.removeAll() }
+            return (stop, state.finishedToReport)
+        }
+        finished.forEach(onUpgraded)
+        if stop { stopProcess() }
+    }
+
+    /// Call once the process has ended: logs downloads that never printed a final state and closes the last section.
+    func finish() {
+        state.withLock { state in
+            state.endFrame()
+            for index in state.lanes.indices {
+                let events = state.lanes[index].parser.finish()
+                state.deliver(events, to: index)
+                if state.lanes[index].stage == .installing { state.lanes[index].stage = .done }
+            }
+            state.deliverShared(state.shared.finish())
+        }
+    }
+
+    // MARK: Cancelling
+
+    /// Drops `token` from the run if it hasn't begun installing: at once while downloads run, else at the next
+    /// section. A package that installs right now finishes, as a single install does (`StreamedCommand`).
+    func requestCancel(_ token: String) {
+        let stop = state.withLock { state -> Bool in
+            guard let index = state.laneIndex(name: token) else { return false }
+            switch state.lanes[index].stage {
+            case .done:
+                return false
+            case .installing:
+                state.lanes[index].reporter.info(StreamedCommand.finishingNotice)
+                return false
+            case .waiting:
+                guard !state.lanes[index].cancelHonored else { return false }
+                state.lanes[index].cancelHonored = true
+                state.lanes[index].reporter.phase("Cancelling")
+                if state.stopped { return false }
+                if state.sawSection {
+                    // Between or during installs: the next section start is the next safe moment.
+                    state.stopAtNextSection = true
+                    return false
+                }
+                state.stopped = true
+                return true
+            }
+        }
+        if stop { stopProcess() }
+    }
+}
+
+/// What a line of `brew upgrade` output says about the package it belongs to.
+enum UpgradeOutputRouterProbe {
+    private static let parser = BrewOutputParser(tool: .homebrew, activity: .upgrade)
+
+    /// The key of a download frame ("Cask firefox (160.0)"), or nil when the line isn't one.
+    static func frameKey(_ text: String) -> String? {
+        parser.parseFrame(text)?.key
+    }
+
+    /// "Cask firefox (160.0)" → "firefox", "Bottle Manifest jq (1.8.1)" → "jq".
+    static func packageName(frameKey key: String) -> String? {
+        for type in ["Bottle Manifest ", "Bottle ", "Cask ", "Formula ", "Resource "] where key.hasPrefix(type) {
+            let rest = key.dropFirst(type.count)
+            let name = rest.split(separator: " ", maxSplits: 1).first.map(String.init) ?? String(rest)
+            return name.isEmpty ? nil : name
+        }
+        return nil
+    }
+
+    nonisolated(unsafe) private static let section = #/^Upgrading ([A-Za-z0-9@._+\-/]+)$/#
+    nonisolated(unsafe) private static let countedHeading = #/^(?:Upgrading|Reinstalling|Would upgrade) \d+ /#
+
+    /// "Upgrading firefox" → "firefox". Headings with more words ("Upgrading 3 outdated packages:", "Upgrading jq
+    /// dependency: oniguruma (6.9.9 -> 6.9.10)") aren't a package's section.
+    static func sectionName(_ heading: String) -> String? {
+        guard let match = heading.firstMatch(of: section), match.output.1.first?.isNumber == false else { return nil }
+        return String(match.output.1)
+    }
+
+    /// Headings of the run as a whole: the fetch, the summaries and the dependents check.
+    static func isRunHeading(_ heading: String) -> Bool {
+        if heading.first?.isNumber == true { return true }  // "2 Pinned casks", "1 Deprecated or disabled package"
+        if heading.firstMatch(of: countedHeading) != nil { return true }
+        let prefixes = ["Fetching downloads for", "Upgraded ", "Checking for dependents", "Installation times",
+                        "No broken dependents", "No currently broken dependents"]
+        return prefixes.contains { heading.hasPrefix($0) }
+    }
+
+    nonisolated(unsafe) private static let failurePrefix = #/^(?:Error|Warning): ([A-Za-z0-9@._+\-/]+): /#
+    nonisolated(unsafe) private static let notUpgrading = #/^(?:Warning: |Error: )?Not upgrading ([A-Za-z0-9@._+\-/]+)[,:]/#
+    nonisolated(unsafe) private static let quoted = #/'([A-Za-z0-9@._+\-/]+)'/#
+    nonisolated(unsafe) private static let versionChange = #/^([A-Za-z0-9@._+\-/]+) \S+ -> \S+$/#
+    nonisolated(unsafe) private static let reinstallCommand = #/^brew reinstall (?:--\S+ )*([A-Za-z0-9@._+\-/]+)$/#
+    nonisolated(unsafe) private static let caskUpgraded = #/(?:^|\s)([A-Za-z0-9@._+\-/]+) was successfully upgraded!$/#
+    nonisolated(unsafe) private static let kegSummary = #/^(?:\S+\s+)?\S*/Cellar/([A-Za-z0-9@._+\-]+)/[^/\s:]+: \S/#
+
+    /// The package a success line names: "🍺  firefox was successfully upgraded!" or
+    /// "🍺  /opt/homebrew/Cellar/jq/1.8.1: 19 files, 1.4MB". The badge is optional (`HOMEBREW_NO_EMOJI`).
+    static func upgradedName(_ line: String) -> String? {
+        if let match = line.firstMatch(of: caskUpgraded) { return String(match.output.1) }
+        if let match = line.firstMatch(of: kegSummary) { return String(match.output.1) }
+        return nil
+    }
+
+    /// The package a line names as its subject, if any: "Error: firefox: …", "Warning: Not upgrading firefox, …",
+    /// "The cask 'firefox' cannot be upgraded as-is" and the `brew reinstall … firefox` line after it,
+    /// "firefox 140.0 -> 141.0".
+    static func ownerName(_ line: String) -> String? {
+        if let match = line.firstMatch(of: failurePrefix) { return String(match.output.1) }
+        if let match = line.firstMatch(of: notUpgrading) { return String(match.output.1) }
+        if let match = line.firstMatch(of: reinstallCommand) { return String(match.output.1) }
+        if let match = line.firstMatch(of: versionChange) { return String(match.output.1) }
+        if line.hasPrefix("Error:") || line.hasPrefix("Warning:") || line.hasPrefix("The cask") {
+            if let match = line.firstMatch(of: quoted) { return String(match.output.1) }
+        }
+        return nil
+    }
+}
