@@ -142,6 +142,10 @@ extension BrewOutputParser {
     nonisolated(unsafe) private static let bytePattern = #/([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\s*/\s*([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)/#
     nonisolated(unsafe) private static let partialBytePattern = #/([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\s*/\s*-+/#
 
+    static func byteText(in text: String) -> String? {
+        text.firstMatch(of: bytePattern).map { "\($0.output.1)\($0.output.2)/\($0.output.3)\($0.output.4)" }
+    }
+
     /// Converts a size with a decimal (`KB`, `MB`) or binary (`KiB`, `MiB`) unit to bytes.
     static func byteCount(_ value: Double, unit: some StringProtocol) -> Double {
         let upper = unit.uppercased()
