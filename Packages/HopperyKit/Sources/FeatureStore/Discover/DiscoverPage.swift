@@ -395,6 +395,31 @@ struct RecommendationKey: Equatable {
     let excluded: Set<AppID>
 }
 
+/// The Mac apps added to Homebrew most recently; each lockup's note is the day it was added ("Yesterday"). The shelf
+/// takes the newest 24 and shows the ones with an icon first (newest first among them), so the page doesn't end on a
+/// row of blank icon placeholders; See All (`.newApps`) still lists every new app in order.
+private struct JustAddedShelf: View {
+    let columns: Int
+
+    @EnvironmentModel private var model
+    @State private var fresh = Memo<CatalogStamp, [AppShelf.Item]>()
+
+    var body: some View {
+        let items = fresh(CatalogStamp(model)) {
+            let recent = model.newApps(limit: 24)
+            // A stable partition: the order by date stays within each group.
+            let withIcon = recent.filter { $0.iconURL != nil }
+            let withoutIcon = recent.filter { $0.iconURL == nil }
+            return (withIcon + withoutIcon).prefix(12).map { app in
+                AppShelf.Item(app: app, note: app.addedDate.map { StoreText.addedShort($0) })
+            }
+        }
+        if items.count >= 3 {
+            AppShelf(title: "Just Added", seeAll: .newApps, items: items, columns: columns)
+        }
+    }
+}
+
 // MARK: - Tile shelves
 
 /// A section of tiles in one row that scrolls sideways and runs to the page's edges: as many tiles side by side as
@@ -448,6 +473,21 @@ private struct TileShelf<Item: Identifiable, Tile: View>: View {
                 withBrewAnimation(Theme.Motion.page) { leadingID = items[target].id }
             }
         }
+    }
+}
+
+/// How many tiles of a shelf fit side by side, and how wide each is.
+nonisolated private struct ShelfLayout: Equatable, Sendable {
+    var count: Int
+    var tileWidth: CGFloat
+
+    /// For a shelf `width` wide (edge to edge): as many tiles of at least `minTileWidth` as fit between the page
+    /// margins, within `counts`.
+    init(width: CGFloat, minTileWidth: CGFloat, counts: ClosedRange<Int>) {
+        let gap = Theme.Spacing.itemGap
+        let room = width - 2 * Theme.Spacing.pageMargin
+        count = min(max(Int((room + gap) / (minTileWidth + gap)), counts.lowerBound), counts.upperBound)
+        tileWidth = ((room - CGFloat(count - 1) * gap) / CGFloat(count)).rounded()
     }
 }
 
