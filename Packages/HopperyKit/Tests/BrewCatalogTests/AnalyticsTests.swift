@@ -44,6 +44,34 @@ struct AnalyticsTests {
         #expect(table.totalCount == 309_563, "falls back to the sum when total_count is missing")
     }
 
+    @Test func trendingRanksGrowingAppsAndStoresGrowth() throws {
+        // Year: 1,200,000 installs in total; month: 100,000 (a 12th).
+        let year = AnalyticsTable(rows: [
+            .init(token: "steady", rank: 1, count: 120_000),
+            .init(token: "rising", rank: 2, count: 12_000),
+            .init(token: "tiny", rank: 3, count: 1_000),
+            .init(token: "fading", rank: 4, count: 60_000),
+            .init(token: "excluded", rank: 5, count: 1_000),
+        ], totalCount: 1_200_000)
+        let month = AnalyticsTable(rows: [
+            .init(token: "steady", rank: 1, count: 10_000),   // same share → growth 1, not trending
+            .init(token: "rising", rank: 2, count: 3_000),     // 3 % vs 1 % → growth 3
+            .init(token: "new", rank: 3, count: 2_000),        // not in the year list → brand new
+            .init(token: "fading", rank: 4, count: 2_000),
+            .init(token: "tiny", rank: 5, count: 250),      // below 300 installs
+            .init(token: "excluded", rank: 6, count: 5_000),
+        ], totalCount: 100_000)
+
+        let trending = HomebrewAnalytics.trending(recent: month, year: year) { $0 != "excluded" }
+        #expect(trending.map(\.id) == [.cask("new"), .cask("rising")])
+        #expect(trending.map(\.rank) == [1, 2])
+        let rising = try #require(trending.first { $0.id == .cask("rising") })
+        #expect(rising.growth == 3)
+        #expect(rising.count == 3_000)
+        let new = try #require(trending.first)
+        #expect(new.growth == 12, "a brand-new app's year count equals its month count")
+    }
+
     @Test func trendingNeedsBothPeriods() {
         let month = AnalyticsTable(rows: [.init(token: "a", rank: 1, count: 1_000)], totalCount: 1_000)
         #expect(HomebrewAnalytics.trending(recent: month, year: .empty) { _ in true }.isEmpty)
