@@ -89,6 +89,44 @@ struct BrewOutputParser: Sendable {
         return tool == .zerobrew && items.values.contains { $0.stage >= .unpacking }
     }
 
+    // MARK: - Feeding
+
+    mutating func consume(_ line: ProcessLine) -> [Event] {
+        var events: [Event] = []
+        let text = Self.trimTrailing(line.text)
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+        let stream: LogLine.Stream = line.stream == .stderr ? .stderr : .stdout
+
+        if let frame = parseFrame(text) {
+            handle(frame, stream: stream, into: &events)
+            // Multi-line frames end their inner lines with "\n" and the last one with a redraw; recomputing only
+            // then keeps a frame that lists finished downloads first from overshooting.
+            needsRefresh = true
+            if line.isRedraw { refresh(into: &events) }
+        } else {
+            refresh(into: &events)
+            flushPendingFrames(into: &events)
+            handleLine(text, stream: stream, into: &events)
+        }
+        return events
+    }
+
+    /// Recomputes phase and progress from the frame lines seen so far. `consume` does this only at a frame's last
+    /// line; `UpgradeOutputRouter` calls this for packages whose line wasn't the last.
+    mutating func flushFrame() -> [Event] {
+        var events: [Event] = []
+        refresh(into: &events)
+        return events
+    }
+
+    /// Call once the process has exited: logs the last frame of downloads that never printed a final state.
+    mutating func finish() -> [Event] {
+        var events: [Event] = []
+        refresh(into: &events)
+        flushPendingFrames(into: &events)
+        return events
+    }
+
     // MARK: - Frames (progress bars)
 
     private mutating func handle(_ frame: Frame, stream: LogLine.Stream, into events: inout [Event]) {
@@ -162,6 +200,37 @@ struct BrewOutputParser: Sendable {
         switch tool {
         case .homebrew: handleBrewLine(trimmed, heading: heading, into: &events)
         case .zerobrew: handleZerobrewLine(heading: heading, into: &events)
+        }
+    }
+
+    private mutating func handleBrewLine(_ line: String, heading: String?, into events: inout [Event]) {
+        // Homebrew waits for the other process itself here (`DownloadLock#lock_or_wait`).
+        if line.contains("Waiting for another Homebrew process") {
+            setPhase(HomebrewLock.waitingPhase, into: &events)
+            return
+        }
+        if activity == .maintenance { return }
+        if line.hasPrefix("Fetching:") {
+            setPhase("Downloading", into: &events)
+            return
+        }
+        // Formula uninstall: "Uninstalling /opt/homebrew/Cellar/jq/1.8.1... (24 files, 1.4MB)"
+        if heading == nil, line.hasPrefix("Uninstalling /") {
+            advance(to: 0.9, phase: "Removing", into: &events)
+            return
+        }
+        guard let heading else { return }
+        if activity != .uninstall, let dependencies = Self.dependencyCount(inHeading: heading) {
+            expectedPours = dependencies + 1
+        }
+        if activity != .uninstall, heading.hasPrefix("Pouring"), let expectedPours {
+            pours += 1
+            let fraction = Double(min(pours, expectedPours)) / Double(expectedPours)
+            advance(to: 0.86 + 0.1 * fraction, phase: "Installing", into: &events)
+            return
+        }
+        if let (phase, floor) = Self.brewHeadingPhase(heading, activity: activity) {
+            if let floor { advance(to: floor, phase: phase, into: &events) } else { setPhase(phase, into: &events) }
         }
     }
 
@@ -245,10 +314,80 @@ struct BrewOutputParser: Sendable {
         }
     }
 
+    // MARK: - Progress & phase
+
+    private mutating func advance(to newFloor: Double, phase: String, into events: inout [Event]) {
+        floor = max(floor, newFloor)
+        setPhase(phase, into: &events)
+        updateProgress(into: &events)
+    }
+
+    private mutating func updateProgress(into events: inout [Event]) {
+        guard let candidate = computedProgress() else { return }
+        let value = min(max(candidate, progress ?? 0), 0.99)
+        if let progress, value - progress < 0.002 { return }
+        progress = value
+        events.append(.progress(value))
+    }
+
+    /// Byte-weighted completion of all downloads. Items whose size isn't known yet weigh as much as an
+    /// average sized item, so a finished 50 KB manifest doesn't read as "everything downloaded".
+    /// Nil until at least one size is known or everything finished.
+    private static func downloadFraction(_ items: [Item]) -> Double? {
+        guard !items.isEmpty else { return nil }
+        let sizes = items.compactMap { item -> Double? in
+            guard let total = item.total, total > 0 else { return nil }
+            return total
+        }
+        if sizes.isEmpty { return items.allSatisfy(\.finished) ? 1 : nil }
+        let averageSize = sizes.reduce(0, +) / Double(sizes.count)
+        var done: Double = 0
+        var total: Double = 0
+        for item in items {
+            let weight = item.total.flatMap { $0 > 0 ? $0 : nil } ?? averageSize
+            total += weight
+            if item.finished {
+                done += weight
+            } else if let size = item.total, size > 0 {
+                done += min(item.done, size)
+            }
+        }
+        return total > 0 ? done / total : nil
+    }
+
+    private static func zerobrewItemFraction(_ item: Item) -> Double {
+        switch item.stage {
+        case .downloading:
+            guard let total = item.total, total > 0 else { return 0 }
+            return downloadShare * min(item.done / total, 1)
+        case .verifying: return 0.86
+        case .unpacking: return 0.88
+        case .linking: return 0.93
+        case .postInstall: return 0.97
+        case .done: return 1
+        }
+    }
+
+    // MARK: - Logging
+
+    private mutating func log(_ text: String, stream: LogLine.Stream, into events: inout [Event]) {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard trimmed != lastLogged else { return }
+        lastLogged = trimmed
+        events.append(.log(text, stream))
+        recentLines.append(trimmed)
+        if recentLines.count > Self.recentLimit { recentLines.removeFirst(recentLines.count - Self.recentLimit) }
+    }
+
     // MARK: - Helpers
 
     static func dropPrefix(_ line: String, _ prefix: String) -> String? {
         guard line.hasPrefix(prefix) else { return nil }
         return line.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func firstInteger(in text: String) -> Int? {
+        guard let range = text.range(of: #"\d+"#, options: .regularExpression) else { return nil }
+        return Int(text[range])
     }
 }
