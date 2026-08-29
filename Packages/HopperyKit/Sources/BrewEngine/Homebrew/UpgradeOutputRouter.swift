@@ -48,6 +48,21 @@ final class UpgradeOutputRouter: Sendable {
         var reportedUpgraded = false
     }
 
+    fileprivate struct State: Sendable {
+        var lanes: [Lane]
+        /// Lines that belong to no single package.
+        var shared = BrewOutputParser(tool: .homebrew, activity: .upgrade)
+        var sharedInFrame = false
+        /// The lane that lines without an owner go to.
+        var current: Int?
+        var sawSection = false
+        var stopAtNextSection = false
+        /// The router stopped the process for a cancel.
+        var stopped = false
+        /// Packages that just finished, reported once the lock is released.
+        var finishedToReport: [String] = []
+    }
+
     private let state: Mutex<State>
     private let stopProcess: @Sendable () -> Void
     private let onUpgraded: @Sendable (String) -> Void
@@ -119,6 +134,33 @@ final class UpgradeOutputRouter: Sendable {
             }
         }
         if stop { stopProcess() }
+    }
+
+    // MARK: Results
+
+    struct Result: Sendable {
+        let lanes: [Lane]
+        let shared: BrewOutputParser
+        /// The router stopped the process for a cancel; packages still waiting then didn't run.
+        let stopped: Bool
+
+        func lane(_ token: String) -> Lane? { lanes.first { $0.token == token } }
+
+        /// The package didn't get its turn because the run was stopped for another one's cancel.
+        func wasInterrupted(_ lane: Lane) -> Bool {
+            stopped && lane.stage == .waiting && !lane.cancelHonored
+        }
+
+        /// Error lines that explain the package's failure: its own, or the run's when it has none.
+        func errorLines(of lane: Lane) -> [String] {
+            lane.parser.errorLines.isEmpty ? shared.errorLines : lane.parser.errorLines
+        }
+
+        /// The friendly error for a package that wasn't upgraded.
+        func failure(of lane: Lane, exitCode: Int32, command: String) -> BrewError {
+            let parser = lane.parser.errorLines.isEmpty ? shared : lane.parser
+            return parser.failure(exitCode: exitCode, command: command, token: lane.token)
+        }
     }
 }
 

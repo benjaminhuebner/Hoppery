@@ -55,6 +55,32 @@ public struct HomebrewBackend: PackageBackend {
         FileManager.default.firstExecutable(preferring: customPath, in: Self.defaultLocations)
     }
 
+    /// Environment for every brew call.
+    ///
+    /// Homebrew's install cleanup stays on unless the user turned it off in `brew.env` (`cleanupTurnedOff`).
+    /// Autoremove is off: `brew uninstall` and `brew cleanup` would otherwise remove every unneeded dependency, also
+    /// one used from Terminal. Hoppery removes dependencies itself (`removeOrphanedDependencies`, `removeDependencies`).
+    /// - Parameter askpass: the `SUDO_ASKPASS` program, by default `AskpassHelper.forSudo()`.
+    static func environment(askpass: URL? = AskpassHelper.forSudo()) -> [String: String] {
+        var extra = [
+            "HOMEBREW_NO_ASK": "1",
+            "HOMEBREW_NO_AUTO_UPDATE": "1",
+            // Still refresh the JSON API data, otherwise `outdated` goes stale between `brew update` runs.
+            "HOMEBREW_FORCE_API_AUTO_UPDATE": "1",
+            "HOMEBREW_NO_ENV_HINTS": "1",
+            "HOMEBREW_NO_AUTOREMOVE": "1",
+        ]
+        if let askpass {
+            extra["SUDO_ASKPASS"] = askpass.path
+        }
+        return ShellEnvironment.base(extra: extra)
+    }
+
+    func command(_ arguments: [String], at path: String, pty: Bool = false) -> ShellCommand {
+        ShellCommand(executable: path, arguments: arguments, environment: Self.environment(askpass: askpass()),
+                     usePTY: pty)
+    }
+
     /// `--cask` or `--formula`.
     static func flag(for kind: PackageKind) -> String {
         switch kind {
@@ -133,6 +159,13 @@ public struct HomebrewBackend: PackageBackend {
         return String(line[range])
     }
 
+    /// The version `brew --version` reports, or nil when it doesn't answer.
+    private func version(at path: String) async -> String? {
+        guard let result = try? await executor.run(command(["--version"], at: path), timeout: Self.versionTimeout),
+              result.succeeded else { return nil }
+        return Self.parseVersion(result.stdout)
+    }
+
     /// Last `brew update` (git fetch) or API data refresh, whichever is newer.
     private static func lastUpdated(brewPath: String) -> Date? {
         let fm = FileManager.default
@@ -177,6 +210,42 @@ public struct HomebrewBackend: PackageBackend {
         return packages
     }
 
+    public func outdatedPackages(includeSelfUpdating: Bool) async throws -> [PendingUpdate] {
+        let path = try requirePath()
+        // `--greedy-auto-updates` adds only `auto_updates true` casks. Plain `--greedy` would also re-download
+        // every `version :latest` cask to compare checksums.
+        let arguments = ["outdated", "--json=v2"] + (includeSelfUpdating ? ["--greedy-auto-updates"] : [])
+        var outdatedCommand = command(arguments, at: path)
+        if !includeSelfUpdating {
+            // Homebrew 7+ lists auto_updates casks without --greedy when their bundle is stale; keep them out.
+            outdatedCommand.environment["HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS"] = "1"
+        }
+        // Both only read, so they run in parallel: read-only commands take no formula or cask lock, and the shared
+        // API download lock waits instead of failing. A concurrent Portable Ruby install can still collide;
+        // `runQuery` waits out that lock error.
+        async let outdatedRun = runQuery(outdatedCommand)
+        async let casksRun = runQuery(command(["info", "--json=v2", "--installed", "--cask"], at: path))
+
+        let outdatedResult = try await outdatedRun
+        guard let outdated = try? HomebrewOutdatedResponse.decode(outdatedResult.stdout) else {
+            throw Self.queryFailure(outdatedResult, command: "brew " + arguments.joined(separator: " "))
+        }
+
+        // Real app versions, auto-update flags and whether an upgrade needs administrator rights. Without them,
+        // updates are still reported, just unfiltered.
+        var casks: [String: InstalledCaskInfo] = [:]
+        if let casksResult = try? await casksRun, let info = try? HomebrewInfoResponse.decode(casksResult.stdout) {
+            let home = ShellEnvironment.homeDirectory
+            for cask in info.casks {
+                let app = HomebrewMapping.appBundle(for: cask.artifacts, home: home, readApp: AppBundleReader.read)
+                let needsAdministrator = cask.artifacts.contains(where: \.needsAdministrator)
+                casks[cask.token] = InstalledCaskInfo(token: cask.canonicalToken, appVersion: app?.version,
+                                                      autoUpdates: cask.autoUpdates, needsAdministrator: needsAdministrator)
+            }
+        }
+        return HomebrewMapping.pendingUpdates(outdated, casks: casks)
+    }
+
     static func queryFailure(_ result: ProcessResult, command: String) -> BrewError {
         let lines = (result.stderr + "\n" + result.stdout).split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -213,6 +282,18 @@ public struct HomebrewBackend: PackageBackend {
             .appending(path: TapName.shortName(token))
         guard FileManager.default.isDirectory(atPath: folder.path) else { return arguments }
         return ["reinstall", "--cask", token]
+    }
+
+    public func install(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
+        try await perform(.install, token: token, kind: kind, reporter: reporter)
+    }
+
+    public func upgrade(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
+        try await perform(.upgrade, token: token, kind: kind, reporter: reporter)
+    }
+
+    public func uninstall(token: String, kind: PackageKind, removeData: Bool, reporter: OperationReporter) async throws {
+        try await perform(removeData ? .uninstallRemovingData : .uninstall, token: token, kind: kind, reporter: reporter)
     }
 
     public func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
