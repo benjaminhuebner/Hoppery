@@ -24,6 +24,15 @@ extension BrewOutputParser {
         static func < (lhs: Stage, rhs: Stage) -> Bool { lhs.rawValue < rhs.rawValue }
     }
 
+    struct Item: Sendable {
+        var done: Double = 0
+        var total: Double?
+        var stage: Stage = .downloading
+        var finished = false
+        /// Homebrew's own API refresh ("JSON API packages…") isn't part of the package download.
+        var counts = true
+    }
+
     private static let brewSpinner: Set<Unicode.Scalar> = ["⠋", "⠙", "⠚", "⠞", "⠖", "⠦", "⠴", "⠲", "⠳", "⠓"]
     private static let zbSpinner: Set<Unicode.Scalar> = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
     private static let checkMark: Unicode.Scalar = "\u{2714}"   // ✔ (Homebrew, followed by U+FE0E)
@@ -141,6 +150,18 @@ extension BrewOutputParser {
 
     nonisolated(unsafe) private static let bytePattern = #/([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\s*/\s*([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)/#
     nonisolated(unsafe) private static let partialBytePattern = #/([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?i?B)\s*/\s*-+/#
+
+    /// Parses "45.2MB/140.0MB", "1.23 MiB/4.56 MiB" (total known) or "16.1MB/-------" (total unknown) into bytes.
+    static func byteProgress(in text: String) -> (done: Double, total: Double?)? {
+        if let match = text.firstMatch(of: bytePattern),
+           let done = Double(match.output.1), let total = Double(match.output.3) {
+            return (byteCount(done, unit: match.output.2), byteCount(total, unit: match.output.4))
+        }
+        if let match = text.firstMatch(of: partialBytePattern), let done = Double(match.output.1) {
+            return (byteCount(done, unit: match.output.2), nil)
+        }
+        return nil
+    }
 
     static func byteText(in text: String) -> String? {
         text.firstMatch(of: bytePattern).map { "\($0.output.1)\($0.output.2)/\($0.output.3)\($0.output.4)" }

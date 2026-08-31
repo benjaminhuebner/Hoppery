@@ -149,6 +149,98 @@ struct HomebrewInfoResponse: Decodable, Sendable {
     }
 }
 
+/// One entry of a cask's `artifacts` (or a receipt's `uninstall_artifacts`). `app` artifacts locate the app:
+/// `{"app": ["Firefox.app"], "target": "/Applications/Firefox.app"}` or
+/// `{"app": ["Creator.app", {"target": "Sikarugir Creator.app"}]}`. Installers and uninstall steps tell whether
+/// Homebrew needs `sudo` for the cask: `{"pkg": ["zoomusInstallerFull.pkg"]}`,
+/// `{"uninstall": [{"launchctl": "us.zoom.ZoomDaemon", "pkgutil": "us.zoom.pkg.videomeeting"}]}`.
+struct CaskArtifact: Decodable, Sendable, Hashable {
+    let appSources: [String]
+    /// Explicit target from the artifact options (relative to the app folder, or absolute).
+    let appTarget: String?
+    /// Absolute install location that `brew info --installed` adds next to the artifact.
+    let resolvedTarget: String?
+    /// Homebrew runs `sudo` for it when it installs or upgrades the cask: an installer package (`installer -pkg`
+    /// runs as root), an `installer` (a script, usually as root, or one the user has to click through), or
+    /// uninstall steps that need root. `brew upgrade` runs the old version's uninstall steps before it installs the
+    /// new one.
+    let needsAdministrator: Bool
+
+    enum CodingKeys: String, CodingKey { case app, target, pkg, installer, uninstall }
+
+    private struct Options: Decodable { let target: String? }
+
+    /// One `uninstall` stanza, e.g. `{"launchctl": "…", "pkgutil": "…", "delete": ["/Applications/zoom.us.app"]}`.
+    private struct UninstallSteps: Decodable {
+        /// Steps Homebrew always runs with `sudo` (`launchctl` also asks as root whether the service is loaded).
+        static let rootSteps: Set<String> = ["launchctl", "pkgutil", "kext", "delete", "rmdir"]
+        let needsAdministrator: Bool
+
+        private struct Key: CodingKey {
+            let stringValue: String
+            var intValue: Int? { nil }
+            init(stringValue: String) { self.stringValue = stringValue }
+            init?(intValue: Int) { nil }
+        }
+        /// `{"script": {"executable": "…", "sudo": true}}`; a script runs as the user unless it says `sudo`.
+        private struct Script: Decodable { let sudo: Bool? }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Key.self)
+            let present = c.allKeys.filter { (try? c.decodeNil(forKey: $0)) == false }.map(\.stringValue)
+            let script = ["script", "early_script"].contains { name in
+                (try? c.decodeIfPresent(Script.self, forKey: Key(stringValue: name)))?.sudo == true
+            }
+            needsAdministrator = script || present.contains(where: Self.rootSteps.contains)
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        needsAdministrator = c.contains(.pkg) || c.contains(.installer)
+            || c.lenientArray(UninstallSteps.self, forKey: .uninstall).contains(where: \.needsAdministrator)
+        var sources: [String] = []
+        var target: String?
+        if var list = try? c.nestedUnkeyedContainer(forKey: .app) {
+            while !list.isAtEnd {
+                if let source = try? list.decode(String.self) {
+                    sources.append(source)
+                } else if let options = try? list.decode(Options.self) {
+                    target = options.target ?? target
+                } else {
+                    _ = try? list.decode(Lenient<String>.self)  // skip an unexpected element
+                }
+            }
+        }
+        appSources = sources
+        appTarget = target
+        resolvedTarget = try? c.decodeIfPresent(String.self, forKey: .target)
+    }
+
+    var isApp: Bool { !appSources.isEmpty }
+
+    /// Where the app may live, most specific first.
+    func appLocations(home: URL) -> [URL] {
+        guard isApp else { return [] }
+        var urls: [URL] = []
+        if let resolvedTarget, resolvedTarget.hasPrefix("/") { urls.append(URL(fileURLWithPath: resolvedTarget)) }
+        let names: [String]
+        if let appTarget { names = [appTarget] } else { names = appSources.map { URL(fileURLWithPath: $0).lastPathComponent } }
+        for name in names {
+            if name.hasPrefix("/") {
+                urls.append(URL(fileURLWithPath: name))
+            } else if name.hasPrefix("~/") {
+                urls.append(URL(filePath: ShellEnvironment.expandingTilde(name, home: home.path)))
+            } else {
+                urls.append(URL(fileURLWithPath: "/Applications").appending(path: name))
+                urls.append(home.appending(path: "Applications").appending(path: name))
+            }
+        }
+        var seen = Set<String>()
+        return urls.filter { seen.insert($0.standardizedFileURL.path).inserted }
+    }
+}
+
 enum HomebrewTokens {
     static func formula(name: String, fullName: String?, tap: String?) -> String {
         guard let tap, tap != "homebrew/core", let fullName, !fullName.isEmpty else { return name }
@@ -262,5 +354,16 @@ struct HomebrewOutdatedResponse: Decodable, Sendable {
     static func decode(_ text: String) throws -> HomebrewOutdatedResponse {
         try JSONDecoder.brew.decode(HomebrewOutdatedResponse.self,
                                     from: Data(HomebrewInfoResponse.jsonPayload(text).utf8))
+    }
+}
+
+/// Homebrew deprecated a package (it still installs, may go away) or disabled it (it no longer installs or updates).
+/// Hoppery's catalog leaves disabled ones out, so an installed one is only known from `brew info --installed`.
+enum HomebrewRetirement {
+    /// "disabled", "deprecated", or Homebrew's reason ("discontinued", "unsigned" …).
+    static func describe(deprecated: Bool, disabled: Bool, reason: String?) -> String? {
+        guard deprecated || disabled else { return nil }
+        if let reason, !reason.isEmpty { return reason }
+        return disabled ? "disabled" : "deprecated"
     }
 }
