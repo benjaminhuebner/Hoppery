@@ -110,6 +110,19 @@ final class UpdateBatch {
 }
 
 extension HopperyModel {
+    private func startUpdateBatch(kind: PackageKind, backend: any PackageBackend) -> UpdateBatch {
+        let batch = UpdateBatch(kind: kind)
+        let previous = laneTails[.homebrew]
+        let task = Task { @MainActor [weak self] in
+            await previous?.value
+            batch.close()
+            await self?.runUpdateBatch(batch, backend: backend)
+        }
+        batch.task = task
+        laneTails[.homebrew] = task
+        return batch
+    }
+
     /// Runs the batch until every member has its result: again with the members that didn't get their turn because
     /// another one was cancelled.
     private func runUpdateBatch(_ batch: UpdateBatch, backend: any PackageBackend) async {
@@ -178,5 +191,40 @@ extension HopperyModel {
     private func markUpdated(_ id: AppID) {
         if isCheckingForUpdates { changedDuringCheck.insert(id) }
         updates[id] = nil
+    }
+
+    /// An app finished early, but the final check says it wasn't updated: it ends failed and is listed again.
+    private func revise(_ member: UpdateBatch.Member, early: UpdateBatch.EarlyFinish, outcome: UpgradeOutcome) {
+        if case .failed(let error) = outcome {
+            member.op.reviseToFailure(error.brewMessage)
+            member.op.appendTechnicalDetails(of: error)
+        } else {
+            member.op.reviseToFailure("Couldn’t finish updating it. Try again.")
+        }
+        if let update = early.previousUpdate, updates[member.app.id] == nil {
+            updates[member.app.id] = update
+        }
+    }
+
+    /// Results of one run. As for single operations, the apps that were updated show as finalizing while the
+    /// installed apps are read again (so the button goes straight to Open), failures get their message first.
+    private func finishRun(succeeded: [UpdateBatch.Member], failed: [(UpdateBatch.Member, any Error)]) async {
+        for member in succeeded { member.op.beginFinalizing() }
+        for (member, error) in failed {
+            member.op.finish(.failed(error.brewMessage))
+            member.op.appendTechnicalDetails(of: error)
+            // macOS refused to replace the app (App Management): the Updates page asks for the permission now.
+            if AppManagementStatus.isRefusal(error.brewMessage) { appManagement = .notAllowed }
+        }
+        // One refresh for the whole run, in its own task like `enqueue`'s completion.
+        await Task { @MainActor in
+            for member in succeeded { markUpdated(member.app.id) }
+            await refreshInstalled()
+        }.value
+        for member in succeeded { member.op.finish(.succeeded) }
+        // The manager turned out to be blocked (the status was older): detect it, so the user is asked.
+        if failed.contains(where: { if case .blocked? = $0.1 as? BrewError { true } else { false } }) {
+            await refreshManagerStatus()
+        }
     }
 }
