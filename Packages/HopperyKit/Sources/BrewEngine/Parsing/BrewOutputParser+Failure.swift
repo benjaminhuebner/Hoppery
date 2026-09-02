@@ -69,12 +69,30 @@ extension BrewOutputParser {
         return command.contains("--formula") ? "this tool" : "this app"
     }
 
+    /// Whether a failure may come from something wrong with Homebrew itself, so `brew doctor` is worth asking
+    /// (`HomebrewBackend.repairAfterFailure`): an unrecognized failure, or a permission problem doctor can name.
+    /// Not for failures that are already explained and a repair can't change.
+    static func needsHealthCheck(errorLines: [String], otherLines: [String], tool: Tool) -> Bool {
+        let all = (errorLines + otherLines).map { $0.lowercased() }
+        if all.contains(where: { $0.contains("permission denied") || $0.contains("is not writable")
+            || $0.contains("could not cleanup old kegs") }) {
+            return true
+        }
+        return classifiedFailure(errorLines: errorLines, otherLines: otherLines, tool: tool, exitCode: 1,
+                                 command: "", token: nil) == nil
+    }
+
     /// The short name of a package as Homebrew prints it: "user/tap/firefox" → "firefox", "cask:op" → "op".
     static func displayName(_ token: String) -> String {
         var name = token
         if name.hasPrefix("cask:") { name = String(name.dropFirst(5)) }
         if let slash = name.lastIndex(of: "/") { name = String(name[name.index(after: slash)...]) }
         return name
+    }
+
+    private static func firstQuoted(in line: String) -> String? {
+        guard let match = line.firstMatch(of: #/['‘’"“”]([^'‘’"“”]+)['‘’"“”]/#) else { return nil }
+        return String(match.output.1)
     }
 
     /// The short names of the packages a "because it is required by A, B and C, which are currently installed."
