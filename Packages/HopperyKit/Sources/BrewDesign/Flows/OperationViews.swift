@@ -1,0 +1,179 @@
+//
+//  OperationViews.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 05.09.26.
+//
+
+import AppKit
+import BrewCore
+import SwiftUI
+
+// MARK: - Standard progress
+
+/// One operation in standard mode: its icon, name, phase and percent, a `LiquidProgressBar` and a cancel button while
+/// it runs; the outcome ("Installed 5 min ago", the error, "Cancelled") once it's done. Rows stand
+/// `Theme.Spacing.rowGap` apart.
+public struct OperationProgressView: View {
+    private let operation: BrewOperation
+    private let onSelect: (() -> Void)?
+
+    @EnvironmentModel private var model
+
+    /// - Parameter onSelect: makes the row's icon and text a button that calls this; the cancel button stays separate.
+    public init(operation: BrewOperation, onSelect: (() -> Void)? = nil) {
+        self.operation = operation
+        self.onSelect = onSelect
+    }
+
+    public var body: some View {
+        HStack(alignment: .center, spacing: Theme.Spacing.m) {
+            if let onSelect {
+                Button(action: onSelect) {
+                    summary.contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            } else {
+                summary
+            }
+
+            if !operation.isFinished {
+                Button {
+                    model.cancel(operation)
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(.brewTextSecondary)
+                        .contentShape(.circle)
+                }
+                .buttonStyle(.plain)
+                .help("Cancel")
+                .accessibilityLabel("Cancel \(operation.kind.verb.lowercased()) \(operation.title)")
+                .transition(.opacity)
+            }
+        }
+        .brewAnimation(Theme.Motion.smooth, value: operation.isFinished)
+    }
+
+    private var summary: some View {
+        HStack(alignment: .center, spacing: Theme.Spacing.m) {
+            OperationIcon(operation: operation, size: Theme.IconSize.row)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
+                    Text(operation.title)
+                        .rowTitle()
+                        .lineLimit(1)
+                    Spacer(minLength: Theme.Spacing.s)
+                    if operation.isRunning, let progress = operation.progress {
+                        Text(Formatters.percent(progress))
+                            .font(Theme.Typography.secondary)
+                            .monospacedDigit()
+                            .foregroundStyle(.brewTextSecondary)
+                            .contentTransition(.numericText(value: progress))
+                    }
+                }
+                if !operation.isFinished {
+                    LiquidProgressBar(value: operation.state == .queued ? 0 : operation.progress)
+                        .transition(.opacity)
+                }
+                StatusLine(operation: operation)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// The app's icon, or the package manager's for its own operations.
+private struct OperationIcon: View {
+    let operation: BrewOperation
+    let size: CGFloat
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        if let id = operation.appID, let app = model.app(id) {
+            AppIconView(app: app, size: size)
+        } else if let id = operation.appID {
+            AppIconView(request: ArtworkRequest(appID: id, name: operation.title), isCommandLine: id.kind == .formula, size: size)
+        } else {
+            SourceIcon(kind: sourceKind, size: size)
+        }
+    }
+
+    private var sourceKind: SourceKind {
+        guard let id = operation.sourceID else { return .homebrew }
+        return model.sourceKind(of: id)
+    }
+}
+
+// MARK: - Expert console
+
+/// Live output of an operation for expert mode: monospaced text on the `brewFill` stage, commands prefixed with `$`
+/// and set in semibold, standard error in secondary text. Text is selectable; "Copy Log" copies the transcript.
+///
+/// It follows new output while the operation runs, until you scroll up; scrolling back to the bottom resumes
+/// following. Size it with `.frame(height:)` or `.frame(minHeight:maxHeight:)`.
+public struct ConsoleView: View {
+    private let operation: BrewOperation
+
+    @State private var position = ScrollPosition(edge: .bottom)
+    @State private var followsOutput = true
+    @State private var didCopy = false
+
+    public init(operation: BrewOperation) {
+        self.operation = operation
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            output
+        }
+        .background(.brewFill, in: .rect(cornerRadius: Theme.Radius.image, style: .continuous))
+        .clipShape(.rect(cornerRadius: Theme.Radius.image, style: .continuous))
+    }
+
+    private func isAtBottom(_ geometry: ScrollGeometry) -> Bool {
+        let visibleBottom = geometry.contentOffset.y + geometry.containerSize.height
+        let contentBottom = geometry.contentSize.height + geometry.contentInsets.bottom
+        return visibleBottom >= contentBottom - 24
+    }
+}
+
+private struct ConsoleLine: View {
+    let line: LogLine
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(line.stream == .command ? Theme.Typography.console.weight(.semibold) : Theme.Typography.console)
+            .foregroundStyle(line.stream == .stderr || line.stream == .info ? Color.brewTextSecondary : Color.brewTextPrimary)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var text: String {
+        let clean = ANSI.strip(line.text)
+        return line.stream == .command ? "$ \(clean)" : clean
+    }
+}
+
+#Preview("Operations") {
+    let model = HopperyModel.preview(expertMode: true)
+    let running = model.previewStartInstall(.cask("ghostty"))
+    model.previewStartInstall(.cask("raycast"))
+    return BrewPreviewPair {
+        VStack(alignment: .leading, spacing: Theme.Spacing.rowGap) {
+            ForEach(model.operations) { operation in
+                OperationProgressView(operation: operation)
+            }
+            if let running {
+                ConsoleView(operation: running)
+                    .frame(height: 180)
+            }
+        }
+        .frame(width: 420)
+    }
+    .frame(width: 1000, height: 420)
+    .environment(model)
+}
