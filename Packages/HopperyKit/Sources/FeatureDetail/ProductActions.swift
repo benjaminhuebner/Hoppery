@@ -1,0 +1,127 @@
+//
+//  ProductActions.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 06.09.26.
+//
+
+import BrewCore
+import BrewDesign
+import SwiftUI
+
+/// Share in the window's toolbar, sharing the same link as the app's right-click menu (its website, else its page on
+/// formulae.brew.sh). The window orders the `.primaryAction` item before the activity indicator.
+struct ProductShareButton: View {
+    let app: CatalogApp
+
+    var body: some View {
+        ShareLink(item: AppContextMenu.link(for: app), subject: Text(app.name),
+                  message: app.displaySubtitle.map { Text($0) }) {
+            Label("Share", systemImage: "square.and.arrow.up")
+        }
+        .help("Share")
+    }
+}
+
+/// "Uninstall…" as a real button beside the main action. Reads only whether the app is installed and busy, so it
+/// doesn't re-render on every progress tick.
+private struct UninstallButton: View {
+    let app: CatalogApp
+    let onUninstall: () -> Void
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        let isInstalled = model.installedPackage(for: app.id) != nil || model.externallyInstalled[app.id] != nil
+        if isInstalled {
+            let isBusy = model.activeOperation(for: app.id) != nil
+            Button(role: .destructive, action: onUninstall) {
+                UninstallLabel()
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .disabled(isBusy)
+            .help(isBusy ? "\(app.name) is busy" : "Remove \(app.name) from your Mac")
+            .accessibilityLabel("Uninstall \(app.name)…")
+        }
+    }
+}
+
+// MARK: - Actions menu
+
+/// The "⋯" menu: Show in Finder, Copy Install Command (expert mode), Open Website, Automatic Updates, Keep Up to Date
+/// with Hoppery (an app installed without Hoppery).
+private struct ProductActionsMenu: View {
+    let app: CatalogApp
+
+    @EnvironmentModel private var model
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        let package = model.installedPackage(for: app.id)
+        let isExternal = package == nil && model.externallyInstalled[app.id] != nil
+        let canReveal = !app.isCommandLine && (package != nil || isExternal) && model.canOpen(app.id)
+        let canAdopt = isExternal && app.kind == .cask && model.activeOperation(for: app.id) == nil
+            && model.managerStatus[.homebrew]?.isInstalled == true
+        Menu {
+            if canReveal {
+                Button("Show in Finder", systemImage: "folder") {
+                    model.revealInFinder(app.id)
+                }
+            }
+            // A Terminal command is for expert mode; everyone else never sees Homebrew's commands.
+            if model.preferences.expertMode, let command = model.commandPreview(.install, for: app.id) {
+                Button("Copy Install Command", systemImage: "doc.on.doc") {
+                    Clipboard.copy(command)
+                }
+            }
+            if let homepage = app.homepage, homepage.isWebURL {
+                Button("Open Website", systemImage: "safari") {
+                    openURL(homepage)
+                }
+            }
+            if package != nil {
+                Divider()
+                AutomaticUpdatesToggle(appID: app.id)
+            }
+            if canAdopt {
+                Divider()
+                Button("Keep Up to Date with Hoppery", systemImage: "shippingbox") {
+                    model.adopt(app.id)
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .frame(width: 18, height: 18)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .controlSize(.large)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("More")
+        .accessibilityLabel("More actions for \(app.name)")
+    }
+}
+
+private struct AutomaticUpdatesToggle: View {
+    let appID: AppID
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        let preferences = model.preferences
+        Toggle(isOn: Binding(
+            get: { !preferences.autoUpdateExclusions.contains(appID) },
+            set: { preferences.setAutoUpdate($0, for: appID) }
+        )) {
+            Label("Automatic Updates", systemImage: "arrow.triangle.2.circlepath")
+        }
+        .disabled(!preferences.autoUpdateApps)
+        if !preferences.autoUpdateApps {
+            Text("Automatic updates are off in Settings")
+        }
+    }
+}
