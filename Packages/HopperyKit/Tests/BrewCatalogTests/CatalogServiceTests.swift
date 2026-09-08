@@ -68,6 +68,25 @@ struct CatalogServiceTests {
         #expect(log.all.count == 2, "an explicit reload always tries again")
     }
 
+    /// A second load with the same policy joins the first one's load; with another policy, its download.
+    @Test(arguments: [CachePolicy.reload, .preferCache])
+    func concurrentLoadsShareOneDownload(secondPolicy: CachePolicy) async throws {
+        let log = RequestLog()
+        let session = StubURLProtocol.session { request in
+            log.record(request)
+            Thread.sleep(forTimeInterval: 0.1)
+            return .json("shared")
+        }
+        let resource = CachedResource<String>(key: "shared-v1", url: URL(string: "https://data.example.com/s.json")!,
+                                              maxAge: 60) { String(decoding: $0, as: UTF8.self) }
+        let client = CatalogHTTPClient(session: session, store: CatalogDiskStore(directory: temporaryDirectory()))
+        async let first = client.load(resource, policy: .reload)
+        async let second = client.load(resource, policy: secondPolicy)
+        let values = try await [first, second]
+        #expect(values == ["shared", "shared"])
+        #expect(log.all.count == 1)
+    }
+
     @Test func loadsMergesAndServesFromCacheOffline() async throws {
         let directory = temporaryDirectory()
         let log = RequestLog()
