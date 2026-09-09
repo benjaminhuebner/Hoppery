@@ -68,6 +68,27 @@ struct HopperyApp: App {
     }
 }
 
+/// The store window's content with its minimum size.
+///
+/// A view of its own so that the scenes don't depend on the model: read in `HopperyApp.body`, every change of the
+/// onboarding state made SwiftUI rebuild all scenes.
+private struct StoreWindowContent: View {
+    @EnvironmentModel private var model
+
+    var body: some View {
+        RootView()
+            // Until the onboarding is done the window must fit its sheet under the toolbar.
+            .frame(minWidth: 940, minHeight: needsOnboardingRoom ? OnboardingView.windowHeight : 600)
+    }
+
+    private var needsOnboardingRoom: Bool {
+        #if DEBUG
+        if LaunchOptions.showsOnboarding { return true }
+        #endif
+        return !model.preferences.hasCompletedOnboarding || model.isOnboardingRequested
+    }
+}
+
 enum AppWindow {
     static let main = "main"
     static let activityLog = "activity-log"
