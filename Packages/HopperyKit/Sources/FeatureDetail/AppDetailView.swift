@@ -44,6 +44,13 @@ public struct AppDetailView: View {
     }
 }
 
+// MARK: - Page state
+
+private struct LoadedEnrichment: Equatable {
+    let appID: AppID
+    let value: AppEnrichment
+}
+
 /// The download size, asked for only when the enrichment came without a size (`HopperyModel.downloadSize`).
 private struct LoadedDownloadSize: Equatable {
     let appID: AppID
@@ -561,6 +568,48 @@ private struct ProductMainColumn: View {
     private var history: VersionHistory? {
         releases.isEmpty ? nil : VersionHistory(appName: app.name, releases: releases,
                                                  releasesPage: githubRepository?.appending(path: "releases"))
+    }
+}
+
+// MARK: - Similar apps
+
+/// "Similar Apps": the apps that share the most categories with this one first, then those in its most specific
+/// shared category (the one with the fewest apps), then the most downloaded. A menu bar productivity app gets menu bar
+/// apps about productivity before the office suites that top Productivity alone. Channel variants are left out
+/// (`apps(in:)`).
+enum SimilarApps {
+    static func ranked(to app: CatalogApp, in model: HopperyModel, limit: Int) -> [CatalogApp] {
+        var categories: [AppCategory] = []
+        for category in app.categories where !categories.contains(category) { categories.append(category) }
+        guard !categories.isEmpty, limit > 0 else { return [] }
+        struct Candidate {
+            let app: CatalogApp
+            var shared: Int
+            /// Apps in the smallest category it shares with the app.
+            var smallest: Int
+        }
+        var candidates: [AppID: Candidate] = [:]
+        for category in categories {
+            let size = model.appCount(in: category, kind: app.listedKind)
+            for other in model.apps(in: category, kind: app.listedKind) where other.id != app.id {
+                if var known = candidates[other.id] {
+                    known.shared += 1
+                    known.smallest = min(known.smallest, size)
+                    candidates[other.id] = known
+                } else {
+                    candidates[other.id] = Candidate(app: other, shared: 1, smallest: size)
+                }
+            }
+        }
+        let ranked = candidates.values.sorted { lhs, rhs in
+            if lhs.shared != rhs.shared { return lhs.shared > rhs.shared }
+            if lhs.smallest != rhs.smallest { return lhs.smallest < rhs.smallest }
+            let left = lhs.app.installs30d ?? 0
+            let right = rhs.app.installs30d ?? 0
+            if left != right { return left > right }
+            return lhs.app.id.rawValue < rhs.app.id.rawValue
+        }
+        return ranked.prefix(limit).map(\.app)
     }
 }
 
