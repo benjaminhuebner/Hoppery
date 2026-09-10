@@ -44,6 +44,30 @@ extension HopperyModel {
         return op
     }
 
+    @discardableResult
+    public func update(_ id: AppID) -> BrewOperation? {
+        guard !isUninstallingHoppery, let pkg = installed[id], let app = app(id) else { return nil }
+        if let existing = activeOperation(for: id) { return existing }
+        let kind = sourceKind(of: pkg.sourceID)
+        if deferWhileBlocked(kind, { [weak self] in _ = self?.update(id) }) { return nil }
+        guard let backend = services.backends[kind] else { return nil }
+        let op = BrewOperation(kind: .update, title: app.name, appID: id, sourceID: pkg.sourceID)
+
+        switch kind {
+        case .homebrew:
+            // Runs in one `brew upgrade` with the Homebrew updates started together (HopperyModel+UpdateBatch).
+            enqueueHomebrewUpdate(op, token: pkg.token, kind: pkg.kind, app: app, backend: backend)
+        case .zerobrew:
+            let token = pkg.token, pkgKind = pkg.kind
+            enqueue(op, lane: Lane(kind)) { reporter in
+                try await backend.upgrade(token: token, kind: pkgKind, reporter: reporter)
+            } completion: { [weak self] op in
+                await self?.afterChange(op, app: app)
+            }
+        }
+        return op
+    }
+
     /// Updates everything that has an update. With `automatic`, respects per-app exclusions and
     /// skips self-updating apps unless the user opted in. Returns when all queued updates finished.
     /// Homebrew updates among them run as one `brew upgrade` per package kind (HopperyModel+UpdateBatch).
@@ -161,6 +185,42 @@ extension HopperyModel {
         return op
     }
 
+    /// Updates installed package managers (`brew update`, zerobrew self-update + index refresh), whether or not
+    /// they have a new version: `brew update` also brings third-party taps up to date.
+    /// Skips managers whose source is turned off; `updateManager(_:)` still updates one on request. `only` limits it
+    /// to the kinds that are due (the maintenance pass).
+    @discardableResult
+    public func updateManagers(only kinds: Set<SourceKind>? = nil) -> [BrewOperation] {
+        [SourceKind.zerobrew, .homebrew]
+            .filter { kinds?.contains($0) ?? true }
+            // A blocked manager can't update, and this runs on its own: it doesn't ask.
+            .filter { source($0.sourceID)?.isEnabled == true && blocker(for: $0) == nil }
+            .compactMap { updateManager($0) }
+    }
+
+    /// Updates one package manager. Returns the running operation if one is already in progress.
+    @discardableResult
+    public func updateManager(_ kind: SourceKind) -> BrewOperation? {
+        guard !isUninstallingHoppery, managerStatus[kind]?.isInstalled == true,
+              let backend = services.backends[kind] else { return nil }
+        if let running = operations.last(where: { $0.kind == .maintenance && $0.sourceID == kind.sourceID && !$0.isFinished }) {
+            return running
+        }
+        if deferWhileBlocked(kind, { [weak self] in _ = self?.updateManager(kind) }) { return nil }
+        let op = BrewOperation(kind: .maintenance, title: kind.displayName, appID: nil, sourceID: kind.sourceID)
+        enqueue(op, lane: Lane(kind)) { reporter in
+            try await backend.updateManager(reporter: reporter)
+        } completion: { [weak self] op in
+            guard let self else { return }
+            if op.isFinalizing {
+                self.preferences.recordUpdate(of: kind)
+                self.managerUpdates[kind] = nil
+            }
+            await self.refreshManagerStatus()
+        }
+        return op
+    }
+
     public func cancel(_ op: BrewOperation) { op.cancel() }
 
     public func clearFinishedOperations() {
@@ -185,6 +245,11 @@ extension HopperyModel {
     /// Removed like a command line tool: no app data, no scan.
     public func uninstallsAsCommandLineTool(_ app: CatalogApp) -> Bool {
         app.isCommandLine || installedPackage(for: app.id)?.kind == .formula
+    }
+
+    /// Only something Hoppery manages, or an app it found in Applications, can be uninstalled.
+    public func canUninstall(_ id: AppID) -> Bool {
+        installedPackage(for: id) != nil || installState(for: id) == .installedExternally
     }
 
     /// Whether removing `app` with its data also runs the package manager's own cleanup
@@ -262,6 +327,84 @@ extension HopperyModel {
                 return .failure(error)
             }
         }
+    }
+
+    private func enqueue(
+        _ op: BrewOperation,
+        lane: Lane,
+        work: @escaping @Sendable (OperationReporter) async throws -> Void,
+        completion: @escaping @MainActor (BrewOperation) async -> Void
+    ) {
+        let previous = laneTails[lane]
+        let reporter = op.makeReporter()
+        // The completion refreshes installed/manager state. It runs outside the operation's task so Cancel doesn't
+        // reach those queries (cancelled brew/zb queries would leave stale state). Unstructured tasks don't inherit
+        // cancellation; awaiting it keeps lane order and `wait(for:)` intact.
+        let complete: @MainActor () async -> Void = {
+            await Task { @MainActor in await completion(op) }.value
+        }
+        let task = Task { @MainActor [weak self] in
+            await previous?.value
+            if Task.isCancelled || op.isFinished {
+                op.finish(.cancelled)
+                return
+            }
+            op.markRunning()
+            do {
+                // Work that returns without throwing made its change, even if Cancel arrived at the very end.
+                try await work(reporter)
+                op.beginFinalizing()
+                await complete()
+                op.finish(.succeeded)
+            } catch {
+                if error.isCancellation || Task.isCancelled {
+                    op.finish(.cancelled)
+                } else {
+                    op.finish(.failed(error.brewMessage))
+                    op.appendTechnicalDetails(of: error)
+                }
+                await complete()
+                // The manager turned out to be blocked (the status was older): detect it, so the user is asked.
+                if case .blocked? = error as? BrewError { await self?.refreshManagerStatus() }
+            }
+        }
+        laneTails[lane] = task
+        op.workTask = task
+        track(op)
+    }
+
+    /// Lists a new operation as active until it finishes.
+    func track(_ op: BrewOperation) {
+        operations.append(op)
+        activeOperations.append(op)
+        if let appID = op.appID { activeByApp[appID] = op }
+        op.onFinish = { [weak self] finished in self?.operationFinished(finished) }
+        if operations.count > 300 {
+            let finished = operations.prefix(operations.count - 300).filter(\.isFinished).map(\.id)
+            operations.removeAll { finished.contains($0.id) }
+        }
+    }
+
+    private func operationFinished(_ op: BrewOperation) {
+        activeOperations.removeAll { $0 === op }
+        if let appID = op.appID, activeByApp[appID] === op { activeByApp[appID] = nil }
+    }
+
+    private func afterChange(_ op: BrewOperation, app: CatalogApp) async {
+        guard op.isFinalizing else {
+            // macOS refused to change the app (App Management): the Updates page asks for the permission now.
+            if let message = op.failureMessage, AppManagementStatus.isRefusal(message) {
+                appManagement = .notAllowed
+            }
+            // Failed or cancelled part way: show what's really there (a failed `brew install` can still leave
+            // the app installed).
+            await refreshInstalled()
+            return
+        }
+        // The running update check's results for this app predate the change.
+        if isCheckingForUpdates { changedDuringCheck.insert(app.id) }
+        if op.kind == .update { updates[app.id] = nil }
+        await refreshInstalled()
     }
 
     /// Moves the leftovers the user selected to the Trash, once the app itself is gone. Dismissing the password
