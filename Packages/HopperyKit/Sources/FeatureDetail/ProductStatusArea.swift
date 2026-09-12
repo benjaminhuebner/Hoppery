@@ -116,6 +116,32 @@ private struct ActiveOperationStatus: View {
     }
 }
 
+/// "▲ Couldn’t install  Try Again" on the status line; "Details" and the × follow it there (`ProductStatusArea`).
+/// The triangle has the warning color every failure symbol has.
+private struct FailedOperationStatus: View {
+    let title: String
+    let message: String?
+    let retryTitle: String
+    let onRetry: () -> Void
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(Theme.Typography.caption)
+                .foregroundStyle(.brewWarning)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(Theme.Typography.secondary)
+                .foregroundStyle(.brewTextPrimary)
+                .lineLimit(1)
+                .help(message ?? title)
+            Button(retryTitle, action: onRetry)
+                .buttonStyle(.brewText)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
 /// The small × that closes the failure line.
 private struct DismissFailureButton: View {
     let action: () -> Void
@@ -168,6 +194,24 @@ private struct IdleStatus: View {
     }
 }
 
+private struct OutputToggle: View {
+    let title: String
+    @Binding var isExpanded: Bool
+
+    var body: some View {
+        Button {
+            withBrewAnimation(Theme.Motion.smooth) { isExpanded.toggle() }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                DisclosureChevron(isExpanded: isExpanded)
+            }
+        }
+        .buttonStyle(.brewText(.secondary))
+        .accessibilityLabel(isExpanded ? "Hide \(title.lowercased())" : "Show \(title.lowercased())")
+    }
+}
+
 /// The failure message (when there is one) and the operation's log.
 private struct OperationOutput: View {
     let operation: BrewOperation
@@ -185,4 +229,14 @@ private struct OperationOutput: View {
                 .frame(height: 200)
         }
     }
+}
+
+#Preview("Status, installing (expert)") {
+    let model = HopperyModel.preview(expertMode: true)
+    model.previewStartInstall(.cask("raycast"))
+    return BrewPreviewPair(alignment: .topLeading) {
+        ProductStatusArea(app: SampleData.app("raycast"), onRequestUninstall: {})
+    }
+    .frame(width: 900, height: 120)
+    .environment(model)
 }
