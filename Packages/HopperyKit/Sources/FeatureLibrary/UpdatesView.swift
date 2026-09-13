@@ -83,6 +83,16 @@ public struct UpdatesView: View {
         }
     }
 
+    /// A blocked manager and a failed check show only above updates; without any, the empty state says it.
+    private func noticeList(hasItems: Bool) -> [UpdatesNotice] {
+        var notices: [UpdatesNotice] = []
+        if let notice = model.visibleHomebrewNotice { notices.append(.homebrew(notice)) }
+        if model.needsAppManagement { notices.append(.appManagement) }
+        if hasItems, let blocked = model.activeBlocker { notices.append(.blocker(blocked)) }
+        if hasItems, let failure = model.lastUpdateCheckFailure { notices.append(.checkFailure(failure)) }
+        return notices
+    }
+
     /// Updates that are still running after the model already dropped them (their last step, refreshing the
     /// installed apps): their rows stay until the update is done, then they move to Recently Updated.
     private func finishingUpdates(excluding pending: Set<AppID>) -> [PendingUpdate] {
@@ -203,6 +213,50 @@ private struct RecentlyUpdated: View {
     }
 }
 
+// MARK: - App Management
+
+/// macOS refused to replace or remove an app without App Management. Hoppery checks again when the window becomes
+/// active after System Settings was opened.
+private struct AppManagementCard: View {
+    @EnvironmentModel private var model
+    @Environment(\.appearsActive) private var appearsActive
+    @State private var openedSettings = false
+
+    var body: some View {
+        NoticeCard(
+            symbol: "lock.app.dashed",
+            title: "Hoppery needs permission to update apps",
+            message: "Turn on Hoppery under Privacy & Security → App Management, then try again.",
+            action: (title: "Open System Settings", run: {
+                openedSettings = true
+                model.openAppManagementSettings()
+            })
+        )
+        .onChange(of: appearsActive) { _, active in
+            guard active, openedSettings else { return }
+            Task { await model.refreshAppManagement() }
+        }
+    }
+}
+
+/// Some sources couldn't be checked, so their entries are from an earlier check.
+private struct CheckFailureCard: View {
+    let failure: String
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        NoticeCard(
+            symbol: "exclamationmark.triangle.fill",
+            title: "Some updates may be missing",
+            message: "Check your internet connection, then try again.",
+            failure: failure,
+            isWorking: model.isCheckingForUpdates,
+            action: (title: "Try Again", run: { Task { await model.checkForUpdates() } })
+        )
+    }
+}
+
 #Preview("Updates, expert mode") {
     NavigationStack {
         UpdatesView()
@@ -230,4 +284,14 @@ private struct RecentlyUpdated: View {
     }
     .environment(HopperyModel.previewFirstLaunch())
     .frame(width: 1600, height: 640)
+}
+
+#Preview("Couldn’t check for updates") {
+    let model = HopperyModel.previewOffline([.homebrew, .zerobrew])
+    return NavigationStack {
+        UpdatesView()
+    }
+    .environment(model)
+    .frame(width: 1000, height: 700)
+    .task { await model.previewCheckForUpdates() }
 }
