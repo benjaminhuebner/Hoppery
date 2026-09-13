@@ -83,6 +83,12 @@ public struct PageHeader<Icon: View, Trailing: View>: View {
     }
 }
 
+extension PageHeader where Icon == EmptyView {
+    public init(title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
+        self.init(title: title, subtitle: subtitle, icon: { EmptyView() }, trailing: trailing)
+    }
+}
+
 extension PageHeader where Icon == EmptyView, Trailing == EmptyView {
     public init(title: String, subtitle: String? = nil) {
         self.init(title: title, subtitle: subtitle, icon: { EmptyView() }, trailing: { EmptyView() })
@@ -123,6 +129,64 @@ public struct ControlRow<Leading: View, Trailing: View>: View {
 extension ControlRow where Trailing == EmptyView {
     public init(@ViewBuilder leading: () -> Leading) {
         self.init(leading: leading, trailing: { EmptyView() })
+    }
+}
+
+// MARK: - Page scroll
+
+/// The scroll container of every page: a lazy stack with the page margins, the soft scroll edge under the toolbar,
+/// and the page's title in the toolbar once its large title has scrolled away. The window is named after the page.
+///
+/// The children of `content` are the lazy stack's direct children, so each is built only when it scrolls near the
+/// window: put `PageHeader`, an optional `ControlRow`, then the sections (in `DividedSections` when there are
+/// several), `Theme.Spacing.headerGap` apart.
+///
+/// Keep the stack lazy even when a long list on the page has a lazy container of its own: a `VStack` here makes
+/// every frame of Discover several times as expensive to commit.
+///
+/// ```swift
+/// PageScroll(title: "Charts") {
+///     PageHeader(title: "Charts").padding(.bottom, Theme.Spacing.headerGap)
+///     DividedSections { … }
+/// }
+/// ```
+public struct PageScroll<Content: View>: View {
+    private let title: String
+    private let content: Content
+    // Starts at the last page's width, so a page opened in the same window lays out its rows in its first frame.
+    @State private var contentWidth: CGFloat? = PageMetrics.lastContentWidth
+
+    public init(title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    public var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                content
+            }
+            .environment(\.pageContentWidth, contentWidth)
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.pageTop)
+            .padding(.bottom, Theme.Spacing.pageBottom)
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            max((proxy.size.width - 2 * Theme.Spacing.pageMargin).rounded(), 0)
+        } action: { width in
+            guard width > 0 else { return }
+            contentWidth = width
+            PageMetrics.lastContentWidth = width
+        }
+        .modifier(PillPicturePreparation())
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollingToolbarTitle(title)
+        .onScrollPhaseChange { _, phase in
+            ScrollActivity.shared.isScrolling = phase != .idle
+        }
+        .onDisappear { ScrollActivity.shared.isScrolling = false }
+        .navigationTitle(title)
+        .toolbar(removing: .title)
     }
 }
 
