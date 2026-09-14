@@ -134,4 +134,14 @@ struct ProductMetrics: View {
         if let releaseDate { return Formatters.relativeDate(releaseDate) }
         return nil
     }
+
+    /// What gets installed, in Homebrew's word, with what that is under it: "Cask · Mac app", "Cask · Command line"
+    /// (a cask without an app), "Formula · Command line". Expert mode only (`facts`): outside it everything in the
+    /// store is a Mac app. Where it comes from is in Details, with the other sources.
+    private var kind: (value: String, caption: String)? {
+        let packageKind = model.installedPackage(for: app.id)?.kind
+            ?? (model.effectiveOffer(for: app) ?? app.preferredOffer)?.kind
+        guard let packageKind else { return nil }
+        return (packageKind.noun(expert: true).title, app.isCommandLine ? "Command line" : "Mac app")
+    }
 }
