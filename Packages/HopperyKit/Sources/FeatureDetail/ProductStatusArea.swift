@@ -92,6 +92,41 @@ struct ProductStatusArea: View {
     private var lastOperation: BrewOperation? {
         model.operations.last { $0.appID == app.id }
     }
+
+    private func failureTitle(_ operation: BrewOperation) -> String {
+        switch operation.kind {
+        case .install: "Couldn’t install"
+        case .update: "Couldn’t update"
+        case .uninstall: "Couldn’t uninstall"
+        case .maintenance, .bootstrap: "Couldn’t finish"
+        }
+    }
+
+    /// Starts the same work again. Shows a banner when it can't be started, so the click never goes unanswered.
+    private func retry(_ operation: BrewOperation) {
+        let started: Bool
+        switch operation.kind {
+        case .install:
+            if model.installState(for: app.id) == .installedExternally, operation.sourceID == .homebrew {
+                started = model.adopt(app.id) != nil
+            } else {
+                let offer = operation.sourceID.flatMap { id in app.offers.first { $0.sourceID == id } }
+                started = model.install(app.id, using: offer) != nil
+            }
+        case .update:
+            started = model.update(app.id) != nil
+        case .uninstall:
+            onRequestUninstall()
+            return
+        case .maintenance, .bootstrap:
+            return
+        }
+        // A start that waits for the answer about a blocked manager (the sheet is up) hasn't failed.
+        if !started, model.bannerMessage == nil, model.blockerRequest == nil {
+            model.showBanner("\(operation.title) couldn’t start again. Its source may not be available right now.",
+                             kind: .problem)
+        }
+    }
 }
 
 // MARK: - Line contents
