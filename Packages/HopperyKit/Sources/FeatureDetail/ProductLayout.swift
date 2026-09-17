@@ -109,3 +109,27 @@ struct ProductColumnsLayout: Layout {
         ]
     }
 }
+
+/// Shows its one subview from the top down: at `progress` 0 it takes no height, at 1 the subview's own. Clipped by
+/// the caller, so what is below moves down as the content comes into view and nothing draws over anything else
+/// (sections that slid while others faded in did, which is why late data otherwise goes in without animating).
+/// The product page opens a gallery with it that was found after the page showed.
+struct RevealLayout: Layout {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let size = content.sizeThatFits(proposal)
+        return CGSize(width: size.width, height: size.height * min(max(progress, 0), 1))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: nil))
+    }
+}
