@@ -139,6 +139,14 @@ enum ReadmeDescription {
         return (level, title.trimmingCharacters(in: .whitespaces))
     }
 
+    private static func setextLevel(_ line: String) -> Int? {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.count >= 2 else { return nil }
+        if trimmed.allSatisfy({ $0 == "=" }) { return 1 }
+        if trimmed.allSatisfy({ $0 == "-" }) { return 2 }
+        return nil
+    }
+
     /// A title as plain text: links and emphasis reduced to their words, emoji short codes and pictographs removed.
     static func plainTitle(_ raw: String) -> String {
         var title = raw
@@ -318,9 +326,83 @@ enum ReadmeDescription {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    // MARK: Whole text
+
+    /// Code blocks (fenced and indented after a blank line) and HTML comments removed.
+    private static func stripCodeAndComments(_ markdown: String) -> String {
+        var text = markdown.replacingOccurrences(of: "\r\n", with: "\n")
+        text = text.replacingOccurrences(of: #"<!--[\s\S]*?(-->|$)"#, with: "", options: .regularExpression)
+        var lines: [Substring] = []
+        var fence: (marker: Character, count: Int)?
+        var previousBlank = true
+        var inIndentedCode = false
+        var lastNonBlank: Substring?
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let trimmed = line.drop { $0 == " " || $0 == "\t" }
+            let marker = trimmed.first
+            let run = marker.map { m in trimmed.prefix { $0 == m }.count } ?? 0
+            if let open = fence {
+                if marker == open.marker, run >= open.count, trimmed.dropFirst(run).allSatisfy(\.isWhitespace) {
+                    fence = nil
+                    lines.append("")
+                }
+                continue
+            }
+            if let marker, marker == "`" || marker == "~", run >= 3 {
+                fence = (marker, run)
+                continue
+            }
+            let isBlank = trimmed.isEmpty
+            let isIndented = line.hasPrefix("    ") || line.hasPrefix("\t")
+            if isIndented, !isBlank {
+                // After a blank line, an indented line is code unless a list goes on above it.
+                let continuesList = lastNonBlank.map(isListContinuation) ?? false
+                if inIndentedCode || (previousBlank && !continuesList) {
+                    inIndentedCode = true
+                    previousBlank = false
+                    continue
+                }
+            }
+            if !isBlank {
+                inIndentedCode = false
+                lastNonBlank = line
+            }
+            previousBlank = isBlank
+            lines.append(line)
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// The line before an indented one belongs to a list, so the indented line continues the item (not code).
     private static func isListContinuation(_ line: Substring) -> Bool {
         isListItem(String(line)) || line.hasPrefix("  ")
+    }
+
+    /// `[label]: destination` definitions, keyed by the normalized label.
+    private static func referenceDefinitions(in text: String) -> [String: String] {
+        var result: [String: String] = [:]
+        for line in text.split(separator: "\n") {
+            guard let match = line.firstMatch(of: #/^\s{0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?/#) else { continue }
+            let key = ReadmeImages.normalizedLabel(match.output.1)
+            if result[key] == nil { result[key] = String(match.output.2) }
+        }
+        return result
+    }
+
+    /// The lines joined, ending at the last paragraph that fits in `maxCharacters`.
+    private static func truncated(_ lines: [String]) -> String {
+        var collapsed: [String] = []
+        for line in lines where !(line.isEmpty && (collapsed.last?.isEmpty ?? true)) {
+            collapsed.append(line)
+        }
+        let text = collapsed.joined(separator: "\n")
+        guard text.count > maxCharacters else { return text }
+        let prefix = text.prefix(maxCharacters)
+        if let paragraph = prefix.range(of: "\n\n", options: .backwards), prefix.distance(from: prefix.startIndex, to: paragraph.lowerBound) > maxCharacters / 2 {
+            return String(prefix[..<paragraph.lowerBound])
+        }
+        if let line = prefix.lastIndex(of: "\n") { return String(prefix[..<line]) }
+        return String(prefix)
     }
 }
 
