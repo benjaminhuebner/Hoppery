@@ -1,0 +1,256 @@
+//
+//  BatchUpgradeTests.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 17.09.26.
+//
+
+import BrewCore
+@testable import BrewEngine
+import Foundation
+import Synchronization
+import Testing
+
+/// Several Homebrew updates in one `brew upgrade`: each package's own output, results from JSON, cancels.
+@Suite("Batch upgrades")
+struct BatchUpgradeTests {
+    let fakeTool = "/usr/bin/true"
+
+    /// `brew upgrade --cask firefox rectangle` in a terminal (reconstructed from brew 7's message strings): both
+    /// downloads side by side in multi-line frames, then one install after the other, rectangle failing, the summary.
+    static let twoCaskUpgradePTY =
+        "\u{1B}[34m==>\u{1B}[0m \u{1B}[1mFetching downloads for: \u{1B}[32mfirefox\u{1B}[39m and \u{1B}[32mrectangle\u{1B}[39m\u{1B}[0m\r\n"
+        // Frame 1: firefox's line is the inner one (ends with a newline), rectangle's ends the frame.
+        + "\u{1B}[?2026h\u{1B}[34m⠋\u{1B}[0m Cask firefox (160.0) ###      Downloading  14.0MB/140.0MB\r\n"
+        + "\u{1B}[K\u{1B}[34m⠋\u{1B}[0m Cask rectangle (2.0.4)      Downloading   1.0MB/  5.0MB\u{1B}[K\u{1B}[1F\u{1B}[?2026l"
+        // Frame 2: rectangle is done and listed first, firefox goes on.
+        + "\u{1B}[?2026h\u{1B}[32m✔︎\u{1B}[0m Cask rectangle (2.0.4)      Verified      5.0MB/  5.0MB\r\n"
+        + "\u{1B}[K\u{1B}[34m⠙\u{1B}[0m Cask firefox (160.0) ######      Downloading  70.0MB/140.0MB\u{1B}[K\u{1B}[0G\u{1B}[?2026l"
+        + "\u{1B}[?2026h\u{1B}[32m✔︎\u{1B}[0m Cask firefox (160.0)      Verified    140.0MB/140.0MB\r\n\u{1B}[K\u{1B}[?2026l"
+        + "\u{1B}[32m==>\u{1B}[0m \u{1B}[1mUpgrading \u{1B}[32mfirefox\u{1B}[39m\u{1B}[0m\r\n"
+        + "  159.0.1 -> 160.0\r\n"
+        + "\u{1B}[34m==>\u{1B}[0m \u{1B}[1mBacking App 'Firefox.app' up to '/opt/homebrew/Caskroom/firefox/159.0.1/Firefox.app'\u{1B}[0m\r\n"
+        + "\u{1B}[34m==>\u{1B}[0m \u{1B}[1mMoving App 'Firefox.app' to '/Applications/Firefox.app'\u{1B}[0m\r\n"
+        + "\u{1B}[32m==>\u{1B}[0m \u{1B}[1mUpgrading \u{1B}[32mrectangle\u{1B}[39m\u{1B}[0m\r\n"
+        + "  2.0.3 -> 2.0.4\r\n"
+        + "\u{1B}[31mError:\u{1B}[0m rectangle: It seems there is already an App at '/Applications/Rectangle.app'.\r\n"
+        + "\u{1B}[32m==>\u{1B}[0m \u{1B}[1mUpgraded 1 requested outdated package\u{1B}[0m\r\n"
+        + "firefox 159.0.1 -> 160.0\r\n"
+
+    private func items(_ tokens: [String], kind: PackageKind = .cask) -> ([UpgradeItem], [String: EventRecorder]) {
+        var recorders: [String: EventRecorder] = [:]
+        let items = tokens.map { token in
+            let recorder = EventRecorder()
+            recorders[token] = recorder
+            return UpgradeItem(token: token, kind: kind, reporter: recorder.reporter)
+        }
+        return (items, recorders)
+    }
+
+    private static let noCaveats = #"{"formulae": [], "casks": []}"#
+
+    // MARK: Routing
+
+    @Test("Each package gets its own downloads, sections and errors; lines of the whole run go to all")
+    func routesOutputPerPackage() throws {
+        let (items, recorders) = items(["firefox", "rectangle"])
+        let router = UpgradeOutputRouter(items: items, stop: {})
+        terminalLines(Self.twoCaskUpgradePTY).forEach(router.consume)
+        router.finish()
+        let firefox = try #require(recorders["firefox"]), rectangle = try #require(recorders["rectangle"])
+
+        // The run's heading reaches both, and both show it as downloading.
+        for recorder in [firefox, rectangle] {
+            #expect(recorder.outputs.contains("==> Fetching downloads for: firefox and rectangle"))
+            #expect(recorder.phases.contains("Downloading"))
+        }
+        #expect(firefox.outputs.contains("✔︎ Cask firefox (160.0)  Verified 140.0MB/140.0MB"))
+        #expect(!firefox.outputs.contains { $0.contains("Cask rectangle") })
+        #expect(rectangle.outputs.contains("✔︎ Cask rectangle (2.0.4)  Verified 5.0MB/5.0MB"))
+        #expect(!rectangle.outputs.contains { $0.contains("Cask firefox") })
+
+        // Byte progress per package. Firefox's first line was the frame's inner line; it still counts.
+        #expect(firefox.progress.contains { abs($0 - 14.0 / 140 * 0.85) < 0.001 })
+        #expect(firefox.progress.contains { abs($0 - 70.0 / 140 * 0.85) < 0.001 })
+        #expect(rectangle.progress.contains { abs($0 - 1.0 / 5 * 0.85) < 0.001 })
+        #expect(firefox.progress.isNonDecreasing && rectangle.progress.isNonDecreasing)
+
+        // Sections: each package's install steps and errors stay with it.
+        #expect(firefox.outputs.contains("==> Moving App 'Firefox.app' to '/Applications/Firefox.app'"))
+        #expect(firefox.phases.contains("Moving to Applications"))
+        #expect(!firefox.outputs.contains { $0.contains("rectangle:") })
+        #expect(rectangle.outputs.contains("Error: rectangle: It seems there is already an App at '/Applications/Rectangle.app'."))
+        #expect(!rectangle.outputs.contains { $0.contains("Moving App") })
+        // Rectangle waited while firefox installed; firefox waits for the run to end once its section is over.
+        #expect(rectangle.phases.contains("Waiting to install"))
+        #expect(firefox.phases.contains("Finishing"))
+        // The summary's version line names firefox.
+        #expect(firefox.outputs.contains("firefox 159.0.1 -> 160.0"))
+        #expect(!rectangle.outputs.contains("firefox 159.0.1 -> 160.0"))
+
+        let result = router.result
+        let lane = try #require(result.lane("rectangle"))
+        let error = result.failure(of: lane, exitCode: 1, command: "brew upgrade --cask firefox rectangle")
+        #expect(error.errorDescription?.contains("Keep Up to Date with Hoppery") == true)
+        #expect(result.lane("firefox")?.parser.errorLines.isEmpty == true)
+    }
+
+    // MARK: Finishing early
+
+    @Test("A package is reported done at its success line or when its section ends without an error")
+    func reportsPackagesDoneDuringTheRun() {
+        let reported = Mutex<[String]>([])
+        func router(_ tokens: [String], kind: PackageKind = .cask) -> UpgradeOutputRouter {
+            UpgradeOutputRouter(items: items(tokens, kind: kind).0, stop: {},
+                                onUpgraded: { token in reported.withLock { $0.append(token) } })
+        }
+        func feed(_ router: UpgradeOutputRouter, _ lines: [String]) {
+            lines.forEach { router.consume(ProcessLine(text: $0, stream: .stdout)) }
+        }
+        func take() -> [String] { reported.withLock { list in defer { list = [] }; return list } }
+
+        // Casks: "🍺  <token> was successfully upgraded!".
+        let casks = router(["a", "b"])
+        feed(casks, ["==> Upgrading a", "==> Moving App 'A.app' to '/Applications/A.app'"])
+        #expect(take().isEmpty)
+        feed(casks, ["==> Purging files for version 1.0 of Cask a", "🍺  a was successfully upgraded!"])
+        #expect(take() == ["a"])
+        feed(casks, ["==> Upgrading b"])
+        #expect(take().isEmpty, "a is reported once")
+
+        // Formulae: "🍺  <Cellar>/<name>/<version>: …"; a dependency in the batch prints its own line inside the
+        // other one's section.
+        let formulae = router(["jq", "oniguruma", "wget"], kind: .formula)
+        feed(formulae, ["==> Upgrading jq", "==> Upgrading jq dependency: oniguruma (6.9.9 -> 6.9.10)",
+                        "==> Pouring oniguruma--6.9.10.arm64_tahoe.bottle.tar.gz",
+                        "🍺  /opt/homebrew/Cellar/oniguruma/6.9.10: 25 files, 1.5MB"])
+        #expect(take() == ["oniguruma"])
+        feed(formulae, ["==> Pouring jq--1.8.1.arm64_tahoe.bottle.tar.gz", "/opt/homebrew/Cellar/jq/1.8.1: 19 files, 1.4MB"])
+        #expect(take() == ["jq"])
+
+        // Without a success line, the next section ends it; a package with an error line isn't reported.
+        let sections = router(["firefox", "rectangle"])
+        terminalLines(Self.twoCaskUpgradePTY).forEach(sections.consume)
+        sections.finish()
+        #expect(take() == ["firefox"])
+        #expect(sections.result.lane("firefox")?.reportedUpgraded == true)
+        #expect(sections.result.lane("rectangle")?.reportedUpgraded == false)
+    }
+
+    // MARK: Results from JSON
+
+    @Test("Which packages were upgraded comes from `brew outdated --json=v2`, not from the output")
+    func resultsFromJSON() async throws {
+        // The output claims both were upgraded and the exit status is 0; Homebrew's JSON still lists rectangle.
+        let output = "==> Upgrading firefox\r\n🍺  firefox was successfully upgraded!\r\n"
+            + "==> Upgrading rectangle\r\n🍺  rectangle was successfully upgraded!\r\n"
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask firefox rectangle": [.init(output: Self.noCaveats)],
+            "upgrade --cask firefox rectangle": [.init(output: output)],
+            "outdated --json=v2 --greedy-auto-updates --cask firefox rectangle":
+                [.init(exitCode: 1, output: Self.outdatedJSON(casks: ["rectangle"]))],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let control = UpgradeControl()
+        let reported = Mutex<[String]>([])
+        control.setUpgradedHandler { token in reported.withLock { $0.append(token) } }
+        let (items, recorders) = items(["firefox", "rectangle"])
+        let outcomes = await brew.upgrade(items, control: control)
+
+        #expect(reported.withLock { $0 } == ["firefox", "rectangle"])
+        #expect(outcomes["firefox"]?.isSucceeded == true)
+        guard case .failed(let error)? = outcomes["rectangle"] else {
+            Issue.record("rectangle should have failed: \(String(describing: outcomes["rectangle"]))")
+            return
+        }
+        // Its operation already finished as updated; the message says that it didn't.
+        #expect(error.brewMessage == "Couldn’t finish updating it. Try again.")
+        // One real command for both; each operation shows it.
+        #expect(executor.argumentLines.filter { $0.hasPrefix("upgrade") } == ["upgrade --cask firefox rectangle"])
+        #expect(recorders["firefox"]?.commands == ["true upgrade --cask firefox rectangle"])
+        #expect(recorders["rectangle"]?.commands == ["true upgrade --cask firefox rectangle"])
+        let upgrade = try #require(executor.commands.first { $0.arguments.first == "upgrade" })
+        #expect(upgrade.usePTY)
+    }
+
+    @Test("A failed package gets its own friendly error; the others succeed")
+    func failedPackageGetsItsOwnError() async throws {
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask firefox rectangle": [.init(output: Self.noCaveats)],
+            "upgrade --cask firefox rectangle": [.init(exitCode: 1, output: Self.twoCaskUpgradePTY)],
+            "outdated --json=v2 --greedy-auto-updates --cask firefox rectangle":
+                [.init(exitCode: 1, output: Self.outdatedJSON(casks: ["rectangle"]))],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let (items, _) = items(["firefox", "rectangle"])
+        let outcomes = await brew.upgrade(items, control: UpgradeControl())
+        #expect(outcomes["firefox"]?.isSucceeded == true)
+        guard case .failed(let error)? = outcomes["rectangle"] else {
+            Issue.record("rectangle should have failed")
+            return
+        }
+        #expect(error.brewMessage.contains("Keep Up to Date with Hoppery"))
+    }
+
+    // MARK: Cancelling
+
+    @Test("A cancel while downloads run stops at once; the others come back to run again")
+    func cancelDuringDownloads() {
+        let stops = Mutex(0)
+        let (items, recorders) = items(["a", "b", "c"])
+        let router = UpgradeOutputRouter(items: items, stop: { stops.withLock { $0 += 1 } })
+        ["==> Fetching downloads for: a, b and c",
+         "⠋ Cask a (1.0)      Downloading   1.0MB/ 10.0MB",
+         "⠋ Cask b (1.0)      Downloading   1.0MB/ 10.0MB"].forEach { router.consume(ProcessLine(text: $0, stream: .stdout)) }
+        router.requestCancel("b")
+        #expect(stops.withLock { $0 } == 1)
+        #expect(recorders["b"]?.phases.last == "Cancelling")
+        router.finish()
+
+        let result = router.result
+        #expect(result.stopped)
+        #expect(result.lane("b")?.cancelHonored == true)
+        for token in ["a", "c"] {
+            let lane = result.lane(token)
+            #expect(lane.map(result.wasInterrupted) == true, "\(token)")
+        }
+    }
+
+    @Test("A package cancelled before its run starts is dropped from the command")
+    func cancelBeforeStart() async {
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask a b": [.init(output: Self.noCaveats)],
+            "upgrade --cask a": [.init(output: "==> Upgrading a\r\n")],
+            "outdated --json=v2 --greedy-auto-updates --cask a": [.init(output: Self.outdatedJSON())],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let control = UpgradeControl()
+        control.cancel("b")
+        let outcomes = await brew.upgrade(items(["a", "b"]).0, control: control)
+        #expect(outcomes["a"]?.isSucceeded == true)
+        guard case .cancelled? = outcomes["b"] else {
+            Issue.record("b should be cancelled")
+            return
+        }
+        #expect(executor.argumentLines.contains("upgrade --cask a"))
+    }
+
+    @Test("A cask Homebrew can't upgrade as-is is reinstalled the way Homebrew says")
+    func reinstallAfterFailure() async throws {
+        let output = "==> Fetching downloads for: old-app\r\n"
+            + "Error: The cask 'old-app' cannot be upgraded as-is. To fix this, run:\r\n"
+            + "brew reinstall --cask --force old-app\r\n"
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask old-app": [.init(output: Self.noCaveats)],
+            "upgrade --cask old-app": [.init(exitCode: 1, output: output)],
+            "outdated --json=v2 --greedy-auto-updates --cask old-app": [.init(exitCode: 1, output: Self.outdatedJSON(casks: ["old-app"]))],
+            "reinstall --cask --force old-app": [.init(output: "==> Installing Cask old-app\r\n")],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let (items, recorders) = items(["old-app"])
+        let outcomes = await brew.upgrade(items, control: UpgradeControl())
+        #expect(outcomes["old-app"]?.isSucceeded == true)
+        #expect(executor.argumentLines.last == "reinstall --cask --force old-app")
+        #expect(recorders["old-app"]?.outputs.contains { $0.contains("couldn’t update old-app in place") } == true)
+    }
+}

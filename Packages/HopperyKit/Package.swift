@@ -49,5 +49,6 @@ let package = Package(
 
         .testTarget(name: "BrewCoreTests", dependencies: ["BrewCore"]),
         .testTarget(name: "BrewCatalogTests", dependencies: ["BrewCatalog", "BrewCore"]),
+        .testTarget(name: "BrewEngineTests", dependencies: ["BrewEngine", "BrewCore"]),
     ]
 )
