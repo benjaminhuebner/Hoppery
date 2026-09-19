@@ -15,6 +15,14 @@ import Foundation
 /// first bytes of each remaining image are probed, a few at a time, and only landscape screenshots are kept.
 /// Results are cached on disk for 24 hours per repository.
 struct ReadmeScreenshotFinder: Sendable {
+    enum Outcome: Sendable, Equatable {
+        /// The README was read (or there is none). `complete` is false when some images couldn't be checked
+        /// (offline, 429, 5xx) and nothing was found, so the result should be retried later.
+        case found([URL], complete: Bool)
+        /// The README couldn't be fetched: try again later.
+        case unavailable
+    }
+
     let session: URLSession
     let github: GitHubClient
     let directory: URL
@@ -109,5 +117,87 @@ struct ReadmeScreenshotFinder: Sendable {
         case screenshot(digest: String)
         case rejected
         case unavailable
+    }
+
+    private func probe(_ candidates: [ReadmeImages.Candidate]) async -> (urls: [URL], complete: Bool) {
+        var accepted: [URL] = []
+        var digests = Set<String>()
+        var complete = true
+        var start = 0
+        while start < candidates.count, accepted.count < Self.maxScreenshots, !Task.isCancelled {
+            // Never more downloads at once than screenshots still missing.
+            let width = max(1, min(Self.concurrency, Self.maxScreenshots - accepted.count))
+            let batch = Array(candidates[start..<min(start + width, candidates.count)])
+            start += batch.count
+            let results = await withTaskGroup(of: (Int, Probe).self) { group in
+                for (index, candidate) in batch.enumerated() {
+                    group.addTask { (index, await probe(candidate.url)) }
+                }
+                var results = [Probe](repeating: .unavailable, count: batch.count)
+                for await (index, result) in group { results[index] = result }
+                return results
+            }
+            for (candidate, result) in zip(batch, results) {
+                switch result {
+                case .screenshot(let digest):
+                    // The same picture linked twice (raw URL and blob page, light and dark copies) counts once.
+                    guard accepted.count < Self.maxScreenshots, digests.insert(digest).inserted else { continue }
+                    accepted.append(candidate.url)
+                case .rejected:
+                    continue
+                case .unavailable:
+                    complete = false
+                }
+            }
+        }
+        if Task.isCancelled { complete = false }
+        return (accepted, complete)
+    }
+
+    /// Downloads the first `imageProbeBytes` of the image and checks its type and pixel size.
+    private func probe(_ url: URL) async -> Probe {
+        // Same request shape as the artwork service, which later downloads the full image for the carousel.
+        let request = CatalogHTTPClient.request(url, timeout: 20, accept: "image/*")
+        let data: Data, response: HTTPURLResponse
+        do {
+            (data, response) = try await CatalogHTTPClient.fetchLimited(
+                request, maxBytes: Self.imageProbeBytes, deadline: 20, truncate: true, session: session,
+                delegate: RedirectPolicy(maxHops: 10, allowsHTTP: true))
+        } catch {
+            return CatalogFetchError.isTransient(error) ? .unavailable : .rejected
+        }
+        if response.expectedContentLength > Int64(Self.maxImageBytes) { return .rejected }
+        guard let info = ScreenshotHeuristics.imageInfo(of: data), ScreenshotHeuristics.isReadmeScreenshot(info) else {
+            return .rejected
+        }
+        // The whole probe plus the announced length: screenshots made from one template (same window chrome or
+        // header band) can share their first tens of kilobytes without being the same picture.
+        return .screenshot(digest: "\(data.sha256Hex):\(response.expectedContentLength)")
+    }
+
+    // MARK: Disk cache
+
+    private struct CacheEntry: Codable {
+        var fetchedAt: Date
+        var screenshots: [URL]
+    }
+
+    private func fileURL(_ repository: GitHubRepository, kind: String) -> URL {
+        directory.appending(path: "\(kind)-\(repository.key.sha256Hex.prefix(32)).json")
+    }
+
+    /// The screenshots found within the last 24 hours (empty when there were none), or nil. `kind` "readme" for the
+    /// README's images, "tree" for the repository's files.
+    func cached(_ repository: GitHubRepository, kind: String = "readme") -> [URL]? {
+        guard let data = try? Data(contentsOf: fileURL(repository, kind: kind)),
+              let entry = try? PayloadCodec.decode(CacheEntry.self, from: data),
+              Date.now.timeIntervalSince(entry.fetchedAt) < Self.ttl else { return nil }
+        return entry.screenshots
+    }
+
+    private func store(_ screenshots: [URL], for repository: GitHubRepository, kind: String = "readme") {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard let data = try? PayloadCodec.encode(CacheEntry(fetchedAt: .now, screenshots: screenshots)) else { return }
+        try? data.write(to: fileURL(repository, kind: kind), options: .atomic)
     }
 }
