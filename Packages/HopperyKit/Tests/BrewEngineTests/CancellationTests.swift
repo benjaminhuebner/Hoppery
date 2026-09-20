@@ -56,6 +56,26 @@ struct CancellationTests {
         #expect(!BrewOutputParser(tool: .zerobrew, activity: .upgrade).isCommitted)
     }
 
+    @Test("A cancel after the point of no return lets the command finish and reports its real result")
+    func cancelAfterCommit() async throws {
+        let executor = FakeExecutor([
+            "install --cask rectangle": .init(output: "==> Moving App 'Rectangle.app' to '/Applications/Rectangle.app'\r\n",
+                                              hold: .milliseconds(200)),
+        ])
+        let recorder = EventRecorder()
+        let task = Task {
+            try await StreamedCommand.run(command(["install", "--cask", "rectangle"]), executor: executor,
+                                          parser: BrewOutputParser(tool: .homebrew, activity: .install),
+                                          token: "rectangle", reporter: recorder.reporter)
+        }
+        for await _ in executor.holding.stream { break }
+        task.cancel()
+        let outcome = try await task.value
+        #expect(outcome.result.succeeded)
+        #expect(!executor.sawCancel)
+        #expect(recorder.outputs.contains(StreamedCommand.finishingNotice))
+    }
+
     // MARK: TerminalProcess (real, harmless processes in a temporary folder)
 
     @Test("Cancel interrupts the process group with SIGINT")
@@ -79,5 +99,19 @@ struct CancellationTests {
         // Only sh getting the signal would leave it waiting for sleep until SIGTERM 10 s later.
         #expect(ContinuousClock.now - start < .seconds(8))
         #expect(FileManager.default.fileExists(atPath: marker.path))
+    }
+
+    @Test("A cancel that lands before launch never starts the command")
+    func terminalCancelBeforeLaunch() async throws {
+        let directory = try TemporaryDirectory()
+        let marker = directory.url.appending(path: "started")
+        let command = ShellCommand(executable: "/usr/bin/touch", arguments: [marker.path], usePTY: true)
+        let task = Task {
+            try? await Task.sleep(for: .seconds(30))  // returns as soon as the task is cancelled
+            return try await TerminalProcess.run(command) { _ in }
+        }
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(!FileManager.default.fileExists(atPath: marker.path))
     }
 }
