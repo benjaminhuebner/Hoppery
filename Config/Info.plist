@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Catalog API for this build; `-Hoppery.apiBaseURL` overrides it during development. -->
+	<key>HopperyAPIBaseURL</key>
+	<string>$(HOPPERY_API_BASE_URL)</string>
+	<!-- Plain http only to servers on this Mac (a local development API). -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
