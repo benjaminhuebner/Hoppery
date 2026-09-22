@@ -37,6 +37,48 @@ struct BrewOutputParserTests {
         #expect(BrewOutputParser.byteCount(1, unit: "GiB") == 1_073_741_824)
     }
 
+    // MARK: Homebrew
+
+    @Test("Cask install: live download progress, phases, one log line per download")
+    func caskInstall() {
+        var parser = BrewOutputParser(tool: .homebrew, action: .install)
+        let events = parse(Fixtures.brewRectangleDownloadPTY + Fixtures.brewRectangleInstallTailPTY, into: &parser)
+
+        let progress = events.progressValues
+        #expect(progress.isNonDecreasing)
+        #expect((progress.first ?? 1) < 0.05)
+        #expect(progress.contains { $0 > 0.5 && $0 < BrewOutputParser.downloadShare })
+        #expect(progress.contains(BrewOutputParser.downloadShare))
+        #expect((progress.last ?? 0) >= 0.93 && (progress.last ?? 1) < 1)
+
+        #expect(events.phases == ["Downloading", "Installing", "Moving to Applications"])
+
+        let downloadLogs = events.logs.filter { $0.contains("Cask rectangle (2.0.4)") }
+        #expect(downloadLogs == ["✔︎ Cask rectangle (2.0.4)  Verified 5.0MB/5.0MB"])
+        #expect(events.logs.contains("🍺  rectangle was successfully installed!"))
+        #expect(parser.errorLines.isEmpty)
+    }
+
+    @Test("Multi-download frames don't overshoot and log each download once")
+    func multiDownload() {
+        var parser = BrewOutputParser(tool: .homebrew, action: .install)
+        let events = parse(Fixtures.brewOpensslMultiLinePTY, into: &parser)
+        let progress = events.progressValues
+        #expect(progress.isNonDecreasing)
+        #expect((progress.first ?? 1) < 0.2)
+        #expect(progress.last == BrewOutputParser.downloadShare)
+        #expect(events.logs == ["✔︎ Bottle Manifest openssl@4 (4.1.0)  Downloaded 19.6KB/19.6KB",
+                                "✔︎ Bottle openssl@4 (4.1.0)  Downloaded 11.5MB/11.5MB"])
+    }
+
+    @Test("Homebrew's own API refresh doesn't count as package progress")
+    func apiRefreshIgnored() {
+        var parser = BrewOutputParser(tool: .homebrew, action: .install)
+        let events = parser.consume(lines: Fixtures.brewAPIRefreshLines) + parser.finish()
+        #expect(events.progressValues.isEmpty)
+        #expect(events.phases == ["Preparing"])
+    }
+
     @Test("Cask upgrade walks through download and replace phases")
     func caskUpgrade() {
         var parser = BrewOutputParser(tool: .homebrew, action: .upgrade)
@@ -92,10 +134,50 @@ struct BrewOutputParserTests {
         #expect(parser.progress == 0.9)
     }
 
+    @Test("Error lines are collected; repeated lines are logged once")
+    func errorCollection() {
+        var parser = BrewOutputParser(tool: .homebrew, action: .install)
+        let events = parser.consume(lines: [
+            "Warning: Not upgrading firefox, the latest version is already installed",
+            "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'.",
+            "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'.",
+        ])
+        #expect(parser.errorLines.count == 2)
+        #expect(events.logs.count == 2)
+    }
+
+    // MARK: zerobrew
+
+    @Test("zerobrew install: indicatif bars drive per-package progress")
+    func zerobrewInstall() {
+        var parser = BrewOutputParser(tool: .zerobrew, action: .install)
+        let events = parse(Fixtures.zbInstallPTY, into: &parser)
+
+        let progress = events.progressValues
+        #expect(progress.isNonDecreasing)
+        #expect((progress.first ?? 1) < 0.5)
+        #expect(progress.last == 0.99)
+
+        #expect(events.phases.starts(with: ["Preparing", "Downloading"]))
+        #expect(events.phases.contains("Setting up"))
+        #expect(events.phases.last == "Finishing")
+
+        let packageLogs = events.logs.filter { $0.hasPrefix("oniguruma") || $0.hasPrefix("jq") }
+        #expect(packageLogs == ["oniguruma  ✓ installed", "jq  ✓ installed"])
+        #expect(events.logs.contains("    • jq 1.8.1"))
+    }
+
     @Test("zerobrew error lines")
     func zerobrewErrors() {
         var parser = BrewOutputParser(tool: .zerobrew, action: .install)
         _ = parser.consume(lines: ["==> Installing nope...", "error: missing formula 'nope'"])
         #expect(parser.errorLines == ["missing formula 'nope'"])
+    }
+
+    @Test("Brew frame keys")
+    func itemKeys() {
+        #expect(BrewOutputParser.brewItemKey("Cask rectangle (2.0.4) ####   Downloading 1.0MB/5.0MB") == "Cask rectangle (2.0.4)")
+        #expect(BrewOutputParser.brewItemKey("JSON API packages.arm64_golden_gate.jws.json      Downloaded 16.1MB/16.1MB")
+                == "JSON API packages.arm64_golden_gate.jws.json")
     }
 }
