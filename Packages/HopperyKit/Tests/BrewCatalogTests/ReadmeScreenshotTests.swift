@@ -70,6 +70,18 @@ struct ReadmeScreenshotTests {
         ])
     }
 
+    @Test func keepsDeclaredSizes() throws {
+        let candidates = ReadmeImages.candidates(in: Self.readme, base: Self.base)
+        let preferences = try #require(candidates.first { $0.url.lastPathComponent == "preferences.png" })
+        #expect(preferences.declaredWidth == 800)
+        #expect(preferences.declaredHeight == nil)
+        #expect(preferences.isWorthProbing)
+        let portrait = try #require(candidates.first { $0.url.lastPathComponent == "c088d1e2-portrait" })
+        #expect(!portrait.isWorthProbing, "612×810 is shown portrait: no download needed")
+        let overview = try #require(candidates.first { $0.url.lastPathComponent == "9a1b-overview" })
+        #expect(overview.isWorthProbing)
+    }
+
     @Test func resolvesAgainstTheReadmeLocation() {
         // README found through the API in docs/: relative paths stay in docs/, "/" means the repository root.
         let docs = URL(string: "https://raw.githubusercontent.com/acme/clipper/main/docs/README.md")!
