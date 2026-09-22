@@ -35,6 +35,13 @@ struct UpdatesHeader: View {
         }
         .brewAnimation(Theme.Motion.fade, value: showsUpdateAll)
     }
+
+    /// "Automatic updates are on · Last checked 5 min ago". It keeps the last date while a check runs: the button says
+    /// "Checking…".
+    private static func statusLine(automaticUpdates: Bool, lastChecked: Date?, now: Date) -> String {
+        let automatic = automaticUpdates ? "Automatic updates are on" : "Automatic updates are off"
+        return "\(automatic) · \(Formatters.lastChecked(lastChecked, now: now))"
+    }
 }
 
 private struct CheckForUpdatesButton: View {
@@ -60,6 +67,76 @@ private struct CheckForUpdatesButton: View {
         .pillButton(.neutral, size: .large)
         .fixedSize()
         .disabled(checking)
+    }
+}
+
+/// "Update All", which becomes a progress pill ("2 of 6") while the run lasts. It also follows runs started elsewhere
+/// (menu bar, ⌘⇧U) once nothing is left to start.
+private struct UpdateAllControl: View {
+    /// Pending updates that aren't running yet.
+    let updatable: [AppID]
+    /// The run's operations; owned by the page so the finished glass can stay after the list empties.
+    @Binding var batch: [BrewOperation]
+
+    @EnvironmentModel private var model
+
+    private static let width: CGFloat = 136
+
+    private static func updateAllHelp(count: Int) -> String {
+        switch count {
+        case 0: "All updates are in progress"
+        case 1: "Install the update"
+        default: "Install all \(count) updates"
+        }
+    }
+
+    var body: some View {
+        let activeUpdates = model.activeOperations.filter { $0.kind == .update }
+        let isComplete = !batch.isEmpty && batch.allSatisfy(\.isFinished)
+
+        ZStack {
+            if batch.isEmpty {
+                Button {
+                    start()
+                } label: {
+                    Text("Update All")
+                        .frame(maxWidth: .infinity)
+                }
+                .pillButton(.primary, size: .large)
+                .disabled(updatable.isEmpty)
+                .help(Self.updateAllHelp(count: updatable.count))
+                .transition(.opacity)
+            } else {
+                BatchPill(operations: batch)
+                    .contextMenu {
+                        Button("Stop Remaining Updates") {
+                            for operation in batch where !operation.isFinished { model.cancel(operation) }
+                        }
+                        .disabled(isComplete)
+                    }
+                    .transition(.opacity)
+            }
+        }
+        .frame(width: Self.width)
+        .brewAnimation(Theme.Motion.smooth, value: batch.isEmpty)
+        .onChange(of: activeUpdates.map(\.id), initial: true) { _, _ in
+            // A run started elsewhere: show its progress once there's nothing left for Update All to start.
+            if batch.isEmpty, updatable.isEmpty, !activeUpdates.isEmpty {
+                batch = activeUpdates
+            }
+        }
+        .task(id: isComplete) {
+            guard isComplete else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !Task.isCancelled else { return }
+            withBrewAnimation(Theme.Motion.smooth) { batch = [] }
+        }
+    }
+
+    private func start() {
+        let operations = updatable.compactMap { model.update($0) }
+        guard !operations.isEmpty else { return }
+        withBrewAnimation(Theme.Motion.smooth) { batch = operations }
     }
 }
 
