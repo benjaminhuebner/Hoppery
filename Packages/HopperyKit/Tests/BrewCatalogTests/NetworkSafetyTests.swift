@@ -280,3 +280,65 @@ struct EnrichmentCacheTests {
         #expect(log.count(path: "/repos/acme/clipper") == 1, "kept: not asked again")
     }
 }
+
+// MARK: - Shared tasks
+
+@Suite("Shared tasks")
+struct SharedTasksTests {
+    /// Opens once; `wait()` returns when it's open.
+    actor Gate {
+        private var isOpen = false
+        private var waiters: [CheckedContinuation<Void, Never>] = []
+        func wait() async {
+            if isOpen { return }
+            await withCheckedContinuation { waiters.append($0) }
+        }
+        func open() {
+            isOpen = true
+            waiters.forEach { $0.resume() }
+            waiters = []
+        }
+    }
+
+    private static func until(_ condition: () -> Bool) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition(), ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    @Test func callersShareTheWorkAndOneCancelledCallerDoesntStopIt() async {
+        let tasks = SharedTasks<String, String>()
+        let gate = Gate()
+        let starts = Mutex(0)
+        let work: @Sendable () async -> String = {
+            starts.withLock { $0 += 1 }
+            await gate.wait()
+            return Task.isCancelled ? "cancelled" : "done"
+        }
+        let first = Task { await tasks.run("k", work) }
+        await Self.until { starts.withLock { $0 } == 1 }
+        let second = Task { await tasks.run("k", work) }
+        try? await Task.sleep(for: .milliseconds(50))
+        first.cancel()
+        await gate.open()
+        #expect(await second.value == "done")
+        #expect(await first.value == "done")
+        #expect(starts.withLock { $0 } == 1)
+        #expect(await tasks.run("k") { "fresh" } == "fresh", "the next call starts new work")
+    }
+
+    @Test func workIsCancelledWhenEveryCallerIsGone() async {
+        let tasks = SharedTasks<String, String>()
+        let started = Mutex(false)
+        let caller = Task {
+            await tasks.run("k") {
+                started.withLock { $0 = true }
+                await Self.until { Task.isCancelled }
+                return Task.isCancelled ? "cancelled" : "done"
+            }
+        }
+        await Self.until { started.withLock { $0 } }
+        caller.cancel()
+        #expect(await caller.value == "cancelled")
+        #expect(await tasks.run("k") { "fresh" } == "fresh", "the next call starts new work")
+    }
+}
