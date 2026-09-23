@@ -37,6 +37,28 @@ struct GitHubRepository: Hashable, Sendable {
     var key: String { "\(owner)/\(name)".lowercased() }
 }
 
+// In an extension, so the memberwise initializer stays.
+extension GitHubRepository {
+    private static let reservedOwners: Set<String> = [
+        "orgs", "sponsors", "features", "apps", "marketplace", "settings", "topics", "about", "login", "site",
+        "collections", "enterprise", "pricing", "users", "search", "explore", "trending", "readme", "security",
+    ]
+
+    /// The repository a github.com URL points into (homepage, release download, …).
+    init?(url: URL) {
+        guard let host = url.host()?.lowercased(), host == "github.com" || host == "www.github.com" else { return nil }
+        let parts = url.path().split(separator: "/").map(String.init)
+        guard parts.count >= 2, !Self.reservedOwners.contains(parts[0].lowercased()) else { return nil }
+        var name = parts[1]
+        if name.hasSuffix(".git") { name.removeLast(4) }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_."))
+        guard !name.isEmpty, name.unicodeScalars.allSatisfy(allowed.contains),
+              parts[0].unicodeScalars.allSatisfy(allowed.contains) else { return nil }
+        owner = parts[0]
+        self.name = name
+    }
+}
+
 struct GitHubInfo: Sendable, Hashable {
     var repository: URL
     var stars: Int?
@@ -68,6 +90,48 @@ final class GitHubClient: Sendable {
         case missing
         /// Rate limited or offline: try again later.
         case unavailable
+    }
+
+    private enum Fetch<T> {
+        case found(T)
+        case missing
+        case unavailable
+    }
+
+    private struct Repo: Decodable {
+        var stargazersCount: Int?
+        var description: String?
+        var htmlURL: String?
+
+        enum CodingKeys: String, CodingKey {
+            case description
+            case stargazersCount = "stargazers_count"
+            case htmlURL = "html_url"
+        }
+    }
+
+    struct Release: Decodable {
+        var body: String?
+        var publishedAt: String?
+        var draft: Bool?
+        var prerelease: Bool?
+        var tagName: String?
+        var name: String?
+        var htmlURL: String?
+
+        enum CodingKeys: String, CodingKey {
+            case body, draft, prerelease, name
+            case publishedAt = "published_at"
+            case tagName = "tag_name"
+            case htmlURL = "html_url"
+        }
+    }
+
+    /// One file or folder of a repository tree.
+    struct TreeEntry: Decodable, Sendable, Hashable {
+        var path: String
+        var type: String
+        var size: Int?
     }
 
     private struct Tree: Decodable {
@@ -108,6 +172,76 @@ final class GitHubClient: Sendable {
     }
 
     var isBlocked: Bool { blockedUntil.withLock { $0 > .now } }
+
+    func info(for repository: GitHubRepository) async -> Outcome {
+        guard !isBlocked, let apiURL = repository.apiURL, let html = repository.htmlURL else { return .unavailable }
+        let repo: Repo
+        switch await get(Repo.self, from: apiURL) {
+        case .found(let value): repo = value
+        case .missing: return .missing
+        case .unavailable: return .unavailable
+        }
+        var info = GitHubInfo(repository: URL(lenient: repo.htmlURL) ?? html, stars: repo.stargazersCount,
+                              description: repo.description?.nonBlank)
+        guard let releasesURL = repository.releasesURL else { return .found(info, complete: true) }
+        switch await get([Lenient<Release>].self, from: releasesURL) {
+        case .found(let list):
+            Self.apply(list.compactMap(\.value), to: &info)
+            return .found(info, complete: true)
+        case .missing:
+            return .found(info, complete: true)
+        case .unavailable:
+            return .found(info, complete: false)
+        }
+    }
+
+    /// The version history (published releases, newest first) and the latest release's notes, date and tag. Drafts
+    /// and pre-releases are left out, as GitHub's own "latest release" leaves them out.
+    static func apply(_ releases: [Release], to info: inout GitHubInfo) {
+        let published = releases.filter { $0.draft != true && $0.prerelease != true && $0.tagName?.nonBlank != nil }
+        info.releases = published.map { release in
+            let tag = release.tagName?.nonBlank ?? ""
+            let name = release.name?.nonBlank.flatMap { $0 == tag || $0 == "v\(tag)" ? nil : $0 }
+            return AppRelease(
+                tag: tag,
+                name: name,
+                date: release.publishedAt.flatMap(ISODate.parse),
+                notes: release.body.map(ReadmeDescription.releaseMarkdown)?.nonBlank.map { trimmedNotes($0) },
+                url: URL(lenient: release.htmlURL).flatMap { $0.isSecureWebURL ? $0 : nil }
+            )
+        }
+        if let latest = published.first {
+            info.releaseNotes = latest.body.map(PlainText.releaseNotes)?.nonBlank.map { trimmedNotes($0) }
+            info.releaseDate = latest.publishedAt.flatMap(ISODate.parse)
+            info.releaseVersion = latest.tagName?.nonBlank
+        }
+    }
+
+    /// Every file of the repository's default branch (`git/trees/HEAD?recursive=1`, one request). GitHub cuts very
+    /// large trees short; what it sends is used.
+    func tree(for repository: GitHubRepository) async -> TreeOutcome {
+        guard !isBlocked, let url = repository.treeURL else { return .unavailable }
+        switch await get(Tree.self, from: url) {
+        case .found(let tree): return .found(tree.tree)
+        case .missing: return .missing
+        case .unavailable: return .unavailable
+        }
+    }
+
+    /// The repository's README through the API (one request). Only used when `README.md` isn't on the raw host,
+    /// e.g. for `readme.md`, `README.markdown` or `docs/README.md`. Text past `maxBytes` is cut off.
+    func readme(for repository: GitHubRepository, maxBytes: Int) async -> Readme {
+        guard !isBlocked, let url = repository.readmeAPIURL else { return .unavailable }
+        switch await get(ReadmeFile.self, from: url) {
+        case .found(let file):
+            guard file.encoding == nil || file.encoding == "base64",
+                  let content = file.content, let data = Data(base64Encoded: content, options: .ignoreUnknownCharacters),
+                  let base = URL(lenient: file.downloadURL), base.isSecureWebURL else { return .missing }
+            return .found(text: String(decoding: data.prefix(maxBytes), as: UTF8.self), base: base)
+        case .missing: return .missing
+        case .unavailable: return .unavailable
+        }
+    }
 
     private func get<T: Decodable>(_ type: T.Type, from url: URL) async -> Fetch<T> {
         var request = CatalogHTTPClient.request(url, timeout: 15, accept: "application/vnd.github+json")
@@ -150,5 +284,14 @@ final class GitHubClient: Sendable {
 
     private func block(until date: Date) {
         blockedUntil.withLock { $0 = max($0, date) }
+    }
+
+    /// Release notes can be huge (full changelogs); keep the first few thousand characters at a line break.
+    private static func trimmedNotes(_ text: String) -> String {
+        let limit = 4000
+        guard text.count > limit else { return text }
+        let prefix = text.prefix(limit)
+        if let cut = prefix.lastIndex(of: "\n") { return String(prefix[..<cut]) + "\n…" }
+        return String(prefix) + "…"
     }
 }
