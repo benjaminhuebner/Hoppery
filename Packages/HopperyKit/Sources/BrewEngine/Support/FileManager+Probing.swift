@@ -18,6 +18,11 @@ extension FileManager {
         (try? attributesOfItem(atPath: path))?[.modificationDate] as? Date
     }
 
+    func isDirectory(atPath path: String) -> Bool {
+        var isDir: ObjCBool = false
+        return fileExists(atPath: path, isDirectory: &isDir) && isDir.boolValue
+    }
+
     /// Visible subdirectory names (no dot-entries, no symlinks such as renamed-cask aliases), unsorted.
     func subdirectoryNames(atPath path: String) -> [String] {
         ((try? contentsOfDirectory(atPath: path)) ?? []).filter { name in
