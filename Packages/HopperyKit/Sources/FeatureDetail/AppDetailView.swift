@@ -674,3 +674,19 @@ private struct ProductUnavailableView: View {
     .environment(model)
     .frame(width: 1100, height: 1000)
 }
+
+#Preview("Command line tool, narrow") {
+    NavigationStack {
+        AppDetailView(appID: .formula("jq"))
+    }
+    .environment(HopperyModel.preview(expertMode: true))
+    .frame(width: 700, height: 1000)
+}
+
+#Preview("Not found") {
+    NavigationStack {
+        AppDetailView(appID: .cask("does-not-exist"))
+    }
+    .environment(HopperyModel.preview())
+    .frame(width: 800, height: 500)
+}
