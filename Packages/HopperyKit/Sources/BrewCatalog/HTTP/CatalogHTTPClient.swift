@@ -140,8 +140,35 @@ final class CatalogHTTPClient: Sendable {
         }
     }
 
+    /// Joins a fetch of the same resource that is already running, or starts one. The task removes its own entry
+    /// when it finishes, so a retry after `.notModifiedButUnreadable` starts a new fetch.
+    private func sharedFetch<Value>(_ resource: CachedResource<Value>, validators: ResourceMeta?) async throws -> Value {
+        let key = resource.key
+        let task = fetches.withLock { tasks -> Task<any Sendable, any Error> in
+            if let running = tasks[key] { return running }
+            let task = Task<any Sendable, any Error> {
+                defer { _ = self.fetches.withLock { $0.removeValue(forKey: key) } }
+                return try await self.fetch(resource, validators: validators)
+            }
+            tasks[key] = task
+            return task
+        }
+        guard let value = try await task.value as? Value else { throw CatalogFetchError.notCached }
+        return value
+    }
+
     private func memoryHas(_ key: String) -> Bool {
         memory.withLock { $0[key] != nil }
+    }
+
+    // MARK: Plain requests
+
+    static func request(_ url: URL, timeout: TimeInterval, userAgent: String = UserAgent.hoppery,
+                        accept: String = "application/json") -> URLRequest {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
+        return request
     }
 
     private static func stream(_ request: URLRequest, maxBytes: Int, truncate: Bool, session: URLSession,
