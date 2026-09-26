@@ -168,6 +168,21 @@ public struct LeftoverScanner: LeftoverService {
         return results
     }
 
+    /// Sandboxed apps sometimes get UUID-named containers; the container manager records the owner in a
+    /// hidden metadata plist.
+    private func uuidContainers(in containers: URL, matching id: String) -> [URL] {
+        guard let entries = try? FileManager.default.contentsOfDirectory(atPath: containers.path) else { return [] }
+        return entries.filter { UUID(uuidString: $0) != nil }.compactMap { entry in
+            let folder = containers.appending(path: entry, directoryHint: .isDirectory)
+            let metadata = folder.appending(path: TrashMover.containerMetadataName)
+            guard let data = try? Data(contentsOf: metadata),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                  let owner = plist["MCMMetadataIdentifier"] as? String,
+                  owner.lowercased() == id else { return nil }
+            return folder
+        }
+    }
+
     static func kind(forRoot root: URL) -> LeftoverItem.Kind {
         switch root.lastPathComponent {
         case "Application Support": .applicationSupport
