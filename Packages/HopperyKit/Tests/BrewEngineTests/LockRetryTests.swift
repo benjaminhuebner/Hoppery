@@ -30,6 +30,19 @@ struct LockRetryTests {
         #expect(!HomebrewLock.isLockError("==> Quitting application 'Rectangle' (it is already running)"))
     }
 
+    @Test("Pauses double up to a maximum and stop at the limit")
+    func backoff() {
+        let wait = LockWait(limit: .seconds(60), firstDelay: .seconds(2), maxDelay: .seconds(20), sleep: { _ in })
+        var pauses: [Duration] = []
+        var waited = Duration.zero
+        while let pause = wait.delay(after: pauses.count, waited: waited) {
+            pauses.append(pause)
+            waited += pause
+        }
+        #expect(pauses == [.seconds(2), .seconds(4), .seconds(8), .seconds(16), .seconds(20), .seconds(10)])
+        #expect(waited == .seconds(60))
+    }
+
     @Test("An operation that hits a lock shows that it waits, then runs again")
     func operationWaitsAndRetries() async throws {
         let pauses = PauseRecorder()
@@ -79,6 +92,23 @@ struct LockRetryTests {
         #expect(pauses.pauses.isEmpty)
     }
 
+    @Test("Queries wait out a lock too")
+    func queriesRetry() async throws {
+        let pauses = PauseRecorder()
+        let executor = FakeExecutor(script: [
+            "outdated --json=v2": [
+                .init(exitCode: 1, stderr: Self.vendorInstallLock),
+                .init(output: Fixtures.brewOutdatedGreedyJSON),
+            ],
+            "info --json=v2 --installed --cask": [.init(output: Fixtures.brewInfoInstalledJSON)],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor, lockWait: pauses.lockWait)
+        let updates = try await brew.outdatedPackages(includeSelfUpdating: false)
+        #expect(!updates.isEmpty)
+        #expect(executor.argumentLines.filter { $0 == "outdated --json=v2" }.count == 2)
+        #expect(pauses.pauses == [.seconds(2)])
+    }
+
     @Test("In a batch, only the package that hit the lock runs again")
     func batchRetriesLockedPackages() async throws {
         let pauses = PauseRecorder()
@@ -102,5 +132,26 @@ struct LockRetryTests {
         #expect(jq.phases.contains(HomebrewLock.waitingPhase))
         #expect(!wget.phases.contains(HomebrewLock.waitingPhase))
         #expect(!pauses.pauses.isEmpty)
+    }
+
+    @Test("Portable Ruby is set up on its own after installing and updating Homebrew")
+    func setsUpRubyFirst() async throws {
+        let executor = FakeExecutor(script: [
+            "--version": [.init(output: "Homebrew 7.0.14\n")],
+            "setup-ruby": [.init()],
+            "update": [.init(output: "Already up-to-date.\r\n")],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        try await brew.installManager(reporter: .discard)
+        #expect(executor.argumentLines == ["--version", "setup-ruby"])
+        try await brew.updateManager(reporter: .discard)
+        #expect(executor.argumentLines.suffix(2) == ["update", "setup-ruby"])
+    }
+
+    @Test("Homebrew waiting for another download shows as waiting")
+    func waitingForADownloadIsAPhase() {
+        var parser = BrewOutputParser(tool: .homebrew, activity: .upgrade)
+        let events = parser.consume(lines: ["Warning: Waiting for another Homebrew process to finish downloading /Users/me/Library/Caches/Homebrew/api/formula.jws.json..."])
+        #expect(events.phases == [HomebrewLock.waitingPhase])
     }
 }
