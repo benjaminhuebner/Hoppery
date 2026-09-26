@@ -40,6 +40,20 @@ final class ScreenshotProbe {
     /// Enrichments hit the App Store and GitHub; a page asks for a handful at a time.
     private let gate = AsyncGate(limit: 4)
 
+    /// Looks the app up; a definitive answer is returned at once from then on.
+    func result(for app: CatalogApp, model: HopperyModel) async -> Result {
+        if let cached = results[app.id] { return cached }
+        if let running = inFlight[app.id] { return await running.value }
+        let task = Task {
+            let (result, isDefinitive) = await probe(app, model: model)
+            if isDefinitive { results[app.id] = result }
+            inFlight[app.id] = nil
+            return result
+        }
+        inFlight[app.id] = task
+        return await task.value
+    }
+
     /// The answer, and whether it holds for the session.
     private func probe(_ app: CatalogApp, model: HopperyModel) async -> (Result, isDefinitive: Bool) {
         await gate.acquire()
@@ -71,5 +85,32 @@ final class ScreenshotProbe {
         }
         if let firstLandscape { return (.landscape(firstLandscape, hasHeadline: true), isDefinitive) }
         return (.missing, isDefinitive)
+    }
+}
+
+/// A first-in, first-out limit on concurrent work for main-actor callers.
+@MainActor
+final class AsyncGate {
+    private var available: Int
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    init(limit: Int) {
+        available = max(limit, 1)
+    }
+
+    func acquire() async {
+        if available > 0 {
+            available -= 1
+            return
+        }
+        await withCheckedContinuation { waiting.append($0) }
+    }
+
+    func release() {
+        if waiting.isEmpty {
+            available += 1
+        } else {
+            waiting.removeFirst().resume()
+        }
     }
 }
