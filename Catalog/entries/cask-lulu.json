@@ -1,0 +1,22 @@
+{
+  "id": "cask:lulu",
+  "subtitle": "Firewall for outgoing traffic",
+  "description": "LuLu is a firewall that watches outgoing network connections. When an unknown app tries to connect to the internet, it asks whether to allow or block it and remembers your choice as a rule.\n\nIt helps you notice apps that send data without telling you.",
+  "categories": [
+    "security",
+    "networking"
+  ],
+  "tags": [
+    "firewall",
+    "privacy",
+    "network",
+    "outbound"
+  ],
+  "developer": "Objective-See Foundation",
+  "isOpenSource": true,
+  "_sources": [
+    "https://objective-see.org/products/lulu.html",
+    "https://github.com/objective-see/LuLu"
+  ],
+  "_checkedAt": "2026-09-24"
+}

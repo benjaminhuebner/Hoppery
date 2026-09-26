@@ -1,0 +1,23 @@
+{
+  "id": "cask:godot",
+  "subtitle": "2D and 3D game engine",
+  "description": "Godot is a game engine for 2D and 3D games, built around scenes and nodes and its own Python-like scripting language, GDScript. The editor is a small download and exports games to desktop, mobile and the web.",
+  "categories": [
+    "developer-tools",
+    "games"
+  ],
+  "tags": [
+    "game-engine",
+    "gamedev",
+    "2d",
+    "3d",
+    "gdscript"
+  ],
+  "developer": "Godot Foundation",
+  "isOpenSource": true,
+  "_sources": [
+    "https://godotengine.org/",
+    "https://github.com/godotengine/godot"
+  ],
+  "_checkedAt": "2026-09-25"
+}

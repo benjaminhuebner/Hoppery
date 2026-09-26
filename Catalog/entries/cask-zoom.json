@@ -1,0 +1,21 @@
+{
+  "id": "cask:zoom",
+  "subtitle": "Video meetings and chat",
+  "description": "Zoom is a video conferencing app for meetings, webinars and team chat. You can join with a link or meeting ID, share your screen, use virtual backgrounds and record meetings locally or to the cloud.",
+  "categories": [
+    "communication",
+    "business"
+  ],
+  "tags": [
+    "video-calls",
+    "meetings",
+    "screen-sharing",
+    "conferencing"
+  ],
+  "developer": "Zoom",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.zoom.us/"
+  ],
+  "_checkedAt": "2026-09-26"
+}

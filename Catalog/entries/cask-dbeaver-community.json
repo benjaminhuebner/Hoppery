@@ -1,0 +1,22 @@
+{
+  "id": "cask:dbeaver-community",
+  "subtitle": "Universal database client",
+  "description": "DBeaver Community is a SQL client and database administration tool that connects to PostgreSQL, MySQL, SQLite, Oracle, SQL Server and many other databases through JDBC drivers. It has a SQL editor with autocompletion, an ER diagram view and data import and export.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "database",
+    "sql",
+    "postgresql",
+    "mysql",
+    "sqlite"
+  ],
+  "developer": "DBeaver Corp",
+  "isOpenSource": true,
+  "_sources": [
+    "https://dbeaver.io/",
+    "https://github.com/dbeaver/dbeaver"
+  ],
+  "_checkedAt": "2026-09-26"
+}

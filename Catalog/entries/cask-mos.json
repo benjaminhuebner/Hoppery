@@ -1,0 +1,20 @@
+{
+  "id": "cask:mos",
+  "subtitle": "Smooth mouse wheel scrolling",
+  "description": "Mos makes scrolling with a regular mouse wheel smooth, similar to a trackpad, and lets you reverse the scroll direction for the mouse without affecting the trackpad. Settings can differ per app.",
+  "categories": [
+    "utilities",
+    "menu-bar"
+  ],
+  "tags": [
+    "mouse",
+    "scrolling",
+    "smooth-scrolling"
+  ],
+  "developer": "Caldis",
+  "_sources": [
+    "https://mos.caldis.me/",
+    "https://github.com/Caldis/Mos"
+  ],
+  "_checkedAt": "2026-09-24"
+}

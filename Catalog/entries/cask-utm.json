@@ -1,0 +1,24 @@
+{
+  "id": "cask:utm",
+  "subtitle": "Run virtual machines",
+  "description": "UTM runs virtual machines on your Mac. On Apple silicon it uses Apple’s Virtualization framework to run macOS and Linux guests at close to native speed, and QEMU to emulate other architectures such as x86 PCs.",
+  "categories": [
+    "utilities",
+    "developer-tools"
+  ],
+  "tags": [
+    "virtualization",
+    "virtual-machines",
+    "qemu",
+    "linux"
+  ],
+  "developer": "Turing Software",
+  "isOpenSource": true,
+  "appStoreID": 1538878817,
+  "_sources": [
+    "https://mac.getutm.app/",
+    "https://github.com/utmapp/UTM",
+    "https://apps.apple.com/app/id1538878817"
+  ],
+  "_checkedAt": "2026-09-25"
+}

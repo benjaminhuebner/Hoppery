@@ -1,0 +1,22 @@
+{
+  "id": "cask:raspberry-pi-imager",
+  "subtitle": "Write OS images to SD cards",
+  "description": "Raspberry Pi Imager writes operating systems to microSD cards and USB drives for Raspberry Pi computers. Pick a device, an operating system such as Raspberry Pi OS and a target drive, and it downloads and writes the image for you.\n\nBefore writing, you can preset the hostname, user account, Wi-Fi and SSH.",
+  "categories": [
+    "utilities",
+    "developer-tools"
+  ],
+  "tags": [
+    "raspberry-pi",
+    "sd-card",
+    "imaging",
+    "linux"
+  ],
+  "developer": "Raspberry Pi",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.raspberrypi.com/software/",
+    "https://github.com/raspberrypi/rpi-imager"
+  ],
+  "_checkedAt": "2026-09-25"
+}

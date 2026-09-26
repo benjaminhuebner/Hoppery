@@ -1,0 +1,22 @@
+{
+  "id": "cask:karabiner-elements",
+  "subtitle": "Remap any key on your keyboard",
+  "description": "Karabiner-Elements remaps keys and builds complex keyboard modifications on macOS. Simple rules swap one key for another. Complex rules can turn Caps Lock into Control or Escape, create a hyper key or change behavior per app and per device.\n\nA large community library of ready-made rules can be imported with one click.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "tags": [
+    "keyboard",
+    "remapping",
+    "hyper-key",
+    "shortcuts"
+  ],
+  "developer": "pqrs.org",
+  "isOpenSource": true,
+  "_sources": [
+    "https://karabiner-elements.pqrs.org/",
+    "https://github.com/pqrs-org/Karabiner-Elements"
+  ],
+  "_checkedAt": "2026-09-26"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cask:alt-tab",
+  "subtitle": "Windows-style app switcher",
+  "description": "AltTab brings the Windows alt-tab switcher to macOS. Instead of switching between apps, it shows a preview of every open window, including minimized ones and windows on other Spaces, and lets you pick one with the keyboard or mouse.\n\nShortcuts, appearance and which windows appear are all configurable.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "tags": [
+    "window-switcher",
+    "keyboard",
+    "windows",
+    "previews"
+  ],
+  "developer": "Louis Pontoise",
+  "isOpenSource": true,
+  "_sources": [
+    "https://alt-tab.app/",
+    "https://github.com/lwouis/alt-tab-macos"
+  ],
+  "_checkedAt": "2026-09-26"
+}

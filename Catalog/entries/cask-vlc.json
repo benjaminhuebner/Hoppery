@@ -1,0 +1,22 @@
+{
+  "id": "cask:vlc",
+  "subtitle": "Plays almost any video file",
+  "description": "VLC is a media player that handles nearly every audio and video format without extra codec packs, along with DVDs, network streams and subtitles. It can also convert files and stream media over a network.\n\nIt has no ads or tracking.",
+  "categories": [
+    "photo-video",
+    "entertainment"
+  ],
+  "tags": [
+    "video",
+    "player",
+    "media",
+    "codecs",
+    "streaming"
+  ],
+  "developer": "VideoLAN",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.videolan.org/vlc/"
+  ],
+  "_checkedAt": "2026-09-25"
+}

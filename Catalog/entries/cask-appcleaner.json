@@ -1,0 +1,20 @@
+{
+  "id": "cask:appcleaner",
+  "name": "AppCleaner",
+  "subtitle": "Remove apps and their files",
+  "description": "AppCleaner uninstalls apps along with the files they leave behind, such as settings and caches. Drag an app onto its window to see what it found, then choose what to delete.\n\nIts SmartDelete option watches the Trash and offers to clean up when you delete an app the usual way.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "uninstaller",
+    "cleanup",
+    "leftovers"
+  ],
+  "developer": "FreeMacSoft",
+  "isOpenSource": false,
+  "_sources": [
+    "https://freemacsoft.net/appcleaner/"
+  ],
+  "_checkedAt": "2026-09-25"
+}

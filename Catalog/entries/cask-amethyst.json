@@ -1,0 +1,21 @@
+{
+  "id": "cask:amethyst",
+  "subtitle": "Automatic tiling windows",
+  "description": "Amethyst arranges your windows automatically in tiling layouts, similar to xmonad on Linux. New windows find their place without dragging, and keyboard shortcuts switch layouts, move focus and swap windows.\n\nIt works with multiple displays and per-Space layouts.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "tags": [
+    "window-management",
+    "tiling",
+    "keyboard"
+  ],
+  "developer": "Ian Ynda-Hummel",
+  "isOpenSource": true,
+  "_sources": [
+    "https://ianyh.com/amethyst/",
+    "https://github.com/ianyh/Amethyst"
+  ],
+  "_checkedAt": "2026-09-26"
+}

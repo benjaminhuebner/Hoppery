@@ -1,0 +1,21 @@
+{
+  "id": "cask:sublime-text",
+  "subtitle": "Text and code editor",
+  "description": "Sublime Text is a text editor for code, markup and prose, known for handling large files well. Multiple selections, Goto Anything, a command palette and split editing let you work mostly from the keyboard.\n\nAdd-ons called packages add languages and tools.",
+  "categories": [
+    "developer-tools",
+    "writing"
+  ],
+  "tags": [
+    "editor",
+    "text",
+    "code",
+    "multiple-cursors"
+  ],
+  "developer": "Sublime HQ",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.sublimetext.com/"
+  ],
+  "_checkedAt": "2026-09-24"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:grok-bot",
+  "subtitle": "AI teammates for your work",
+  "description": "Grok Bot from xAI provides AI teammates that sign in to your team’s tools, work in Slack alongside people and take projects from start to finish, checking in when they need approval.\n\nEach bot has its own computer to work on, and you can add more bots as the work grows. Grok Bot is aimed at teams and businesses.",
+  "categories": [
+    "ai",
+    "business"
+  ],
+  "tags": [
+    "ai",
+    "agents",
+    "automation",
+    "slack"
+  ],
+  "developer": "xAI",
+  "isOpenSource": false,
+  "_sources": [
+    "https://x.ai/bot"
+  ],
+  "_checkedAt": "2026-09-26"
+}

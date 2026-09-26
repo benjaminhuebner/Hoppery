@@ -1,0 +1,69 @@
+{
+  "_about": "Featured stories and editorial collections for Discover. Keys starting with _ are ignored by the build. See Catalog/README.md.",
+  "stories": [],
+  "collections": [
+    {
+      "id": "mac-essentials",
+      "title": "Mac Essentials",
+      "subtitle": "Small apps that fix everyday annoyances",
+      "apps": [
+        "cask:rectangle", "cask:maccy", "cask:stats", "cask:raycast", "cask:keka", "cask:alt-tab",
+        "cask:monitorcontrol", "cask:shottr", "cask:caffeine", "cask:linearmouse", "cask:appcleaner",
+        "cask:the-unarchiver"
+      ],
+      "style": "shelf"
+    },
+    {
+      "id": "developer-setup",
+      "title": "Set Up for Development",
+      "subtitle": "Editors, terminals, containers and API tools",
+      "apps": [
+        "cask:visual-studio-code", "cask:zed", "cask:ghostty", "cask:iterm2", "cask:orbstack",
+        "cask:docker-desktop", "cask:github", "cask:bruno", "cask:postman", "cask:dbeaver-community",
+        "cask:sublime-text", "cask:cursor"
+      ],
+      "style": "shelf"
+    },
+    {
+      "id": "menu-bar-helpers",
+      "title": "Menu Bar Helpers",
+      "subtitle": "Useful tools that live next to the clock",
+      "apps": [
+        "cask:stats", "cask:thaw", "cask:jordanbaird-ice", "cask:hiddenbar", "cask:swiftbar", "cask:codexbar",
+        "cask:vorssaint", "cask:caffeine", "cask:monitorcontrol", "cask:maccy"
+      ],
+      "style": "grid"
+    },
+    {
+      "id": "privacy-basics",
+      "title": "Privacy Basics",
+      "subtitle": "Passwords, encrypted chat and fewer trackers",
+      "apps": [
+        "cask:bitwarden", "cask:keepassxc", "cask:1password", "cask:lulu", "cask:signal", "cask:protonvpn",
+        "cask:librewolf", "cask:brave-browser"
+      ],
+      "style": "shelf"
+    },
+    {
+      "id": "command-line-basics",
+      "title": "Command Line Basics",
+      "subtitle": "Tools many Mac developers install first",
+      "apps": [
+        "formula:git", "formula:gh", "formula:wget", "formula:jq", "formula:ripgrep", "formula:fd", "formula:fzf",
+        "formula:tmux", "formula:btop", "formula:neovim", "formula:starship", "formula:yt-dlp"
+      ],
+      "style": "list",
+      "requiresFormulae": true
+    },
+    {
+      "id": "window-management",
+      "title": "Window Management",
+      "subtitle": "Snap, tile and switch windows",
+      "apps": [
+        "cask:rectangle", "cask:amethyst", "cask:loop", "cask:alt-tab", "cask:dockdoor", "cask:hammerspoon",
+        "cask:raycast"
+      ],
+      "style": "grid"
+    }
+  ]
+}

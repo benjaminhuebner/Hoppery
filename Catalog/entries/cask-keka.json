@@ -1,0 +1,23 @@
+{
+  "id": "cask:keka",
+  "subtitle": "Compress and extract archives",
+  "description": "Keka creates and extracts archives in many formats, including 7z, ZIP, TAR, GZIP and XZ, and extracts RAR, ISO and others. Drag files onto its window or Dock icon, protect archives with AES-256 passwords and split large archives into parts.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "archives",
+    "zip",
+    "7z",
+    "compression",
+    "encryption"
+  ],
+  "developer": "Jorge Garcia Armero",
+  "appStoreID": 470158793,
+  "_sources": [
+    "https://www.keka.io/",
+    "https://github.com/aonez/Keka",
+    "https://apps.apple.com/app/id470158793"
+  ],
+  "_checkedAt": "2026-09-26"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "formula:gnupg",
+  "subtitle": "OpenPGP encryption and signing",
+  "description": "GnuPG (gpg) encrypts and signs files and email with the OpenPGP standard and manages public and private keys. Developers use it to sign Git commits and tags and to verify downloads.\n\nIt is the GNU Project’s implementation of OpenPGP. Install pinentry-mac as well to get passphrase prompts in a Mac dialog.",
+  "categories": [
+    "security"
+  ],
+  "tags": [
+    "encryption",
+    "gpg",
+    "signing",
+    "openpgp"
+  ],
+  "developer": "GnuPG Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://gnupg.org/"
+  ],
+  "_checkedAt": "2026-09-24"
+}

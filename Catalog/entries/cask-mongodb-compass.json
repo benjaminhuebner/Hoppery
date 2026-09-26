@@ -1,0 +1,20 @@
+{
+  "id": "cask:mongodb-compass",
+  "subtitle": "GUI for MongoDB",
+  "description": "MongoDB Compass is MongoDB’s graphical tool for exploring and editing data. You can browse collections, build queries and aggregation pipelines visually, inspect schemas and indexes and view query performance plans.\n\nIt connects to local servers as well as MongoDB Atlas clusters.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "mongodb",
+    "database",
+    "nosql",
+    "queries"
+  ],
+  "developer": "MongoDB",
+  "_sources": [
+    "https://www.mongodb.com/products/compass",
+    "https://github.com/mongodb-js/compass"
+  ],
+  "_checkedAt": "2026-09-24"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:linearmouse",
+  "subtitle": "Fine-tune mouse and trackpad",
+  "description": "LinearMouse customizes how your mouse and trackpad behave. You can reverse scrolling for the mouse only, turn off pointer acceleration, set speed and scrolling per device and remap mouse buttons.\n\nIt lives in the menu bar.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "mouse",
+    "trackpad",
+    "scrolling",
+    "acceleration"
+  ],
+  "developer": "LinearMouse",
+  "isOpenSource": true,
+  "_sources": [
+    "https://linearmouse.org/",
+    "https://github.com/linearmouse/linearmouse"
+  ],
+  "_checkedAt": "2026-09-24"
+}

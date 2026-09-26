@@ -1,0 +1,21 @@
+{
+  "id": "cask:balenaetcher",
+  "subtitle": "Flash OS images to USB",
+  "description": "Etcher writes operating system images to SD cards and USB drives in three steps: choose an image, choose a drive, flash. It verifies the result afterwards and hides your system drives to prevent accidental overwrites.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "usb",
+    "sd-card",
+    "imaging",
+    "bootable"
+  ],
+  "developer": "Balena",
+  "isOpenSource": true,
+  "_sources": [
+    "https://balena.io/etcher",
+    "https://github.com/balena-io/etcher"
+  ],
+  "_checkedAt": "2026-09-26"
+}

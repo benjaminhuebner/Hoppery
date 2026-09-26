@@ -1,0 +1,20 @@
+{
+  "id": "formula:glab",
+  "subtitle": "GitLab from your terminal",
+  "description": "glab is GitLab’s official command line tool. It works with merge requests, issues, CI/CD pipelines, releases and repositories on GitLab.com and self-managed instances.\n\nRun glab auth login once to connect your account.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "gitlab",
+    "git",
+    "merge-requests",
+    "ci"
+  ],
+  "developer": "GitLab",
+  "isOpenSource": true,
+  "_sources": [
+    "https://gitlab.com/gitlab-org/cli"
+  ],
+  "_checkedAt": "2026-09-26"
+}

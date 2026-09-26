@@ -1,0 +1,21 @@
+{
+  "id": "cask:cursor",
+  "subtitle": "Code editor built around AI",
+  "description": "Cursor is a code editor based on Visual Studio Code with AI built into the editing flow: tab completion that predicts multi-line edits, a chat that understands your codebase, and an agent that can change several files and run commands.\n\nIt imports VS Code extensions, themes and settings. AI usage limits depend on your Cursor account.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "editor",
+    "ai",
+    "coding-agent",
+    "vscode"
+  ],
+  "developer": "Anysphere",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.cursor.com/"
+  ],
+  "_checkedAt": "2026-09-26"
+}

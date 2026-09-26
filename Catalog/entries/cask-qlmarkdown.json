@@ -1,0 +1,23 @@
+{
+  "id": "cask:qlmarkdown",
+  "name": "QLMarkdown",
+  "subtitle": "Preview Markdown in Quick Look",
+  "description": "QLMarkdown adds a Quick Look extension for Markdown files, so pressing Space in Finder shows a rendered preview instead of plain text. It supports GitHub-flavored Markdown with tables and task lists, syntax highlighting in code blocks and custom CSS.\n\nOpen the app once after installing so macOS registers the extension.",
+  "categories": [
+    "utilities",
+    "developer-tools"
+  ],
+  "tags": [
+    "markdown",
+    "quick-look",
+    "finder",
+    "preview"
+  ],
+  "developer": "sbarex",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/sbarex/QLMarkdown",
+    "https://github.com/sbarex/QLMarkdown"
+  ],
+  "_checkedAt": "2026-09-26"
+}

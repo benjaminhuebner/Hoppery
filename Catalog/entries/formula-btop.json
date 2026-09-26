@@ -1,0 +1,20 @@
+{
+  "id": "formula:btop",
+  "subtitle": "Terminal resource monitor",
+  "description": "btop shows CPU, memory, disks, network and processes in a full-screen terminal dashboard with graphs. You can sort, filter and signal processes with the keyboard or mouse.\n\nIt is written in C++, succeeds bashtop and bpytop and comes with themes.",
+  "categories": [
+    "utilities",
+    "shell"
+  ],
+  "tags": [
+    "system-monitor",
+    "processes",
+    "tui"
+  ],
+  "developer": "Jakob P. Liljenberg",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/aristocratos/btop"
+  ],
+  "_checkedAt": "2026-09-26"
+}

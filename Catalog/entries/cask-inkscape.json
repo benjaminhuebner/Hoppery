@@ -1,0 +1,20 @@
+{
+  "id": "cask:inkscape",
+  "subtitle": "Vector graphics editor",
+  "description": "Inkscape is a vector graphics editor for illustrations, diagrams, logos and icons. It uses SVG as its native format and imports and exports PDF, EPS, PNG and other formats.\n\nIt is a common alternative to Adobe Illustrator.",
+  "categories": [
+    "design"
+  ],
+  "tags": [
+    "vector",
+    "svg",
+    "illustration",
+    "drawing"
+  ],
+  "developer": "Inkscape Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://inkscape.org/"
+  ],
+  "_checkedAt": "2026-09-24"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "formula:ffmpeg",
+  "subtitle": "Convert audio and video",
+  "description": "FFmpeg converts, records, streams and filters audio and video in almost any format. One command can change containers, re-encode with codecs such as H.264, HEVC, AV1 and Opus, cut clips, extract audio or scale video.\n\nMany media apps use its libraries internally.",
+  "categories": [
+    "media"
+  ],
+  "tags": [
+    "video",
+    "audio",
+    "conversion",
+    "codecs",
+    "streaming"
+  ],
+  "developer": "FFmpeg project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://ffmpeg.org/"
+  ],
+  "_checkedAt": "2026-09-26"
+}

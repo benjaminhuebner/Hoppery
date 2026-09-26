@@ -1,0 +1,22 @@
+{
+  "id": "cask:notion",
+  "subtitle": "Docs, wikis and projects",
+  "description": "Notion combines documents, wikis, databases and project boards in one workspace. Pages are built from blocks, and databases can be shown as tables, boards, calendars or timelines.\n\nIndividuals and teams use it for notes, planning and documentation. It needs a Notion account, and your data lives in Notion’s cloud.",
+  "categories": [
+    "productivity",
+    "writing"
+  ],
+  "tags": [
+    "notes",
+    "wiki",
+    "databases",
+    "projects",
+    "collaboration"
+  ],
+  "developer": "Notion Labs",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.notion.com/"
+  ],
+  "_checkedAt": "2026-09-26"
+}

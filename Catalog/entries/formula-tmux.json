@@ -1,0 +1,20 @@
+{
+  "id": "formula:tmux",
+  "subtitle": "Terminal multiplexer",
+  "description": "tmux runs several terminal sessions in one window, split into panes and windows you switch between with the keyboard. Sessions keep running on their own, so you can detach, close the terminal or drop an SSH connection and reattach later.\n\nIt is configured with a ~/.tmux.conf file and has a large ecosystem of plugins and themes.",
+  "categories": [
+    "shell"
+  ],
+  "tags": [
+    "terminal",
+    "multiplexer",
+    "sessions",
+    "ssh"
+  ],
+  "developer": "tmux project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://tmux.github.io/"
+  ],
+  "_checkedAt": "2026-09-25"
+}

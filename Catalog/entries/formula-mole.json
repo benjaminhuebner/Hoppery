@@ -1,0 +1,22 @@
+{
+  "id": "formula:mole",
+  "subtitle": "Clean and optimize your Mac",
+  "description": "Mole is a command line toolkit, run as mo, for keeping a Mac tidy. It removes caches, logs and leftovers, uninstalls apps along with their launch agents and preferences, analyzes disk usage in an interactive view and shows live system stats.\n\nA separate Mole app with a graphical interface is available from the developer’s site.",
+  "categories": [
+    "utilities",
+    "shell"
+  ],
+  "tags": [
+    "cleanup",
+    "disk-space",
+    "uninstaller",
+    "maintenance"
+  ],
+  "developer": "Tw93",
+  "isOpenSource": true,
+  "_sources": [
+    "https://mole.fit",
+    "https://github.com/tw93/Mole"
+  ],
+  "_checkedAt": "2026-09-26"
+}

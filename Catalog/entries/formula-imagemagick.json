@@ -1,0 +1,20 @@
+{
+  "id": "formula:imagemagick",
+  "subtitle": "Convert and edit images",
+  "description": "ImageMagick converts, resizes, crops, composites and transforms images from the command line, with support for over 200 formats including PNG, JPEG, WebP and PDF. The magick command handles single files as well as batch jobs.\n\nIt is common in scripts and server-side image pipelines.",
+  "categories": [
+    "media"
+  ],
+  "tags": [
+    "images",
+    "conversion",
+    "resize",
+    "batch"
+  ],
+  "developer": "ImageMagick Studio",
+  "isOpenSource": true,
+  "_sources": [
+    "https://imagemagick.org"
+  ],
+  "_checkedAt": "2026-09-26"
+}

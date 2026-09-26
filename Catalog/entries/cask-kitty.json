@@ -1,0 +1,21 @@
+{
+  "id": "cask:kitty",
+  "subtitle": "GPU-based terminal",
+  "description": "kitty is a GPU-rendered terminal emulator with tabs, split layouts and its own graphics protocol for showing images in the terminal. Small Python programs called kittens add features such as side-by-side diffs, Unicode input and SSH helpers.\n\nIt is configured with a text file and also runs on Linux.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "terminal",
+    "gpu",
+    "shell",
+    "graphics"
+  ],
+  "developer": "Kovid Goyal",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/kovidgoyal/kitty",
+    "https://github.com/kovidgoyal/kitty"
+  ],
+  "_checkedAt": "2026-09-26"
+}

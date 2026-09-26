@@ -1,0 +1,23 @@
+{
+  "id": "cask:cc-switch",
+  "subtitle": "Switch AI coding providers",
+  "description": "CC Switch manages configuration for AI coding tools such as Claude Code, Codex, Gemini CLI and OpenCode. You can switch API providers with one click and manage MCP servers, skills and prompts from one window instead of editing JSON, TOML or YAML files by hand.\n\nIt is built with Tauri and also available for Windows and Linux.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "ai",
+    "configuration",
+    "mcp",
+    "coding-agent"
+  ],
+  "developer": "Jason Young",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/farion1231/cc-switch",
+    "https://github.com/farion1231/cc-switch",
+    "https://ccswitch.io"
+  ],
+  "_checkedAt": "2026-09-24"
+}

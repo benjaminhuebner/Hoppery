@@ -1,0 +1,22 @@
+{
+  "id": "cask:thaw",
+  "subtitle": "Menu bar manager",
+  "description": "Thaw hides the menu bar items you don’t need, brings them back on demand and finds any of them with a keystroke. You can also organize items into groups, switch between profiles and use Zen Mode to keep distractions out of sight.\n\nIt needs no account and does no tracking. Its actions are available as thaw:// links for Shortcuts, Raycast or scripts.",
+  "categories": [
+    "menu-bar",
+    "utilities"
+  ],
+  "tags": [
+    "menu-bar",
+    "hide-icons",
+    "customization"
+  ],
+  "developer": "Thaw",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/thaw-app/Thaw/",
+    "https://github.com/thaw-app/Thaw",
+    "https://www.getthaw.app/"
+  ],
+  "_checkedAt": "2026-09-26"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:pgadmin4",
+  "subtitle": "PostgreSQL administration",
+  "description": "pgAdmin is a widely used administration and development tool for PostgreSQL. It has a query tool with syntax highlighting, a visual explain plan, a schema browser, backup and restore, and dashboards for server activity.\n\nIt runs as a desktop app or as a web server for teams.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "postgresql",
+    "database",
+    "sql",
+    "administration"
+  ],
+  "developer": "pgAdmin Development Team",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.pgadmin.org/",
+    "https://github.com/pgadmin-org/pgadmin4"
+  ],
+  "_checkedAt": "2026-09-26"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cask:opencode-desktop",
+  "subtitle": "AI coding agent",
+  "description": "OpenCode is an AI coding agent. The desktop app puts it in a native window, where you can chat with the agent about a project and review the edits it makes.\n\nIt works with many model providers, including Anthropic, OpenAI, Google and local models, using your own API keys or existing accounts. The same agent is also available in the terminal as the opencode command.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "ai",
+    "coding-agent",
+    "llm",
+    "desktop"
+  ],
+  "developer": "Anomaly",
+  "isOpenSource": true,
+  "_sources": [
+    "https://opencode.ai/",
+    "https://github.com/anomalyco/opencode"
+  ],
+  "_checkedAt": "2026-09-26"
+}

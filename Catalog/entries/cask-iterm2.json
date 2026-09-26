@@ -1,0 +1,21 @@
+{
+  "id": "cask:iterm2",
+  "subtitle": "Terminal with split panes",
+  "description": "iTerm2 is a long-standing replacement for Apple’s Terminal. It adds split panes, a hotkey window, search with regular expressions, autocomplete, instant replay of earlier output and shell integration that marks commands and their results.\n\nIt is configured through profiles. A Python API lets you script and extend it.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "terminal",
+    "shell",
+    "split-panes",
+    "profiles"
+  ],
+  "developer": "George Nachman",
+  "isOpenSource": true,
+  "_sources": [
+    "https://iterm2.com/",
+    "https://github.com/gnachman/iTerm2"
+  ],
+  "_checkedAt": "2026-09-26"
+}

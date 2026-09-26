@@ -1,0 +1,21 @@
+{
+  "id": "cask:caffeine",
+  "subtitle": "Keep your Mac awake",
+  "description": "Caffeine puts a coffee cup in the menu bar. Click it to keep your Mac from sleeping, dimming the screen or starting the screen saver, and click again to return to normal. You can also set how long it stays active.\n\nIt continues the original Caffeine by Lighthead Software.",
+  "categories": [
+    "menu-bar",
+    "utilities"
+  ],
+  "tags": [
+    "sleep",
+    "keep-awake",
+    "menu-bar"
+  ],
+  "developer": "IntelliScape Solutions",
+  "isOpenSource": true,
+  "_sources": [
+    "https://intelliscapesolutions.com/apps/caffeine",
+    "https://github.com/IntelliScape/caffeine"
+  ],
+  "_checkedAt": "2026-09-25"
+}

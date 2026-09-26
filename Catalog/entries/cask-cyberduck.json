@@ -1,0 +1,25 @@
+{
+  "id": "cask:cyberduck",
+  "subtitle": "FTP, SFTP and cloud browser",
+  "description": "Cyberduck browses and transfers files on servers and cloud storage, including FTP, SFTP, WebDAV, Amazon S3, Backblaze B2, Azure, Google Drive, Dropbox and OneDrive. Files open in your preferred editor and upload again when you save.\n\nIt can also encrypt your files with Cryptomator before they are uploaded.",
+  "categories": [
+    "networking",
+    "utilities"
+  ],
+  "tags": [
+    "ftp",
+    "sftp",
+    "s3",
+    "cloud-storage",
+    "file-transfer"
+  ],
+  "developer": "iterate GmbH",
+  "isOpenSource": true,
+  "appStoreID": 409222199,
+  "_sources": [
+    "https://cyberduck.io/",
+    "https://github.com/iterate-ch/cyberduck",
+    "https://apps.apple.com/app/id409222199"
+  ],
+  "_checkedAt": "2026-09-24"
+}
