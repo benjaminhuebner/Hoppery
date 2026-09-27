@@ -50,11 +50,28 @@ actor AppStoreLookup {
     private var pending: [String: [CheckedContinuation<Lookup, Never>]] = [:]
     private var batchScheduled = false
 
+    /// The API allows roughly 20 calls a minute per IP; after a 403/429 every lookup on the same session backs off.
+    /// Shared across instances because the artwork and catalog services each have their own lookup (both on
+    /// `URLSession.brewCatalog` in the app); per session so unrelated sessions (tests) don't block each other.
+    private struct Backoff {
+        /// Weak, and compared by identity: a new session can reuse a released one's address.
+        weak var session: URLSession?
+        var until: Date
+    }
+
     private static let backoffs = Mutex<[ObjectIdentifier: Backoff]>([:])
 
     init(directory: URL, session: URLSession) {
         self.directory = directory
         self.session = session
+    }
+
+    private var isBlocked: Bool {
+        let session = session
+        return Self.backoffs.withLock { backoffs in
+            guard let entry = backoffs[ObjectIdentifier(session)], entry.session === session else { return false }
+            return entry.until > .now
+        }
     }
 
     private func block(for interval: TimeInterval) {
@@ -121,6 +138,14 @@ actor AppStoreLookup {
         return out
     }
 
+    /// mzstatic image URLs end in `<w>x<h>bb.<ext>`; the CDN renders any size we ask for.
+    static func resized(_ string: String, to suffix: String) -> String {
+        guard let slash = string.lastIndex(of: "/") else { return string }
+        let last = string[string.index(after: slash)...]
+        guard last.range(of: #"^\d+x\d+[a-z]*\.(png|jpg|jpeg|webp)$"#, options: .regularExpression) != nil else { return string }
+        return String(string[...slash]) + suffix
+    }
+
     // MARK: Disk
 
     private var fileURL: URL { directory.appending(path: "lookups.json") }
@@ -132,5 +157,23 @@ actor AppStoreLookup {
               let entries = try? PayloadCodec.decode([String: Entry].self, from: data) else { return }
         let cutoff = Date.now.addingTimeInterval(-ttl)
         memory = entries.filter { $0.value.fetchedAt > cutoff }
+    }
+
+    func clear() {
+        memory.removeAll()
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+}
+
+/// iTunes returns some numbers as strings ("fileSizeBytes": "12345").
+struct StringOrNumber: Decodable {
+    var int64: Int64?
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let value = try? c.decode(Int64.self) {
+            int64 = value
+        } else if let string = try? c.decode(String.self) {
+            int64 = Int64(string)
+        }
     }
 }
