@@ -38,6 +38,20 @@ struct SystemItemTests {
         #expect(throws: UninstallPathError.systemItem(item.url.path)) { try box.validator.validateExisting(item.url) }
     }
 
+    /// The app's recent-documents list and crash reports sit in macOS's folders but are its own.
+    @Test(arguments: [
+        "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/com.example.app.sfl3",
+        "~/Library/Logs/DiagnosticReports/Example_2026-01-01-120000_Mac.crash",
+    ])
+    func theAppsOwnFilesInMacOSFolders(_ path: String) throws {
+        let box = try Sandbox()
+        let item = try create(path, in: box)
+        #expect(try box.validator.resolve(item.declared, owner: example).count == 1)
+        _ = try box.validator.validateExisting(item.url, owner: example)
+        #expect(throws: UninstallPathError.systemItem(item.declared)) { try box.validator.resolve(item.declared, owner: other) }
+        #expect(throws: UninstallPathError.systemItem(item.url.path)) { try box.validator.validateExisting(item.url) }
+    }
+
     /// Names that only resemble Apple's or macOS's.
     @Test(arguments: [
         "~/Library/Caches/com.example.app",
@@ -68,6 +82,24 @@ struct SystemItemTests {
         #expect(throws: UninstallPathError.systemItem(reports)) { try box.validator.resolve(reports) }
     }
 
+    /// An app with an Apple id: neither the scan lists Apple's items nor does the Trash step take one handed to it.
+    @Test func leftoversNeverIncludeMacOSItems() async throws {
+        let box = try Sandbox()
+        let cache = try box.folder("Library/Caches/com.apple.example")
+        try box.file("Library/Preferences/com.apple.example.plist")
+        try box.folder("Library/Application Support/Example")
+        let scanner = LeftoverScanner(homeDirectory: box.home, systemLibrary: box.systemLibrary) { _ in false }
+        let items = await scanner.scan(bundleIdentifier: "com.apple.example", appName: "Example",
+                                       declaredPaths: ["~/Library/Caches/com.apple.example*"])
+        #expect(items.map(\.url.lastPathComponent) == ["Example"])
+
+        await #expect(throws: BrewError.unsupported("Couldn’t move some files to the Trash.")) {
+            try await scanner.moveToTrash([LeftoverItem(url: cache, kind: .caches)], bundleIdentifier: "com.apple.example",
+                                          appName: "Example", reporter: .discard)
+        }
+        #expect(FileManager.default.fileExists(atPath: cache.path))
+    }
+
     /// The Trash step takes the app's own file in a macOS folder, and refuses it for another app.
     @Test func theTrashStepKnowsTheApp() async throws {
         let box = try Sandbox()
@@ -86,6 +118,103 @@ struct SystemItemTests {
         try await scanner.moveToTrash(items, bundleIdentifier: "com.example.app", appName: "Example", reporter: .discard)
         #expect(!FileProbe.exists(list.path))
         #expect(FileManager.default.fileExists(atPath: target.path))
+    }
+}
+
+/// The root script that moves items into the Trash checks everything again right before each move. Here it runs as
+/// the current user on a sandbox, which exercises the same checks.
+@Suite("Moving to the Trash as root")
+struct AdminTrashScriptTests {
+    private struct Box {
+        let sandbox: Sandbox
+        let trash: URL
+        let mover: TrashMover
+        let item: URL
+
+        init(_ name: String = #function) throws {
+            sandbox = try Sandbox(name)
+            trash = try sandbox.folder(".Trash")
+            mover = TrashMover(homeDirectory: sandbox.home)
+            item = try sandbox.file("Library/Caches/com.example.app/Cache.db")
+        }
+
+        /// Runs the script; returns its exit status and standard error.
+        func run(_ urls: [URL]) async throws -> (status: Int32, errors: String) {
+            try await run(script: mover.adminScript(for: urls))
+        }
+
+        func run(script lines: [String]) async throws -> (status: Int32, errors: String) {
+            let file = sandbox.root.appending(path: "trash-\(UUID().uuidString).sh")
+            try Data(lines.joined(separator: "\n").utf8).write(to: file)
+            let result = try await ProcessRunner.run(ShellCommand(executable: "/bin/sh", arguments: [file.path]))
+            return (result.exitCode, result.stderr)
+        }
+    }
+
+    @Test func movesAnItemIntoTheTrash() async throws {
+        let box = try Box()
+        let folder = box.item.deletingLastPathComponent()
+        let outcome = try await box.run([folder])
+        #expect(outcome.status == 0, "\(outcome.errors)")
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+        #expect(FileManager.default.fileExists(atPath: box.trash.appending(path: "com.example.app/Cache.db").path))
+    }
+
+    /// Something appears at the chosen name while the password dialog is open, here a link to another folder: the
+    /// item is neither moved into the link's target nor over it.
+    @Test func neverMovesOntoSomethingThatAppeared() async throws {
+        let box = try Box()
+        let elsewhere = try box.sandbox.folder("elsewhere", in: box.sandbox.root)
+        let lines = box.mover.adminScript(for: [box.item])
+        try FileManager.default.createSymbolicLink(at: box.trash.appending(path: "Cache.db"), withDestinationURL: elsewhere)
+        let outcome = try await box.run(script: lines)
+        #expect(outcome.status == 1)
+        #expect(outcome.errors.contains("Couldn’t move “Cache.db” to the Trash because something with its name is already there."))
+        #expect(!outcome.errors.contains(box.sandbox.root.path), "the failure line names the item, not its path")
+        #expect(FileManager.default.fileExists(atPath: box.item.path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: elsewhere.path).isEmpty)
+    }
+
+    /// The item's folder is swapped for a link to another folder holding a file of the same name: that file stays.
+    @Test func refusesWhenTheItemsFolderBecameALink() async throws {
+        let box = try Box()
+        let folder = box.item.deletingLastPathComponent()
+        let lines = box.mover.adminScript(for: [box.item])
+        let decoy = try box.sandbox.file("decoy/Cache.db", in: box.sandbox.root)
+        try FileManager.default.moveItem(at: folder, to: folder.deletingLastPathComponent().appending(path: "moved"))
+        try FileManager.default.createSymbolicLink(at: folder, withDestinationURL: decoy.deletingLastPathComponent())
+        let outcome = try await box.run(script: lines)
+        #expect(outcome.status == 1)
+        #expect(outcome.errors.contains("Couldn’t move “Cache.db” to the Trash because it changed after Hoppery checked it."))
+        #expect(FileManager.default.fileExists(atPath: decoy.path))
+    }
+
+    @Test func refusesWhenTheTrashBecameALink() async throws {
+        let box = try Box()
+        let elsewhere = try box.sandbox.folder("elsewhere", in: box.sandbox.root)
+        let lines = box.mover.adminScript(for: [box.item])
+        try FileManager.default.removeItem(at: box.trash)
+        try FileManager.default.createSymbolicLink(at: box.trash, withDestinationURL: elsewhere)
+        let outcome = try await box.run(script: lines)
+        #expect(outcome.status == 1)
+        #expect(outcome.errors.contains("Couldn’t move “Cache.db” to the Trash because the Trash folder changed after Hoppery checked it."))
+        #expect(FileManager.default.fileExists(atPath: box.item.path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: elsewhere.path).isEmpty)
+    }
+
+    @Test func oneRefusedItemDoesNotStopTheOthers() async throws {
+        let box = try Box()
+        let other = try box.sandbox.file("Library/Logs/Example.log")
+        let lines = box.mover.adminScript(for: [box.item, other])
+        try Data("x".utf8).write(to: box.trash.appending(path: "Cache.db"))
+        let outcome = try await box.run(script: lines)
+        #expect(outcome.status == 1)
+        #expect(FileManager.default.fileExists(atPath: box.item.path))
+        #expect(!FileManager.default.fileExists(atPath: other.path))
+        #expect(try String(contentsOf: box.trash.appending(path: "Cache.db"), encoding: .utf8) == "x")
+        // The last line is Hoppery's own sentence ("Couldn’t …"), so AdminRunner shows it as the failure line.
+        let lastLine = outcome.errors.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
+        #expect(lastLine.hasPrefix("Couldn’t move “Cache.db” to the Trash"))
     }
 }
 
@@ -128,5 +257,75 @@ struct TrashFailureLineTests {
         let blocked = NSError(domain: NSPOSIXErrorDomain, code: Int(EPERM))
         #expect(FileErrors.describe(blocked, trashing: "/Applications/Foo.app").brewMessage
                 == "Couldn’t move “Foo.app” to the Trash because macOS blocked it. Allow Hoppery in System Settings → Privacy & Security → App Management, then try again.")
+    }
+}
+
+/// Another app's container: macOS lets nobody move the container itself, only what is in it.
+@Suite("Moving a container's contents to the Trash")
+struct ContainerTrashTests {
+    private func container(in sandbox: Sandbox, id: String = "com.example.app") throws -> URL {
+        let folder = try sandbox.folder("Library/Containers/\(id)")
+        _ = try sandbox.file("Library/Containers/\(id)/\(TrashMover.containerMetadataName)")
+        _ = try sandbox.file("Library/Containers/\(id)/Data/Library/Preferences/\(id).plist")
+        return folder
+    }
+
+    @Test func theContentsGoToTheTrashAndTheShellStays() throws {
+        let sandbox = try Sandbox()
+        let trash = try sandbox.folder(".Trash")
+        let desktop = try sandbox.folder("Desktop")
+        let kept = try sandbox.file("Desktop/Notes.txt")
+        let container = try container(in: sandbox)
+        // Every container links to the user's Desktop: the link is moved, never followed.
+        try FileManager.default.createSymbolicLink(at: container.appending(path: "Data/Desktop"), withDestinationURL: desktop)
+
+        let mover = TrashMover(homeDirectory: sandbox.home)
+        #expect(TrashMover.isManagedContainer(container))
+        #expect(TrashMover.isEmptiedContainer(container) == false)
+        let outcome = mover.trashAsUser([container], reporter: .discard)
+
+        #expect(outcome.failures.isEmpty && outcome.needsAdmin.isEmpty)
+        #expect(outcome.trashed == [container])
+        let fm = FileManager.default
+        #expect(try fm.contentsOfDirectory(atPath: container.path) == [TrashMover.containerMetadataName])
+        #expect(TrashMover.isEmptiedContainer(container) == true)
+        #expect(fm.fileExists(atPath: trash.appending(path: "com.example.app/Data/Library/Preferences/com.example.app.plist").path))
+        #expect(FileProbe.isSymbolicLink(trash.appending(path: "com.example.app/Data/Desktop").path))
+        #expect(fm.fileExists(atPath: kept.path), "what the link points to is untouched")
+    }
+
+    @Test func aSecondRemovalGetsItsOwnFolderInTheTrash() throws {
+        let sandbox = try Sandbox()
+        let trash = try sandbox.folder(".Trash")
+        _ = try sandbox.folder(".Trash/com.example.app")
+        let container = try container(in: sandbox)
+        let outcome = TrashMover(homeDirectory: sandbox.home).trashAsUser([container], reporter: .discard)
+        #expect(outcome.failures.isEmpty)
+        let names = try FileManager.default.contentsOfDirectory(atPath: trash.path).sorted()
+        #expect(names == ["com.example.app", "com.example.app 2"])
+        #expect(FileManager.default.fileExists(atPath: trash.appending(path: "com.example.app 2/Data").path))
+    }
+
+    @Test func aFolderWithoutTheMetadataIsNoContainer() throws {
+        let sandbox = try Sandbox()
+        let item = try sandbox.file("Library/Caches/com.example.app/Cache.db")
+        let folder = item.deletingLastPathComponent()
+        #expect(!TrashMover.isManagedContainer(folder))
+        #expect(TrashMover.isEmptiedContainer(folder) == false)
+    }
+
+    /// The scan no longer lists a container that only its shell is left of.
+    @Test func anEmptiedContainerIsNoLeftover() async throws {
+        let sandbox = try Sandbox()
+        _ = try sandbox.folder(".Trash")
+        let container = try container(in: sandbox)
+        let scanner = LeftoverScanner(homeDirectory: sandbox.home, systemLibrary: sandbox.systemLibrary) { _ in false }
+        let before = await scanner.scan(bundleIdentifier: "com.example.app", appName: "Example", declaredPaths: [])
+        #expect(before.map(\.url.lastPathComponent).contains("com.example.app"))
+        #expect(before.first { $0.url.lastPathComponent == "com.example.app" }?.kind == .containers)
+
+        _ = TrashMover(homeDirectory: sandbox.home).trashAsUser([container], reporter: .discard)
+        let after = await scanner.scan(bundleIdentifier: "com.example.app", appName: "Example", declaredPaths: [])
+        #expect(!after.contains { $0.kind == .containers })
     }
 }
