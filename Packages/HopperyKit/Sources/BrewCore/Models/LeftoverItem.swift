@@ -47,6 +47,42 @@ public struct LeftoverItem: Hashable, Sendable, Identifiable, Codable {
     }
 }
 
+extension LeftoverItem {
+    /// Whether the package manager's own cleanup (Homebrew's zap) runs on top of the checked items when an app is
+    /// removed with its data: only when the scan found something and every item the package lists is checked.
+    ///
+    /// Nothing found means zap has nothing to do either; skipping it also avoids macOS's prompt for controlling
+    /// System Events, which zap triggers for a login item the app never added.
+    ///
+    /// Never for an app with a container: macOS refuses to move a container, and zap's fallback then runs
+    /// `chmod -R -N` through the container's links into Desktop and Downloads, stripping their "deny delete"
+    /// protection. Hoppery trashes the container's contents itself (`TrashMover.trashContents(ofContainer:)`).
+    public static func usesPackageCleanup(found items: [LeftoverItem], listedByPackage declared: Set<ID>,
+                                          selection: Set<ID>) -> Bool {
+        guard !items.isEmpty, declared.isSubset(of: selection) else { return false }
+        return !items.contains { $0.kind == .containers || $0.kind == .groupContainers }
+    }
+
+    /// One heading of an uninstall checklist and the items under it.
+    public struct Group: Identifiable, Sendable {
+        public let kind: Kind
+        public let items: [LeftoverItem]
+        public var id: String { kind.rawValue }
+    }
+
+    /// Checklist groups, one per kind: app-owned folders first, system integration last. Items sort by name.
+    public static func grouped(_ items: [LeftoverItem]) -> [Group] {
+        let byKind = Dictionary(grouping: items, by: \.kind)
+        return Kind.displayOrder.compactMap { kind in
+            guard let members = byKind[kind], !members.isEmpty else { return nil }
+            let sorted = members.sorted {
+                $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent) == .orderedAscending
+            }
+            return Group(kind: kind, items: sorted)
+        }
+    }
+}
+
 extension LeftoverItem.Kind {
     static let displayOrder: [Self] = [
         .applicationSupport, .containers, .groupContainers, .caches, .preferences, .savedState, .logs,
