@@ -192,6 +192,42 @@ struct BatchUpgradeTests {
         #expect(error.brewMessage.contains("Keep Up to Date with Hoppery"))
     }
 
+    @Test("Formulae run as their own `brew upgrade --formula`")
+    func formulaeRunSeparately() async {
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask firefox": [.init(output: Self.noCaveats)],
+            "upgrade --cask firefox": [.init(output: "==> Upgrading firefox\r\n")],
+            "outdated --json=v2 --greedy-auto-updates --cask firefox": [.init(output: Self.outdatedJSON())],
+            "upgrade --formula jq wget": [.init(output: "==> Upgrading jq\r\n==> Upgrading wget\r\n")],
+            "outdated --json=v2 --formula jq wget": [.init(output: Self.outdatedJSON())],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let casks = items(["firefox"]).0, formulae = items(["jq", "wget"], kind: .formula).0
+        let outcomes = await brew.upgrade(casks + formulae, control: UpgradeControl())
+        #expect(outcomes.values.allSatisfy { $0.isSucceeded })
+        #expect(outcomes.count == 3)
+        #expect(executor.argumentLines.filter { $0.hasPrefix("upgrade") } == ["upgrade --cask firefox", "upgrade --formula jq wget"])
+        // Caveats only matter for casks.
+        #expect(!executor.argumentLines.contains { $0.hasPrefix("info") && $0.contains("jq") })
+    }
+
+    @Test("Option-like tokens never reach the command line")
+    func rejectsOptionTokens() async {
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask firefox": [.init(output: Self.noCaveats)],
+            "upgrade --cask firefox": [.init(output: "==> Upgrading firefox\r\n")],
+            "outdated --json=v2 --greedy-auto-updates --cask firefox": [.init(output: Self.outdatedJSON())],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let outcomes = await brew.upgrade(items(["--force", "firefox"]).0, control: UpgradeControl())
+        guard case .failed? = outcomes["--force"] else {
+            Issue.record("--force should be refused")
+            return
+        }
+        #expect(outcomes["firefox"]?.isSucceeded == true)
+        #expect(!executor.argumentLines.contains { $0.contains("--force") })
+    }
+
     // MARK: Cancelling
 
     @Test("A cancel while downloads run stops at once; the others come back to run again")
@@ -216,6 +252,29 @@ struct BatchUpgradeTests {
         }
     }
 
+    @Test("Cancelling one package stops the process; it ends cancelled, the others interrupted")
+    func cancelStopsTheProcess() async throws {
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask a b c": [.init(output: Self.noCaveats)],
+            "upgrade --cask a b c": [.init(output: "==> Fetching downloads for: a, b and c\r\n⠋ Cask a (1.0)      Downloading   1.0MB/ 10.0MB\r\n",
+                                           hold: .seconds(30))],
+            "outdated --json=v2 --greedy-auto-updates --cask a b c": [.init(exitCode: 1, output: Self.outdatedJSON(casks: ["a", "b", "c"]))],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let control = UpgradeControl()
+        let (items, _) = items(["a", "b", "c"])
+        let run = Task { await brew.upgrade(items, control: control) }
+        for await _ in executor.holding.stream { break }
+        control.cancel("b")
+        let outcomes = await run.value
+
+        #expect(executor.sawCancel)
+        guard case .cancelled? = outcomes["b"], case .interrupted? = outcomes["a"], case .interrupted? = outcomes["c"] else {
+            Issue.record("unexpected outcomes: \(outcomes)")
+            return
+        }
+    }
+
     @Test("A package cancelled before its run starts is dropped from the command")
     func cancelBeforeStart() async {
         let executor = FakeExecutor(script: [
@@ -233,6 +292,33 @@ struct BatchUpgradeTests {
             return
         }
         #expect(executor.argumentLines.contains("upgrade --cask a"))
+    }
+
+    // MARK: Reinstalling instead
+
+    @Test("A cask whose caveats say to reinstall is reinstalled after the others are upgraded")
+    func reinstallFromCaveats() async throws {
+        let info = #"""
+        {"formulae": [], "casks": [{"token": "libreoffice-language-pack", "full_token": "libreoffice-language-pack",
+          "tap": "homebrew/cask", "installed": "26.8.2", "artifacts": [],
+          "caveats": "libreoffice-language-pack cannot be upgraded, instead use:\n\n  brew reinstall --cask libreoffice-language-pack\n"}]}
+        """#
+        let executor = FakeExecutor(script: [
+            "info --json=v2 --cask firefox libreoffice-language-pack": [.init(output: info)],
+            "upgrade --cask firefox": [.init(output: "==> Upgrading firefox\r\n")],
+            "outdated --json=v2 --greedy-auto-updates --cask firefox": [.init(output: Self.outdatedJSON())],
+            "reinstall --cask libreoffice-language-pack": [.init(output: "==> Installing Cask libreoffice-language-pack\r\n")],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor)
+        let (items, recorders) = items(["firefox", "libreoffice-language-pack"])
+        let outcomes = await brew.upgrade(items, control: UpgradeControl())
+
+        #expect(outcomes.values.allSatisfy { $0.isSucceeded })
+        #expect(executor.argumentLines.filter { !$0.hasPrefix("info") && !$0.hasPrefix("outdated") }
+                == ["upgrade --cask firefox", "reinstall --cask libreoffice-language-pack"])
+        let pack = try #require(recorders["libreoffice-language-pack"])
+        #expect(pack.outputs.contains { $0.contains("Hoppery installs it again") })
+        #expect(pack.commands == ["true reinstall --cask libreoffice-language-pack"])
     }
 
     @Test("A cask Homebrew can't upgrade as-is is reinstalled the way Homebrew says")
