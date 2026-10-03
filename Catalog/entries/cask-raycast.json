@@ -1,0 +1,22 @@
+{
+  "id": "cask:raycast",
+  "subtitle": "Launcher and command bar",
+  "description": "Raycast replaces Spotlight with a launcher you control from the keyboard. Beyond opening apps and files, it has clipboard history, snippets, window management, a calculator and an extension store with integrations for tools such as GitHub, Linear and Jira.",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "tags": [
+    "launcher",
+    "keyboard",
+    "extensions",
+    "clipboard",
+    "snippets"
+  ],
+  "developer": "Raycast",
+  "isOpenSource": false,
+  "_sources": [
+    "https://raycast.com/"
+  ],
+  "_checkedAt": "2026-10-03"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cask:kicad",
+  "subtitle": "Electronics design suite",
+  "description": "KiCad is an electronics design suite for drawing schematics and laying out printed circuit boards. It includes a schematic editor, a PCB editor with interactive routing, a 3D viewer, symbol and footprint libraries and Gerber export for manufacturing.\n\nIt is used by hobbyists and professional hardware teams.",
+  "categories": [
+    "design",
+    "developer-tools"
+  ],
+  "tags": [
+    "electronics",
+    "pcb",
+    "schematics",
+    "hardware"
+  ],
+  "developer": "KiCad",
+  "isOpenSource": true,
+  "_sources": [
+    "https://kicad.org/",
+    "https://github.com/KiCad/kicad-source-mirror"
+  ],
+  "_checkedAt": "2026-10-03"
+}

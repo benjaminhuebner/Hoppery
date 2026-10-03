@@ -1,0 +1,21 @@
+{
+  "id": "cask:homebrew-app",
+  "subtitle": "Official Mac app for Homebrew",
+  "description": "This is Homebrew’s official Mac app, a SwiftUI interface for discovering, installing, updating and managing Homebrew packages. It shows what Homebrew is doing behind the scenes instead of hiding it.\n\nIt requires macOS 26 or later.",
+  "categories": [
+    "developer-tools",
+    "utilities"
+  ],
+  "tags": [
+    "homebrew",
+    "package-manager",
+    "swiftui"
+  ],
+  "developer": "Homebrew",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/Homebrew/BrewUI",
+    "https://github.com/Homebrew/BrewUI"
+  ],
+  "_checkedAt": "2026-10-01"
+}

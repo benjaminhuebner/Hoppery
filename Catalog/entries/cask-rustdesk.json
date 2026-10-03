@@ -1,0 +1,22 @@
+{
+  "id": "cask:rustdesk",
+  "subtitle": "Remote desktop app",
+  "description": "RustDesk connects to and controls other computers remotely, similar to TeamViewer or AnyDesk. It works across macOS, Windows, Linux, iOS and Android and supports file transfer, chat and multiple monitors.\n\nYou can run your own relay and ID server so connections don’t depend on anyone else. Public servers are available for quick setup.",
+  "categories": [
+    "utilities",
+    "networking"
+  ],
+  "tags": [
+    "remote-desktop",
+    "remote-access",
+    "self-hosting",
+    "screen-sharing"
+  ],
+  "developer": "RustDesk",
+  "isOpenSource": true,
+  "_sources": [
+    "https://rustdesk.com/",
+    "https://github.com/rustdesk/rustdesk"
+  ],
+  "_checkedAt": "2026-10-01"
+}

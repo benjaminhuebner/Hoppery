@@ -1,0 +1,21 @@
+{
+  "id": "cask:unity-hub",
+  "subtitle": "Manage Unity installs",
+  "description": "Unity Hub installs and manages versions of the Unity editor and the projects that use them. You can add build support for platforms such as iOS, Android and WebGL, start from templates and sign in with your Unity ID.\n\nIt is the starting point for working with Unity, a widely used engine for 2D, 3D and XR games and apps.",
+  "categories": [
+    "developer-tools",
+    "games"
+  ],
+  "tags": [
+    "game-engine",
+    "gamedev",
+    "unity",
+    "3d"
+  ],
+  "developer": "Unity Technologies",
+  "isOpenSource": false,
+  "_sources": [
+    "https://docs.unity.com/en-us/hub"
+  ],
+  "_checkedAt": "2026-10-03"
+}

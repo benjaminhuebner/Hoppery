@@ -1,0 +1,21 @@
+{
+  "id": "cask:calibre",
+  "subtitle": "E-book library manager",
+  "description": "calibre manages an e-book library. It organizes books with metadata and covers, converts between formats such as EPUB, AZW3, MOBI and PDF, and sends books to e-readers. An e-book viewer and editor are included.\n\nIt can also turn news websites into e-books.",
+  "categories": [
+    "productivity",
+    "education"
+  ],
+  "tags": [
+    "ebooks",
+    "epub",
+    "library",
+    "converter"
+  ],
+  "developer": "Kovid Goyal",
+  "isOpenSource": true,
+  "_sources": [
+    "https://calibre-ebook.com/"
+  ],
+  "_checkedAt": "2026-10-02"
+}

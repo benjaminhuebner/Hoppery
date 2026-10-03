@@ -1,0 +1,19 @@
+{
+  "id": "formula:git-lfs",
+  "subtitle": "Large files in Git repos",
+  "description": "Git LFS stores large files such as images, audio, video and datasets outside your Git repository and keeps small pointer files in their place. The real files download when you check out, which keeps clones small.\n\nRun git lfs install once, then git lfs track for the file types you want to manage. GitHub, GitLab and Bitbucket support it.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "git",
+    "large-files",
+    "version-control"
+  ],
+  "developer": "GitHub",
+  "isOpenSource": true,
+  "_sources": [
+    "https://git-lfs.com/"
+  ],
+  "_checkedAt": "2026-10-03"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "formula:docker",
+  "subtitle": "Docker command line client",
+  "description": "This installs the docker command line client for building images and running containers. It does not include a container engine.\n\nPair it with an engine such as Colima, OrbStack or a remote Docker host. Docker Desktop ships its own copy of the CLI.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "containers",
+    "docker",
+    "cli"
+  ],
+  "developer": "Docker",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.docker.com/"
+  ],
+  "_checkedAt": "2026-10-02"
+}

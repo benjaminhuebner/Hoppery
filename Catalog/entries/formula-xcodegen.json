@@ -1,0 +1,20 @@
+{
+  "id": "formula:xcodegen",
+  "subtitle": "Generate Xcode projects",
+  "description": "XcodeGen creates Xcode projects from a YAML or JSON spec and your folder structure. Because the .xcodeproj is generated, you can keep it out of version control and avoid merge conflicts in project files.\n\nThe spec covers targets, build settings, schemes and dependencies, including Swift packages.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "xcode",
+    "swift",
+    "ios",
+    "project-generation"
+  ],
+  "developer": "Yonas Kolb",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/yonaskolb/XcodeGen"
+  ],
+  "_checkedAt": "2026-10-03"
+}

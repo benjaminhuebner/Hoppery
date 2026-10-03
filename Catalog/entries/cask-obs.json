@@ -1,0 +1,21 @@
+{
+  "id": "cask:obs",
+  "subtitle": "Record and live stream video",
+  "description": "OBS Studio records your screen and streams live to Twitch, YouTube and other services. You build scenes from sources such as windows, displays, cameras, images and browser views, then switch between them while recording or streaming.\n\nIt includes an audio mixer with filters, hotkeys and support for plugins.",
+  "categories": [
+    "photo-video"
+  ],
+  "tags": [
+    "streaming",
+    "screen-recording",
+    "video",
+    "broadcasting"
+  ],
+  "developer": "OBS Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://obsproject.com/",
+    "https://github.com/obsproject/obs-studio"
+  ],
+  "_checkedAt": "2026-10-03"
+}

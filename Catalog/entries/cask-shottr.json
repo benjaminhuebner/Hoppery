@@ -1,0 +1,20 @@
+{
+  "id": "cask:shottr",
+  "subtitle": "Screenshots with measuring",
+  "description": "Shottr is a screenshot app for people who care about pixels. Beyond capturing areas, windows and scrolling pages, it can measure distances, pick colors, zoom in, recognize text with OCR and annotate with arrows, text and blur.",
+  "categories": [
+    "utilities",
+    "design"
+  ],
+  "tags": [
+    "screenshots",
+    "annotation",
+    "ocr",
+    "measurement"
+  ],
+  "isOpenSource": false,
+  "_sources": [
+    "https://shottr.cc/"
+  ],
+  "_checkedAt": "2026-10-01"
+}

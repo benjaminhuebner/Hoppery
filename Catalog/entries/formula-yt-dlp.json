@@ -1,0 +1,20 @@
+{
+  "id": "formula:yt-dlp",
+  "subtitle": "Download video and audio",
+  "description": "yt-dlp downloads video and audio from YouTube and thousands of other sites. You can choose formats and quality, extract audio, download subtitles and whole playlists, and embed metadata and thumbnails.\n\nIt is a fork of youtube-dl with more features and frequent updates. Install ffmpeg as well so it can merge and convert formats.",
+  "categories": [
+    "media"
+  ],
+  "tags": [
+    "video",
+    "downloads",
+    "youtube",
+    "audio"
+  ],
+  "developer": "yt-dlp contributors",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/yt-dlp/yt-dlp"
+  ],
+  "_checkedAt": "2026-10-03"
+}

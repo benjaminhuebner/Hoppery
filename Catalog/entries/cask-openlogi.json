@@ -1,0 +1,21 @@
+{
+  "id": "cask:openlogi",
+  "subtitle": "Configure Logitech mice",
+  "description": "OpenLogi is a local-first alternative to Logitech Options+ for devices that use Logitech’s HID++ protocol. You can remap buttons, set DPI and control SmartShift scrolling over Bolt, Unifying, Bluetooth or USB.\n\nIt is written in Rust, needs no account and sends no telemetry. It is not affiliated with Logitech.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "mouse",
+    "logitech",
+    "remapping",
+    "hid"
+  ],
+  "developer": "Xuan Zhang",
+  "isOpenSource": true,
+  "_sources": [
+    "https://openlogi.org/",
+    "https://github.com/AprilNEA/OpenLogi"
+  ],
+  "_checkedAt": "2026-10-02"
+}

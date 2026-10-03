@@ -1,0 +1,21 @@
+{
+  "id": "cask:cloudflare-warp",
+  "subtitle": "Encrypt traffic with 1.1.1.1",
+  "description": "Cloudflare WARP sends your Mac’s DNS queries to Cloudflare’s 1.1.1.1 resolver and can encrypt all traffic through Cloudflare’s network.\n\nCompanies use the same client to connect devices to Cloudflare Zero Trust, which applies security policies and grants access to private networks.",
+  "categories": [
+    "security",
+    "networking"
+  ],
+  "tags": [
+    "vpn",
+    "dns",
+    "privacy",
+    "zero-trust"
+  ],
+  "developer": "Cloudflare",
+  "isOpenSource": false,
+  "_sources": [
+    "https://cloudflarewarp.com/"
+  ],
+  "_checkedAt": "2026-10-03"
+}

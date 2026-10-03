@@ -1,0 +1,21 @@
+{
+  "id": "cask:zed",
+  "subtitle": "Collaborative code editor",
+  "description": "Zed is a code editor written in Rust that draws its interface on the GPU. It has built-in language server support, Git integration, a terminal, real-time collaboration with other Zed users, and AI features that can use hosted or local models.\n\nIt comes from the team behind Atom and Tree-sitter.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "editor",
+    "rust",
+    "collaboration",
+    "ai"
+  ],
+  "developer": "Zed Industries",
+  "isOpenSource": true,
+  "_sources": [
+    "https://zed.dev/",
+    "https://github.com/zed-industries/zed"
+  ],
+  "_checkedAt": "2026-10-02"
+}

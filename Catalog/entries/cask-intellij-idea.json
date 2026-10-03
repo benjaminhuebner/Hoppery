@@ -1,0 +1,21 @@
+{
+  "id": "cask:intellij-idea",
+  "name": "IntelliJ IDEA",
+  "subtitle": "Java and Kotlin IDE",
+  "description": "IntelliJ IDEA is JetBrains’ IDE for Java and Kotlin, with code analysis, refactoring, debugging and built-in support for build tools like Maven and Gradle.\n\nJetBrains now ships a single IntelliJ IDEA app. The separate Community edition has been discontinued.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "ide",
+    "java",
+    "kotlin",
+    "jetbrains"
+  ],
+  "developer": "JetBrains",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.jetbrains.com/idea/"
+  ],
+  "_checkedAt": "2026-10-01"
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-26T12:46:41Z",
+  "generatedAt": "2026-10-03T13:23:35Z",
   "apps": {
     "cask:1password": {
       "subtitle": "Password manager and vault",
@@ -94,6 +94,22 @@
       "developer": "IntelliScape Solutions",
       "isOpenSource": true
     },
+    "cask:calibre": {
+      "subtitle": "E-book library manager",
+      "description": "calibre manages an e-book library. It organizes books with metadata and covers, converts between formats such as EPUB, AZW3, MOBI and PDF, and sends books to e-readers. An e-book viewer and editor are included.\n\nIt can also turn news websites into e-books.",
+      "categories": [
+        "productivity",
+        "education"
+      ],
+      "tags": [
+        "ebooks",
+        "epub",
+        "library",
+        "converter"
+      ],
+      "developer": "Kovid Goyal",
+      "isOpenSource": true
+    },
     "cask:cc-switch": {
       "subtitle": "Switch AI coding providers",
       "description": "CC Switch manages configuration for AI coding tools such as Claude Code, Codex, Gemini CLI and OpenCode. You can switch API providers with one click and manage MCP servers, skills and prompts from one window instead of editing JSON, TOML or YAML files by hand.\n\nIt is built with Tauri and also available for Windows and Linux.",
@@ -108,6 +124,38 @@
         "coding-agent"
       ],
       "developer": "Jason Young",
+      "isOpenSource": true
+    },
+    "cask:cloudflare-warp": {
+      "subtitle": "Encrypt traffic with 1.1.1.1",
+      "description": "Cloudflare WARP sends your Mac’s DNS queries to Cloudflare’s 1.1.1.1 resolver and can encrypt all traffic through Cloudflare’s network.\n\nCompanies use the same client to connect devices to Cloudflare Zero Trust, which applies security policies and grants access to private networks.",
+      "categories": [
+        "security",
+        "networking"
+      ],
+      "tags": [
+        "vpn",
+        "dns",
+        "privacy",
+        "zero-trust"
+      ],
+      "developer": "Cloudflare",
+      "isOpenSource": false
+    },
+    "cask:codexbar": {
+      "subtitle": "AI coding limits at a glance",
+      "description": "CodexBar is a small menu bar app that shows how much of your AI coding plan you’ve used, with session, weekly and monthly windows and a countdown to each reset. It supports Codex, Claude Code and other providers, each as its own status item or merged into one. It has no Dock icon.",
+      "categories": [
+        "menu-bar",
+        "ai"
+      ],
+      "tags": [
+        "ai",
+        "usage",
+        "menu-bar",
+        "coding-agent"
+      ],
+      "developer": "Peter Steinberger",
       "isOpenSource": true
     },
     "cask:cursor": {
@@ -160,6 +208,21 @@
       "developer": "DBeaver Corp",
       "isOpenSource": true
     },
+    "cask:figma": {
+      "subtitle": "Collaborative interface design",
+      "description": "Figma is a design tool for interfaces, prototypes and design systems, where a team can edit the same file at the same time. The desktop app adds local font access and native windows on top of the web version.\n\nIt includes FigJam for whiteboarding and Dev Mode for handing designs to developers. It needs a Figma account.",
+      "categories": [
+        "design"
+      ],
+      "tags": [
+        "design",
+        "ui",
+        "prototyping",
+        "collaboration"
+      ],
+      "developer": "Figma",
+      "isOpenSource": false
+    },
     "cask:godot": {
       "subtitle": "2D and 3D game engine",
       "description": "Godot is a game engine for 2D and 3D games, built around scenes and nodes and its own Python-like scripting language, GDScript. The editor is a small download and exports games to desktop, mobile and the web.",
@@ -177,6 +240,22 @@
       "developer": "Godot Foundation",
       "isOpenSource": true
     },
+    "cask:google-gemini": {
+      "subtitle": "AI assistant",
+      "description": "Gemini for Mac is a desktop app for Google’s AI assistant. A global keyboard shortcut brings it up over any app for research, writing and summarizing files, and you can also talk to it by voice.\n\nIt can open Google Antigravity for coding tasks. A Google account is required.",
+      "categories": [
+        "ai",
+        "productivity"
+      ],
+      "tags": [
+        "ai",
+        "assistant",
+        "gemini",
+        "chat"
+      ],
+      "developer": "Google",
+      "isOpenSource": false
+    },
     "cask:grok-bot": {
       "subtitle": "AI teammates for your work",
       "description": "Grok Bot from xAI provides AI teammates that sign in to your team’s tools, work in Slack alongside people and take projects from start to finish, checking in when they need approval.\n\nEach bot has its own computer to work on, and you can add more bots as the work grows. Grok Bot is aimed at teams and businesses.",
@@ -193,6 +272,21 @@
       "developer": "xAI",
       "isOpenSource": false
     },
+    "cask:homebrew-app": {
+      "subtitle": "Official Mac app for Homebrew",
+      "description": "This is Homebrew’s official Mac app, a SwiftUI interface for discovering, installing, updating and managing Homebrew packages. It shows what Homebrew is doing behind the scenes instead of hiding it.\n\nIt requires macOS 26 or later.",
+      "categories": [
+        "developer-tools",
+        "utilities"
+      ],
+      "tags": [
+        "homebrew",
+        "package-manager",
+        "swiftui"
+      ],
+      "developer": "Homebrew",
+      "isOpenSource": true
+    },
     "cask:inkscape": {
       "subtitle": "Vector graphics editor",
       "description": "Inkscape is a vector graphics editor for illustrations, diagrams, logos and icons. It uses SVG as its native format and imports and exports PDF, EPS, PNG and other formats.\n\nIt is a common alternative to Adobe Illustrator.",
@@ -208,6 +302,22 @@
       "developer": "Inkscape Project",
       "isOpenSource": true
     },
+    "cask:intellij-idea": {
+      "name": "IntelliJ IDEA",
+      "subtitle": "Java and Kotlin IDE",
+      "description": "IntelliJ IDEA is JetBrains’ IDE for Java and Kotlin, with code analysis, refactoring, debugging and built-in support for build tools like Maven and Gradle.\n\nJetBrains now ships a single IntelliJ IDEA app. The separate Community edition has been discontinued.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "ide",
+        "java",
+        "kotlin",
+        "jetbrains"
+      ],
+      "developer": "JetBrains",
+      "isOpenSource": false
+    },
     "cask:iterm2": {
       "subtitle": "Terminal with split panes",
       "description": "iTerm2 is a long-standing replacement for Apple’s Terminal. It adds split panes, a hotkey window, search with regular expressions, autocomplete, instant replay of earlier output and shell integration that marks commands and their results.\n\nIt is configured through profiles. A Python API lets you script and extend it.",
@@ -221,6 +331,21 @@
         "profiles"
       ],
       "developer": "George Nachman",
+      "isOpenSource": true
+    },
+    "cask:jordanbaird-ice": {
+      "subtitle": "Hide menu bar items",
+      "description": "Ice hides menu bar items you rarely need and shows them when you click or hover. It can also show hidden items in a separate bar below the menu bar, search them and change the menu bar’s appearance.\n\nIt is a common alternative to Bartender.",
+      "categories": [
+        "menu-bar",
+        "utilities"
+      ],
+      "tags": [
+        "menu-bar",
+        "hide-icons",
+        "customization"
+      ],
+      "developer": "Jordan Baird",
       "isOpenSource": true
     },
     "cask:karabiner-elements": {
@@ -255,6 +380,22 @@
       "developer": "Jorge Garcia Armero",
       "appStoreID": 470158793
     },
+    "cask:kicad": {
+      "subtitle": "Electronics design suite",
+      "description": "KiCad is an electronics design suite for drawing schematics and laying out printed circuit boards. It includes a schematic editor, a PCB editor with interactive routing, a 3D viewer, symbol and footprint libraries and Gerber export for manufacturing.\n\nIt is used by hobbyists and professional hardware teams.",
+      "categories": [
+        "design",
+        "developer-tools"
+      ],
+      "tags": [
+        "electronics",
+        "pcb",
+        "schematics",
+        "hardware"
+      ],
+      "developer": "KiCad",
+      "isOpenSource": true
+    },
     "cask:kitty": {
       "subtitle": "GPU-based terminal",
       "description": "kitty is a GPU-rendered terminal emulator with tabs, split layouts and its own graphics protocol for showing images in the terminal. Small Python programs called kittens add features such as side-by-side diffs, Unicode input and SSH helpers.\n\nIt is configured with a text file and also runs on Linux.",
@@ -283,6 +424,21 @@
         "acceleration"
       ],
       "developer": "LinearMouse",
+      "isOpenSource": true
+    },
+    "cask:loop": {
+      "subtitle": "Radial menu for window layouts",
+      "description": "Loop resizes and moves windows with a radial menu. Hold the trigger key, move the mouse or press an arrow key toward a direction, and the window snaps to that half, corner or size when you let go.\n\nIt supports custom keyboard shortcuts and can cycle through several layouts.",
+      "categories": [
+        "utilities",
+        "productivity"
+      ],
+      "tags": [
+        "window-management",
+        "radial-menu",
+        "keyboard"
+      ],
+      "developer": "MrKai77",
       "isOpenSource": true
     },
     "cask:lulu": {
@@ -346,6 +502,21 @@
       "developer": "Notion Labs",
       "isOpenSource": false
     },
+    "cask:obs": {
+      "subtitle": "Record and live stream video",
+      "description": "OBS Studio records your screen and streams live to Twitch, YouTube and other services. You build scenes from sources such as windows, displays, cameras, images and browser views, then switch between them while recording or streaming.\n\nIt includes an audio mixer with filters, hotkeys and support for plugins.",
+      "categories": [
+        "photo-video"
+      ],
+      "tags": [
+        "streaming",
+        "screen-recording",
+        "video",
+        "broadcasting"
+      ],
+      "developer": "OBS Project",
+      "isOpenSource": true
+    },
     "cask:opencode-desktop": {
       "subtitle": "AI coding agent",
       "description": "OpenCode is an AI coding agent. The desktop app puts it in a native window, where you can chat with the agent about a project and review the edits it makes.\n\nIt works with many model providers, including Anthropic, OpenAI, Google and local models, using your own API keys or existing accounts. The same agent is also available in the terminal as the opencode command.",
@@ -360,6 +531,21 @@
         "desktop"
       ],
       "developer": "Anomaly",
+      "isOpenSource": true
+    },
+    "cask:openlogi": {
+      "subtitle": "Configure Logitech mice",
+      "description": "OpenLogi is a local-first alternative to Logitech Options+ for devices that use Logitech’s HID++ protocol. You can remap buttons, set DPI and control SmartShift scrolling over Bolt, Unifying, Bluetooth or USB.\n\nIt is written in Rust, needs no account and sends no telemetry. It is not affiliated with Logitech.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "mouse",
+        "logitech",
+        "remapping",
+        "hid"
+      ],
+      "developer": "Xuan Zhang",
       "isOpenSource": true
     },
     "cask:pgadmin4": {
@@ -410,6 +596,54 @@
       "developer": "Raspberry Pi",
       "isOpenSource": true
     },
+    "cask:raycast": {
+      "subtitle": "Launcher and command bar",
+      "description": "Raycast replaces Spotlight with a launcher you control from the keyboard. Beyond opening apps and files, it has clipboard history, snippets, window management, a calculator and an extension store with integrations for tools such as GitHub, Linear and Jira.",
+      "categories": [
+        "productivity",
+        "utilities"
+      ],
+      "tags": [
+        "launcher",
+        "keyboard",
+        "extensions",
+        "clipboard",
+        "snippets"
+      ],
+      "developer": "Raycast",
+      "isOpenSource": false
+    },
+    "cask:rustdesk": {
+      "subtitle": "Remote desktop app",
+      "description": "RustDesk connects to and controls other computers remotely, similar to TeamViewer or AnyDesk. It works across macOS, Windows, Linux, iOS and Android and supports file transfer, chat and multiple monitors.\n\nYou can run your own relay and ID server so connections don’t depend on anyone else. Public servers are available for quick setup.",
+      "categories": [
+        "utilities",
+        "networking"
+      ],
+      "tags": [
+        "remote-desktop",
+        "remote-access",
+        "self-hosting",
+        "screen-sharing"
+      ],
+      "developer": "RustDesk",
+      "isOpenSource": true
+    },
+    "cask:shottr": {
+      "subtitle": "Screenshots with measuring",
+      "description": "Shottr is a screenshot app for people who care about pixels. Beyond capturing areas, windows and scrolling pages, it can measure distances, pick colors, zoom in, recognize text with OCR and annotate with arrows, text and blur.",
+      "categories": [
+        "utilities",
+        "design"
+      ],
+      "tags": [
+        "screenshots",
+        "annotation",
+        "ocr",
+        "measurement"
+      ],
+      "isOpenSource": false
+    },
     "cask:sublime-text": {
       "subtitle": "Text and code editor",
       "description": "Sublime Text is a text editor for code, markup and prose, known for handling large files well. Multiple selections, Goto Anything, a command palette and split editing let you work mostly from the keyboard.\n\nAdd-ons called packages add languages and tools.",
@@ -426,6 +660,22 @@
       "developer": "Sublime HQ",
       "isOpenSource": false
     },
+    "cask:t3-code": {
+      "subtitle": "One app for your coding agents",
+      "description": "T3 Code is an interface for coding agents that already run on your machine, including Claude Code, Codex, Cursor and OpenCode. Each thread can work in its own Git worktree, and you can review the diff, commit, push and open a pull request from the app.\n\nIt uses the agents and accounts you are already signed in to, and companion apps let you follow and approve work from your phone.",
+      "categories": [
+        "developer-tools",
+        "ai"
+      ],
+      "tags": [
+        "ai",
+        "coding-agent",
+        "git",
+        "worktrees"
+      ],
+      "developer": "Ping.gg",
+      "isOpenSource": true
+    },
     "cask:thaw": {
       "subtitle": "Menu bar manager",
       "description": "Thaw hides the menu bar items you don’t need, brings them back on demand and finds any of them with a keystroke. You can also organize items into groups, switch between profiles and use Zen Mode to keep distractions out of sight.\n\nIt needs no account and does no tracking. Its actions are available as thaw:// links for Shortcuts, Raycast or scripts.",
@@ -440,6 +690,22 @@
       ],
       "developer": "Thaw",
       "isOpenSource": true
+    },
+    "cask:unity-hub": {
+      "subtitle": "Manage Unity installs",
+      "description": "Unity Hub installs and manages versions of the Unity editor and the projects that use them. You can add build support for platforms such as iOS, Android and WebGL, start from templates and sign in with your Unity ID.\n\nIt is the starting point for working with Unity, a widely used engine for 2D, 3D and XR games and apps.",
+      "categories": [
+        "developer-tools",
+        "games"
+      ],
+      "tags": [
+        "game-engine",
+        "gamedev",
+        "unity",
+        "3d"
+      ],
+      "developer": "Unity Technologies",
+      "isOpenSource": false
     },
     "cask:utm": {
       "subtitle": "Run virtual machines",
@@ -458,6 +724,22 @@
       "isOpenSource": true,
       "appStoreID": 1538878817
     },
+    "cask:visual-studio-code": {
+      "name": "Visual Studio Code",
+      "subtitle": "Code editor with extensions",
+      "description": "Visual Studio Code is a code editor with debugging, Git integration, IntelliSense completions and an integrated terminal. Its extension marketplace adds languages, linters, themes and remote development over SSH or in containers.\n\nIt sends telemetry to Microsoft, which you can turn off in settings. VSCodium offers the same editor without Microsoft branding and telemetry.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "editor",
+        "ide",
+        "extensions",
+        "debugging",
+        "git"
+      ],
+      "developer": "Microsoft"
+    },
     "cask:vlc": {
       "subtitle": "Plays almost any video file",
       "description": "VLC is a media player that handles nearly every audio and video format without extra codec packs, along with DVDs, network streams and subtitles. It can also convert files and stream media over a network.\n\nIt has no ads or tracking.",
@@ -473,6 +755,37 @@
         "streaming"
       ],
       "developer": "VideoLAN",
+      "isOpenSource": true
+    },
+    "cask:wireshark-app": {
+      "subtitle": "Network protocol analyzer",
+      "description": "Wireshark captures network traffic and decodes it for inspection, with dissectors for thousands of protocols. Display filters, coloring rules and follow-stream views help you troubleshoot network problems or study how a protocol behaves.\n\nIt also installs command line tools such as tshark and a helper that allows packet capture without running as root.",
+      "categories": [
+        "networking",
+        "developer-tools"
+      ],
+      "tags": [
+        "network",
+        "packets",
+        "protocols",
+        "debugging"
+      ],
+      "developer": "Wireshark Foundation",
+      "isOpenSource": true
+    },
+    "cask:zed": {
+      "subtitle": "Collaborative code editor",
+      "description": "Zed is a code editor written in Rust that draws its interface on the GPU. It has built-in language server support, Git integration, a terminal, real-time collaboration with other Zed users, and AI features that can use hosted or local models.\n\nIt comes from the team behind Atom and Tree-sitter.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "editor",
+        "rust",
+        "collaboration",
+        "ai"
+      ],
+      "developer": "Zed Industries",
       "isOpenSource": true
     },
     "cask:zoom": {
@@ -491,6 +804,22 @@
       "developer": "Zoom",
       "isOpenSource": false
     },
+    "formula:awscli": {
+      "subtitle": "Command line for AWS",
+      "description": "The AWS CLI is Amazon’s official command line interface for Amazon Web Services. It covers nearly every AWS service, from S3 and EC2 to Lambda and IAM, and is common in scripts and CI pipelines.\n\nSet up credentials with aws configure, or sign in through IAM Identity Center with aws sso login. This installs version 2.",
+      "categories": [
+        "networking",
+        "developer-tools"
+      ],
+      "tags": [
+        "aws",
+        "cloud",
+        "s3",
+        "devops"
+      ],
+      "developer": "Amazon Web Services",
+      "isOpenSource": true
+    },
     "formula:btop": {
       "subtitle": "Terminal resource monitor",
       "description": "btop shows CPU, memory, disks, network and processes in a full-screen terminal dashboard with graphs. You can sort, filter and signal processes with the keyboard or mouse.\n\nIt is written in C++, succeeds bashtop and bpytop and comes with themes.",
@@ -504,6 +833,20 @@
         "tui"
       ],
       "developer": "Jakob P. Liljenberg",
+      "isOpenSource": true
+    },
+    "formula:docker": {
+      "subtitle": "Docker command line client",
+      "description": "This installs the docker command line client for building images and running containers. It does not include a container engine.\n\nPair it with an engine such as Colima, OrbStack or a remote Docker host. Docker Desktop ships its own copy of the CLI.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "containers",
+        "docker",
+        "cli"
+      ],
+      "developer": "Docker",
       "isOpenSource": true
     },
     "formula:ffmpeg": {
@@ -520,6 +863,20 @@
         "streaming"
       ],
       "developer": "FFmpeg project",
+      "isOpenSource": true
+    },
+    "formula:git-lfs": {
+      "subtitle": "Large files in Git repos",
+      "description": "Git LFS stores large files such as images, audio, video and datasets outside your Git repository and keeps small pointer files in their place. The real files download when you check out, which keeps clones small.\n\nRun git lfs install once, then git lfs track for the file types you want to manage. GitHub, GitLab and Bitbucket support it.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "git",
+        "large-files",
+        "version-control"
+      ],
+      "developer": "GitHub",
       "isOpenSource": true
     },
     "formula:glab": {
@@ -550,6 +907,22 @@
         "openpgp"
       ],
       "developer": "GnuPG Project",
+      "isOpenSource": true
+    },
+    "formula:helm": {
+      "subtitle": "Kubernetes package manager",
+      "description": "Helm installs and manages applications on Kubernetes using charts, packages that bundle templated manifests with default values. You install, upgrade and roll back releases with one command and override settings with values files.\n\nIt is a graduated CNCF project and the usual way software is distributed for Kubernetes clusters.",
+      "categories": [
+        "developer-tools",
+        "networking"
+      ],
+      "tags": [
+        "kubernetes",
+        "charts",
+        "deployment",
+        "devops"
+      ],
+      "developer": "Helm project",
       "isOpenSource": true
     },
     "formula:imagemagick": {
@@ -615,6 +988,22 @@
       "developer": "Ollama",
       "isOpenSource": true
     },
+    "formula:pnpm": {
+      "subtitle": "Disk-efficient npm alternative",
+      "description": "pnpm is a JavaScript package manager that stores each package version once in a global content-addressable store and links it into your projects. Installs are fast and use much less disk space than npm when you work on many projects.\n\nIt resolves dependencies strictly and supports monorepos through workspaces.",
+      "categories": [
+        "developer-tools",
+        "languages"
+      ],
+      "tags": [
+        "javascript",
+        "npm",
+        "packages",
+        "monorepo"
+      ],
+      "developer": "Zoltan Kochan",
+      "isOpenSource": true
+    },
     "formula:tmux": {
       "subtitle": "Terminal multiplexer",
       "description": "tmux runs several terminal sessions in one window, split into panes and windows you switch between with the keyboard. Sessions keep running on their own, so you can detach, close the terminal or drop an SSH connection and reattach later.\n\nIt is configured with a ~/.tmux.conf file and has a large ecosystem of plugins and themes.",
@@ -628,6 +1017,67 @@
         "ssh"
       ],
       "developer": "tmux project",
+      "isOpenSource": true
+    },
+    "formula:xcbeautify": {
+      "subtitle": "Readable xcodebuild output",
+      "description": "xcbeautify turns the verbose output of xcodebuild and swift build into short, colored lines, so errors and test failures are easy to spot. Pipe your build into it, for example xcodebuild test | xcbeautify.\n\nIt can write JUnit reports and GitHub Actions annotations for CI, and it is written in Swift.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "xcode",
+        "swift",
+        "ci",
+        "build"
+      ],
+      "developer": "Charles Pisciotta",
+      "isOpenSource": true
+    },
+    "formula:xcodegen": {
+      "subtitle": "Generate Xcode projects",
+      "description": "XcodeGen creates Xcode projects from a YAML or JSON spec and your folder structure. Because the .xcodeproj is generated, you can keep it out of version control and avoid merge conflicts in project files.\n\nThe spec covers targets, build settings, schemes and dependencies, including Swift packages.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "xcode",
+        "swift",
+        "ios",
+        "project-generation"
+      ],
+      "developer": "Yonas Kolb",
+      "isOpenSource": true
+    },
+    "formula:yq": {
+      "subtitle": "Query and edit YAML",
+      "description": "yq is a command line processor for YAML, JSON, XML, CSV and properties files, with a syntax modeled on jq. It reads values, updates files in place, merges documents and converts between formats.\n\nIt is a single Go binary, handy for editing Kubernetes manifests, CI configuration and other YAML from scripts.",
+      "categories": [
+        "developer-tools",
+        "shell"
+      ],
+      "tags": [
+        "yaml",
+        "json",
+        "cli",
+        "config"
+      ],
+      "developer": "Mike Farah",
+      "isOpenSource": true
+    },
+    "formula:yt-dlp": {
+      "subtitle": "Download video and audio",
+      "description": "yt-dlp downloads video and audio from YouTube and thousands of other sites. You can choose formats and quality, extract audio, download subtitles and whole playlists, and embed metadata and thumbnails.\n\nIt is a fork of youtube-dl with more features and frequent updates. Install ffmpeg as well so it can merge and convert formats.",
+      "categories": [
+        "media"
+      ],
+      "tags": [
+        "video",
+        "downloads",
+        "youtube",
+        "audio"
+      ],
+      "developer": "yt-dlp contributors",
       "isOpenSource": true
     }
   },

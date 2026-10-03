@@ -1,0 +1,21 @@
+{
+  "id": "cask:jordanbaird-ice",
+  "subtitle": "Hide menu bar items",
+  "description": "Ice hides menu bar items you rarely need and shows them when you click or hover. It can also show hidden items in a separate bar below the menu bar, search them and change the menu bar’s appearance.\n\nIt is a common alternative to Bartender.",
+  "categories": [
+    "menu-bar",
+    "utilities"
+  ],
+  "tags": [
+    "menu-bar",
+    "hide-icons",
+    "customization"
+  ],
+  "developer": "Jordan Baird",
+  "isOpenSource": true,
+  "_sources": [
+    "https://icemenubar.app/",
+    "https://github.com/jordanbaird/Ice"
+  ],
+  "_checkedAt": "2026-10-02"
+}

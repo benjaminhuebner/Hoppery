@@ -1,0 +1,20 @@
+{
+  "id": "formula:xcbeautify",
+  "subtitle": "Readable xcodebuild output",
+  "description": "xcbeautify turns the verbose output of xcodebuild and swift build into short, colored lines, so errors and test failures are easy to spot. Pipe your build into it, for example xcodebuild test | xcbeautify.\n\nIt can write JUnit reports and GitHub Actions annotations for CI, and it is written in Swift.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "xcode",
+    "swift",
+    "ci",
+    "build"
+  ],
+  "developer": "Charles Pisciotta",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/cpisciotta/xcbeautify"
+  ],
+  "_checkedAt": "2026-10-02"
+}

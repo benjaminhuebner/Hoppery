@@ -1,0 +1,22 @@
+{
+  "id": "cask:t3-code",
+  "subtitle": "One app for your coding agents",
+  "description": "T3 Code is an interface for coding agents that already run on your machine, including Claude Code, Codex, Cursor and OpenCode. Each thread can work in its own Git worktree, and you can review the diff, commit, push and open a pull request from the app.\n\nIt uses the agents and accounts you are already signed in to, and companion apps let you follow and approve work from your phone.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "ai",
+    "coding-agent",
+    "git",
+    "worktrees"
+  ],
+  "developer": "Ping.gg",
+  "isOpenSource": true,
+  "_sources": [
+    "https://t3.codes/",
+    "https://github.com/pingdotgg/t3code"
+  ],
+  "_checkedAt": "2026-10-01"
+}

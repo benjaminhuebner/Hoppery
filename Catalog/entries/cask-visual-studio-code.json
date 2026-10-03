@@ -1,0 +1,22 @@
+{
+  "id": "cask:visual-studio-code",
+  "name": "Visual Studio Code",
+  "subtitle": "Code editor with extensions",
+  "description": "Visual Studio Code is a code editor with debugging, Git integration, IntelliSense completions and an integrated terminal. Its extension marketplace adds languages, linters, themes and remote development over SSH or in containers.\n\nIt sends telemetry to Microsoft, which you can turn off in settings. VSCodium offers the same editor without Microsoft branding and telemetry.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "editor",
+    "ide",
+    "extensions",
+    "debugging",
+    "git"
+  ],
+  "developer": "Microsoft",
+  "_sources": [
+    "https://code.visualstudio.com/",
+    "https://github.com/microsoft/vscode"
+  ],
+  "_checkedAt": "2026-10-03"
+}

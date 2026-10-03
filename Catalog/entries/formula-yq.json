@@ -1,0 +1,21 @@
+{
+  "id": "formula:yq",
+  "subtitle": "Query and edit YAML",
+  "description": "yq is a command line processor for YAML, JSON, XML, CSV and properties files, with a syntax modeled on jq. It reads values, updates files in place, merges documents and converts between formats.\n\nIt is a single Go binary, handy for editing Kubernetes manifests, CI configuration and other YAML from scripts.",
+  "categories": [
+    "developer-tools",
+    "shell"
+  ],
+  "tags": [
+    "yaml",
+    "json",
+    "cli",
+    "config"
+  ],
+  "developer": "Mike Farah",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/mikefarah/yq"
+  ],
+  "_checkedAt": "2026-10-03"
+}

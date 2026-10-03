@@ -1,0 +1,20 @@
+{
+  "id": "cask:loop",
+  "subtitle": "Radial menu for window layouts",
+  "description": "Loop resizes and moves windows with a radial menu. Hold the trigger key, move the mouse or press an arrow key toward a direction, and the window snaps to that half, corner or size when you let go.\n\nIt supports custom keyboard shortcuts and can cycle through several layouts.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "tags": [
+    "window-management",
+    "radial-menu",
+    "keyboard"
+  ],
+  "developer": "MrKai77",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/MrKai77/Loop"
+  ],
+  "_checkedAt": "2026-10-03"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cask:codexbar",
+  "subtitle": "AI coding limits at a glance",
+  "description": "CodexBar is a small menu bar app that shows how much of your AI coding plan you’ve used, with session, weekly and monthly windows and a countdown to each reset. It supports Codex, Claude Code and other providers, each as its own status item or merged into one. It has no Dock icon.",
+  "categories": [
+    "menu-bar",
+    "ai"
+  ],
+  "tags": [
+    "ai",
+    "usage",
+    "menu-bar",
+    "coding-agent"
+  ],
+  "developer": "Peter Steinberger",
+  "isOpenSource": true,
+  "_sources": [
+    "https://codexbar.app/",
+    "https://github.com/steipete/CodexBar"
+  ],
+  "_checkedAt": "2026-10-02"
+}

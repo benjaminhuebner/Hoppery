@@ -1,0 +1,22 @@
+{
+  "id": "cask:wireshark-app",
+  "subtitle": "Network protocol analyzer",
+  "description": "Wireshark captures network traffic and decodes it for inspection, with dissectors for thousands of protocols. Display filters, coloring rules and follow-stream views help you troubleshoot network problems or study how a protocol behaves.\n\nIt also installs command line tools such as tshark and a helper that allows packet capture without running as root.",
+  "categories": [
+    "networking",
+    "developer-tools"
+  ],
+  "tags": [
+    "network",
+    "packets",
+    "protocols",
+    "debugging"
+  ],
+  "developer": "Wireshark Foundation",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.wireshark.org/",
+    "https://github.com/wireshark/wireshark"
+  ],
+  "_checkedAt": "2026-10-02"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "cask:figma",
+  "subtitle": "Collaborative interface design",
+  "description": "Figma is a design tool for interfaces, prototypes and design systems, where a team can edit the same file at the same time. The desktop app adds local font access and native windows on top of the web version.\n\nIt includes FigJam for whiteboarding and Dev Mode for handing designs to developers. It needs a Figma account.",
+  "categories": [
+    "design"
+  ],
+  "tags": [
+    "design",
+    "ui",
+    "prototyping",
+    "collaboration"
+  ],
+  "developer": "Figma",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.figma.com/"
+  ],
+  "_checkedAt": "2026-10-03"
+}
