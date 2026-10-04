@@ -63,4 +63,19 @@ struct UninstallOwnershipTests {
         #expect(UninstallOwnership.containsWords("HTMLParser", token: "html"))
         #expect(!UninstallOwnership.containsWords("HTMLParser", token: "parser"))
     }
+
+    /// Without `listsUnverifiedVendor`, an app called `com.google.helperx` names only its own id and its children,
+    /// none of Google's other files.
+    @Test func vendorNamesOnlyForListing() {
+        let unverified = UninstallOwnership(bundleIdentifier: "com.google.helperx", appName: "Helper X")
+        #expect(unverified.identifierTokens == ["com.google.helperx"])
+        #expect(unverified.ownsName("com.google.helperx.daemon.plist"))
+        #expect(!unverified.ownsName("com.google.Chrome"))
+        #expect(!unverified.ownsPattern("com.google.Keystone*"))
+
+        let listing = UninstallOwnership(bundleIdentifier: "com.google.helperx", appName: "Helper X",
+                                         listsUnverifiedVendor: true)
+        #expect(listing.ownsName("com.google.Chrome"))
+        #expect(listing.ownsPattern("com.google.Keystone*"))
+    }
 }
