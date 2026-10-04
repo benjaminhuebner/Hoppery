@@ -107,4 +107,62 @@ struct UninstallPathValidator: Sendable {
     func resolve(_ declared: String, owner: UninstallOwnership? = nil) throws -> [ResolvedPath] {
         try resolve(declared, allowGlobs: true, owner: owner)
     }
+
+    /// Validates an existing absolute URL (e.g. a scanned leftover chosen in the UI). Wildcard characters in
+    /// its name are taken literally.
+    func validateExisting(_ url: URL, owner: UninstallOwnership? = nil) throws -> ResolvedPath {
+        let path = url.path
+        guard let match = try resolve(path, allowGlobs: false, owner: owner).first else {
+            // Read only as "Skipped: …" in the output, like the reasons above.
+            throw BrewError.unsupported("“\(path)” isn’t there anymore.")
+        }
+        return match
+    }
+
+    private func resolve(_ declared: String, allowGlobs: Bool, owner: UninstallOwnership?) throws -> [ResolvedPath] {
+        let (parent, last) = try split(declared, allowGlobs: allowGlobs)
+        guard let realParent = FileProbe.realPath(parent) else { return [] }
+        let allRoots = roots()
+
+        // The final component is never resolved: a symlink there is removed as a link, so only the literal
+        // path can name a root.
+        if allRoots.contains(where: { $0.path == join(realParent, last) }) {
+            throw UninstallPathError.isProtectedRoot(declared)
+        }
+        guard let root = allRoots.first(where: { realParent == $0.path || realParent.hasPrefix($0.path + "/") }) else {
+            throw UninstallPathError.outsideAllowedLocations(declared)
+        }
+        let isPattern = allowGlobs && Self.isGlob(last)
+        // In one of macOS's folders only the app's own files (its recent-documents list, its crash reports) qualify.
+        let inSystemFolder = realParent.dropFirst(root.path.count).split(separator: "/")
+            .contains { UninstallOwnership.isProtected(String($0)) }
+        if inSystemFolder, owner == nil { throw UninstallPathError.systemItem(declared) }
+        func isRemovable(_ name: String) -> Bool {
+            !UninstallOwnership.isProtected(name) && (!inSystemFolder || owner?.ownsName(name) == true)
+        }
+        if !isPattern, !isRemovable(last) { throw UninstallPathError.systemItem(declared) }
+
+        let names: [String]
+        if isPattern {
+            guard Self.isSpecificPattern(last), owner?.ownsPattern(last) ?? true else {
+                throw UninstallPathError.globTooBroad(declared)
+            }
+            let entries = (try? FileManager.default.contentsOfDirectory(atPath: realParent)) ?? []
+            names = entries.filter { fnmatch(last, $0, FNM_PERIOD | FNM_NOESCAPE) == 0 && isRemovable($0) }.sorted()
+            guard names.count <= Self.maximumGlobMatches else {
+                throw UninstallPathError.tooManyMatches(declared, count: names.count, limit: Self.maximumGlobMatches)
+            }
+        } else {
+            names = FileProbe.exists(join(realParent, last)) ? [last] : []
+        }
+
+        return names.map { name in
+            ResolvedPath(url: URL(fileURLWithPath: join(realParent, name)), root: URL(fileURLWithPath: root.path, isDirectory: true),
+                         requiresAdmin: root.requiresAdmin)
+        }
+    }
+
+    private func join(_ parent: String, _ name: String) -> String {
+        parent == "/" ? "/" + name : parent + "/" + name
+    }
 }
