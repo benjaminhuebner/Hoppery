@@ -82,6 +82,16 @@ struct ReadmeScreenshotTests {
         #expect(overview.isWorthProbing)
     }
 
+    @Test func declaredSizesSkipIconsAndOddShapes() {
+        let url = URL(string: "https://example.com/a.png")!
+        #expect(ReadmeImages.Candidate(url: url).isWorthProbing, "no declared size: probe")
+        #expect(!ReadmeImages.Candidate(url: url, declaredWidth: 128).isWorthProbing)
+        #expect(!ReadmeImages.Candidate(url: url, declaredHeight: 64).isWorthProbing)
+        #expect(ReadmeImages.Candidate(url: url, declaredWidth: 392).isWorthProbing, "retina screenshot at half size")
+        #expect(!ReadmeImages.Candidate(url: url, declaredWidth: 1200, declaredHeight: 300).isWorthProbing)
+        #expect(ReadmeImages.Candidate(url: url, declaredWidth: 1200, declaredHeight: 750).isWorthProbing)
+    }
+
     @Test func resolvesAgainstTheReadmeLocation() {
         // README found through the API in docs/: relative paths stay in docs/, "/" means the repository root.
         let docs = URL(string: "https://raw.githubusercontent.com/acme/clipper/main/docs/README.md")!
@@ -139,6 +149,28 @@ struct ReadmeScreenshotTests {
             #expect(ReadmeImages.resolve(source, base: Self.base) == nil, "\(source)")
         }
         #expect(ReadmeImages.resolve("https://cdn.example.com/a.png", base: Self.base) != nil)
+    }
+
+    @Test func recognizesDecoration() {
+        func decoration(_ string: String) -> Bool { ScreenshotHeuristics.isLikelyDecoration(URL(string: string)!) }
+        #expect(decoration("https://img.shields.io/badge/platform-macOS-blue.png"))
+        #expect(decoration("https://badgen.net/github/release/a/b"))
+        #expect(decoration("https://travis-ci.org/a/b.png?branch=main"))
+        #expect(decoration("https://example.com/assets/AppIcon-1024.png"))
+        #expect(decoration("https://example.com/img/icon_256.png"))
+        #expect(decoration("https://example.com/brand/logotype.png"))
+        #expect(decoration("https://example.com/img/favicon.png"))
+        #expect(decoration("https://example.com/readme-banner.jpg"))
+        #expect(decoration("https://example.com/screens/main.svg"))
+        #expect(decoration("https://avatars.githubusercontent.com/u/1?v=4"))
+        #expect(!decoration("https://example.com/screens/main-window.png"))
+        #expect(!decoration("https://example.com/screens/apple-silicon.png"))
+        #expect(!decoration("https://raw.githubusercontent.com/acme/IconKit/HEAD/docs/editor.png"),
+                "the repository's own name isn't held against it")
+        #expect(!decoration("https://github.com/acme/IconKit/assets/1234/5f2a-9c1d.png"),
+                "nor in a repository attachment URL")
+        #expect(decoration("https://github.com/acme/clipper/assets/1234/app-icon.png"))
+        #expect(ScreenshotHeuristics.pathWords("/img/AppIcon-1024.png") == ["img", "app", "icon", "png"])
     }
 
     @Test func acceptsOnlyLandscapeScreenshotFormats() throws {
