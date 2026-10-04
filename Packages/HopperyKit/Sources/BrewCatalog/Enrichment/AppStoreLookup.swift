@@ -84,6 +84,28 @@ actor AppStoreLookup {
         }
     }
 
+    func lookup(bundleID: String) async -> Lookup {
+        let key = bundleID.lowercased()
+        loadDiskIfNeeded()
+        if let entry = memory[key], Date.now.timeIntervalSince(entry.fetchedAt) < ttl {
+            return Lookup(listing: entry.listing, isAvailable: true)
+        }
+        guard !isBlocked else { return Lookup(listing: memory[key]?.listing, isAvailable: false) }
+        return await withCheckedContinuation { continuation in
+            pending[key, default: []].append(continuation)
+            scheduleBatch()
+        }
+    }
+
+    private func scheduleBatch() {
+        guard !batchScheduled else { return }
+        batchScheduled = true
+        Task {
+            try? await Task.sleep(for: batchWindow)
+            await runBatch()
+        }
+    }
+
     private func runBatch() async {
         batchScheduled = false
         let keys = Array(pending.keys.prefix(maxBatch))
@@ -105,6 +127,37 @@ actor AppStoreLookup {
             for waiter in waiters[key] ?? [] { waiter.resume(returning: lookup) }
         }
         if results != nil { saveDisk() }
+    }
+
+    /// Nil on network failure (so misses aren't cached when the request didn't happen).
+    private func fetch(_ bundleIDs: [String], country: String = AppStoreLookup.storefront()) async -> [String: AppStoreListing]? {
+        var components = URLComponents(string: "https://itunes.apple.com/lookup")
+        components?.queryItems = [
+            URLQueryItem(name: "bundleId", value: bundleIDs.joined(separator: ",")),
+            URLQueryItem(name: "country", value: country),
+        ]
+        guard let url = components?.url else { return nil }
+        do {
+            let (data, response) = try await session.data(for: CatalogHTTPClient.request(url, timeout: 20))
+            guard let http = response as? HTTPURLResponse else { return nil }
+            if http.statusCode == 403 || http.statusCode == 429 {
+                block(for: 120)
+                return nil
+            }
+            // Storefronts Apple doesn't have (e.g. AQ) are rejected with 400; ask the US store instead.
+            if http.statusCode == 400, country != "us" { return await fetch(bundleIDs, country: "us") }
+            guard (200..<300).contains(http.statusCode) else { return nil }
+            return Self.parse(data)
+        } catch {
+            return nil
+        }
+    }
+
+    /// The iTunes storefront for `locale`: its two-letter country code, lower-cased. Regions that aren't countries
+    /// (World "001", Europe "150", Latin America "419") make iTunes answer 400, so they fall back to "us".
+    static func storefront(for locale: Locale = .current) -> String {
+        let id = locale.region?.identifier ?? ""
+        return id.count == 2 && id.allSatisfy { $0.isASCII && $0.isLetter } ? id.lowercased() : "us"
     }
 
     static func parse(_ data: Data) -> [String: AppStoreListing] {
@@ -157,6 +210,14 @@ actor AppStoreLookup {
               let entries = try? PayloadCodec.decode([String: Entry].self, from: data) else { return }
         let cutoff = Date.now.addingTimeInterval(-ttl)
         memory = entries.filter { $0.value.fetchedAt > cutoff }
+    }
+
+    private func saveDisk() {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let cutoff = Date.now.addingTimeInterval(-ttl)
+        let fresh = memory.filter { $0.value.fetchedAt > cutoff }
+        guard let data = try? PayloadCodec.encode(fresh) else { return }
+        try? data.write(to: fileURL, options: .atomic)
     }
 
     func clear() {
