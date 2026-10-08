@@ -113,6 +113,87 @@ public protocol PackageBackend: Sendable {
     func runConsoleCommand(_ arguments: [String], onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32
 }
 
+extension PackageBackend {
+    public func installCommandPreview(token: String, kind: PackageKind) -> String {
+        commandPreview(.install, token: token, kind: kind)
+    }
+
+    public func runConsoleCommand(_ arguments: [String],
+                                  onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32 {
+        throw BrewError.unsupported("\(kind.displayName) doesn’t run commands from the console.")
+    }
+
+    /// Managers without blockers have nothing to resolve.
+    public func resolve(_ blocker: BackendBlocker, reporter: OperationReporter) async throws {
+        throw BrewError.unsupported("\(kind.displayName) has nothing to resolve here.")
+    }
+
+    /// Managers without taps have none.
+    public func tapCatalog(previous: TapCatalog) async throws -> TapCatalog { TapCatalog(refreshedAt: .now) }
+
+    public func untrustedTap(of token: String, kind: PackageKind) async -> String? { nil }
+
+    public func addTap(_ tap: TapReference, reporter: OperationReporter) async throws {
+        throw BrewError.unsupported("\(kind.displayName) can’t add taps.")
+    }
+
+    public func removeTap(_ name: String, reporter: OperationReporter) async throws {
+        throw BrewError.unsupported("\(kind.displayName) can’t remove taps.")
+    }
+
+    public func trustTap(_ name: String, reporter: OperationReporter) async throws {
+        throw BrewError.unsupported("\(kind.displayName) has no taps to trust.")
+    }
+
+    /// Managers that can't tell report nothing, so no Update button appears for them.
+    public func availableManagerUpdate() async -> String? { nil }
+
+    /// Managers without housekeeping keep nothing to clean up and have nothing to check.
+    public func cleanUp(automatic: Bool, reporter: OperationReporter) async throws -> CleanupResult? { nil }
+
+    public func cleanupEstimate() async -> Int64? { nil }
+
+    public func unneededDependencies() async throws -> [String] { [] }
+
+    public func removeDependencies(_ names: [String], reporter: OperationReporter) async throws -> CleanupResult {
+        throw BrewError.unsupported("\(kind.displayName) doesn’t remove dependencies on their own.")
+    }
+
+    public func checkHealth(_ request: HealthCheckRequest, reporter: OperationReporter) async -> HealthReport? { nil }
+
+    public func takeHealthReport() -> HealthReport? { nil }
+
+    public func resolveNotice(_ notice: HomebrewNotice, reporter: OperationReporter) async throws -> HealthReport? {
+        throw BrewError.unsupported("\(kind.displayName) can’t do that.")
+    }
+
+    /// One after another with `upgrade(token:kind:reporter:)`. A cancel stops the item that runs (with the usual
+    /// point-of-no-return rules of the backend) and skips items that haven't started.
+    public func upgrade(_ items: [UpgradeItem], control: UpgradeControl) async -> [String: UpgradeOutcome] {
+        var outcomes: [String: UpgradeOutcome] = [:]
+        for item in items {
+            if control.isCancelled(item.token) {
+                outcomes[item.token] = .cancelled
+                continue
+            }
+            let task = Task { try await upgrade(token: item.token, kind: item.kind, reporter: item.reporter) }
+            control.setHandler { token in if token == item.token { task.cancel() } }
+            if control.isCancelled(item.token) { task.cancel() }  // asked between the check and the handler
+            do {
+                try await task.value
+                outcomes[item.token] = .succeeded
+                control.reportUpgraded(item.token)
+            } catch where error.isCancellation {
+                outcomes[item.token] = .cancelled
+            } catch {
+                outcomes[item.token] = .failed(error)
+            }
+        }
+        control.setHandler(nil)
+        return outcomes
+    }
+}
+
 // MARK: - Upgrades started together
 
 /// One package of `PackageBackend.upgrade(_:control:)`, with the reporter of its own operation.
@@ -184,6 +265,26 @@ public final class UpgradeControl: Sendable {
     /// The caller: called (on the backend's thread) for every `reportUpgraded(_:)`.
     public func setUpgradedHandler(_ handler: (@Sendable (String) -> Void)?) {
         state.withLock { $0.upgradedHandler = handler }
+    }
+}
+
+public struct CatalogBuildInput: Sendable, Hashable {
+    /// Sources in priority order (index 0 = highest priority). Disabled sources are ignored.
+    public var sources: [PackageSource]
+    /// Package kinds each manager can install on this machine (from `BackendStatus.supportedKinds`).
+    public var managerCapabilities: [SourceKind: Set<PackageKind>]
+    /// Include formulae (command line tools). Fetching formula.json is skipped when false.
+    public var includeCommandLineTools: Bool
+    /// Hoppery API base URL.
+    public var apiBaseURL: URL
+    /// The third-party taps on this Mac and what they offer, read from Homebrew (`HopperyModel.tapCatalog`).
+    public var tapCatalog: TapCatalog
+
+    public init(sources: [PackageSource], managerCapabilities: [SourceKind: Set<PackageKind>],
+                includeCommandLineTools: Bool, apiBaseURL: URL, tapCatalog: TapCatalog = .empty) {
+        self.sources = sources; self.managerCapabilities = managerCapabilities
+        self.includeCommandLineTools = includeCommandLineTools; self.apiBaseURL = apiBaseURL
+        self.tapCatalog = tapCatalog
     }
 }
 
