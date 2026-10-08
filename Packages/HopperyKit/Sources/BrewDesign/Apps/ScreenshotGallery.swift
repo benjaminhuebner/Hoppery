@@ -117,6 +117,12 @@ public struct ScreenshotGallery: View {
         }
     }
 
+    private func go(_ delta: Int) {
+        let target = min(max(currentIndex + delta, 0), urls.count - 1)
+        guard urls.indices.contains(target) else { return }
+        withBrewAnimation(Theme.Motion.page) { scrolledID = urls[target] }
+    }
+
     /// Loads every thumbnail in row order, sharing the loads of those already on screen.
     private func preloadThumbnails() async {
         let artwork = model.services.artwork
@@ -124,6 +130,71 @@ public struct ScreenshotGallery: View {
         for url in urls.map(thumbnailURL) {
             guard !Task.isCancelled else { return }
             await ImageCache.shared.preload(url, maxPixelSize: pixels, artwork: artwork)
+        }
+    }
+}
+
+// MARK: - Presenting over the window
+
+/// Shows the large screenshot viewer over the whole window. The window's root view owns one, puts it in the
+/// environment (`screenshotViewer`) and lays `ScreenshotViewerOverlay` over its content; galleries then open the
+/// viewer there instead of in a sheet.
+@MainActor
+@Observable
+public final class ScreenshotViewerState {
+    public struct Request: Identifiable, Equatable {
+        public let id = UUID()
+        public var urls: [URL]
+        public var startIndex: Int
+        /// The thumbnails already loaded, shown while a screenshot loads at full size and used in the viewer's strip.
+        public var placeholders: [URL: RemoteImagePlaceholder]
+
+        public init(urls: [URL], startIndex: Int, placeholders: [URL: RemoteImagePlaceholder] = [:]) {
+            self.urls = urls
+            self.startIndex = startIndex
+            self.placeholders = placeholders
+        }
+    }
+
+    public private(set) var request: Request?
+
+    /// Whether the window's toolbar is hidden, so no page chrome stands over the viewer. The root view applies it
+    /// with `NSToolbar.isVisible`, which keeps the traffic lights: SwiftUI's `.toolbarVisibility(.hidden, for:
+    /// .windowToolbar)` hides the whole title bar. It turns on once the viewer has faded in and off before it fades
+    /// out, so the page never lays out again under a half-opaque ground.
+    public private(set) var hidesWindowToolbar = false
+
+    public init() {}
+
+    /// Opens the viewer over the window; the toolbar hides once it is in.
+    public func present(_ request: Request) {
+        let id = request.id
+        #if DEBUG
+        ViewerDebugLog.log.notice("opened")
+        #endif
+        withAnimation(Theme.Motion.resolve(Theme.Motion.fade, reduceMotion: Theme.Motion.isReduced)) {
+            self.request = request
+        } completion: { [weak self] in
+            // Closed (or replaced) before the fade ended: leave the toolbar as it is.
+            guard let self, self.request?.id == id else { return }
+            self.hidesWindowToolbar = true
+        }
+    }
+
+    /// Closes the viewer: the toolbar comes back first, and the viewer fades out on the next main-actor turn, once
+    /// the page has laid out again under it.
+    public func dismiss() {
+        guard let id = request?.id else { return }
+        #if DEBUG
+        ViewerDebugLog.log.notice("closed")
+        #endif
+        hidesWindowToolbar = false
+        Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self, self.request?.id == id else { return }
+            withAnimation(Theme.Motion.resolve(Theme.Motion.fade, reduceMotion: Theme.Motion.isReduced)) {
+                self.request = nil
+            }
         }
     }
 }
@@ -216,6 +287,11 @@ private struct ScreenshotViewerLaunchArguments: ViewModifier {
     }
 }
 #endif
+
+extension EnvironmentValues {
+    /// Where galleries open the large screenshot viewer (nil: in a sheet).
+    @Entry public var screenshotViewer: ScreenshotViewerState? = nil
+}
 
 // MARK: - Viewer
 
