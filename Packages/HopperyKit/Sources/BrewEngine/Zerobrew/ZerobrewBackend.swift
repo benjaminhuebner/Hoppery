@@ -23,6 +23,13 @@ public struct ZerobrewBackend: PackageBackend {
     static let queryTimeout: Duration = .seconds(180)
     static let versionTimeout: Duration = .seconds(20)
 
+    /// Where zerobrew may be installed, most likely first.
+    static var defaultLocations: [String] {
+        let home = ShellEnvironment.homeDirectory.path
+        return ["\(home)/.local/bin/zb", "\(home)/.zerobrew/bin/zb", "/opt/homebrew/bin/zb", "/usr/local/bin/zb",
+                "\(root)/bin/zb"]
+    }
+
     private let customPath: String?
     let executor: any CommandExecuting
     let rootPath: String
@@ -50,6 +57,12 @@ public struct ZerobrewBackend: PackageBackend {
 
     static func environment(root: String, extra: [String: String] = [:]) -> [String: String] {
         ShellEnvironment.base(extra: ["ZEROBREW_ROOT": root, "ZEROBREW_PREFIX": root].merging(extra) { _, new in new })
+    }
+
+    /// A command typed into the console.
+    public func runConsoleCommand(_ arguments: [String],
+                                  onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32 {
+        try await executor.stream(command(arguments, at: try requirePath()), onLine: onLine).exitCode
     }
 
     private func requireInitialized() throws {
@@ -130,6 +143,31 @@ public struct ZerobrewBackend: PackageBackend {
         reporter.phase("Removing")
         try await run(["uninstall", name], at: path, activity: .uninstall, token: name, reporter: reporter)
         reporter.progress(1)
+    }
+
+    public func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
+        throw BrewError.unsupported("Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way.")
+    }
+
+    // MARK: - Maintenance
+
+    public func installManager(reporter: OperationReporter) async throws {
+        // A working zb (e.g. Homebrew's copy) only needs `zb init`; a second copy in ~/.local/bin would shadow it.
+        var existing: String?
+        if let path = executablePath, await version(at: path) != nil { existing = path }
+        try await ZerobrewInstaller(executor: executor, root: rootPath)
+            .install(existingExecutable: existing, reporter: reporter)
+        versionCache.clear()
+    }
+
+    /// zerobrew's latest GitHub release when it is newer than this copy and Hoppery can install it (Homebrew's
+    /// copy updates with the Homebrew packages instead).
+    public func availableManagerUpdate() async -> String? {
+        guard let path = executablePath, ZerobrewInstaller.canSelfUpdate(executableAt: path),
+              let current = await version(at: path),
+              let latest = try? await GitHubRelease.latest(repository: ZerobrewInstaller.repository),
+              VersionComparator.isNewer(latest.version, than: current) else { return nil }
+        return latest.version
     }
 
     // MARK: - Preview

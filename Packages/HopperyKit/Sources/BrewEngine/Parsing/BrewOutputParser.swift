@@ -322,12 +322,33 @@ struct BrewOutputParser: Sendable {
         updateProgress(into: &events)
     }
 
+    private mutating func setPhase(_ text: String, into events: inout [Event]) {
+        guard text != phase else { return }
+        phase = text
+        events.append(.phase(text))
+    }
+
     private mutating func updateProgress(into events: inout [Event]) {
         guard let candidate = computedProgress() else { return }
         let value = min(max(candidate, progress ?? 0), 0.99)
         if let progress, value - progress < 0.002 { return }
         progress = value
         events.append(.progress(value))
+    }
+
+    private func computedProgress() -> Double? {
+        switch tool {
+        case .homebrew:
+            let download = Self.downloadFraction(items.values.filter(\.counts))
+            guard download != nil || floor > 0 else { return nil }
+            return max(floor, (download ?? 0) * Self.downloadShare)
+
+        case .zerobrew:
+            guard !items.isEmpty else { return floor > 0 ? floor : nil }
+            let denominator = Double(max(expectedPackages ?? 0, items.count))
+            let sum = items.values.map(Self.zerobrewItemFraction).reduce(0, +)
+            return max(floor, sum / denominator)
+        }
     }
 
     /// Byte-weighted completion of all downloads. Items whose size isn't known yet weigh as much as an
@@ -389,5 +410,11 @@ struct BrewOutputParser: Sendable {
     private static func firstInteger(in text: String) -> Int? {
         guard let range = text.range(of: #"\d+"#, options: .regularExpression) else { return nil }
         return Int(text[range])
+    }
+
+    private static func trimTrailing(_ text: String) -> String {
+        var view = Substring(text)
+        while let last = view.last, last.isWhitespace { view = view.dropLast() }
+        return String(view)
     }
 }
