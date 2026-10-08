@@ -102,6 +102,51 @@ struct UpdateRow: View {
         model.preferences.autoUpdateApps && model.preferences.autoUpdateExclusions.contains(app.id)
     }
 
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(app.name)
+                .rowTitle()
+                .lineLimit(1)
+            // Separate texts keep each fact's own tooltip.
+            HStack(spacing: 0) {
+                VersionChangeText(
+                    installed: update.installedVersion ?? model.installedPackage(for: app.id)?.installedVersion,
+                    available: update.availableVersion
+                )
+                if showsSource {
+                    fact(model.sourceName(of: update.sourceID))
+                }
+                if update.isSelfUpdating {
+                    fact("Updates itself")
+                        .help("\(app.name) can also update itself. It is listed here because Settings → Updates includes apps that update themselves.")
+                }
+                // Held for a password: Homebrew updates while the helper can't answer `sudo`.
+                if update.needsAdministrator && (update.requiresApproval || !model.helperAnswersSudo) {
+                    fact("Asks for your password")
+                        .help("\(app.name) asks for your password to update, so automatic updates skip it.")
+                } else if update.requiresApproval {
+                    fact("Major update")
+                        .help("Automatic updates skip major updates. Choose Update to install it.")
+                }
+            }
+            if model.preferences.expertMode, let command = model.commandPreview(.upgrade, for: app.id) {
+                Text(verbatim: "$ \(command)")
+                    .font(Theme.Typography.console)
+                    .foregroundStyle(.brewTextSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+            }
+        }
+    }
+
+    /// A fact on the version line, after " · ".
+    private func fact(_ text: String) -> some View {
+        Text(verbatim: " · \(text)")
+            .secondaryText()
+            .lineLimit(1)
+    }
+
     @ViewBuilder
     private func notesArea(_ notes: ReleaseNotes.Cleaned?) -> some View {
         if let notes, let link = ReleaseNotes.onlyLink(notes.full) {
