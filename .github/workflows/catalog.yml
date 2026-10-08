@@ -1,0 +1,61 @@
+# Validates the curated entries and editorial and checks that the generated catalog files match them.
+name: Catalog check
+
+on:
+  pull_request:
+    paths:
+      - "Catalog/**"
+      - "Packages/HopperyKit/Sources/BrewCatalog/Resources/**"
+      - "Packages/HopperyKit/Sources/BrewCore/Models/AppCategory.swift"
+      - "Tools/catalog-seed/**"
+      - "Schemas/**"
+      - ".github/workflows/catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Downloads current Homebrew and CaskFlow data once; the second build reuses the cache.
+      - name: Validate entries and editorial
+        run: python3 -I Tools/catalog-seed/build_seed.py --cache "$RUNNER_TEMP/seed-cache" --check
+      - name: Generated catalog files are up to date
+        run: |
+          python3 -I Tools/catalog-seed/build_seed.py --cache "$RUNNER_TEMP/seed-cache" \
+            --seed-output "$RUNNER_TEMP/seed.json" --catalog-output "$RUNNER_TEMP/catalog.json"
+          python3 -I - "$RUNNER_TEMP/catalog.json" Catalog/catalog.json \
+            Packages/HopperyKit/Sources/BrewCatalog/Resources/SeedCatalog.json <<'PY'
+          import json, sys
+
+          # Only the sections built from this repository. generatedAt changes on every build, and categories,
+          # bundleIdentifiers and iconTokens follow live Homebrew and CaskFlow data, so comparing them would fail on
+          # unrelated upstream changes.
+          KEYS = ("schemaVersion", "apps", "collections", "stories")
+          with open(sys.argv[1], encoding="utf-8") as f:
+              fresh = json.load(f)
+          stale = []
+          for path in sys.argv[2:]:
+              with open(path, encoding="utf-8") as f:
+                  committed = json.load(f)
+              keys = [k for k in KEYS if committed.get(k) != fresh.get(k)]
+              if keys:
+                  stale.append(f"{path} ({', '.join(keys)})")
+          if stale:
+              sys.exit("Stale generated files: " + "; ".join(stale)
+                       + ". Run python3 -I Tools/catalog-seed/build_seed.py and commit both outputs.")
+          print("Catalog/catalog.json and SeedCatalog.json match the entries and editorial.")
+          PY
