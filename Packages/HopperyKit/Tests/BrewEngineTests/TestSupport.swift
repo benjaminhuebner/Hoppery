@@ -88,6 +88,16 @@ final class EventRecorder: Sendable {
 /// Replays canned output for commands, keyed by their arguments joined by spaces (e.g. "install --cask rectangle").
 /// With a script, each run of a command takes its next reply and the last one repeats.
 final class FakeExecutor: CommandExecuting {
+    struct Reply: Sendable {
+        var exitCode: Int32 = 0
+        /// Raw terminal output for PTY commands, plain stdout otherwise.
+        var output: String = ""
+        var stderr: String = ""
+        /// After its output, a streamed reply keeps "running" this long unless its task is cancelled, which ends it
+        /// as a stopped process.
+        var hold: Duration?
+    }
+
     private let script: Mutex<[String: [Reply]]>
     private let recorded = Mutex<[ShellCommand]>([])
     private let cancelled = Mutex(false)
@@ -101,6 +111,23 @@ final class FakeExecutor: CommandExecuting {
     var argumentLines: [String] { commands.map { $0.arguments.joined(separator: " ") } }
     /// A holding command saw its task cancelled (a real process would have been interrupted).
     var sawCancel: Bool { cancelled.withLock { $0 } }
+
+    private func reply(for command: ShellCommand) -> Reply {
+        recorded.withLock { $0.append(command) }
+        let key = command.arguments.joined(separator: " ")
+        return script.withLock { script in
+            guard var replies = script[key], let first = replies.first else {
+                return Reply(exitCode: 1, stderr: "Error: no fake reply for \(key)")
+            }
+            if replies.count > 1 { replies.removeFirst(); script[key] = replies }
+            return first
+        }
+    }
+
+    func run(_ command: ShellCommand, timeout: Duration?) async throws -> ProcessResult {
+        let reply = reply(for: command)
+        return ProcessResult(exitCode: reply.exitCode, stdout: reply.output, stderr: reply.stderr)
+    }
 
     func stream(_ command: ShellCommand,
                 onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> ProcessResult {
@@ -119,6 +146,20 @@ final class FakeExecutor: CommandExecuting {
             }
         }
         return ProcessResult(exitCode: reply.exitCode, stdout: reply.output, stderr: reply.stderr)
+    }
+}
+
+/// A temporary zerobrew root with a `db` folder, removed on deinit.
+final class TemporaryRoot: Sendable {
+    private let directory: TemporaryDirectory
+    var path: String { directory.url.path }
+
+    init(initialized: Bool = true) throws {
+        directory = try TemporaryDirectory()
+        if initialized {
+            try FileManager.default.createDirectory(at: directory.url.appending(path: "db"),
+                                                    withIntermediateDirectories: true)
+        }
     }
 }
 
@@ -165,4 +206,15 @@ final class TemporaryDirectory: Sendable {
     }
 
     deinit { try? FileManager.default.removeItem(at: url) }
+}
+
+/// A `LockWait` that doesn't wait, and remembers the pauses it was asked for.
+final class PauseRecorder: Sendable {
+    private let storage = Mutex<[Duration]>([])
+    var pauses: [Duration] { storage.withLock { $0 } }
+
+    var lockWait: LockWait {
+        LockWait(limit: .seconds(120), firstDelay: .seconds(2), maxDelay: .seconds(20),
+                 sleep: { [self] pause in storage.withLock { $0.append(pause) } })
+    }
 }
