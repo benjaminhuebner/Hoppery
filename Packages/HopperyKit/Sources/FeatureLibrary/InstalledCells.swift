@@ -91,6 +91,57 @@ struct HairlineRow<Content: View>: View {
     }
 }
 
+// MARK: - Installed row parts
+
+/// The line under an installed app's name: the version (with the available one), then facts such as its source and
+/// "Updates itself", joined by " · "; after a failed action, what went wrong instead.
+struct InstalledDetailLine: View {
+    let row: InstalledRow
+    /// The list has apps from more than one source, or expert mode is on.
+    let showsSource: Bool
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        if let failure = row.failure {
+            FailureLine(message: "\(failurePrefix(for: failure.operation.kind)) \(failure.message)", lineLimit: 1)
+        } else {
+            let facts = facts()
+            let version = VersionChangeText.text(installed: row.version, available: row.available)
+            Group {
+                if facts.isEmpty {
+                    version
+                } else if row.version == nil, row.available == nil {
+                    Text(verbatim: facts.joined(separator: " · "))
+                } else {
+                    Text("\(version) · \(facts.joined(separator: " · "))")
+                }
+            }
+            .monospacedDigit()
+            .truncationMode(.tail)
+            // Only rows that carry it get a tooltip: each one is a tracking area hit-tested while the list scrolls.
+            .modifier(DeprecationHelp(app: row.app))
+        }
+    }
+
+    private func facts() -> [String] {
+        var facts: [String] = []
+        if showsSource, let source = row.sourceFact(expertMode: model.preferences.expertMode) {
+            facts.append(source)
+        }
+        let preferences = model.preferences
+        if row.app.autoUpdates && !preferences.includeSelfUpdatingApps {
+            facts.append("Updates itself")
+        } else if preferences.autoUpdateApps, preferences.autoUpdateExclusions.contains(row.id) {
+            facts.append("Manual")
+        }
+        if row.app.isDeprecated {
+            facts.append("No longer maintained")
+        }
+        return facts
+    }
+}
+
 /// The reason behind "No longer maintained", as a tooltip on the rows that say it.
 private struct DeprecationHelp: ViewModifier {
     let app: CatalogApp
@@ -252,5 +303,52 @@ struct InstalledActions: View {
         }
         .keyboardShortcut(.delete, modifiers: .command)
         .disabled(idle.isEmpty)
+    }
+}
+
+// MARK: - Model
+
+/// One installed app as Installed lists it.
+nonisolated struct InstalledRow: Identifiable {
+    /// The app's latest action, when it failed: the row says what went wrong instead of its facts.
+    struct Failure {
+        let operation: BrewOperation
+        let message: String
+    }
+
+    let app: CatalogApp
+    /// The installed version, when known.
+    let version: String?
+    /// The version an update would install.
+    let available: String?
+    /// Where it was installed from.
+    let sourceID: SourceID?
+    /// The developer's source (tap) of a Homebrew package that comes from one, "user/repo".
+    let tap: String?
+    let failure: Failure?
+
+    var id: AppID { app.id }
+    var name: String { app.name }
+
+    /// "From acme/apps" (standard mode: "From a developer’s source") or "zerobrew"; nil for Homebrew's own apps.
+    func sourceFact(expertMode: Bool) -> String? {
+        if sourceID == .zerobrew { return "zerobrew" }
+        if let tap { return expertMode ? "From \(tap)" : "From a developer’s source" }
+        return nil
+    }
+
+    /// A tap's name, "zerobrew" or "homebrew".
+    var sourceKey: String {
+        if sourceID == .zerobrew { return "zerobrew" }
+        return tap ?? "homebrew"
+    }
+}
+
+@MainActor
+extension HopperyModel {
+    /// A Mac app whose bundle Hoppery found or knows the path of.
+    func isOpenableApp(_ id: AppID) -> Bool {
+        guard let app = app(id), !app.isCommandLine, !isAppMissing(id) else { return false }
+        return canOpen(id) || installedPackage(for: id)?.appPath != nil || externallyInstalled[id] != nil
     }
 }
