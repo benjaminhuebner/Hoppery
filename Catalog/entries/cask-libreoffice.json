@@ -1,0 +1,21 @@
+{
+  "id": "cask:libreoffice",
+  "subtitle": "Documents, sheets and slides",
+  "description": "LibreOffice is a complete office suite: Writer for documents, Calc for spreadsheets, Impress for presentations, plus Draw, Base and Math. It opens and saves Microsoft Office files and uses the OpenDocument format natively.\n\nEverything runs locally, with no account required.",
+  "categories": [
+    "productivity",
+    "writing"
+  ],
+  "tags": [
+    "office",
+    "documents",
+    "spreadsheets",
+    "presentations"
+  ],
+  "developer": "The Document Foundation",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.libreoffice.org/"
+  ],
+  "_checkedAt": "2026-10-10"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "cask:bitwarden",
+  "subtitle": "Password manager",
+  "description": "Bitwarden stores passwords, passkeys, cards and secure notes in an end-to-end encrypted vault that syncs across your devices. The desktop app works alongside the browser extensions and supports Touch ID.\n\nIt is regularly audited by independent security firms. There is no limit on passwords or devices, and you can host your own server if you prefer.",
+  "categories": [
+    "security"
+  ],
+  "tags": [
+    "passwords",
+    "passkeys",
+    "encryption",
+    "self-hosting"
+  ],
+  "developer": "Bitwarden",
+  "isOpenSource": true,
+  "appStoreID": 1352778147,
+  "_sources": [
+    "https://bitwarden.com/",
+    "https://github.com/bitwarden/clients",
+    "https://apps.apple.com/app/id1352778147"
+  ],
+  "_checkedAt": "2026-10-08"
+}

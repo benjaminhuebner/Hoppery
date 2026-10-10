@@ -1,0 +1,21 @@
+{
+  "id": "cask:microsoft-teams",
+  "subtitle": "Chat and meetings for work",
+  "description": "Microsoft Teams combines chat, video meetings, calls and file collaboration for organizations that use Microsoft 365. Channels group conversations by team or project, and files are shared through SharePoint and OneDrive.\n\nIt is usually provided by your employer or school, and personal accounts are supported too.",
+  "categories": [
+    "communication",
+    "business"
+  ],
+  "tags": [
+    "meetings",
+    "chat",
+    "video-calls",
+    "microsoft-365"
+  ],
+  "developer": "Microsoft",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.microsoft.com/en/microsoft-teams/group-chat-software/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

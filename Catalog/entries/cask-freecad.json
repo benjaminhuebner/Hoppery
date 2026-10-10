@@ -1,0 +1,21 @@
+{
+  "id": "cask:freecad",
+  "subtitle": "Parametric 3D CAD modeler",
+  "description": "FreeCAD is a parametric 3D modeler for designing real objects such as mechanical parts, products and buildings. Workbenches cover part design, sketching, assemblies, technical drawings, finite element analysis, CAM and BIM.\n\nIt reads and writes STEP, IGES, STL and other common formats, which makes it a practical choice for makers and engineers.",
+  "categories": [
+    "design"
+  ],
+  "tags": [
+    "cad",
+    "3d",
+    "engineering",
+    "3d-printing"
+  ],
+  "developer": "FreeCAD Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.freecad.org/",
+    "https://github.com/FreeCAD/FreeCAD"
+  ],
+  "_checkedAt": "2026-10-08"
+}

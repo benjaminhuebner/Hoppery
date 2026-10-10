@@ -1,0 +1,22 @@
+{
+  "id": "cask:podman-desktop",
+  "subtitle": "Containers and Kubernetes",
+  "description": "Podman Desktop is a graphical app for working with containers and Kubernetes. It sets up a Podman machine on your Mac and lets you build, run and inspect containers, images, pods and volumes, and work with local Kubernetes clusters through Kind or Minikube.\n\nIt can also manage Docker-compatible engines, which makes it an alternative to Docker Desktop.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "containers",
+    "podman",
+    "kubernetes",
+    "docker"
+  ],
+  "developer": "Podman Desktop",
+  "isOpenSource": true,
+  "_sources": [
+    "https://podman-desktop.io/",
+    "https://github.com/containers/podman-desktop",
+    "https://github.com/podman-desktop/podman-desktop"
+  ],
+  "_checkedAt": "2026-10-10"
+}

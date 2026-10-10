@@ -1,0 +1,22 @@
+{
+  "id": "cask:herdr-app",
+  "subtitle": "Workspace for coding agents",
+  "description": "Herdr is a desktop app for running terminals and coding agents. Work is organized into spaces, the sidebar shows which agents need you, and terminals keep running when you close the window.\n\nYou can reshape the interface by asking your agent to change it, from the sidebar to new panels, and connect to other machines over SSH.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "terminal",
+    "ai",
+    "coding-agent",
+    "ssh"
+  ],
+  "developer": "Herdr",
+  "isOpenSource": true,
+  "_sources": [
+    "https://herdr.dev/",
+    "https://github.com/herdrdev/herdr-app"
+  ],
+  "_checkedAt": "2026-10-10"
+}

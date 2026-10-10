@@ -1,0 +1,19 @@
+{
+  "id": "cask:the-unarchiver",
+  "subtitle": "Open almost any archive",
+  "description": "The Unarchiver extracts archives in dozens of formats, including ZIP, RAR, 7z, TAR and GZIP as well as older formats such as StuffIt and LHA. It handles file names in foreign character encodings correctly and can be set as the default app for archives.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "archives",
+    "unzip",
+    "rar",
+    "7z"
+  ],
+  "developer": "MacPaw",
+  "_sources": [
+    "https://theunarchiver.com/"
+  ],
+  "_checkedAt": "2026-10-10"
+}

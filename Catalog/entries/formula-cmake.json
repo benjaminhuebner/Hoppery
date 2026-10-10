@@ -1,0 +1,20 @@
+{
+  "id": "formula:cmake",
+  "subtitle": "Cross-platform build system",
+  "description": "CMake generates build files for C and C++ projects from a CMakeLists.txt description. It can produce Makefiles, Ninja files or Xcode projects, locate libraries and compilers, and run tests with CTest.\n\nMany C and C++ projects build with it, so you often need it when compiling software from source.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "build",
+    "c",
+    "cpp",
+    "compilers"
+  ],
+  "developer": "Kitware",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.cmake.org/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

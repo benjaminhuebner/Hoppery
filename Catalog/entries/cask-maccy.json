@@ -1,0 +1,24 @@
+{
+  "id": "cask:maccy",
+  "subtitle": "Clipboard history manager",
+  "description": "Maccy keeps a history of everything you copy, including text, images and files. Press its shortcut (Shift-Command-C by default), type to search and press Return to paste.\n\nIt is small and stays out of the way in the menu bar. You can pin frequent items and tell it to ignore apps such as password managers.",
+  "categories": [
+    "productivity",
+    "menu-bar"
+  ],
+  "tags": [
+    "clipboard",
+    "history",
+    "keyboard",
+    "search"
+  ],
+  "developer": "Alex Rodionov",
+  "isOpenSource": true,
+  "appStoreID": 1527619437,
+  "_sources": [
+    "https://maccy.app/",
+    "https://github.com/p0deje/Maccy",
+    "https://apps.apple.com/app/id1527619437"
+  ],
+  "_checkedAt": "2026-10-08"
+}

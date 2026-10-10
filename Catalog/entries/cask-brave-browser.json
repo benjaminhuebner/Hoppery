@@ -1,0 +1,22 @@
+{
+  "id": "cask:brave-browser",
+  "subtitle": "Browser that blocks ads",
+  "description": "Brave is a Chromium-based browser that blocks ads and trackers by default through its built-in Shields. It runs Chrome extensions and includes private windows with Tor and the Leo AI assistant.\n\nBrave Rewards, an opt-in program, gives you BAT tokens for viewing privacy-preserving ads.",
+  "categories": [
+    "browsers",
+    "security"
+  ],
+  "tags": [
+    "browser",
+    "ad-blocking",
+    "privacy",
+    "chromium"
+  ],
+  "developer": "Brave Software",
+  "isOpenSource": true,
+  "_sources": [
+    "https://brave.com/",
+    "https://github.com/brave/brave-browser"
+  ],
+  "_checkedAt": "2026-10-10"
+}

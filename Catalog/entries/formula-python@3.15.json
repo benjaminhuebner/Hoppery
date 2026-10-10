@@ -1,0 +1,19 @@
+{
+  "id": "formula:python@3.15",
+  "subtitle": "The Python language",
+  "description": "Python is a general-purpose programming language known for its readable syntax and large standard library. It is used for scripting, web development, data analysis, automation and machine learning.\n\nThis installs Python 3.15, which Homebrew also provides as python3, together with pip. Homebrew’s Python is marked as externally managed, so install packages into a virtual environment or with pipx.",
+  "categories": [
+    "languages"
+  ],
+  "tags": [
+    "python",
+    "programming-language",
+    "scripting"
+  ],
+  "developer": "Python Software Foundation",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.python.org/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

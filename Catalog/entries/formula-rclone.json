@@ -1,0 +1,21 @@
+{
+  "id": "formula:rclone",
+  "subtitle": "Sync files to cloud storage",
+  "description": "rclone copies and syncs files with more than 70 cloud storage services, including S3, Google Drive, Dropbox, OneDrive and Backblaze B2, as well as SFTP and WebDAV. Commands mirror familiar Unix tools such as copy, sync, ls and check.\n\nIt can encrypt files before uploading and is often used for backups. Homebrew’s build doesn’t include the mount command on macOS.",
+  "categories": [
+    "networking",
+    "utilities"
+  ],
+  "tags": [
+    "cloud-storage",
+    "sync",
+    "backup",
+    "s3"
+  ],
+  "developer": "Nick Craig-Wood",
+  "isOpenSource": true,
+  "_sources": [
+    "https://rclone.org/"
+  ],
+  "_checkedAt": "2026-10-10"
+}

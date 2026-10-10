@@ -1,0 +1,19 @@
+{
+  "id": "formula:pyenv",
+  "subtitle": "Switch Python versions",
+  "description": "pyenv installs several versions of Python side by side and switches between them globally, per shell or per project with a .python-version file. It builds Python from source, so you can pick exact versions, including older releases.\n\nIt works through shims on your PATH and suits developers who maintain projects on different Python versions.",
+  "categories": [
+    "languages"
+  ],
+  "tags": [
+    "python",
+    "version-manager",
+    "runtimes"
+  ],
+  "developer": "pyenv contributors",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/pyenv/pyenv"
+  ],
+  "_checkedAt": "2026-10-08"
+}

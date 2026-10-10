@@ -1,0 +1,19 @@
+{
+  "id": "formula:lazygit",
+  "subtitle": "Terminal UI for Git",
+  "description": "lazygit is a terminal interface for Git. You stage individual lines, commit, rebase interactively, resolve conflicts and manage branches and stashes with single keystrokes, with the state of the repository always in view.\n\nIt is written in Go and runs inside any terminal.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "git",
+    "tui",
+    "version-control"
+  ],
+  "developer": "Jesse Duffield",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/jesseduffield/lazygit/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

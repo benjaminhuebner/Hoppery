@@ -1,0 +1,20 @@
+{
+  "id": "formula:cloudflared",
+  "subtitle": "Cloudflare Tunnel client",
+  "description": "cloudflared connects services on your machine or network to Cloudflare through Cloudflare Tunnel, without opening inbound ports. You can publish a local web server on a public hostname or reach private networks through Cloudflare Zero Trust.\n\nA quick tunnel (cloudflared tunnel --url) gives a local server a temporary public address without an account.",
+  "categories": [
+    "networking"
+  ],
+  "tags": [
+    "tunnel",
+    "cloudflare",
+    "networking",
+    "zero-trust"
+  ],
+  "developer": "Cloudflare",
+  "isOpenSource": true,
+  "_sources": [
+    "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

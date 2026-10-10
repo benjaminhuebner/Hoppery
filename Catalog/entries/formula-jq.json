@@ -1,0 +1,21 @@
+{
+  "id": "formula:jq",
+  "subtitle": "Slice and filter JSON",
+  "description": "jq is a command line processor for JSON. It filters, maps and transforms data with a compact expression language, so you can pull fields out of an API response, reshape documents or pretty-print output in a pipeline.\n\nIt is small, has no runtime dependencies and is a standard tool in scripts and CI jobs.",
+  "categories": [
+    "developer-tools",
+    "shell"
+  ],
+  "tags": [
+    "json",
+    "cli",
+    "parsing",
+    "scripting"
+  ],
+  "developer": "jqlang",
+  "isOpenSource": true,
+  "_sources": [
+    "https://jqlang.github.io/jq/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

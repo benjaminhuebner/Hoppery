@@ -1,0 +1,22 @@
+{
+  "id": "cask:transmission",
+  "subtitle": "BitTorrent client",
+  "description": "Transmission is a BitTorrent client with a native Mac interface. It supports magnet links, encryption, peer exchange, web seeds and per-torrent speed limits, and it can be controlled remotely through a web interface.\n\nIt is light on resources and has no ads.",
+  "categories": [
+    "networking",
+    "utilities"
+  ],
+  "tags": [
+    "bittorrent",
+    "downloads",
+    "p2p",
+    "torrent"
+  ],
+  "developer": "Transmission Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://transmissionbt.com/",
+    "https://github.com/transmission/transmission"
+  ],
+  "_checkedAt": "2026-10-08"
+}

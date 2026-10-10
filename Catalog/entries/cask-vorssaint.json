@@ -1,0 +1,24 @@
+{
+  "id": "cask:vorssaint",
+  "subtitle": "Volume mixer and Mac utilities",
+  "description": "Vorssaint gathers many small Mac utilities behind one menu bar icon: a per-app volume mixer, a system monitor, keep-awake, window snapping, Dock previews, clipboard history, text snippets, a file shelf and an app uninstaller. You install only the features you want, and the rest stay out of the interface.\n\nIt needs no account and sends no telemetry.",
+  "categories": [
+    "menu-bar",
+    "utilities"
+  ],
+  "tags": [
+    "menu-bar",
+    "volume-mixer",
+    "system-monitor",
+    "clipboard",
+    "window-management"
+  ],
+  "developer": "Vorssaint",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/vorssaint/vorssaint-utils",
+    "https://github.com/vorssaint/vorssaint-utils",
+    "https://vorssaint.com"
+  ],
+  "_checkedAt": "2026-10-10"
+}

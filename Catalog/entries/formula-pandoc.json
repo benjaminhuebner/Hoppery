@@ -1,0 +1,20 @@
+{
+  "id": "formula:pandoc",
+  "subtitle": "Universal document converter",
+  "description": "Pandoc converts documents between dozens of markup formats, including Markdown, HTML, LaTeX, Word (docx), EPUB and reStructuredText. It understands citations, footnotes, tables and math.\n\nWriters and researchers use it to produce PDFs, slides and e-books from Markdown. PDF output needs a LaTeX engine or another PDF backend.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "documents",
+    "markdown",
+    "conversion",
+    "latex"
+  ],
+  "developer": "John MacFarlane",
+  "isOpenSource": true,
+  "_sources": [
+    "https://pandoc.org/"
+  ],
+  "_checkedAt": "2026-10-09"
+}

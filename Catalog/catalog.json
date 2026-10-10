@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-03T13:23:35Z",
+  "generatedAt": "2026-10-10T08:57:03Z",
   "apps": {
     "cask:1password": {
       "subtitle": "Password manager and vault",
@@ -64,6 +64,21 @@
       "developer": "FreeMacSoft",
       "isOpenSource": false
     },
+    "cask:audacity": {
+      "subtitle": "Record and edit audio",
+      "description": "Audacity is a multi-track audio editor and recorder. You can record from a microphone or other inputs, cut and arrange clips, remove noise, apply effects and export to formats such as WAV, MP3 and FLAC.\n\nIt has been around since 2000 and is a common first tool for podcasts, interviews and audio cleanup.",
+      "categories": [
+        "music-audio"
+      ],
+      "tags": [
+        "audio-editing",
+        "recording",
+        "podcasts",
+        "effects"
+      ],
+      "developer": "Audacity Team",
+      "isOpenSource": true
+    },
     "cask:balenaetcher": {
       "subtitle": "Flash OS images to USB",
       "description": "Etcher writes operating system images to SD cards and USB drives in three steps: choose an image, choose a drive, flash. It verifies the result afterwards and hides your system drives to prevent accidental overwrites.",
@@ -77,6 +92,38 @@
         "bootable"
       ],
       "developer": "Balena",
+      "isOpenSource": true
+    },
+    "cask:bitwarden": {
+      "subtitle": "Password manager",
+      "description": "Bitwarden stores passwords, passkeys, cards and secure notes in an end-to-end encrypted vault that syncs across your devices. The desktop app works alongside the browser extensions and supports Touch ID.\n\nIt is regularly audited by independent security firms. There is no limit on passwords or devices, and you can host your own server if you prefer.",
+      "categories": [
+        "security"
+      ],
+      "tags": [
+        "passwords",
+        "passkeys",
+        "encryption",
+        "self-hosting"
+      ],
+      "developer": "Bitwarden",
+      "isOpenSource": true,
+      "appStoreID": 1352778147
+    },
+    "cask:brave-browser": {
+      "subtitle": "Browser that blocks ads",
+      "description": "Brave is a Chromium-based browser that blocks ads and trackers by default through its built-in Shields. It runs Chrome extensions and includes private windows with Tor and the Leo AI assistant.\n\nBrave Rewards, an opt-in program, gives you BAT tokens for viewing privacy-preserving ads.",
+      "categories": [
+        "browsers",
+        "security"
+      ],
+      "tags": [
+        "browser",
+        "ad-blocking",
+        "privacy",
+        "chromium"
+      ],
+      "developer": "Brave Software",
       "isOpenSource": true
     },
     "cask:caffeine": {
@@ -208,6 +255,23 @@
       "developer": "DBeaver Corp",
       "isOpenSource": true
     },
+    "cask:discord": {
+      "subtitle": "Voice, video and text chat",
+      "description": "Discord brings voice channels, video calls, screen sharing and text chat together in servers built around a group, a game or a community. You can also send direct messages and start group calls with friends.",
+      "categories": [
+        "communication",
+        "entertainment"
+      ],
+      "tags": [
+        "chat",
+        "voice",
+        "video",
+        "communities",
+        "gaming"
+      ],
+      "developer": "Discord",
+      "isOpenSource": false
+    },
     "cask:figma": {
       "subtitle": "Collaborative interface design",
       "description": "Figma is a design tool for interfaces, prototypes and design systems, where a team can edit the same file at the same time. The desktop app adds local font access and native windows on top of the web version.\n\nIt includes FigJam for whiteboarding and Dev Mode for handing designs to developers. It needs a Figma account.",
@@ -222,6 +286,21 @@
       ],
       "developer": "Figma",
       "isOpenSource": false
+    },
+    "cask:freecad": {
+      "subtitle": "Parametric 3D CAD modeler",
+      "description": "FreeCAD is a parametric 3D modeler for designing real objects such as mechanical parts, products and buildings. Workbenches cover part design, sketching, assemblies, technical drawings, finite element analysis, CAM and BIM.\n\nIt reads and writes STEP, IGES, STL and other common formats, which makes it a practical choice for makers and engineers.",
+      "categories": [
+        "design"
+      ],
+      "tags": [
+        "cad",
+        "3d",
+        "engineering",
+        "3d-printing"
+      ],
+      "developer": "FreeCAD Project",
+      "isOpenSource": true
     },
     "cask:godot": {
       "subtitle": "2D and 3D game engine",
@@ -271,6 +350,22 @@
       ],
       "developer": "xAI",
       "isOpenSource": false
+    },
+    "cask:herdr-app": {
+      "subtitle": "Workspace for coding agents",
+      "description": "Herdr is a desktop app for running terminals and coding agents. Work is organized into spaces, the sidebar shows which agents need you, and terminals keep running when you close the window.\n\nYou can reshape the interface by asking your agent to change it, from the sidebar to new panels, and connect to other machines over SSH.",
+      "categories": [
+        "developer-tools",
+        "ai"
+      ],
+      "tags": [
+        "terminal",
+        "ai",
+        "coding-agent",
+        "ssh"
+      ],
+      "developer": "Herdr",
+      "isOpenSource": true
     },
     "cask:homebrew-app": {
       "subtitle": "Official Mac app for Homebrew",
@@ -411,6 +506,38 @@
       "developer": "Kovid Goyal",
       "isOpenSource": true
     },
+    "cask:libreoffice": {
+      "subtitle": "Documents, sheets and slides",
+      "description": "LibreOffice is a complete office suite: Writer for documents, Calc for spreadsheets, Impress for presentations, plus Draw, Base and Math. It opens and saves Microsoft Office files and uses the OpenDocument format natively.\n\nEverything runs locally, with no account required.",
+      "categories": [
+        "productivity",
+        "writing"
+      ],
+      "tags": [
+        "office",
+        "documents",
+        "spreadsheets",
+        "presentations"
+      ],
+      "developer": "The Document Foundation",
+      "isOpenSource": true
+    },
+    "cask:librewolf": {
+      "subtitle": "Firefox tuned for privacy",
+      "description": "LibreWolf is a fork of Firefox focused on privacy and security. It removes telemetry, ships with uBlock Origin and applies stricter privacy settings out of the box.\n\nBecause of the strict defaults, some sites may need exceptions to work properly.",
+      "categories": [
+        "browsers",
+        "security"
+      ],
+      "tags": [
+        "browser",
+        "privacy",
+        "firefox",
+        "ad-blocking"
+      ],
+      "developer": "LibreWolf",
+      "isOpenSource": true
+    },
     "cask:linearmouse": {
       "subtitle": "Fine-tune mouse and trackpad",
       "description": "LinearMouse customizes how your mouse and trackpad behave. You can reverse scrolling for the mouse only, turn off pointer acceleration, set speed and scrolling per device and remap mouse buttons.\n\nIt lives in the menu bar.",
@@ -456,6 +583,39 @@
       ],
       "developer": "Objective-See Foundation",
       "isOpenSource": true
+    },
+    "cask:maccy": {
+      "subtitle": "Clipboard history manager",
+      "description": "Maccy keeps a history of everything you copy, including text, images and files. Press its shortcut (Shift-Command-C by default), type to search and press Return to paste.\n\nIt is small and stays out of the way in the menu bar. You can pin frequent items and tell it to ignore apps such as password managers.",
+      "categories": [
+        "productivity",
+        "menu-bar"
+      ],
+      "tags": [
+        "clipboard",
+        "history",
+        "keyboard",
+        "search"
+      ],
+      "developer": "Alex Rodionov",
+      "isOpenSource": true,
+      "appStoreID": 1527619437
+    },
+    "cask:microsoft-teams": {
+      "subtitle": "Chat and meetings for work",
+      "description": "Microsoft Teams combines chat, video meetings, calls and file collaboration for organizations that use Microsoft 365. Channels group conversations by team or project, and files are shared through SharePoint and OneDrive.\n\nIt is usually provided by your employer or school, and personal accounts are supported too.",
+      "categories": [
+        "communication",
+        "business"
+      ],
+      "tags": [
+        "meetings",
+        "chat",
+        "video-calls",
+        "microsoft-365"
+      ],
+      "developer": "Microsoft",
+      "isOpenSource": false
     },
     "cask:mongodb-compass": {
       "subtitle": "GUI for MongoDB",
@@ -517,6 +677,23 @@
       "developer": "OBS Project",
       "isOpenSource": true
     },
+    "cask:ollama-app": {
+      "subtitle": "Run language models locally",
+      "description": "Ollama downloads and runs open large language models such as Llama, Gemma, Qwen, DeepSeek and gpt-oss on your own Mac. The app includes a chat window and runs a local server with an API that other apps and tools can use.\n\nModels run on your hardware, so prompts stay on your Mac unless you choose one of Ollama’s cloud models.",
+      "categories": [
+        "ai",
+        "developer-tools"
+      ],
+      "tags": [
+        "llm",
+        "ai",
+        "local",
+        "models",
+        "api"
+      ],
+      "developer": "Ollama",
+      "isOpenSource": true
+    },
     "cask:opencode-desktop": {
       "subtitle": "AI coding agent",
       "description": "OpenCode is an AI coding agent. The desktop app puts it in a native window, where you can chat with the agent about a project and review the edits it makes.\n\nIt works with many model providers, including Anthropic, OpenAI, Google and local models, using your own API keys or existing accounts. The same agent is also available in the terminal as the opencode command.",
@@ -561,6 +738,21 @@
         "administration"
       ],
       "developer": "pgAdmin Development Team",
+      "isOpenSource": true
+    },
+    "cask:podman-desktop": {
+      "subtitle": "Containers and Kubernetes",
+      "description": "Podman Desktop is a graphical app for working with containers and Kubernetes. It sets up a Podman machine on your Mac and lets you build, run and inspect containers, images, pods and volumes, and work with local Kubernetes clusters through Kind or Minikube.\n\nIt can also manage Docker-compatible engines, which makes it an alternative to Docker Desktop.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "containers",
+        "podman",
+        "kubernetes",
+        "docker"
+      ],
+      "developer": "Podman Desktop",
       "isOpenSource": true
     },
     "cask:qlmarkdown": {
@@ -644,6 +836,22 @@
       ],
       "isOpenSource": false
     },
+    "cask:steam": {
+      "subtitle": "PC game store and library",
+      "description": "Steam is Valve’s store and launcher for PC games. It keeps your library, downloads and updates games, syncs saves through Steam Cloud and includes friends, chat and Remote Play.\n\nThe store shows which games support macOS. A Steam account is required.",
+      "categories": [
+        "games",
+        "entertainment"
+      ],
+      "tags": [
+        "games",
+        "store",
+        "launcher",
+        "gaming"
+      ],
+      "developer": "Valve",
+      "isOpenSource": false
+    },
     "cask:sublime-text": {
       "subtitle": "Text and code editor",
       "description": "Sublime Text is a text editor for code, markup and prose, known for handling large files well. Multiple selections, Goto Anything, a command palette and split editing let you work mostly from the keyboard.\n\nAdd-ons called packages add languages and tools.",
@@ -691,6 +899,36 @@
       "developer": "Thaw",
       "isOpenSource": true
     },
+    "cask:the-unarchiver": {
+      "subtitle": "Open almost any archive",
+      "description": "The Unarchiver extracts archives in dozens of formats, including ZIP, RAR, 7z, TAR and GZIP as well as older formats such as StuffIt and LHA. It handles file names in foreign character encodings correctly and can be set as the default app for archives.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "archives",
+        "unzip",
+        "rar",
+        "7z"
+      ],
+      "developer": "MacPaw"
+    },
+    "cask:transmission": {
+      "subtitle": "BitTorrent client",
+      "description": "Transmission is a BitTorrent client with a native Mac interface. It supports magnet links, encryption, peer exchange, web seeds and per-torrent speed limits, and it can be controlled remotely through a web interface.\n\nIt is light on resources and has no ads.",
+      "categories": [
+        "networking",
+        "utilities"
+      ],
+      "tags": [
+        "bittorrent",
+        "downloads",
+        "p2p",
+        "torrent"
+      ],
+      "developer": "Transmission Project",
+      "isOpenSource": true
+    },
     "cask:unity-hub": {
       "subtitle": "Manage Unity installs",
       "description": "Unity Hub installs and manages versions of the Unity editor and the projects that use them. You can add build support for platforms such as iOS, Android and WebGL, start from templates and sign in with your Unity ID.\n\nIt is the starting point for working with Unity, a widely used engine for 2D, 3D and XR games and apps.",
@@ -706,6 +944,23 @@
       ],
       "developer": "Unity Technologies",
       "isOpenSource": false
+    },
+    "cask:upscayl": {
+      "subtitle": "Upscale images with AI",
+      "description": "Upscayl enlarges low-resolution images with AI upscaling models that run locally on your GPU. You can process single images or whole folders, choose between models for photos and digital art and add your own models.",
+      "categories": [
+        "design",
+        "photo-video"
+      ],
+      "tags": [
+        "images",
+        "upscaling",
+        "ai",
+        "photos"
+      ],
+      "developer": "Upscayl",
+      "isOpenSource": true,
+      "appStoreID": 6468265473
     },
     "cask:utm": {
       "subtitle": "Run virtual machines",
@@ -756,6 +1011,69 @@
       ],
       "developer": "VideoLAN",
       "isOpenSource": true
+    },
+    "cask:vorssaint": {
+      "subtitle": "Volume mixer and Mac utilities",
+      "description": "Vorssaint gathers many small Mac utilities behind one menu bar icon: a per-app volume mixer, a system monitor, keep-awake, window snapping, Dock previews, clipboard history, text snippets, a file shelf and an app uninstaller. You install only the features you want, and the rest stay out of the interface.\n\nIt needs no account and sends no telemetry.",
+      "categories": [
+        "menu-bar",
+        "utilities"
+      ],
+      "tags": [
+        "menu-bar",
+        "volume-mixer",
+        "system-monitor",
+        "clipboard",
+        "window-management"
+      ],
+      "developer": "Vorssaint",
+      "isOpenSource": true
+    },
+    "cask:vscodium": {
+      "subtitle": "VS Code without telemetry",
+      "description": "VSCodium is Visual Studio Code without Microsoft’s branding and telemetry. It looks and works like VS Code, with the same editor, debugger and integrated terminal.\n\nExtensions come from the Open VSX registry instead of Microsoft’s marketplace, so a few Microsoft-only extensions are unavailable.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "editor",
+        "ide",
+        "vscode",
+        "privacy"
+      ],
+      "developer": "VSCodium",
+      "isOpenSource": true
+    },
+    "cask:warp": {
+      "subtitle": "Terminal with built-in agents",
+      "description": "Warp is a terminal written in Rust that groups each command and its output into blocks you can select, copy and share. It has an editor-style input, command search and a built-in coding agent, and you can run other agents such as Claude Code or Codex inside it.\n\nThe client source is published on GitHub, mostly under the AGPL. AI features need a Warp account.",
+      "categories": [
+        "developer-tools",
+        "ai"
+      ],
+      "tags": [
+        "terminal",
+        "ai",
+        "rust",
+        "agents"
+      ],
+      "developer": "Warp",
+      "isOpenSource": true
+    },
+    "cask:whatsapp": {
+      "subtitle": "Messages and calls",
+      "description": "WhatsApp for Mac is the desktop client for WhatsApp. It links to your account and supports chats, voice and video calls, group chats, file sharing and reactions.\n\nPersonal messages and calls are end-to-end encrypted. You need a WhatsApp account registered to a phone number.",
+      "categories": [
+        "communication"
+      ],
+      "tags": [
+        "messaging",
+        "chat",
+        "calls",
+        "encryption"
+      ],
+      "developer": "Meta",
+      "isOpenSource": false
     },
     "cask:wireshark-app": {
       "subtitle": "Network protocol analyzer",
@@ -833,6 +1151,52 @@
         "tui"
       ],
       "developer": "Jakob P. Liljenberg",
+      "isOpenSource": true
+    },
+    "formula:cloudflared": {
+      "subtitle": "Cloudflare Tunnel client",
+      "description": "cloudflared connects services on your machine or network to Cloudflare through Cloudflare Tunnel, without opening inbound ports. You can publish a local web server on a public hostname or reach private networks through Cloudflare Zero Trust.\n\nA quick tunnel (cloudflared tunnel --url) gives a local server a temporary public address without an account.",
+      "categories": [
+        "networking"
+      ],
+      "tags": [
+        "tunnel",
+        "cloudflare",
+        "networking",
+        "zero-trust"
+      ],
+      "developer": "Cloudflare",
+      "isOpenSource": true
+    },
+    "formula:cmake": {
+      "subtitle": "Cross-platform build system",
+      "description": "CMake generates build files for C and C++ projects from a CMakeLists.txt description. It can produce Makefiles, Ninja files or Xcode projects, locate libraries and compilers, and run tests with CTest.\n\nMany C and C++ projects build with it, so you often need it when compiling software from source.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "build",
+        "c",
+        "cpp",
+        "compilers"
+      ],
+      "developer": "Kitware",
+      "isOpenSource": true
+    },
+    "formula:coreutils": {
+      "subtitle": "GNU file and text tools",
+      "description": "GNU Coreutils provides the GNU versions of basic tools such as ls, cp, mv, sort, date, head and tail. macOS ships BSD versions of these commands, which differ in options and behavior.\n\nHomebrew installs them with a g prefix (gls, gdate, gsort) so they don’t shadow the system tools. Add the gnubin directory to your PATH to use the plain names.",
+      "categories": [
+        "shell",
+        "utilities"
+      ],
+      "tags": [
+        "gnu",
+        "shell",
+        "unix",
+        "text"
+      ],
+      "developer": "GNU Project",
       "isOpenSource": true
     },
     "formula:docker": {
@@ -940,6 +1304,36 @@
       "developer": "ImageMagick Studio",
       "isOpenSource": true
     },
+    "formula:jq": {
+      "subtitle": "Slice and filter JSON",
+      "description": "jq is a command line processor for JSON. It filters, maps and transforms data with a compact expression language, so you can pull fields out of an API response, reshape documents or pretty-print output in a pipeline.\n\nIt is small, has no runtime dependencies and is a standard tool in scripts and CI jobs.",
+      "categories": [
+        "developer-tools",
+        "shell"
+      ],
+      "tags": [
+        "json",
+        "cli",
+        "parsing",
+        "scripting"
+      ],
+      "developer": "jqlang",
+      "isOpenSource": true
+    },
+    "formula:lazygit": {
+      "subtitle": "Terminal UI for Git",
+      "description": "lazygit is a terminal interface for Git. You stage individual lines, commit, rebase interactively, resolve conflicts and manage branches and stashes with single keystrokes, with the state of the repository always in view.\n\nIt is written in Go and runs inside any terminal.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "git",
+        "tui",
+        "version-control"
+      ],
+      "developer": "Jesse Duffield",
+      "isOpenSource": true
+    },
     "formula:mole": {
       "subtitle": "Clean and optimize your Mac",
       "description": "Mole is a command line toolkit, run as mo, for keeping a Mac tidy. It removes caches, logs and leftovers, uninstalls apps along with their launch agents and preferences, analyzes disk usage in an interactive view and shows live system stats.\n\nA separate Mole app with a graphical interface is available from the developer’s site.",
@@ -988,6 +1382,21 @@
       "developer": "Ollama",
       "isOpenSource": true
     },
+    "formula:pandoc": {
+      "subtitle": "Universal document converter",
+      "description": "Pandoc converts documents between dozens of markup formats, including Markdown, HTML, LaTeX, Word (docx), EPUB and reStructuredText. It understands citations, footnotes, tables and math.\n\nWriters and researchers use it to produce PDFs, slides and e-books from Markdown. PDF output needs a LaTeX engine or another PDF backend.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "documents",
+        "markdown",
+        "conversion",
+        "latex"
+      ],
+      "developer": "John MacFarlane",
+      "isOpenSource": true
+    },
     "formula:pnpm": {
       "subtitle": "Disk-efficient npm alternative",
       "description": "pnpm is a JavaScript package manager that stores each package version once in a global content-addressable store and links it into your projects. Installs are fast and use much less disk space than npm when you work on many projects.\n\nIt resolves dependencies strictly and supports monorepos through workspaces.",
@@ -1002,6 +1411,50 @@
         "monorepo"
       ],
       "developer": "Zoltan Kochan",
+      "isOpenSource": true
+    },
+    "formula:pyenv": {
+      "subtitle": "Switch Python versions",
+      "description": "pyenv installs several versions of Python side by side and switches between them globally, per shell or per project with a .python-version file. It builds Python from source, so you can pick exact versions, including older releases.\n\nIt works through shims on your PATH and suits developers who maintain projects on different Python versions.",
+      "categories": [
+        "languages"
+      ],
+      "tags": [
+        "python",
+        "version-manager",
+        "runtimes"
+      ],
+      "developer": "pyenv contributors",
+      "isOpenSource": true
+    },
+    "formula:python@3.15": {
+      "subtitle": "The Python language",
+      "description": "Python is a general-purpose programming language known for its readable syntax and large standard library. It is used for scripting, web development, data analysis, automation and machine learning.\n\nThis installs Python 3.15, which Homebrew also provides as python3, together with pip. Homebrew’s Python is marked as externally managed, so install packages into a virtual environment or with pipx.",
+      "categories": [
+        "languages"
+      ],
+      "tags": [
+        "python",
+        "programming-language",
+        "scripting"
+      ],
+      "developer": "Python Software Foundation",
+      "isOpenSource": true
+    },
+    "formula:rclone": {
+      "subtitle": "Sync files to cloud storage",
+      "description": "rclone copies and syncs files with more than 70 cloud storage services, including S3, Google Drive, Dropbox, OneDrive and Backblaze B2, as well as SFTP and WebDAV. Commands mirror familiar Unix tools such as copy, sync, ls and check.\n\nIt can encrypt files before uploading and is often used for backups. Homebrew’s build doesn’t include the mount command on macOS.",
+      "categories": [
+        "networking",
+        "utilities"
+      ],
+      "tags": [
+        "cloud-storage",
+        "sync",
+        "backup",
+        "s3"
+      ],
+      "developer": "Nick Craig-Wood",
       "isOpenSource": true
     },
     "formula:tmux": {

@@ -1,0 +1,21 @@
+{
+  "id": "formula:coreutils",
+  "subtitle": "GNU file and text tools",
+  "description": "GNU Coreutils provides the GNU versions of basic tools such as ls, cp, mv, sort, date, head and tail. macOS ships BSD versions of these commands, which differ in options and behavior.\n\nHomebrew installs them with a g prefix (gls, gdate, gsort) so they don’t shadow the system tools. Add the gnubin directory to your PATH to use the plain names.",
+  "categories": [
+    "shell",
+    "utilities"
+  ],
+  "tags": [
+    "gnu",
+    "shell",
+    "unix",
+    "text"
+  ],
+  "developer": "GNU Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.gnu.org/software/coreutils/"
+  ],
+  "_checkedAt": "2026-10-10"
+}

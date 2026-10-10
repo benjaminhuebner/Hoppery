@@ -1,0 +1,21 @@
+{
+  "id": "cask:librewolf",
+  "subtitle": "Firefox tuned for privacy",
+  "description": "LibreWolf is a fork of Firefox focused on privacy and security. It removes telemetry, ships with uBlock Origin and applies stricter privacy settings out of the box.\n\nBecause of the strict defaults, some sites may need exceptions to work properly.",
+  "categories": [
+    "browsers",
+    "security"
+  ],
+  "tags": [
+    "browser",
+    "privacy",
+    "firefox",
+    "ad-blocking"
+  ],
+  "developer": "LibreWolf",
+  "isOpenSource": true,
+  "_sources": [
+    "https://librewolf.net/"
+  ],
+  "_checkedAt": "2026-10-08"
+}

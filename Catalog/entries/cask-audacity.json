@@ -1,0 +1,21 @@
+{
+  "id": "cask:audacity",
+  "subtitle": "Record and edit audio",
+  "description": "Audacity is a multi-track audio editor and recorder. You can record from a microphone or other inputs, cut and arrange clips, remove noise, apply effects and export to formats such as WAV, MP3 and FLAC.\n\nIt has been around since 2000 and is a common first tool for podcasts, interviews and audio cleanup.",
+  "categories": [
+    "music-audio"
+  ],
+  "tags": [
+    "audio-editing",
+    "recording",
+    "podcasts",
+    "effects"
+  ],
+  "developer": "Audacity Team",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.audacityteam.org/",
+    "https://github.com/audacity/audacity"
+  ],
+  "_checkedAt": "2026-10-10"
+}

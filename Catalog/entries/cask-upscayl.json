@@ -1,0 +1,24 @@
+{
+  "id": "cask:upscayl",
+  "subtitle": "Upscale images with AI",
+  "description": "Upscayl enlarges low-resolution images with AI upscaling models that run locally on your GPU. You can process single images or whole folders, choose between models for photos and digital art and add your own models.",
+  "categories": [
+    "design",
+    "photo-video"
+  ],
+  "tags": [
+    "images",
+    "upscaling",
+    "ai",
+    "photos"
+  ],
+  "developer": "Upscayl",
+  "isOpenSource": true,
+  "appStoreID": 6468265473,
+  "_sources": [
+    "https://upscayl.org/",
+    "https://github.com/upscayl/upscayl",
+    "https://apps.apple.com/app/id6468265473"
+  ],
+  "_checkedAt": "2026-10-08"
+}

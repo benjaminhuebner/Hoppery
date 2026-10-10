@@ -1,0 +1,21 @@
+{
+  "id": "cask:vscodium",
+  "subtitle": "VS Code without telemetry",
+  "description": "VSCodium is Visual Studio Code without Microsoft’s branding and telemetry. It looks and works like VS Code, with the same editor, debugger and integrated terminal.\n\nExtensions come from the Open VSX registry instead of Microsoft’s marketplace, so a few Microsoft-only extensions are unavailable.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "editor",
+    "ide",
+    "vscode",
+    "privacy"
+  ],
+  "developer": "VSCodium",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/VSCodium/vscodium",
+    "https://github.com/VSCodium/vscodium"
+  ],
+  "_checkedAt": "2026-10-09"
+}
