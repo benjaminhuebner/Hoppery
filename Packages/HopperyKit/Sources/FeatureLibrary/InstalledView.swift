@@ -232,6 +232,24 @@ nonisolated enum ListPage {
     static let scrollPadding: CGFloat = Theme.Spacing.pageMargin - styleSide
 }
 
+/// A list row that isn't an app (a header, a notice): not selectable, no hairlines, the given space above and below.
+/// The space is padding, not row insets: a Mac `List` doesn't apply vertical row insets as given.
+struct PageRow: ViewModifier {
+    let top: CGFloat
+    let bottom: CGFloat
+    var leading: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, top)
+            .padding(.bottom, bottom)
+            .listRowInsets(EdgeInsets(top: 0, leading: leading, bottom: 0, trailing: 0))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .selectionDisabled()
+    }
+}
+
 /// An app row of a My Apps list, with the hairline under it starting at the text; none under the last row of a
 /// section or under the selection.
 struct AppRowStyle: ViewModifier {
@@ -271,6 +289,40 @@ private struct RefreshingIndicator: View {
     }
 }
 
+// MARK: - Cleanup
+
+/// The list's last line: how much a cleanup would free, with Clean Up, or "Cleaning up…" while it runs.
+private struct InstalledCleanupLine: View {
+    enum State {
+        case cleaning
+        case reclaimable(Int64)
+    }
+
+    let state: State
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.m) {
+            switch state {
+            case .cleaning:
+                ProgressView().controlSize(.small)
+                Text("Cleaning up…").secondaryText()
+            case .reclaimable(let bytes):
+                Text("Old versions and downloads use \(Formatters.byteSize(bytes))")
+                    .secondaryText()
+                    .monospacedDigit()
+                Button("Clean Up") { Task { await model.cleanUpNow() } }
+                    .pillButton(.neutral)
+                    .disabled(!model.canCleanUp)
+                    .help("Removes old versions and downloads you no longer need")
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: PillSize.small.height)
+    }
+}
+
 // MARK: - Previews
 
 #Preview("Installed") {
@@ -281,6 +333,14 @@ private struct RefreshingIndicator: View {
     }
     .environment(model)
     .frame(width: 1700, height: 560)
+}
+
+#Preview("Installed, apps only") {
+    NavigationStack {
+        InstalledView()
+    }
+    .environment(HopperyModel.preview())
+    .frame(width: 900, height: 600)
 }
 
 #Preview("Loading") {
