@@ -150,6 +150,12 @@ extension NSAppearance {
     }
 }
 
+#Preview("Color tokens") {
+    BrewPreviewPair {
+        ColorTokenSheet()
+    }
+}
+
 private struct ColorTokenSheet: View {
     private let tokens: [(String, Color)] = [
         ("canvas", .brewCanvas), ("surface", .brewSurface), ("surfaceRaised", .brewSurfaceRaised),
