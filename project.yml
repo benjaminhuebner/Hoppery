@@ -24,6 +24,11 @@ targets:
     dependencies:
       - package: HopperyKit
         product: HopperyKit
+      # Helper programs in Contents/MacOS.
+      - target: HopperyAgent
+        embed: true
+        copy:
+          destination: executables
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery
@@ -51,6 +56,29 @@ targets:
         DEAD_CODE_STRIPPING: YES
         ENABLE_PREVIEWS: YES
         COMBINE_HIDPI_IMAGES: YES
+  # The helper programs inside Hoppery.app. HopperyHelper checks their signing identifiers (HopperyCode).
+  HopperyAgent:
+    type: tool
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: HopperyAgent
+    dependencies:
+      - package: HopperyKit
+        product: HopperyServices
+    settings:
+      base: &helperToolSettings
+        PRODUCT_NAME: HopperyAgent
+        PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery.agent
+        GENERATE_INFOPLIST_FILE: YES
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        SKIP_INSTALL: YES
+        DEAD_CODE_STRIPPING: YES
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
 schemes:
   Hoppery:
     build:

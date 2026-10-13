@@ -28,6 +28,8 @@ let package = Package(
                 "FeatureStore", "FeatureDetail", "FeatureLibrary", "FeatureSettings",
             ]
         ),
+        // HopperyAgent (updates while the app is closed) and hoppery-askpass: the model and services, no UI.
+        .library(name: "HopperyServices", targets: ["BrewCore", "BrewCatalog", "BrewEngine", "BrewUninstall"]),
     ],
     targets: [
         // Contracts: models, service protocols, observable app model, process runner, preview fixtures.
