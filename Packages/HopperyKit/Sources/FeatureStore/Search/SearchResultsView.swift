@@ -119,6 +119,64 @@ public struct SearchResultsView: View {
         /// Nothing anywhere.
         case nothingFound(SearchOutcome)
     }
+
+    private func perform(_ request: SearchRequest) async {
+        guard !request.query.isEmpty else {
+            outcome = nil
+            return
+        }
+        // The first search runs at once; later ones wait until typing pauses.
+        if outcome != nil {
+            try? await Task.sleep(for: Self.debounce)
+            guard !Task.isCancelled else { return }
+        }
+        let index = await SearchIndexCache.index(for: model)
+        guard !Task.isCancelled else { return }
+        let lookup = await index.lookup(request.query, scope: request.scope, limit: Self.resultLimit)
+        guard !Task.isCancelled else { return }
+        outcome = SearchOutcome(
+            request: request, apps: lookup.apps, categories: lookup.categories, suggestion: lookup.suggestion,
+            isTruncated: lookup.apps.count >= Self.resultLimit
+        )
+    }
+}
+
+/// The page around the results: the header ('Results for "x"' and the count), the scope control in the control row
+/// under it in expert mode, then the content as direct children of the page's lazy stack.
+private struct SearchPageLayout<Content: View>: View {
+    let title: String
+    let summary: String?
+    let showsScope: Bool
+    @Binding var scope: SearchScope
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if showsScope {
+            StorePage(windowTitle: "Search", header: {
+                PageHeader(title: title, subtitle: summary)
+            }, controls: {
+                ControlRow {
+                    ChipTabs("Search in", selection: $scope, options: SearchScope.allCases) { $0.title }
+                }
+            }, content: {
+                content
+            })
+        } else {
+            StorePage(windowTitle: "Search", header: {
+                PageHeader(title: title, subtitle: summary)
+            }, content: {
+                content
+            })
+        }
+    }
+}
+
+// MARK: - Model
+
+struct SearchRequest: Hashable {
+    let query: String
+    let scope: SearchScope
+    let stamp: CatalogStamp
 }
 
 struct SearchOutcome: Equatable {
@@ -132,6 +190,24 @@ struct SearchOutcome: Equatable {
         guard !apps.isEmpty else { return nil }
         if isTruncated { return "Top \(apps.count) results" }
         return apps.count == 1 ? "1 result" : "\(Formatters.count(apps.count)) results"
+    }
+}
+
+/// A category of one side of the store, as offered by search.
+nonisolated struct CategoryMatch: Identifiable, Hashable, Sendable {
+    let category: AppCategory
+    let kind: PackageKind
+
+    var id: String { "\(kind.rawValue)/\(category.rawValue)" }
+
+    /// Every non-empty category of each kind (the formulae's are empty outside expert mode, like the store).
+    @MainActor
+    static func all(in model: HopperyModel) -> [CategoryMatch] {
+        PackageKind.allCases.flatMap { kind in
+            model.categories(of: kind)
+                .filter { model.appCount(in: $0, kind: kind) > 0 }
+                .map { CategoryMatch(category: $0, kind: kind) }
+        }
     }
 }
 
@@ -159,6 +235,24 @@ private struct CategoryMatchChips: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct SearchResultRows: View {
+    let apps: [CatalogApp]
+    /// In a list of both sides, what is used in Terminal says what it is before what it does.
+    let namesFormulae: Bool
+
+    var body: some View {
+        // The rows are direct children of the page's lazy stack: this view is one, and so is `AppRows`.
+        AppRows(apps, inPageStack: true, detail: { app in namesFormulae && app.isCommandLine ? commandLineLine(app) : nil })
+    }
+
+    /// "Formula · Command line JSON processor"; a cask without an app says "Command line".
+    private func commandLineLine(_ app: CatalogApp) -> String {
+        let what = app.kind == .formula ? "Formula" : "Command line"
+        guard let line = app.displaySubtitle, !line.isEmpty else { return what }
+        return "\(what) · \(line)"
     }
 }
 
@@ -199,6 +293,14 @@ private struct SearchEmptyState: View {
         }
         return "Check the spelling or try a shorter name."
     }
+}
+
+#Preview("Search results") {
+    NavigationStack {
+        SearchResultsView(query: "term")
+    }
+    .frame(width: 1000, height: 640)
+    .environment(HopperyModel.preview())
 }
 
 #Preview("Search in expert mode: scopes and categories") {
