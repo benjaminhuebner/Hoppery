@@ -257,6 +257,18 @@ private struct CheckFailureCard: View {
     }
 }
 
+// MARK: - Previews
+
+#Preview("Updates") {
+    let model = HopperyModel.preview(expertMode: true)
+    model.update(.cask("iterm2"))
+    return BrewPreviewPair(padding: 0) {
+        NavigationStack { UpdatesView() }
+    }
+    .environment(model)
+    .frame(width: 1800, height: 860)
+}
+
 #Preview("Updates, expert mode") {
     NavigationStack {
         UpdatesView()
@@ -276,6 +288,14 @@ private struct CheckFailureCard: View {
         try? await Task.sleep(for: .seconds(1))
         await model.updateAll()
     }
+}
+
+#Preview("Homebrew needs attention") {
+    NavigationStack {
+        UpdatesView()
+    }
+    .environment(HopperyModel.previewHousekeeping(notice: .repairNeedsPermission))
+    .frame(width: 1000, height: 700)
 }
 
 #Preview("First launch") {
