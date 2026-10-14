@@ -30,6 +30,8 @@ let package = Package(
         ),
         // HopperyAgent (updates while the app is closed) and hoppery-askpass: the model and services, no UI.
         .library(name: "HopperyServices", targets: ["BrewCore", "BrewCatalog", "BrewEngine", "BrewUninstall"]),
+        // HopperyHelper, the root daemon.
+        .library(name: "BrewHelper", targets: ["BrewHelper"]),
     ],
     targets: [
         // Contracts: models, service protocols, observable app model, process runner, preview fixtures.
@@ -46,6 +48,9 @@ let package = Package(
 
         // Clean uninstall: finding an app's leftovers and moving them to the Trash.
         .target(name: "BrewUninstall", dependencies: ["BrewCore"]),
+
+        // The root helper's side: who may ask what, the kept passwords, running scripts as root.
+        .target(name: "BrewHelper", dependencies: ["BrewCore"]),
 
         // Feature UIs. They never depend on each other; navigation goes through BrewCore routes.
         .target(name: "FeatureStore", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
