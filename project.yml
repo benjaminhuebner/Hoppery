@@ -29,6 +29,10 @@ targets:
         embed: true
         copy:
           destination: executables
+      - target: HopperyHelper
+        embed: true
+        copy:
+          destination: executables
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery
@@ -79,6 +83,20 @@ targets:
         DEAD_CODE_STRIPPING: YES
         SWIFT_APPROACHABLE_CONCURRENCY: YES
         SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+  HopperyHelper:
+    type: tool
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: HopperyHelper
+    dependencies:
+      - package: HopperyKit
+        product: BrewHelper
+    settings:
+      base:
+        <<: *helperToolSettings
+        PRODUCT_NAME: HopperyHelper
+        PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery.helper
 schemes:
   Hoppery:
     build:
