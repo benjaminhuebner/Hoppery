@@ -33,6 +33,10 @@ targets:
         embed: true
         copy:
           destination: executables
+      - target: hoppery-askpass
+        embed: true
+        copy:
+          destination: executables
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery
@@ -97,6 +101,20 @@ targets:
         <<: *helperToolSettings
         PRODUCT_NAME: HopperyHelper
         PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery.helper
+  hoppery-askpass:
+    type: tool
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: HopperyAskpass
+    dependencies:
+      - package: HopperyKit
+        product: HopperyServices
+    settings:
+      base:
+        <<: *helperToolSettings
+        PRODUCT_NAME: hoppery-askpass
+        PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery.askpass
 schemes:
   Hoppery:
     build:
