@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- HopperyHelper: root daemon for steps that need administrator rights, registered with SMAppService.daemon.
+     launchd starts it on demand through its Mach service. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.benjaminhuebner.Hoppery.helper</string>
+	<key>BundleProgram</key>
+	<string>Contents/MacOS/HopperyHelper</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.benjaminhuebner.Hoppery</string>
+	</array>
+	<key>MachServices</key>
+	<dict>
+		<key>com.benjaminhuebner.Hoppery.helper</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

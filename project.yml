@@ -21,6 +21,17 @@ targets:
     sources:
       - path: Hoppery
         type: syncedFolder
+      # launchd plists for SMAppService.
+      - path: Config/LaunchServices/com.benjaminhuebner.Hoppery.agent.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
+      - path: Config/LaunchServices/com.benjaminhuebner.Hoppery.helper.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchDaemons
     dependencies:
       - package: HopperyKit
         product: HopperyKit
