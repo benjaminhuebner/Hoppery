@@ -113,6 +113,22 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
     }
 }
 
+// MARK: - Charts
+
+public enum ChartPeriod: String, Codable, Sendable, CaseIterable, Identifiable {
+    case days30 = "30d"
+    case days90 = "90d"
+    case days365 = "365d"
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .days30: "30 Days"
+        case .days90: "90 Days"
+        case .days365: "Year"
+        }
+    }
+}
+
 public enum ChartKind: String, Codable, Sendable, CaseIterable, Identifiable {
     /// Most installed Mac apps (Homebrew analytics `cask-install`, without the casks that have no app).
     case topCasks
@@ -157,6 +173,18 @@ public struct AnalyticsEntry: Hashable, Codable, Sendable {
     public var growth: Double?
     public init(id: AppID, rank: Int, count: Int, growth: Double? = nil) {
         self.id = id; self.rank = rank; self.count = count; self.growth = growth
+    }
+}
+
+public struct ChartEntry: Hashable, Sendable, Identifiable {
+    public var app: CatalogApp
+    public var rank: Int
+    public var count: Int
+    /// For trending: growth factor (e.g. 1.8 = share grew 80%).
+    public var growth: Double?
+    public var id: AppID { app.id }
+    public init(app: CatalogApp, rank: Int, count: Int, growth: Double? = nil) {
+        self.app = app; self.rank = rank; self.count = count; self.growth = growth
     }
 }
 
@@ -221,5 +249,143 @@ public struct FeaturedStory: Hashable, Codable, Sendable, Identifiable {
         imageURL = try c.decodeIfPresent(URL.self, forKey: .imageURL)
         tint = try c.decodeIfPresent(String.self, forKey: .tint)
         requiresFormulae = try c.decodeIfPresent(Bool.self, forKey: .requiresFormulae) ?? false
+    }
+}
+
+// MARK: - Snapshot
+
+/// Everything the store UI needs, merged and de-duplicated. Immutable value; rebuilt on refresh.
+public struct CatalogSnapshot: Sendable {
+    public var apps: [AppID: CatalogApp]
+    /// Aliases → canonical ID (e.g. `app:org.mozilla.firefox` → `cask:firefox`).
+    public var aliases: [AppID: AppID]
+    public var stories: [FeaturedStory]
+    public var collections: [EditorialCollection]
+    /// Category → app IDs sorted by popularity.
+    public var categoryIndex: [AppCategory: [AppID]]
+    /// Raw analytics per chart kind and period.
+    public var analytics: [ChartKind: [ChartPeriod: [AnalyticsEntry]]]
+    public var generatedAt: Date
+
+    public init(
+        apps: [AppID: CatalogApp] = [:], aliases: [AppID: AppID] = [:], stories: [FeaturedStory] = [],
+        collections: [EditorialCollection] = [], categoryIndex: [AppCategory: [AppID]] = [:],
+        analytics: [ChartKind: [ChartPeriod: [AnalyticsEntry]]] = [:], generatedAt: Date = .distantPast
+    ) {
+        self.apps = apps; self.aliases = aliases; self.stories = stories; self.collections = collections
+        self.categoryIndex = categoryIndex; self.analytics = analytics; self.generatedAt = generatedAt
+    }
+
+    public static let empty = CatalogSnapshot()
+
+    public var isEmpty: Bool { apps.isEmpty }
+
+    public func app(_ id: AppID) -> CatalogApp? {
+        apps[id] ?? aliases[id].flatMap { apps[$0] }
+    }
+}
+
+public enum LoadPhase: Equatable, Sendable {
+    case idle
+    case loading
+    case loaded
+    case failed(String)
+}
+
+/// Extra, lazily fetched metadata for the detail page (iTunes, GitHub, homepage).
+public struct AppEnrichment: Hashable, Sendable, Codable {
+    public var iconURL: URL?
+    public var screenshots: [URL]
+    public var longDescription: String?
+    public var developer: String?
+    public var githubStars: Int?
+    public var githubRepository: URL?
+    public var latestReleaseNotes: String?
+    public var latestReleaseDate: Date?
+    public var appStoreURL: URL?
+    public var sizeBytes: Int64?
+    /// The GitHub release tag that `latestReleaseNotes` / `latestReleaseDate` belong to, as published (e.g. "v1.4.2").
+    public var latestReleaseVersion: String?
+    /// The GitHub README as a description, for apps without a curated or Mac App Store one; reduced to paragraphs,
+    /// section titles, bullets and links (`ReadmeDescription`).
+    public var readmeDescription: String?
+    /// The homepage's social image (`og:image` / `twitter:image`) when it is one of `screenshots`. It stays in
+    /// `screenshots`, but the product page never shows it: it is usually a share card repeating the icon.
+    public var socialImage: URL?
+    /// The app's published GitHub releases, newest first (drafts and pre-releases left out): the version history.
+    public var releases: [AppRelease]
+
+    public init(
+        iconURL: URL? = nil, screenshots: [URL] = [], longDescription: String? = nil, developer: String? = nil,
+        githubStars: Int? = nil, githubRepository: URL? = nil, latestReleaseNotes: String? = nil,
+        latestReleaseDate: Date? = nil, appStoreURL: URL? = nil, sizeBytes: Int64? = nil,
+        latestReleaseVersion: String? = nil, readmeDescription: String? = nil, releases: [AppRelease] = [],
+        socialImage: URL? = nil
+    ) {
+        self.iconURL = iconURL; self.screenshots = screenshots; self.longDescription = longDescription
+        self.developer = developer; self.githubStars = githubStars; self.githubRepository = githubRepository
+        self.latestReleaseNotes = latestReleaseNotes; self.latestReleaseDate = latestReleaseDate
+        self.appStoreURL = appStoreURL; self.sizeBytes = sizeBytes; self.latestReleaseVersion = latestReleaseVersion
+        self.readmeDescription = readmeDescription
+        self.releases = releases
+        self.socialImage = socialImage
+    }
+
+    public static let empty = AppEnrichment()
+
+    /// True when the latest GitHub release is `version` (a catalog or update version). A leading "v" on the tag and
+    /// Homebrew's ",build" / "_revision" suffixes are ignored: tag "v1.4.2" matches "1.4.2,1234". False when either
+    /// side is unknown.
+    public func latestReleaseMatches(_ version: String?) -> Bool {
+        guard var tag = latestReleaseVersion?.trimmingCharacters(in: .whitespacesAndNewlines), !tag.isEmpty,
+              let version = version.map(VersionComparator.marketing)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !version.isEmpty else { return false }
+        if tag.first == "v" || tag.first == "V" { tag.removeFirst() }
+        guard !tag.isEmpty else { return false }
+        return VersionComparator.compare(VersionComparator.marketing(tag), version) == .orderedSame
+    }
+
+    /// The Mac App Store page as a `macappstore://` link, which opens the App Store app on it instead of the
+    /// browser. Nil when the app isn't on the Mac App Store.
+    public var appStoreAppURL: URL? {
+        guard let appStoreURL, appStoreURL.isWebURL else { return nil }
+        guard var components = URLComponents(url: appStoreURL, resolvingAgainstBaseURL: false),
+              let host = components.host?.lowercased(),
+              host == "apps.apple.com" || host == "itunes.apple.com" else { return appStoreURL }
+        components.scheme = "macappstore"
+        components.query = nil
+        return components.url ?? appStoreURL
+    }
+}
+
+/// One published release of an app (a GitHub release), for the product page's version history.
+public struct AppRelease: Hashable, Sendable, Codable, Identifiable {
+    /// The tag as published, e.g. "v1.4.2".
+    public var tag: String
+    /// The release's title when it says more than the tag ("Stats 2.11"), else nil.
+    public var name: String?
+    public var date: Date?
+    /// GitHub Markdown, shortened to a few thousand characters.
+    public var notes: String?
+    /// The release's page on GitHub.
+    public var url: URL?
+
+    public var id: String { tag }
+
+    public init(tag: String, name: String? = nil, date: Date? = nil, notes: String? = nil, url: URL? = nil) {
+        self.tag = tag; self.name = name; self.date = date; self.notes = notes; self.url = url
+    }
+
+    /// The version the release names: the tag without a leading "v" or "release-" ("v1.4.2" → "1.4.2"). A tag without
+    /// a digit ("stable") gives the title instead, when that has one.
+    public var version: String {
+        var text = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+        for prefix in ["release-", "release_", "release/", "version-", "version"] where text.lowercased().hasPrefix(prefix) {
+            text.removeFirst(prefix.count)
+            break
+        }
+        if text.first == "v" || text.first == "V", text.dropFirst().first?.isNumber == true { text.removeFirst() }
+        if !text.contains(where: \.isNumber), let name, name.contains(where: \.isNumber) { return name }
+        return text.isEmpty ? tag : text
     }
 }
