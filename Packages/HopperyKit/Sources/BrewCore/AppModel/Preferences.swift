@@ -65,6 +65,19 @@ public final class Preferences {
     public var dailyHealthCheck: Bool {
         didSet { save(dailyHealthCheck, .dailyHealthCheck); noteChange(.dailyHealthCheck, dailyHealthCheck != oldValue) }
     }
+    public var updateFrequency: UpdateFrequency {
+        didSet { save(updateFrequency.rawValue, .updateFrequency); noteChange(.updateFrequency, updateFrequency != oldValue) }
+    }
+    /// Also update casks that update themselves (`auto_updates true`), i.e. Homebrew `--greedy-auto-updates`. On by
+    /// default, unlike Homebrew: an update is only listed while the app on this Mac is really older than Homebrew's
+    /// version (`HomebrewMapping.pendingUpdates` reads the bundle), so an app that already updated itself is neither
+    /// downloaded again nor put back to an older version.
+    public var includeSelfUpdatingApps: Bool {
+        didSet {
+            save(includeSelfUpdatingApps, .includeSelfUpdatingApps)
+            noteChange(.includeSelfUpdatingApps, includeSelfUpdatingApps != oldValue)
+        }
+    }
     /// Apps that are never updated automatically.
     public var autoUpdateExclusions: Set<AppID> {
         didSet {
@@ -89,6 +102,14 @@ public final class Preferences {
         didSet {
             save(pinnedCategories.map(\.rawValue), .pinnedCategories)
             noteChange(.pinnedCategories, pinnedCategories != oldValue)
+        }
+    }
+    /// The formulae's categories shown in the sidebar (expert mode, under "Formula Categories"), in order; none on a
+    /// new install.
+    public var pinnedFormulaCategories: [AppCategory] {
+        didSet {
+            save(pinnedFormulaCategories.map(\.rawValue), .pinnedFormulaCategories)
+            noteChange(.pinnedFormulaCategories, pinnedFormulaCategories != oldValue)
         }
     }
     /// This Mac keeps its list of apps in iCloud for the user's other Macs (`HopperyModel.publishAppListToICloud`).
@@ -180,12 +201,27 @@ public final class Preferences {
         sharedSettingDates = (defaults.object(forKey: Key.sharedSettingDates.name) as? [String: Date]) ?? [:]
     }
 
+    /// In-memory preferences for previews and tests. Nothing is written to disk.
+    public static func inMemory() -> Preferences {
+        Preferences(defaults: VolatileDefaults())
+    }
+
     /// Where the sidebar's categories of one side of the store are kept: the apps' or the formulae's.
     public static func pinnedCategoriesKeyPath(for kind: PackageKind) -> ReferenceWritableKeyPath<Preferences, [AppCategory]> {
         switch kind {
         case .cask: \.pinnedCategories
         case .formula: \.pinnedFormulaCategories
         }
+    }
+
+    /// The categories of one side of the store that the sidebar shows, in order.
+    public func pinnedCategories(of kind: PackageKind) -> [AppCategory] {
+        self[keyPath: Self.pinnedCategoriesKeyPath(for: kind)]
+    }
+
+    /// Whether the category of that side is shown in the sidebar.
+    public func isPinned(_ category: AppCategory, kind: PackageKind = .cask) -> Bool {
+        pinnedCategories(of: kind).contains(category)
     }
 
     /// Shows the category of that side in the sidebar (after the ones already there) or takes it out.
@@ -206,9 +242,19 @@ public final class Preferences {
         return kind == .zerobrew ? autoUpdateZerobrew : autoUpdateHomebrew
     }
 
+    /// Whether either package manager is kept up to date automatically.
+    public var updatesManagersAutomatically: Bool {
+        updatesAutomatically(.homebrew) || updatesAutomatically(.zerobrew)
+    }
+
     /// When this package manager was last updated.
     public func lastUpdate(of kind: SourceKind) -> Date? {
         kind == .zerobrew ? lastZerobrewUpdate : lastHomebrewUpdate
+    }
+
+    /// Records a finished update of the package manager.
+    public func recordUpdate(of kind: SourceKind, at date: Date = .now) {
+        if kind == .zerobrew { lastZerobrewUpdate = date } else { lastHomebrewUpdate = date }
     }
 
     /// Weekly cleanup and cleanup after updates: always outside expert mode.
@@ -219,6 +265,61 @@ public final class Preferences {
 
     func isAutoUpdateEnabled(for id: AppID) -> Bool {
         autoUpdateApps && !autoUpdateExclusions.contains(id)
+    }
+
+    public func setAutoUpdate(_ enabled: Bool, for id: AppID) {
+        if enabled { autoUpdateExclusions.remove(id) } else { autoUpdateExclusions.insert(id) }
+    }
+
+    /// Restores defaults. Keeps onboarding state and per-app update exclusions.
+    public func resetToDefaults() {
+        expertMode = Default.expertMode
+        autoUpdateApps = Default.autoUpdateApps
+        autoUpdateHomebrew = Default.autoUpdateManagers
+        autoUpdateZerobrew = Default.autoUpdateManagers
+        autoCleanup = Default.autoCleanup
+        dailyHealthCheck = Default.dailyHealthCheck
+        updateFrequency = Default.updateFrequency
+        includeSelfUpdatingApps = Default.includeSelfUpdatingApps
+        removeDataByDefault = Default.removeDataByDefault
+        pinnedCategories = Self.defaultPinnedCategories
+        pinnedFormulaCategories = []
+        keepsAppListInICloud = Default.keepsAppListInICloud
+        keepsSettingsInICloud = Default.keepsSettingsInICloud
+    }
+
+    // MARK: Shared settings
+
+    /// The shared settings as this Mac has them, each with when it last changed: only those that were changed here or
+    /// taken over from iCloud. One still as Hoppery came is left out, so it never overrides another Mac's choice.
+    public func sharedSettings() -> SyncedSettings {
+        var entries: [String: SyncedSettings.Entry] = [:]
+        for setting in SharedSetting.allCases {
+            guard let date = sharedSettingDates[setting.rawValue] else { continue }
+            entries[setting.rawValue] = SyncedSettings.Entry(value: sharedValue(setting), changedAt: date)
+        }
+        return SyncedSettings(entries: entries)
+    }
+
+    /// Takes over every setting of `settings` that changed later than this Mac's own.
+    /// - Returns: the settings whose value changed on this Mac.
+    @discardableResult
+    public func takeOver(_ settings: SyncedSettings) -> Set<SharedSetting> {
+        isTakingOverSharedSettings = true
+        defer { isTakingOverSharedSettings = false }
+        var changed: Set<SharedSetting> = []
+        var dates = sharedSettingDates
+        for (name, entry) in settings.entries {
+            guard let setting = SharedSetting(rawValue: name) else { continue }
+            if let mine = dates[name], mine >= entry.changedAt { continue }
+            // A value of the wrong kind (written by a broken or much later version) is left alone.
+            guard setSharedValue(setting, entry.value) else { continue }
+            if sharedValue(setting) != entry.value { continue }
+            changed.insert(setting)
+            dates[name] = entry.changedAt
+        }
+        if dates != sharedSettingDates { sharedSettingDates = dates }
+        return changed
     }
 
     private func noteChange(_ setting: SharedSetting, _ changed: Bool) {
@@ -243,4 +344,51 @@ public final class Preferences {
         case .pinnedFormulaCategories: .strings(pinnedFormulaCategories.map(\.rawValue))
         }
     }
+
+    /// Sets a shared setting from its stored form; false when the value isn't of the setting's kind.
+    private func setSharedValue(_ setting: SharedSetting, _ value: SyncedSettings.Value) -> Bool {
+        switch (setting, value) {
+        case (.expertMode, .bool(let on)): expertMode = on
+        case (.autoUpdateApps, .bool(let on)): autoUpdateApps = on
+        case (.autoUpdateHomebrew, .bool(let on)): autoUpdateHomebrew = on
+        case (.autoUpdateZerobrew, .bool(let on)): autoUpdateZerobrew = on
+        case (.autoCleanup, .bool(let on)): autoCleanup = on
+        case (.dailyHealthCheck, .bool(let on)): dailyHealthCheck = on
+        case (.updateFrequency, .string(let raw)):
+            guard let frequency = UpdateFrequency(rawValue: raw) else { return false }
+            updateFrequency = frequency
+        case (.includeSelfUpdatingApps, .bool(let on)): includeSelfUpdatingApps = on
+        case (.autoUpdateExclusions, .strings(let ids)): autoUpdateExclusions = Set(ids.map(AppID.init))
+        case (.removeDataByDefault, .bool(let on)): removeDataByDefault = on
+        case (.pinnedCategories, .strings(let raw)): pinnedCategories = raw.map(AppCategory.init)
+        case (.pinnedFormulaCategories, .strings(let raw)): pinnedFormulaCategories = raw.map(AppCategory.init)
+        default: return false
+        }
+        return true
+    }
+
+    private func save(_ value: Any?, _ key: Key) {
+        if let value { defaults.set(value, forKey: key.name) } else { defaults.removeObject(forKey: key.name) }
+    }
+}
+
+/// A `UserDefaults` that keeps values in memory only (previews and tests).
+/// Overrides every accessor `Preferences` uses, so nothing reaches cfprefsd or disk.
+final class VolatileDefaults: UserDefaults, @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String: Any] = [:]
+
+    init() {
+        super.init(suiteName: "com.benjaminhuebner.Hoppery.volatile")!
+    }
+
+    override func object(forKey defaultName: String) -> Any? { lock.withLock { storage[defaultName] } }
+    override func set(_ value: Any?, forKey defaultName: String) {
+        lock.withLock { storage[defaultName] = value }
+    }
+    override func removeObject(forKey defaultName: String) { lock.withLock { storage[defaultName] = nil } }
+    override func bool(forKey defaultName: String) -> Bool { (object(forKey: defaultName) as? Bool) ?? false }
+    override func string(forKey defaultName: String) -> String? { object(forKey: defaultName) as? String }
+    override func stringArray(forKey defaultName: String) -> [String]? { object(forKey: defaultName) as? [String] }
+    override func set(_ value: Bool, forKey defaultName: String) { set(value as Any?, forKey: defaultName) }
 }
