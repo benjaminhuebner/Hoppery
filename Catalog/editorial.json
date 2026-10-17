@@ -1,6 +1,55 @@
 {
   "_about": "Featured stories and editorial collections for Discover. Keys starting with _ are ignored by the build. See Catalog/README.md.",
-  "stories": [],
+  "stories": [
+    {
+      "id": "first-apps",
+      "eyebrow": "GET STARTED",
+      "title": "Three small apps for a new Mac",
+      "body": "Rectangle snaps windows into place, Maccy remembers what you copied, and Stats shows CPU and memory in the menu bar.",
+      "apps": ["cask:rectangle", "cask:maccy", "cask:stats"],
+      "tint": "#2D4A3E"
+    },
+    {
+      "id": "keyboard-control",
+      "eyebrow": "WORKFLOW",
+      "title": "Run your Mac from the keyboard",
+      "body": "Raycast opens apps and commands, Karabiner-Elements remaps keys, and Hammerspoon scripts whatever is left in Lua.",
+      "apps": ["cask:raycast", "cask:karabiner-elements", "cask:hammerspoon"],
+      "tint": "#23395B"
+    },
+    {
+      "id": "agent-workspaces",
+      "eyebrow": "NEW ON HOMEBREW",
+      "title": "New homes for your coding agents",
+      "body": "cmux, T3 Code and Herdr all arrived on Homebrew this year. Each has its own way of keeping several agents in view while they work.",
+      "apps": ["cask:cmux", "cask:t3-code", "cask:herdr-app"],
+      "tint": "#2F3B45"
+    },
+    {
+      "id": "terminals",
+      "eyebrow": "FOR DEVELOPERS",
+      "title": "Pick a terminal that fits how you work",
+      "body": "Ghostty uses native tabs and splits, iTerm2 brings a feature set refined over many years, and kitty adds images and scriptable layouts.",
+      "apps": ["cask:ghostty", "cask:iterm2", "cask:kitty"],
+      "tint": "#1F2A36"
+    },
+    {
+      "id": "quiet-menu-bar",
+      "eyebrow": "MENU BAR",
+      "title": "A quieter menu bar",
+      "body": "These apps hide the icons you rarely need and bring them back with a click.",
+      "apps": ["cask:thaw", "cask:jordanbaird-ice", "cask:hiddenbar"],
+      "tint": "#4A3B2A"
+    },
+    {
+      "id": "data-stays-local",
+      "eyebrow": "PRIVACY",
+      "title": "Keep your data on your own Mac",
+      "body": "Handy transcribes speech offline, KeePassXC keeps passwords in a local file, and LuLu asks before apps connect out.",
+      "apps": ["cask:handy", "cask:keepassxc", "cask:lulu"],
+      "tint": "#3B4A33"
+    }
+  ],
   "collections": [
     {
       "id": "mac-essentials",
@@ -45,6 +94,36 @@
       "style": "shelf"
     },
     {
+      "id": "create-and-edit",
+      "title": "Create and Edit",
+      "subtitle": "Images, 3D, audio, video and diagrams",
+      "apps": [
+        "cask:blender", "cask:figma", "cask:gimp", "cask:inkscape", "cask:audacity", "cask:obs", "cask:drawio",
+        "cask:freecad", "cask:kicad", "cask:upscayl"
+      ],
+      "style": "grid"
+    },
+    {
+      "id": "talk-and-meet",
+      "title": "Talk and Meet",
+      "subtitle": "Chat, calls and video meetings",
+      "apps": [
+        "cask:slack", "cask:discord", "cask:zoom", "cask:microsoft-teams", "cask:whatsapp", "cask:telegram",
+        "cask:signal"
+      ],
+      "style": "shelf"
+    },
+    {
+      "id": "browsers",
+      "title": "Browsers",
+      "subtitle": "Chromium, Firefox and everything in between",
+      "apps": [
+        "cask:google-chrome", "cask:firefox", "cask:brave-browser", "cask:zen", "cask:microsoft-edge",
+        "cask:librewolf"
+      ],
+      "style": "shelf"
+    },
+    {
       "id": "command-line-basics",
       "title": "Command Line Basics",
       "subtitle": "Tools many Mac developers install first",
@@ -54,6 +133,16 @@
       ],
       "style": "list",
       "requiresFormulae": true
+    },
+    {
+      "id": "files-and-storage",
+      "title": "Files and Storage",
+      "subtitle": "Archives, transfers, cloud storage and cleanup",
+      "apps": [
+        "cask:keka", "cask:the-unarchiver", "cask:localsend", "cask:cyberduck", "cask:google-drive",
+        "cask:openmtp", "cask:transmission", "cask:balenaetcher", "cask:pearcleaner", "cask:appcleaner"
+      ],
+      "style": "shelf"
     },
     {
       "id": "window-management",

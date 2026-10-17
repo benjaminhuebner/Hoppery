@@ -747,6 +747,34 @@ def build_icon_tokens(caskflow: Dict[str, Any], index: HomebrewIndex) -> List[st
 # MARK: - Output
 
 
+def todo_list(index: HomebrewIndex, entries: Dict[str, Dict[str, Any]], limit: int) -> List[Dict[str, Any]]:
+    """Most installed packages without a curated entry: candidates for hand-written entries."""
+    todo: List[Dict[str, Any]] = []
+    casks = sorted(index.cask_rank.items(), key=lambda item: item[1][0])
+    for token, (rank, count) in casks:
+        cask = index.casks.get(token)
+        if (cask is None or cask.get("disabled") or not index.is_gui_cask(token)
+                or f"cask:{token}" in entries):
+            continue
+        todo.append({"id": f"cask:{token}", "rank": rank, "installs30d": count,
+                     "name": (cask.get("name") or [token])[0], "desc": cask.get("desc"),
+                     "homepage": cask.get("homepage")})
+        if len(todo) >= limit:
+            break
+    formulae = sorted(index.formula_rank.items(), key=lambda item: item[1][0])
+    added = 0
+    for name, (rank, count) in formulae:
+        formula = index.formulae.get(name)
+        if formula is None or formula.get("disabled") or f"formula:{name}" in entries:
+            continue
+        todo.append({"id": f"formula:{name}", "rank": rank, "installs30d": count, "name": name,
+                     "desc": formula.get("desc"), "homepage": formula.get("homepage")})
+        added += 1
+        if added >= limit:
+            break
+    return todo
+
+
 def generated_at() -> str:
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     moment = (dt.datetime.fromtimestamp(int(epoch), tz=dt.timezone.utc) if epoch and epoch.isdigit()
@@ -772,6 +800,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--seed-output", type=Path, default=DEFAULT_SEED_PATH, help="minified seed catalog path")
     parser.add_argument("--catalog-output", type=Path, default=DEFAULT_CATALOG_PATH, help="pretty catalog path")
     parser.add_argument("--check", action="store_true", help="validate only; don't write outputs")
+    parser.add_argument("--todo", type=Path, help="write the most installed uncurated apps and tools to this JSON file")
+    parser.add_argument("--todo-limit", type=int, default=50, help="items per kind in --todo (default 50)")
     parser.add_argument("--max-seed-bytes", type=int, default=MAX_SEED_BYTES, help="size budget for the seed")
     parser.add_argument("--strict", action="store_true", help="treat warnings as errors")
     args = parser.parse_args(argv)
@@ -832,6 +862,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         log(f"error: SeedCatalog.json would be {seed_bytes:,} bytes, over the {args.max_seed_bytes:,} byte budget")
         return 1
 
+    if args.todo is not None:
+        write_atomically(args.todo, json.dumps(todo_list(index, entries, args.todo_limit), ensure_ascii=False, indent=2) + "\n")
+        log(f"Wrote {args.todo}")
 
     cask_entries = sum(1 for k in entries if k.startswith("cask:"))
     log(f"Curated entries: {len(entries)} ({cask_entries} casks, {len(entries) - cask_entries} formulae)")
