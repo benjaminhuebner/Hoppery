@@ -47,6 +47,14 @@ struct BatchUpgradeTests {
         return (items, recorders)
     }
 
+    private static func outdatedJSON(casks: [String] = [], formulae: [String] = []) -> String {
+        func entries(_ names: [String]) -> String {
+            names.map { #"{"name": "\#($0)", "installed_versions": ["1.0"], "current_version": "2.0", "pinned": false}"# }
+                .joined(separator: ", ")
+        }
+        return #"{"formulae": [\#(entries(formulae))], "casks": [\#(entries(casks))]}"#
+    }
+
     private static let noCaveats = #"{"formulae": [], "casks": []}"#
 
     // MARK: Routing
@@ -135,6 +143,25 @@ struct BatchUpgradeTests {
         #expect(take() == ["firefox"])
         #expect(sections.result.lane("firefox")?.reportedUpgraded == true)
         #expect(sections.result.lane("rectangle")?.reportedUpgraded == false)
+    }
+
+    @Test("Section and run headings are told apart")
+    func headings() {
+        #expect(UpgradeOutputRouterProbe.sectionName("Upgrading firefox") == "firefox")
+        #expect(UpgradeOutputRouterProbe.sectionName("Upgrading user/tap/tool") == "user/tap/tool")
+        #expect(UpgradeOutputRouterProbe.sectionName("Upgrading 2 outdated packages:") == nil)
+        #expect(UpgradeOutputRouterProbe.sectionName("Upgrading jq dependency: oniguruma (6.9.9 -> 6.9.10)") == nil)
+        #expect(UpgradeOutputRouterProbe.isRunHeading("Upgraded 2 requested outdated packages"))
+        #expect(UpgradeOutputRouterProbe.isRunHeading("Upgrading 1 dependent of upgraded formula:"))
+        #expect(UpgradeOutputRouterProbe.isRunHeading("2 Pinned casks"))
+        #expect(!UpgradeOutputRouterProbe.isRunHeading("Caveats"))
+        #expect(UpgradeOutputRouterProbe.packageName(frameKey: "Bottle Manifest jq (1.8.1)") == "jq")
+        #expect(UpgradeOutputRouterProbe.packageName(frameKey: "JSON API packages.arm64_tahoe.jws.json") == nil)
+        #expect(UpgradeOutputRouterProbe.ownerName("Error: user/tap/tool: Download failed") == "user/tap/tool")
+        #expect(UpgradeOutputRouterProbe.ownerName("Warning: Not upgrading firefox, the latest version is already installed") == "firefox")
+        #expect(UpgradeOutputRouterProbe.ownerName("Error: The cask 'old-app' cannot be upgraded as-is. To fix this, run:") == "old-app")
+        #expect(UpgradeOutputRouterProbe.ownerName("brew reinstall --cask --force old-app") == "old-app")
+        #expect(UpgradeOutputRouterProbe.ownerName("  159.0.1 -> 160.0".trimmingCharacters(in: .whitespaces)) == nil)
     }
 
     // MARK: Results from JSON
@@ -252,6 +279,35 @@ struct BatchUpgradeTests {
         }
     }
 
+    @Test("Once a package installs, a cancel waits for the next section; the installing one finishes")
+    func cancelDuringInstalls() {
+        let stops = Mutex(0)
+        let (items, recorders) = items(["a", "b", "c"])
+        let router = UpgradeOutputRouter(items: items, stop: { stops.withLock { $0 += 1 } })
+        func feed(_ lines: [String]) { lines.forEach { router.consume(ProcessLine(text: $0, stream: .stdout)) } }
+        feed(["==> Fetching downloads for: a, b and c",
+              "✔︎ Cask a (1.0)      Verified  10.0MB/ 10.0MB",
+              "✔︎ Cask b (1.0)      Verified  10.0MB/ 10.0MB",
+              "✔︎ Cask c (1.0)      Verified  10.0MB/ 10.0MB",
+              "==> Upgrading a", "==> Removing App '/Applications/A.app'"])
+
+        router.requestCancel("a")  // past its point of no return
+        #expect(recorders["a"]?.outputs.contains(StreamedCommand.finishingNotice) == true)
+        router.requestCancel("c")
+        feed(["==> Moving App 'A.app' to '/Applications/A.app'"])
+        #expect(stops.withLock { $0 } == 0, "a is still being installed")
+        feed(["==> Upgrading b"])
+        #expect(stops.withLock { $0 } == 1)
+        router.finish()
+
+        let result = router.result
+        #expect(result.lane("a")?.stage == .done)
+        #expect(result.lane("a")?.cancelHonored == false)
+        #expect(result.lane("b").map(result.wasInterrupted) == true)
+        #expect(result.lane("b")?.parser.isCommitted == false, "b's heading isn't its install")
+        #expect(result.lane("c")?.cancelHonored == true)
+    }
+
     @Test("Cancelling one package stops the process; it ends cancelled, the others interrupted")
     func cancelStopsTheProcess() async throws {
         let executor = FakeExecutor(script: [
@@ -338,5 +394,18 @@ struct BatchUpgradeTests {
         #expect(outcomes["old-app"]?.isSucceeded == true)
         #expect(executor.argumentLines.last == "reinstall --cask --force old-app")
         #expect(recorders["old-app"]?.outputs.contains { $0.contains("couldn’t update old-app in place") } == true)
+    }
+
+    @Test("Only a `brew reinstall` command for this very cask counts")
+    func reinstallSuggestion() {
+        let caveats = ["libreoffice-language-pack cannot be upgraded, instead use:", "",
+                       "  brew reinstall --cask libreoffice-language-pack"]
+        #expect(HomebrewReinstall.suggestion(in: caveats, token: "libreoffice-language-pack")
+                == ["reinstall", "--cask", "libreoffice-language-pack"])
+        #expect(HomebrewReinstall.suggestion(in: caveats, token: "libreoffice") == nil)
+        #expect(HomebrewReinstall.suggestion(in: ["brew reinstall --cask --force tap/x/old-app"], token: "old-app")
+                == ["reinstall", "--cask", "--force", "old-app"])
+        #expect(HomebrewReinstall.suggestion(in: ["Use `brew upgrade --cask antigravity-cli` instead of `agy update`."],
+                                             token: "antigravity-cli") == nil)
     }
 }
