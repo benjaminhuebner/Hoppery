@@ -162,6 +162,41 @@ struct UninstallPathValidator: Sendable {
         }
     }
 
+    // MARK: Parsing
+
+    /// Splits into (parent path, last component). Throws for malformed input and for `/` itself.
+    private func split(_ declared: String, allowGlobs: Bool) throws -> (String, String) {
+        guard !declared.isEmpty else { throw UninstallPathError.empty }
+        guard !declared.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
+            throw UninstallPathError.controlCharacters(declared)
+        }
+        guard declared.hasPrefix("/") || declared.hasPrefix("~/") else { throw UninstallPathError.notAbsolute(declared) }
+        var expanded = ShellEnvironment.expandingTilde(declared, home: homeDirectory.path)
+        if expanded.count > 1, expanded.hasSuffix("/") { expanded.removeLast() }
+        guard !expanded.contains("//") else { throw UninstallPathError.doubleSlash(declared) }
+
+        let components = expanded.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)
+        guard !components.contains(where: { $0 == ".." || $0 == "." }) else { throw UninstallPathError.traversal(declared) }
+        guard !allowGlobs || !components.dropLast().contains(where: Self.isGlob) else {
+            throw UninstallPathError.globNotInLastComponent(declared)
+        }
+        guard let last = components.last, !last.isEmpty else { throw UninstallPathError.outsideAllowedLocations(declared) }
+        let parent = "/" + components.dropLast().joined(separator: "/")
+        return (parent, last)
+    }
+
+    static func isGlob(_ component: String) -> Bool {
+        component.contains { $0 == "*" || $0 == "?" || $0 == "[" }
+    }
+
+    /// Only `*` and `?` (no bracket expressions or escapes) and at least 4 literal characters in a row.
+    /// A trailing extension doesn't count, so `*.plist` or `*.savedState` can't match a whole folder.
+    static func isSpecificPattern(_ pattern: String) -> Bool {
+        guard !pattern.contains(where: { $0 == "[" || $0 == "]" || $0 == "\\" }) else { return false }
+        let stem = pattern.replacing(/\.[A-Za-z0-9]+$/, with: "")
+        return stem.split(whereSeparator: { $0 == "*" || $0 == "?" }).contains { $0.count >= 4 }
+    }
+
     private func join(_ parent: String, _ name: String) -> String {
         parent == "/" ? "/" + name : parent + "/" + name
     }
