@@ -9,6 +9,24 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
+// MARK: - Actions
+
+/// Get / Open / Update (with the liquid while working), Uninstall… when installed, and "⋯". Share is in the toolbar
+/// (`ProductShareButton`).
+struct ProductActionRow: View {
+    let app: CatalogApp
+    let onUninstall: () -> Void
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            GetButton(app: app, size: .large)
+            UninstallButton(app: app, onUninstall: onUninstall)
+            ProductActionsMenu(app: app)
+        }
+        .fixedSize()
+    }
+}
+
 /// Share in the window's toolbar, sharing the same link as the app's right-click menu (its website, else its page on
 /// formulae.brew.sh). The window orders the `.primaryAction` item before the activity indicator.
 struct ProductShareButton: View {
@@ -45,6 +63,25 @@ private struct UninstallButton: View {
             .help(isBusy ? "\(app.name) is busy" : "Remove \(app.name) from your Mac")
             .accessibilityLabel("Uninstall \(app.name)…")
         }
+    }
+}
+
+/// "Uninstall…" with the trash in red, in the type of the Get / Open pill beside it. Red on the label, not on the
+/// button: a red foreground on the button would tint the bezel. Dimmed while the app is busy.
+private struct UninstallLabel: View {
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "trash")
+                .font(.system(size: 12, weight: .semibold))
+                .accessibilityHidden(true)
+            Text("Uninstall…")
+        }
+        .font(.system(size: 13, weight: .semibold))
+        .lineLimit(1)
+        .frame(minHeight: 17)
+        .foregroundStyle(isEnabled ? AnyShapeStyle(Color.brewDanger) : AnyShapeStyle(.tertiary))
     }
 }
 
