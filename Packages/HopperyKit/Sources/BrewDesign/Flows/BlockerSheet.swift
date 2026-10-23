@@ -249,3 +249,15 @@ private struct BlockerPrompt: ViewModifier {
     BlockerSheet(request: BlockerRequest(manager: .homebrew, blocker: .xcodeLicense))
         .environment(HopperyModel.preview())
 }
+
+#Preview("Tap nobody reviewed") {
+    TapTrustSheet(request: TapTrustRequest(tap: "openai/tools", appName: "OpenAI"))
+        .environment(HopperyModel.preview())
+}
+
+#Preview("Notice") {
+    BlockerNotice(request: BlockerRequest(manager: .homebrew, blocker: .xcodeLicense))
+        .environment(HopperyModel.preview())
+        .padding()
+        .frame(width: 760)
+}
