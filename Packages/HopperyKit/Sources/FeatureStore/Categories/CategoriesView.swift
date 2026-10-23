@@ -92,6 +92,15 @@ private struct CategoryGrid: View {
     .environment(HopperyModel.preview())
 }
 
+#Preview("Categories, dark") {
+    NavigationStack {
+        CategoriesView()
+    }
+    .frame(width: 900, height: 600)
+    .environment(HopperyModel.preview())
+    .preferredColorScheme(.dark)
+}
+
 #Preview("Formula Categories") {
     NavigationStack {
         CategoriesView(kind: .formula)
