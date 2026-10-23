@@ -13,6 +13,18 @@ public enum BackendBlocker: String, Hashable, Sendable, Codable {
     case xcodeLicense
 }
 
+/// A blocked manager the user is asked about (`HopperyModel.blockerRequest`).
+public struct BlockerRequest: Hashable, Sendable, Identifiable {
+    public let manager: SourceKind
+    public let blocker: BackendBlocker
+
+    public var id: String { "\(manager.rawValue)|\(blocker.rawValue)" }
+
+    public init(manager: SourceKind, blocker: BackendBlocker) {
+        self.manager = manager; self.blocker = blocker
+    }
+}
+
 /// Detection result for a package manager.
 public struct BackendStatus: Hashable, Sendable, Codable {
     public var isInstalled: Bool
