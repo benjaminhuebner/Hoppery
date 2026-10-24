@@ -25,7 +25,7 @@ let package = Package(
             name: "HopperyKit",
             targets: [
                 "BrewCore", "BrewDesign", "BrewCatalog", "BrewEngine", "BrewUninstall",
-                "FeatureStore", "FeatureDetail", "FeatureLibrary", "FeatureSettings",
+                "FeatureStore", "FeatureDetail", "FeatureLibrary", "FeatureOnboarding", "FeatureSettings",
             ]
         ),
         // HopperyAgent (updates while the app is closed) and hoppery-askpass: the model and services, no UI.
@@ -56,6 +56,7 @@ let package = Package(
         .target(name: "FeatureStore", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
         .target(name: "FeatureDetail", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
         .target(name: "FeatureLibrary", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
+        .target(name: "FeatureOnboarding", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
         .target(name: "FeatureSettings", dependencies: ["BrewCore", "BrewDesign"], swiftSettings: uiSettings),
 
         .testTarget(name: "BrewCoreTests", dependencies: ["BrewCore"]),
