@@ -1,0 +1,21 @@
+{
+  "id": "formula:kubernetes-cli",
+  "subtitle": "Control Kubernetes clusters",
+  "description": "kubectl is the command line tool for Kubernetes. It deploys applications, inspects and manages cluster resources, shows logs and opens shells in running containers.\n\nIt talks to any cluster in your kubeconfig, whether it runs locally, on premises or in the cloud.",
+  "categories": [
+    "developer-tools",
+    "networking"
+  ],
+  "tags": [
+    "kubernetes",
+    "kubectl",
+    "containers",
+    "devops"
+  ],
+  "developer": "Kubernetes project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://kubernetes.io/docs/reference/kubectl/"
+  ],
+  "_checkedAt": "2026-10-23"
+}

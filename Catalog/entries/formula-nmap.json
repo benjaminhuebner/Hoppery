@@ -1,0 +1,21 @@
+{
+  "id": "formula:nmap",
+  "subtitle": "Network discovery and scanning",
+  "description": "Nmap discovers hosts and services on a network by sending packets and analyzing the responses. It detects open ports, service versions and operating systems, and its scripting engine (NSE) runs checks for common vulnerabilities.\n\nNetwork administrators and security professionals use it daily. Only scan networks you own or have permission to test.",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "tags": [
+    "network",
+    "port-scanner",
+    "security",
+    "discovery"
+  ],
+  "developer": "Nmap Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://nmap.org/"
+  ],
+  "_checkedAt": "2026-10-24"
+}

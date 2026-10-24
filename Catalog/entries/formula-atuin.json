@@ -1,0 +1,20 @@
+{
+  "id": "formula:atuin",
+  "subtitle": "Searchable shell history",
+  "description": "Atuin replaces your shell history with a SQLite database that records each command with its directory, exit code and duration. A full-screen search on Ctrl-R lets you filter by session, directory or host.\n\nOptional end-to-end encrypted sync keeps history in step across machines, through Atuin’s server or one you host. It works with zsh, bash, fish and nushell.",
+  "categories": [
+    "shell"
+  ],
+  "tags": [
+    "shell",
+    "history",
+    "search",
+    "sync"
+  ],
+  "developer": "Ellie Huxtable",
+  "isOpenSource": true,
+  "_sources": [
+    "https://atuin.sh/"
+  ],
+  "_checkedAt": "2026-10-22"
+}

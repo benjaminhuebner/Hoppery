@@ -1,0 +1,21 @@
+{
+  "id": "formula:neovim",
+  "subtitle": "Extensible Vim-based editor",
+  "description": "Neovim is a fork of Vim that keeps modal editing and adds a Lua configuration and plugin API, a built-in LSP client, Tree-sitter syntax highlighting and an embedded terminal.\n\nIt has a large plugin ecosystem and ready-made setups such as LazyVim. Start it with nvim.",
+  "categories": [
+    "developer-tools",
+    "shell"
+  ],
+  "tags": [
+    "editor",
+    "vim",
+    "lua",
+    "terminal"
+  ],
+  "developer": "Neovim",
+  "isOpenSource": true,
+  "_sources": [
+    "https://neovim.io/"
+  ],
+  "_checkedAt": "2026-10-22"
+}

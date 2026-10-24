@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-17T14:18:13Z",
+  "generatedAt": "2026-10-24T11:19:08Z",
   "apps": {
     "cask:1password": {
       "subtitle": "Password manager and vault",
@@ -48,6 +48,22 @@
       ],
       "developer": "Ian Ynda-Hummel",
       "isOpenSource": true
+    },
+    "cask:antigravity": {
+      "subtitle": "Run coding agents in parallel",
+      "description": "Google Antigravity is a desktop app for working with AI agents. You hand tasks to several autonomous agents that work in parallel across independent projects, then review and steer what they produce.\n\nIt is part of Google’s Antigravity family, which also includes an IDE, a CLI and an SDK. A Google account is required.",
+      "categories": [
+        "developer-tools",
+        "ai"
+      ],
+      "tags": [
+        "ai",
+        "agents",
+        "coding-agent",
+        "google"
+      ],
+      "developer": "Google",
+      "isOpenSource": false
     },
     "cask:appcleaner": {
       "name": "AppCleaner",
@@ -110,6 +126,23 @@
       "isOpenSource": true,
       "appStoreID": 1352778147
     },
+    "cask:blender": {
+      "subtitle": "3D modeling and animation",
+      "description": "Blender covers the whole 3D pipeline: modeling, sculpting, rigging, animation, simulation, rendering, compositing and video editing. Its Cycles renderer uses the GPU on Apple silicon Macs through Metal.\n\nPython scripting and add-ons let studios adapt it to their own pipelines.",
+      "categories": [
+        "design",
+        "photo-video"
+      ],
+      "tags": [
+        "3d",
+        "animation",
+        "rendering",
+        "modeling",
+        "sculpting"
+      ],
+      "developer": "Blender Foundation",
+      "isOpenSource": true
+    },
     "cask:brave-browser": {
       "subtitle": "Browser that blocks ads",
       "description": "Brave is a Chromium-based browser that blocks ads and trackers by default through its built-in Shields. It runs Chrome extensions and includes private windows with Tor and the Leo AI assistant.\n\nBrave Rewards, an opt-in program, gives you BAT tokens for viewing privacy-preserving ads.",
@@ -124,6 +157,22 @@
         "chromium"
       ],
       "developer": "Brave Software",
+      "isOpenSource": true
+    },
+    "cask:bruno": {
+      "subtitle": "API client with local files",
+      "description": "Bruno is an API client for sending and testing HTTP and GraphQL requests. Collections are stored as plain text files in a folder on your disk, so you can version them with Git next to your code.\n\nIt works offline and has no cloud sync by design.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "api",
+        "http",
+        "testing",
+        "git",
+        "offline"
+      ],
+      "developer": "Bruno",
       "isOpenSource": true
     },
     "cask:caffeine": {
@@ -239,6 +288,21 @@
       "isOpenSource": true,
       "appStoreID": 409222199
     },
+    "cask:db-browser-for-sqlite": {
+      "subtitle": "Edit SQLite databases visually",
+      "description": "DB Browser for SQLite creates, designs and edits SQLite database files in a spreadsheet-like interface. You can browse and filter tables, change data, run SQL queries and import or export CSV.\n\nIt suits both developers and people who would rather not write SQL to work with a database.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "sqlite",
+        "database",
+        "sql",
+        "csv"
+      ],
+      "developer": "DB Browser for SQLite",
+      "isOpenSource": true
+    },
     "cask:dbeaver-community": {
       "subtitle": "Universal database client",
       "description": "DBeaver Community is a SQL client and database administration tool that connects to PostgreSQL, MySQL, SQLite, Oracle, SQL Server and many other databases through JDBC drivers. It has a SQL editor with autocompletion, an ER diagram view and data import and export.",
@@ -272,6 +336,21 @@
       "developer": "Discord",
       "isOpenSource": false
     },
+    "cask:docker-desktop": {
+      "subtitle": "Build and run containers",
+      "description": "Docker Desktop installs the Docker Engine, the docker CLI, Compose and an optional Kubernetes cluster inside a lightweight Linux virtual machine, and adds a dashboard for containers, images and volumes.\n\nUse it to run the same containers locally that you deploy to servers.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "containers",
+        "docker",
+        "kubernetes",
+        "virtualization"
+      ],
+      "developer": "Docker",
+      "isOpenSource": false
+    },
     "cask:figma": {
       "subtitle": "Collaborative interface design",
       "description": "Figma is a design tool for interfaces, prototypes and design systems, where a team can edit the same file at the same time. The desktop app adds local font access and native windows on top of the web version.\n\nIt includes FigJam for whiteboarding and Dev Mode for handing designs to developers. It needs a Figma account.",
@@ -286,6 +365,22 @@
       ],
       "developer": "Figma",
       "isOpenSource": false
+    },
+    "cask:firefox": {
+      "name": "Firefox",
+      "subtitle": "Web browser",
+      "description": "Firefox is a web browser built on its own Gecko engine rather than Chromium. Enhanced Tracking Protection blocks many cross-site trackers by default, and a Mozilla account syncs bookmarks, passwords and tabs between devices.\n\nIt supports a large catalog of add-ons.",
+      "categories": [
+        "browsers"
+      ],
+      "tags": [
+        "browser",
+        "privacy",
+        "extensions",
+        "gecko"
+      ],
+      "developer": "Mozilla",
+      "isOpenSource": true
     },
     "cask:freecad": {
       "subtitle": "Parametric 3D CAD modeler",
@@ -366,6 +461,22 @@
       ],
       "developer": "Herdr",
       "isOpenSource": true
+    },
+    "cask:hiddenbar": {
+      "subtitle": "Hide menu bar icons",
+      "description": "Hidden Bar hides menu bar icons you don’t need to see all the time. Drag icons to the left of its separator, then click the arrow to show or hide them. It can also hide them again on its own.",
+      "categories": [
+        "menu-bar",
+        "utilities"
+      ],
+      "tags": [
+        "menu-bar",
+        "hide-icons",
+        "minimal"
+      ],
+      "developer": "Dwarves Foundation",
+      "isOpenSource": true,
+      "appStoreID": 1452453066
     },
     "cask:homebrew-app": {
       "subtitle": "Official Mac app for Homebrew",
@@ -457,6 +568,21 @@
         "shortcuts"
       ],
       "developer": "pqrs.org",
+      "isOpenSource": true
+    },
+    "cask:keepassxc": {
+      "subtitle": "Offline password manager",
+      "description": "KeePassXC stores your passwords in an encrypted database file that you keep wherever you like, with no cloud service involved. It generates passwords, fills logins through a browser extension and supports TOTP codes, passkeys and hardware keys such as YubiKey.\n\nIt uses the KeePass KDBX format, so the same file works with KeePass apps on other platforms.",
+      "categories": [
+        "security"
+      ],
+      "tags": [
+        "passwords",
+        "encryption",
+        "offline",
+        "keepass"
+      ],
+      "developer": "KeePassXC Team",
       "isOpenSource": true
     },
     "cask:keka": {
@@ -553,6 +679,21 @@
       "developer": "LinearMouse",
       "isOpenSource": true
     },
+    "cask:logi-options+": {
+      "subtitle": "Customize Logitech devices",
+      "description": "Logi Options+ configures Logitech mice, keyboards and other peripherals. You can reassign buttons, set up gestures and app-specific settings, adjust pointer speed and check battery levels.\n\nIt also manages Logitech Flow for moving the cursor and clipboard between computers, and it can back up your settings when you sign in.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "mouse",
+        "keyboard",
+        "logitech",
+        "peripherals"
+      ],
+      "developer": "Logitech",
+      "isOpenSource": false
+    },
     "cask:loop": {
       "subtitle": "Radial menu for window layouts",
       "description": "Loop resizes and moves windows with a radial menu. Hold the trigger key, move the mouse or press an arrow key toward a direction, and the window snaps to that half, corner or size when you let go.\n\nIt supports custom keyboard shortcuts and can cycle through several layouts.",
@@ -601,6 +742,21 @@
       "isOpenSource": true,
       "appStoreID": 1527619437
     },
+    "cask:microsoft-edge": {
+      "subtitle": "Web browser",
+      "description": "Microsoft Edge is a browser built on Chromium. It runs Chrome extensions, syncs with a Microsoft account and adds vertical tabs, collections, a built-in PDF reader and Copilot in the sidebar.\n\nWith a work or school account it applies your organization’s policies and signs you in to Microsoft 365 services.",
+      "categories": [
+        "browsers"
+      ],
+      "tags": [
+        "browser",
+        "chromium",
+        "microsoft",
+        "sync"
+      ],
+      "developer": "Microsoft",
+      "isOpenSource": false
+    },
     "cask:microsoft-teams": {
       "subtitle": "Chat and meetings for work",
       "description": "Microsoft Teams combines chat, video meetings, calls and file collaboration for organizations that use Microsoft 365. Channels group conversations by team or project, and files are shared through SharePoint and OneDrive.\n\nIt is usually provided by your employer or school, and personal accounts are supported too.",
@@ -630,6 +786,22 @@
         "queries"
       ],
       "developer": "MongoDB"
+    },
+    "cask:moonlight": {
+      "subtitle": "Stream games from your PC",
+      "description": "Moonlight streams games from a gaming PC to your Mac over your local network or the internet. It connects to a host running Sunshine or NVIDIA GameStream and supports up to 4K, HDR, high frame rates and game controllers.\n\nIt is available on many other platforms too.",
+      "categories": [
+        "games",
+        "entertainment"
+      ],
+      "tags": [
+        "game-streaming",
+        "remote-play",
+        "sunshine",
+        "gaming"
+      ],
+      "developer": "Moonlight Game Streaming Project",
+      "isOpenSource": true
     },
     "cask:mos": {
       "subtitle": "Smooth mouse wheel scrolling",
@@ -676,6 +848,22 @@
       ],
       "developer": "OBS Project",
       "isOpenSource": true
+    },
+    "cask:obsidian": {
+      "subtitle": "Notes in plain Markdown files",
+      "description": "Obsidian is a note-taking app that works on a folder of plain Markdown files on your disk. Links between notes, backlinks and a graph view help you build a personal knowledge base, and thousands of community plugins and themes extend it.",
+      "categories": [
+        "writing",
+        "productivity"
+      ],
+      "tags": [
+        "notes",
+        "markdown",
+        "knowledge-base",
+        "plugins"
+      ],
+      "developer": "Obsidian",
+      "isOpenSource": false
     },
     "cask:ollama-app": {
       "subtitle": "Run language models locally",
@@ -724,6 +912,37 @@
       ],
       "developer": "Xuan Zhang",
       "isOpenSource": true
+    },
+    "cask:openmtp": {
+      "subtitle": "Android file transfer",
+      "description": "OpenMTP copies files between your Mac and Android phones or cameras over USB using the Media Transfer Protocol. It shows the Mac and the device side by side and supports drag and drop, hidden files and large transfers.\n\nIt is a common replacement for Google’s Android File Transfer app.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "android",
+        "file-transfer",
+        "mtp",
+        "usb"
+      ],
+      "developer": "Ganesh Rathinavel Medayil",
+      "isOpenSource": true
+    },
+    "cask:orbstack": {
+      "subtitle": "Docker and Linux machines",
+      "description": "OrbStack runs Docker containers and full Linux machines on your Mac. It is designed as a lighter alternative to Docker Desktop and works with the same docker CLI and Compose files.\n\nIt also includes a local Kubernetes cluster and gives containers and machines their own domain names under .orb.local.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "containers",
+        "docker",
+        "linux",
+        "virtualization",
+        "kubernetes"
+      ],
+      "developer": "Orbital Labs",
+      "isOpenSource": false
     },
     "cask:pgadmin4": {
       "subtitle": "PostgreSQL administration",
@@ -836,6 +1055,22 @@
       ],
       "isOpenSource": false
     },
+    "cask:spotify": {
+      "subtitle": "Music and podcasts",
+      "description": "Spotify streams music, podcasts and audiobooks. The desktop app has playlists, lyrics, a queue and Spotify Connect for controlling playback on speakers, phones and other devices.\n\nIt needs a Spotify account.",
+      "categories": [
+        "music-audio",
+        "entertainment"
+      ],
+      "tags": [
+        "music",
+        "streaming",
+        "podcasts",
+        "playlists"
+      ],
+      "developer": "Spotify",
+      "isOpenSource": false
+    },
     "cask:steam": {
       "subtitle": "PC game store and library",
       "description": "Steam is Valve’s store and launcher for PC games. It keeps your library, downloads and updates games, syncs saves through Steam Cloud and includes friends, chat and Remote Play.\n\nThe store shows which games support macOS. A Steam account is required.",
@@ -883,6 +1118,22 @@
       ],
       "developer": "Ping.gg",
       "isOpenSource": true
+    },
+    "cask:telegram": {
+      "subtitle": "Cloud-based messaging",
+      "description": "Telegram for macOS is a native client for the Telegram messaging service, written in Swift. Your chats sync across devices through Telegram’s cloud, with groups, channels, bots, voice and video calls and large file sharing.\n\nSecret chats are end-to-end encrypted and stay on one device. Regular chats are stored in Telegram’s cloud.",
+      "categories": [
+        "communication"
+      ],
+      "tags": [
+        "messaging",
+        "chat",
+        "channels",
+        "calls"
+      ],
+      "developer": "Telegram",
+      "isOpenSource": true,
+      "appStoreID": 747648890
     },
     "cask:thaw": {
       "subtitle": "Menu bar manager",
@@ -1122,6 +1373,21 @@
       "developer": "Zoom",
       "isOpenSource": false
     },
+    "formula:atuin": {
+      "subtitle": "Searchable shell history",
+      "description": "Atuin replaces your shell history with a SQLite database that records each command with its directory, exit code and duration. A full-screen search on Ctrl-R lets you filter by session, directory or host.\n\nOptional end-to-end encrypted sync keeps history in step across machines, through Atuin’s server or one you host. It works with zsh, bash, fish and nushell.",
+      "categories": [
+        "shell"
+      ],
+      "tags": [
+        "shell",
+        "history",
+        "search",
+        "sync"
+      ],
+      "developer": "Ellie Huxtable",
+      "isOpenSource": true
+    },
     "formula:awscli": {
       "subtitle": "Command line for AWS",
       "description": "The AWS CLI is Amazon’s official command line interface for Amazon Web Services. It covers nearly every AWS service, from S3 and EC2 to Lambda and IAM, and is common in scripts and CI pipelines.\n\nSet up credentials with aws configure, or sign in through IAM Identity Center with aws sso login. This installs version 2.",
@@ -1273,6 +1539,21 @@
       "developer": "GnuPG Project",
       "isOpenSource": true
     },
+    "formula:go": {
+      "subtitle": "The Go programming language",
+      "description": "Go is a statically typed, compiled programming language designed at Google. It compiles quickly to single static binaries, has built-in concurrency with goroutines and channels, and ships with tools for formatting, testing and dependency management.\n\nIt is widely used for servers, cloud infrastructure and command line tools such as Docker, Kubernetes and Terraform.",
+      "categories": [
+        "languages"
+      ],
+      "tags": [
+        "go",
+        "golang",
+        "compiler",
+        "programming-language"
+      ],
+      "developer": "Google",
+      "isOpenSource": true
+    },
     "formula:helm": {
       "subtitle": "Kubernetes package manager",
       "description": "Helm installs and manages applications on Kubernetes using charts, packages that bundle templated manifests with default values. You install, upgrade and roll back releases with one command and override settings with values files.\n\nIt is a graduated CNCF project and the usual way software is distributed for Kubernetes clusters.",
@@ -1320,6 +1601,22 @@
       "developer": "jqlang",
       "isOpenSource": true
     },
+    "formula:kubernetes-cli": {
+      "subtitle": "Control Kubernetes clusters",
+      "description": "kubectl is the command line tool for Kubernetes. It deploys applications, inspects and manages cluster resources, shows logs and opens shells in running containers.\n\nIt talks to any cluster in your kubeconfig, whether it runs locally, on premises or in the cloud.",
+      "categories": [
+        "developer-tools",
+        "networking"
+      ],
+      "tags": [
+        "kubernetes",
+        "kubectl",
+        "containers",
+        "devops"
+      ],
+      "developer": "Kubernetes project",
+      "isOpenSource": true
+    },
     "formula:lazygit": {
       "subtitle": "Terminal UI for Git",
       "description": "lazygit is a terminal interface for Git. You stage individual lines, commit, rebase interactively, resolve conflicts and manage branches and stashes with single keystrokes, with the state of the repository always in view.\n\nIt is written in Go and runs inside any terminal.",
@@ -1332,6 +1629,22 @@
         "version-control"
       ],
       "developer": "Jesse Duffield",
+      "isOpenSource": true
+    },
+    "formula:mise": {
+      "subtitle": "Tool versions per project",
+      "description": "mise installs and switches between versions of runtimes and tools such as Node.js, Python, Ruby, Go and Java, per project or globally. It reads its own mise.toml as well as files like .tool-versions and .nvmrc.\n\nIt also manages environment variables and runs project tasks, so one tool can take over from asdf, nvm, pyenv and direnv.",
+      "categories": [
+        "developer-tools",
+        "languages"
+      ],
+      "tags": [
+        "version-manager",
+        "runtimes",
+        "environment",
+        "tasks"
+      ],
+      "developer": "Jeff Dickey",
       "isOpenSource": true
     },
     "formula:mole": {
@@ -1348,6 +1661,38 @@
         "maintenance"
       ],
       "developer": "Tw93",
+      "isOpenSource": true
+    },
+    "formula:neovim": {
+      "subtitle": "Extensible Vim-based editor",
+      "description": "Neovim is a fork of Vim that keeps modal editing and adds a Lua configuration and plugin API, a built-in LSP client, Tree-sitter syntax highlighting and an embedded terminal.\n\nIt has a large plugin ecosystem and ready-made setups such as LazyVim. Start it with nvim.",
+      "categories": [
+        "developer-tools",
+        "shell"
+      ],
+      "tags": [
+        "editor",
+        "vim",
+        "lua",
+        "terminal"
+      ],
+      "developer": "Neovim",
+      "isOpenSource": true
+    },
+    "formula:nmap": {
+      "subtitle": "Network discovery and scanning",
+      "description": "Nmap discovers hosts and services on a network by sending packets and analyzing the responses. It detects open ports, service versions and operating systems, and its scripting engine (NSE) runs checks for common vulnerabilities.\n\nNetwork administrators and security professionals use it daily. Only scan networks you own or have permission to test.",
+      "categories": [
+        "networking",
+        "security"
+      ],
+      "tags": [
+        "network",
+        "port-scanner",
+        "security",
+        "discovery"
+      ],
+      "developer": "Nmap Project",
       "isOpenSource": true
     },
     "formula:node": {

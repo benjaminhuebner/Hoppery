@@ -1,0 +1,21 @@
+{
+  "id": "cask:keepassxc",
+  "subtitle": "Offline password manager",
+  "description": "KeePassXC stores your passwords in an encrypted database file that you keep wherever you like, with no cloud service involved. It generates passwords, fills logins through a browser extension and supports TOTP codes, passkeys and hardware keys such as YubiKey.\n\nIt uses the KeePass KDBX format, so the same file works with KeePass apps on other platforms.",
+  "categories": [
+    "security"
+  ],
+  "tags": [
+    "passwords",
+    "encryption",
+    "offline",
+    "keepass"
+  ],
+  "developer": "KeePassXC Team",
+  "isOpenSource": true,
+  "_sources": [
+    "https://keepassxc.org/",
+    "https://github.com/keepassxreboot/keepassxc"
+  ],
+  "_checkedAt": "2026-10-24"
+}

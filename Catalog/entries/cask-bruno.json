@@ -1,0 +1,22 @@
+{
+  "id": "cask:bruno",
+  "subtitle": "API client with local files",
+  "description": "Bruno is an API client for sending and testing HTTP and GraphQL requests. Collections are stored as plain text files in a folder on your disk, so you can version them with Git next to your code.\n\nIt works offline and has no cloud sync by design.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "api",
+    "http",
+    "testing",
+    "git",
+    "offline"
+  ],
+  "developer": "Bruno",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.usebruno.com/",
+    "https://github.com/usebruno/bruno"
+  ],
+  "_checkedAt": "2026-10-23"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:spotify",
+  "subtitle": "Music and podcasts",
+  "description": "Spotify streams music, podcasts and audiobooks. The desktop app has playlists, lyrics, a queue and Spotify Connect for controlling playback on speakers, phones and other devices.\n\nIt needs a Spotify account.",
+  "categories": [
+    "music-audio",
+    "entertainment"
+  ],
+  "tags": [
+    "music",
+    "streaming",
+    "podcasts",
+    "playlists"
+  ],
+  "developer": "Spotify",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.spotify.com/"
+  ],
+  "_checkedAt": "2026-10-24"
+}

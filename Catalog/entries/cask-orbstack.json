@@ -1,0 +1,21 @@
+{
+  "id": "cask:orbstack",
+  "subtitle": "Docker and Linux machines",
+  "description": "OrbStack runs Docker containers and full Linux machines on your Mac. It is designed as a lighter alternative to Docker Desktop and works with the same docker CLI and Compose files.\n\nIt also includes a local Kubernetes cluster and gives containers and machines their own domain names under .orb.local.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "containers",
+    "docker",
+    "linux",
+    "virtualization",
+    "kubernetes"
+  ],
+  "developer": "Orbital Labs",
+  "isOpenSource": false,
+  "_sources": [
+    "https://orbstack.dev/"
+  ],
+  "_checkedAt": "2026-10-22"
+}

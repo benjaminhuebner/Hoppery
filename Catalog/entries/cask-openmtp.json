@@ -1,0 +1,21 @@
+{
+  "id": "cask:openmtp",
+  "subtitle": "Android file transfer",
+  "description": "OpenMTP copies files between your Mac and Android phones or cameras over USB using the Media Transfer Protocol. It shows the Mac and the device side by side and supports drag and drop, hidden files and large transfers.\n\nIt is a common replacement for Google’s Android File Transfer app.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "android",
+    "file-transfer",
+    "mtp",
+    "usb"
+  ],
+  "developer": "Ganesh Rathinavel Medayil",
+  "isOpenSource": true,
+  "_sources": [
+    "https://openmtp.ganeshrvel.com/",
+    "https://github.com/ganeshrvel/openmtp"
+  ],
+  "_checkedAt": "2026-10-24"
+}

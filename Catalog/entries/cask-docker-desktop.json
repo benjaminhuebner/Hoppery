@@ -1,0 +1,20 @@
+{
+  "id": "cask:docker-desktop",
+  "subtitle": "Build and run containers",
+  "description": "Docker Desktop installs the Docker Engine, the docker CLI, Compose and an optional Kubernetes cluster inside a lightweight Linux virtual machine, and adds a dashboard for containers, images and volumes.\n\nUse it to run the same containers locally that you deploy to servers.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "containers",
+    "docker",
+    "kubernetes",
+    "virtualization"
+  ],
+  "developer": "Docker",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.docker.com/products/docker-desktop"
+  ],
+  "_checkedAt": "2026-10-24"
+}

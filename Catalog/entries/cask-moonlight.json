@@ -1,0 +1,22 @@
+{
+  "id": "cask:moonlight",
+  "subtitle": "Stream games from your PC",
+  "description": "Moonlight streams games from a gaming PC to your Mac over your local network or the internet. It connects to a host running Sunshine or NVIDIA GameStream and supports up to 4K, HDR, high frame rates and game controllers.\n\nIt is available on many other platforms too.",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "tags": [
+    "game-streaming",
+    "remote-play",
+    "sunshine",
+    "gaming"
+  ],
+  "developer": "Moonlight Game Streaming Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://moonlight-stream.org/",
+    "https://github.com/moonlight-stream/moonlight-qt"
+  ],
+  "_checkedAt": "2026-10-24"
+}

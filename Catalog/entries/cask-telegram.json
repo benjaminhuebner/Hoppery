@@ -1,0 +1,23 @@
+{
+  "id": "cask:telegram",
+  "subtitle": "Cloud-based messaging",
+  "description": "Telegram for macOS is a native client for the Telegram messaging service, written in Swift. Your chats sync across devices through Telegram’s cloud, with groups, channels, bots, voice and video calls and large file sharing.\n\nSecret chats are end-to-end encrypted and stay on one device. Regular chats are stored in Telegram’s cloud.",
+  "categories": [
+    "communication"
+  ],
+  "tags": [
+    "messaging",
+    "chat",
+    "channels",
+    "calls"
+  ],
+  "developer": "Telegram",
+  "isOpenSource": true,
+  "appStoreID": 747648890,
+  "_sources": [
+    "https://macos.telegram.org/",
+    "https://github.com/overtake/TelegramSwift",
+    "https://apps.apple.com/app/id747648890"
+  ],
+  "_checkedAt": "2026-10-23"
+}

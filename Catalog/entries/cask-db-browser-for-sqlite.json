@@ -1,0 +1,21 @@
+{
+  "id": "cask:db-browser-for-sqlite",
+  "subtitle": "Edit SQLite databases visually",
+  "description": "DB Browser for SQLite creates, designs and edits SQLite database files in a spreadsheet-like interface. You can browse and filter tables, change data, run SQL queries and import or export CSV.\n\nIt suits both developers and people who would rather not write SQL to work with a database.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "sqlite",
+    "database",
+    "sql",
+    "csv"
+  ],
+  "developer": "DB Browser for SQLite",
+  "isOpenSource": true,
+  "_sources": [
+    "https://sqlitebrowser.org/",
+    "https://github.com/sqlitebrowser/sqlitebrowser"
+  ],
+  "_checkedAt": "2026-10-24"
+}

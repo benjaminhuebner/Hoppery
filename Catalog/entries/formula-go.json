@@ -1,0 +1,20 @@
+{
+  "id": "formula:go",
+  "subtitle": "The Go programming language",
+  "description": "Go is a statically typed, compiled programming language designed at Google. It compiles quickly to single static binaries, has built-in concurrency with goroutines and channels, and ships with tools for formatting, testing and dependency management.\n\nIt is widely used for servers, cloud infrastructure and command line tools such as Docker, Kubernetes and Terraform.",
+  "categories": [
+    "languages"
+  ],
+  "tags": [
+    "go",
+    "golang",
+    "compiler",
+    "programming-language"
+  ],
+  "developer": "Google",
+  "isOpenSource": true,
+  "_sources": [
+    "https://go.dev/"
+  ],
+  "_checkedAt": "2026-10-24"
+}

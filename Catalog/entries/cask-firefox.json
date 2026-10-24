@@ -1,0 +1,21 @@
+{
+  "id": "cask:firefox",
+  "name": "Firefox",
+  "subtitle": "Web browser",
+  "description": "Firefox is a web browser built on its own Gecko engine rather than Chromium. Enhanced Tracking Protection blocks many cross-site trackers by default, and a Mozilla account syncs bookmarks, passwords and tabs between devices.\n\nIt supports a large catalog of add-ons.",
+  "categories": [
+    "browsers"
+  ],
+  "tags": [
+    "browser",
+    "privacy",
+    "extensions",
+    "gecko"
+  ],
+  "developer": "Mozilla",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.mozilla.org/firefox/"
+  ],
+  "_checkedAt": "2026-10-22"
+}

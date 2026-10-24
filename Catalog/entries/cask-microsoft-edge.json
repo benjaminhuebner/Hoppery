@@ -1,0 +1,20 @@
+{
+  "id": "cask:microsoft-edge",
+  "subtitle": "Web browser",
+  "description": "Microsoft Edge is a browser built on Chromium. It runs Chrome extensions, syncs with a Microsoft account and adds vertical tabs, collections, a built-in PDF reader and Copilot in the sidebar.\n\nWith a work or school account it applies your organization’s policies and signs you in to Microsoft 365 services.",
+  "categories": [
+    "browsers"
+  ],
+  "tags": [
+    "browser",
+    "chromium",
+    "microsoft",
+    "sync"
+  ],
+  "developer": "Microsoft",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.microsoft.com/en-us/edge?form="
+  ],
+  "_checkedAt": "2026-10-23"
+}

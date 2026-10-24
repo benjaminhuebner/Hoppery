@@ -1,0 +1,20 @@
+{
+  "id": "cask:logi-options+",
+  "subtitle": "Customize Logitech devices",
+  "description": "Logi Options+ configures Logitech mice, keyboards and other peripherals. You can reassign buttons, set up gestures and app-specific settings, adjust pointer speed and check battery levels.\n\nIt also manages Logitech Flow for moving the cursor and clipboard between computers, and it can back up your settings when you sign in.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "mouse",
+    "keyboard",
+    "logitech",
+    "peripherals"
+  ],
+  "developer": "Logitech",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.logitech.com/en-us/software/logi-options-plus.html"
+  ],
+  "_checkedAt": "2026-10-23"
+}

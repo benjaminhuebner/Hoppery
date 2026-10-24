@@ -1,0 +1,23 @@
+{
+  "id": "cask:hiddenbar",
+  "subtitle": "Hide menu bar icons",
+  "description": "Hidden Bar hides menu bar icons you don’t need to see all the time. Drag icons to the left of its separator, then click the arrow to show or hide them. It can also hide them again on its own.",
+  "categories": [
+    "menu-bar",
+    "utilities"
+  ],
+  "tags": [
+    "menu-bar",
+    "hide-icons",
+    "minimal"
+  ],
+  "developer": "Dwarves Foundation",
+  "isOpenSource": true,
+  "appStoreID": 1452453066,
+  "_sources": [
+    "https://github.com/dwarvesf/hidden/",
+    "https://github.com/dwarvesf/hidden",
+    "https://apps.apple.com/app/id1452453066"
+  ],
+  "_checkedAt": "2026-10-22"
+}

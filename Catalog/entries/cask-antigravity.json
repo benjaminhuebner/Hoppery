@@ -1,0 +1,21 @@
+{
+  "id": "cask:antigravity",
+  "subtitle": "Run coding agents in parallel",
+  "description": "Google Antigravity is a desktop app for working with AI agents. You hand tasks to several autonomous agents that work in parallel across independent projects, then review and steer what they produce.\n\nIt is part of Google’s Antigravity family, which also includes an IDE, a CLI and an SDK. A Google account is required.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "ai",
+    "agents",
+    "coding-agent",
+    "google"
+  ],
+  "developer": "Google",
+  "isOpenSource": false,
+  "_sources": [
+    "https://antigravity.google/product/antigravity-2"
+  ],
+  "_checkedAt": "2026-10-24"
+}

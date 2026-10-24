@@ -1,0 +1,22 @@
+{
+  "id": "cask:blender",
+  "subtitle": "3D modeling and animation",
+  "description": "Blender covers the whole 3D pipeline: modeling, sculpting, rigging, animation, simulation, rendering, compositing and video editing. Its Cycles renderer uses the GPU on Apple silicon Macs through Metal.\n\nPython scripting and add-ons let studios adapt it to their own pipelines.",
+  "categories": [
+    "design",
+    "photo-video"
+  ],
+  "tags": [
+    "3d",
+    "animation",
+    "rendering",
+    "modeling",
+    "sculpting"
+  ],
+  "developer": "Blender Foundation",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.blender.org/"
+  ],
+  "_checkedAt": "2026-10-22"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:obsidian",
+  "subtitle": "Notes in plain Markdown files",
+  "description": "Obsidian is a note-taking app that works on a folder of plain Markdown files on your disk. Links between notes, backlinks and a graph view help you build a personal knowledge base, and thousands of community plugins and themes extend it.",
+  "categories": [
+    "writing",
+    "productivity"
+  ],
+  "tags": [
+    "notes",
+    "markdown",
+    "knowledge-base",
+    "plugins"
+  ],
+  "developer": "Obsidian",
+  "isOpenSource": false,
+  "_sources": [
+    "https://obsidian.md/"
+  ],
+  "_checkedAt": "2026-10-23"
+}
