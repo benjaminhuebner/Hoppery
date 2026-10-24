@@ -63,6 +63,18 @@ public final class ScriptProcess: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.benjaminhuebner.Hoppery.script")
     private let state = Mutex(State())
 
+    private struct State {
+        var completion: (@Sendable (Result) -> Void)?
+        var finished = false
+        /// What the script's signals go to: its pid, negated when it leads its own process group.
+        var target: pid_t?
+        var stop: Result.Ending?
+        var exitStatus: Int32?
+        var openStreams = 2
+        var data = [Data(), Data()]
+        var splitters = [LineSplitter(), LineSplitter()]
+    }
+
     /// - Parameter onLine: every output line as it arrives, on a background queue.
     public init(executable: String, arguments: [String], environment: [String: String], currentDirectory: URL,
                 limits: Limits, onLine: (@Sendable (ProcessLine) -> Void)? = nil) {
@@ -84,6 +96,48 @@ public final class ScriptProcess: @unchecked Sendable {
         }
         done.wait()
         return result.withLock { $0 } ?? Result(ending: .failedToStart, status: 127, output: "", errorOutput: "")
+    }
+
+    /// Starts the script. `completion` runs exactly once, on a background queue, when it is over.
+    public func start(_ completion: @escaping @Sendable (Result) -> Void) {
+        let stoppedEarly = state.withLock { s in
+            s.completion = completion
+            return s.stop
+        }
+        if let stoppedEarly {
+            finish(Result(ending: stoppedEarly, status: -1, output: "", errorOutput: ""))
+            return
+        }
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = pipes[0]
+        process.standardError = pipes[1]
+        process.terminationHandler = { [self] process in
+            let status = process.terminationReason == .uncaughtSignal
+                ? 128 + process.terminationStatus : process.terminationStatus
+            // The handler holds this object and `Process` the handler: let both go, the helper runs for days.
+            process.terminationHandler = nil
+            didExit(status: status)
+        }
+        do {
+            try process.run()
+        } catch {
+            // `AdminRunner` shows the last error line to the user; the program and macOS's reason go on the line
+            // before it, for the console.
+            let path = process.executableURL?.path ?? "the script"
+            finish(Result(ending: .failedToStart, status: 127, output: "",
+                          errorOutput: "\(path): \(error.localizedDescription)\nCouldn’t start this step. Try again."))
+            return
+        }
+        let pid = process.processIdentifier
+        let target = getpgid(pid) == pid ? -pid : pid
+        let stopNow = state.withLock { s in
+            s.target = target
+            return s.stop != nil && s.exitStatus == nil
+        }
+        watch(0)
+        watch(1)
+        if stopNow { signal(target) }
+        queue.asyncAfter(deadline: .now() + limits.time.dispatchInterval) { [weak self] in self?.stop(.timedOut) }
     }
 
     /// Stops the script and everything in its process group. After the script exited, it only stops collecting.
@@ -110,6 +164,34 @@ public final class ScriptProcess: @unchecked Sendable {
         }
     }
 
+    private func watch(_ stream: Int) {
+        let handle = pipes[stream].fileHandleForReading
+        let fd = handle.fileDescriptor
+        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
+        let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
+        source.setEventHandler { [self] in
+            var buffer = [UInt8](repeating: 0, count: 16 * 1024)
+            while true {
+                let count = buffer.withUnsafeMutableBytes { read(fd, $0.baseAddress, $0.count) }
+                if count > 0 {
+                    received(Data(buffer[0..<count]), stream: stream)
+                } else if count < 0, errno == EINTR {
+                    continue
+                } else if count < 0, errno == EAGAIN {
+                    return
+                } else {
+                    source.cancel()
+                    return
+                }
+            }
+        }
+        source.setCancelHandler { [self] in
+            try? handle.close()
+            streamClosed(stream)
+        }
+        source.activate()
+    }
+
     private func didExit(status: Int32) {
         let streamsDone = state.withLock { s in
             s.exitStatus = status
@@ -120,6 +202,30 @@ public final class ScriptProcess: @unchecked Sendable {
         } else {
             queue.asyncAfter(deadline: .now() + limits.linger.dispatchInterval) { [weak self] in self?.finishCollecting() }
         }
+    }
+
+    /// Builds the result from what was collected, once the script exited.
+    private func finishCollecting() {
+        let result: Result? = state.withLock { s in
+            guard !s.finished, let status = s.exitStatus else { return nil }
+            func text(_ stream: Int) -> String {
+                ANSI.strip(String(decoding: s.data[stream].suffix(limits.outputBytes), as: UTF8.self))
+            }
+            return Result(ending: s.stop ?? .exited, status: status, output: text(0), errorOutput: text(1))
+        }
+        if let result { finish(result) }
+    }
+
+    private func finish(_ result: Result) {
+        let completion: (@Sendable (Result) -> Void)? = state.withLock { s in
+            guard !s.finished else { return nil }
+            s.finished = true
+            s.data = [Data(), Data()]
+            s.splitters = [LineSplitter(), LineSplitter()]
+            defer { s.completion = nil }
+            return s.completion
+        }
+        completion?(result)
     }
 }
 
