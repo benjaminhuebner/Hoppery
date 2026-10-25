@@ -1,0 +1,474 @@
+//
+//  OnboardingFlow.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 25.10.26.
+//
+
+import Accessibility
+import BrewCore
+import BrewDesign
+import Observation
+import SwiftUI
+
+/// The onboarding pages: what the app is, how much of the machinery to show, then one page per thing macOS has to
+/// allow (each says why, shows the switch to turn on and notices by itself when it's done), and last the setup, which
+/// ends in "Hoppery Is Ready". Settings such as automatic updates aren't asked: they have defaults and live in
+/// Settings. Pages whose permission is already in place are left out (`OnboardingFlow.plan`).
+///
+/// Homebrew starts installing as soon as it can do so without a password (the helper is allowed, or the user chose
+/// the password), so it's usually done by the time the user reaches the last page.
+enum OnboardingStep: Int, CaseIterable, Comparable {
+    case welcome, mode, password, appManagement, appData, setup
+
+    static func < (lhs: OnboardingStep, rhs: OnboardingStep) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// A page that asks macOS for something.
+    var isPermission: Bool {
+        switch self {
+        case .password, .appManagement, .appData: true
+        case .welcome, .mode, .setup: false
+        }
+    }
+}
+
+/// What one package manager row on the Setup step shows.
+enum ManagerRowState {
+    /// Detection hasn't answered yet.
+    case checking
+    case installed(BackendStatus?)
+    /// Installed, but it can't run until the user resolves this (Xcode's license agreement).
+    case blocked(BackendBlocker)
+    case missing
+    /// Queued behind the other manager's install (they never run at the same time).
+    case waiting
+    case working(BrewOperation)
+    /// The last install failed. `operation` is nil when Hoppery has no backend for this manager.
+    case failed(BrewOperation?, message: String)
+
+    var isBusy: Bool {
+        switch self {
+        case .waiting, .working: true
+        case .checking, .installed, .blocked, .missing, .failed: false
+        }
+    }
+}
+
+/// What the Apps row (the catalog) on the Setup step shows.
+enum CatalogRowState: Equatable {
+    /// The app is still starting up; the catalog load hasn't begun.
+    case waiting
+    case loading
+    case loaded
+    case failed(String)
+}
+
+/// The footer's accent button on a permission page (`OnboardingFlow.permissionAction`).
+struct PermissionAction: Equatable {
+    var title: String
+    var isEnabled = true
+}
+
+/// The line above the footer of a permission page (`OnboardingFlow.alternative`).
+struct PermissionAlternative: Equatable {
+    var sentence: String
+    var button: String
+    var isEnabled = true
+}
+
+/// Direction of the last step change. A reference type, so a transition captured when a step was rendered still
+/// reads the current direction when that step is removed.
+final class StepMotion {
+    var isForward = true
+}
+
+/// State of one onboarding run: the current step, manager detection and the install queue. Lives as long as the
+/// onboarding view, so going back and forth keeps progress.
+@Observable
+final class OnboardingFlow {
+    private(set) var step: OnboardingStep
+    @ObservationIgnored let motion = StepMotion()
+
+    private var isDetecting = false
+    private var hasDetected: Bool
+
+    /// Shows the Terminal output under the setup steps. Open in expert mode: it follows the mode chosen on step 2
+    /// until the user opens or closes it on the Setup step.
+    private(set) var showsDetails = false
+    @ObservationIgnored private var hasToggledDetails = false
+
+    private var installOperations: [SourceKind: BrewOperation] = [:]
+    /// Managers waiting for their install to start, in order.
+    private var waitingInstalls: [SourceKind] = []
+    private var unavailableManagers: Set<SourceKind> = []
+    private var isInstalling = false
+
+    /// Managers the Setup step already started installing on its own. After a cancel or a failure it doesn't start
+    /// them again; the row offers Install or Try Again instead.
+    @ObservationIgnored private var autoStarted: Set<SourceKind> = []
+    @ObservationIgnored private var detectionTask: Task<Void, Never>?
+    @ObservationIgnored private var installTask: Task<Void, Never>?
+    @ObservationIgnored private var hasPrepared = false
+
+    /// Where a first run writes the page it is on, so a relaunch carries on there. Nil when the welcome pages are
+    /// only shown again (Window → Welcome to Hoppery) and in previews.
+    @ObservationIgnored private var progress: Preferences?
+    /// The permission pages the user already went to System Settings for (the page then says what to do there).
+    /// A run that carries on at a permission page counts as that: macOS quit Hoppery from there.
+    private(set) var openedSettings: Set<OnboardingStep> = []
+
+    /// - Parameters:
+    ///   - step: the step to start on (previews start in the middle).
+    ///   - detectsManagers: run package manager detection when the flow appears. Previews turn it off to show the
+    ///     model's manager status as is.
+    init(step: OnboardingStep = .welcome, detectsManagers: Bool = true) {
+        self.step = step
+        self.hasDetected = !detectsManagers
+    }
+
+    /// The first run, carried on where it was left when Hoppery was quit in the middle of it (macOS offers "Quit &
+    /// Reopen" once App Management is turned on). The page and the run's pages come from the preferences; a page
+    /// whose permission was granted meanwhile says "Allowed" and moves on by itself.
+    ///
+    /// With the onboarding already done (the welcome pages shown again) it starts at Welcome and writes nothing.
+    convenience init(resuming preferences: Preferences) {
+        self.init()
+        guard !preferences.hasCompletedOnboarding else { return }
+        progress = preferences
+        guard let saved = preferences.onboardingResumeStep.flatMap(OnboardingStep.init(rawValue:)), saved > .welcome
+        else { return }
+        let savedPlan = preferences.onboardingResumePlan.compactMap(OnboardingStep.init(rawValue:))
+        plan = Self.isPlan(savedPlan, with: saved) ? savedPlan : OnboardingStep.allCases
+        step = saved
+        if saved.isPermission { openedSettings.insert(saved) }
+    }
+
+    /// The user was sent to System Settings for this page's permission.
+    func markOpenedSettings(_ step: OnboardingStep) {
+        openedSettings.insert(step)
+    }
+
+    /// A saved list of pages can be carried on: in order, from Welcome to the setup, with the page it stopped on.
+    private static func isPlan(_ steps: [OnboardingStep], with step: OnboardingStep) -> Bool {
+        steps.first == .welcome && steps.last == .setup && steps.contains(step)
+            && zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 }
+    }
+
+    /// Seeds view state from the saved preferences once.
+    func prepare(_ model: HopperyModel) {
+        guard !hasPrepared else { return }
+        hasPrepared = true
+        showsDetails = model.preferences.expertMode
+    }
+
+    /// The mode chosen on step 2.
+    func modeChanged(expert: Bool) {
+        guard !hasToggledDetails else { return }
+        showsDetails = expert
+    }
+
+    // MARK: - Navigation
+
+    var isFirstStep: Bool { step == .welcome }
+    var isLastStep: Bool { step == .setup }
+
+    /// The pages this run goes through, decided when the user leaves the welcome page (by then Hoppery knows
+    /// which permissions are in place): a permission that's already granted isn't asked for. Nil until then.
+    private(set) var plan: [OnboardingStep]?
+
+    /// The pages in order (all of them until the plan is made).
+    var steps: [OnboardingStep] { plan ?? OnboardingStep.allCases }
+
+    private func makePlan(_ model: HopperyModel) {
+        plan = OnboardingStep.allCases.filter { step in
+            guard step.isPermission else { return true }
+            if step == .password, model.backgroundItems[.helper] == .unavailable { return false }
+            return !isGranted(step, model: model)
+        }
+        saveProgress()
+    }
+
+    /// Whether a permission page's permission is in place (always true for other pages).
+    func isGranted(_ step: OnboardingStep, model: HopperyModel) -> Bool {
+        #if DEBUG
+        if OnboardingDebug.granted { return true }
+        #endif
+        switch step {
+        case .password:
+            guard model.preferences.adminAccess == .helper else { return true }
+            return model.backgroundItems[.helper] == .enabled && model.helperHasPassword == true
+        case .appManagement:
+            return model.appManagement == .allowed
+        case .appData:
+            // Asked, and macOS can't be asked here (no other app's data to look at yet): nothing to do now.
+            return model.appDataAccess == .allowed
+                || ((model.preferences.hasAskedForAppData || hadNothingToAskAbout) && model.appDataAccess == .cannotTell)
+        case .welcome, .mode, .setup:
+            return true
+        }
+    }
+
+    /// How full the glass on the left is: it fills with every page and is full when the setup is done.
+    func glassLevel(_ model: HopperyModel) -> Double {
+        if step == .setup { return isSetupComplete(model) ? 1 : 0.9 }
+        let index = Double(steps.firstIndex(of: step) ?? 0)
+        let last = Double(max(steps.count - 1, 1))
+        return 0.38 + 0.52 * index / last
+    }
+
+    func goForward(_ model: HopperyModel) {
+        if step == .welcome, plan == nil { makePlan(model) }
+        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return }
+        move(to: steps[index + 1])
+    }
+
+    func goBack() {
+        guard let index = steps.firstIndex(of: step), index > 0 else { return }
+        move(to: steps[index - 1])
+    }
+
+    /// A permission was granted while its page shows: the page says so for a moment, then the next page opens.
+    func advanceAfterGrant(from page: OnboardingStep, model: HopperyModel) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1100))
+            guard self.step == page else { return }
+            self.goForward(model)
+        }
+    }
+
+    // MARK: - Password
+
+    /// True while "Use Password Instead" switches Hoppery to asking for the password.
+    private var isSwitchingToPassword = false
+    /// Why the switch to the password failed, shown under the password page's steps.
+    private(set) var passwordFailure: String?
+
+    // MARK: - Permission pages
+
+    /// The password page's sheet for the password is up.
+    var asksForPassword = false
+    /// macOS's question about other apps' data is up.
+    private(set) var isAskingForAppData = false
+    /// The user pressed Allow Access… and macOS had nothing to ask about: no other app keeps data on this Mac yet
+    /// (a new Mac). The page then says that macOS will ask at the first removal and moves on.
+    private(set) var hadNothingToAskAbout = false
+
+    /// Where the helper stands (the password page).
+    func helperPhase(_ model: HopperyModel) -> HelperPhase {
+        #if DEBUG
+        switch OnboardingDebug.helper {
+        case "approval": return .approval
+        case "password": return .password
+        case "silent": return .silent
+        default: break
+        }
+        #endif
+        switch (model.backgroundItems[.helper], model.helperHasPassword) {
+        case (.requiresApproval?, _): return .approval
+        case (.enabled?, nil): return .silent
+        case (.enabled?, _?): return .password
+        default: return .preparing
+        }
+    }
+
+    /// macOS was told "Don't Allow" for other apps' data before: only Full Disk Access gives it now.
+    func isAppDataRefused(_ model: HopperyModel) -> Bool {
+        #if DEBUG
+        if OnboardingDebug.appDataRefused { return true }
+        #endif
+        return model.appDataAccess == .notAllowed
+    }
+
+    /// What the footer's one accent button does on a permission page that isn't done yet: the page's own step
+    /// (open System Settings, enter the password, let macOS ask). Nil on every other page, on a page that is done and
+    /// where nothing can be done here (the helper doesn't answer): the button is Continue then.
+    ///
+    /// The way around a permission is never this button but `alternative`, a line above the footer, so someone who
+    /// always presses the button at the bottom right is led through every permission.
+    func permissionAction(_ model: HopperyModel) -> PermissionAction? {
+        guard step.isPermission, !isGranted(step, model: model), !cannotConfirm(step, model: model) else { return nil }
+        switch step {
+        case .password:
+            switch helperPhase(model) {
+            case .preparing: return PermissionAction(title: "Open System Settings", isEnabled: false)
+            case .approval: return PermissionAction(title: "Open System Settings")
+            case .password: return PermissionAction(title: "Enter Password…")
+            case .silent: return nil
+            }
+        case .appManagement:
+            return PermissionAction(title: "Open System Settings")
+        case .appData:
+            if isAppDataRefused(model) { return PermissionAction(title: "Open System Settings") }
+            return PermissionAction(title: "Allow Access…", isEnabled: !isAskingForAppData)
+        case .welcome, .mode, .setup:
+            return nil
+        }
+    }
+
+    /// The way on without the page's permission, as one line above the footer: what going without it means and a
+    /// text button that says what it does. Nil where there is nothing to go around.
+    func alternative(_ model: HopperyModel) -> PermissionAlternative? {
+        guard step.isPermission, !isGranted(step, model: model), !cannotConfirm(step, model: model) else { return nil }
+        switch step {
+        case .password:
+            return PermissionAlternative(sentence: "Rather type your password each time?",
+                                         button: "Use Password Instead", isEnabled: !isSwitchingToPassword)
+        case .appManagement:
+            return PermissionAlternative(sentence: "Until you allow this, Hoppery can’t update or remove apps.",
+                                         button: "Set Up Later")
+        case .appData:
+            return PermissionAlternative(sentence: "Until you allow this, removing an app can leave files behind.",
+                                         button: "Set Up Later")
+        case .welcome, .mode, .setup:
+            return nil
+        }
+    }
+
+    func chooseAlternative(_ model: HopperyModel) {
+        guard alternative(model)?.isEnabled == true else { return }
+        if step == .password {
+            Task { await usePassword(model) }
+        } else {
+            goForward(model)
+        }
+    }
+
+    // MARK: - Sources
+
+    func isEnabled(_ kind: SourceKind, model: HopperyModel) -> Bool {
+        model.source(kind.sourceID)?.isEnabled == true
+    }
+
+    // MARK: - Detection
+
+    /// True while detection runs or a manager's state hasn't been determined yet.
+    private func isChecking(_ kind: SourceKind, model: HopperyModel) -> Bool {
+        isDetecting || model.managerStatus[kind] == nil || model.managerStatus[kind] == .unknown
+    }
+
+    // MARK: - Setup
+
+    /// The managers the Setup step lists: the turned-on ones, Homebrew first.
+    func setupManagers(_ model: HopperyModel) -> [SourceKind] {
+        [SourceKind.homebrew, .zerobrew].filter { isEnabled($0, model: model) }
+    }
+
+    /// With "Don't Ask for My Password", the managers' installs wait until Hoppery's helper runs, so they go through it
+    /// and no password dialog appears. Nothing waits when the helper can't run in this copy (`unavailable`) or is
+    /// allowed but doesn't answer.
+    func waitsForHelper(_ model: HopperyModel) -> Bool {
+        guard model.preferences.adminAccess == .helper else { return false }
+        switch model.backgroundItems[.helper] {
+        case .requiresApproval?, .notRegistered?, nil: return true
+        case .enabled?, .unavailable?: return false
+        }
+    }
+
+    /// Called whenever the Setup step appears, and again once the helper runs: waits for detection, then installs
+    /// every turned-on manager that's missing and hasn't been tried in this run. Installs run one after another.
+    func startSetup(_ model: HopperyModel) async {
+        await detectIfNeeded(model)
+        // From the password page on: earlier, nobody has said yet how administrator rights are given.
+        guard step >= .password else { return }
+        for kind in setupManagers(model) where !autoStarted.contains(kind) {
+            switch rowState(for: kind, model: model) {
+            case .missing:
+                // Started once the helper runs (the user can still press Install, which asks for the password).
+                guard !waitsForHelper(model) else { continue }
+                autoStarted.insert(kind)
+                install(kind, model: model)
+            case .blocked:
+                // Asked once here, like the installs start once; the row keeps a button for later.
+                autoStarted.insert(kind)
+                model.requestBlockerResolution(kind)
+            case .checking, .installed, .waiting, .working, .failed:
+                continue
+            }
+        }
+    }
+
+    func catalogState(_ model: HopperyModel) -> CatalogRowState {
+        switch model.catalogPhase {
+        case .loaded: .loaded
+        case .failed(let message): .failed(message)
+        case .loading: .loading
+        case .idle: model.isRefreshingCatalog ? .loading : .waiting
+        }
+    }
+
+    // MARK: - Apps of another Mac
+
+    /// The window can show another Mac's list of apps (the app passes a handler; previews don't).
+    @ObservationIgnored var canOfferApps = false
+
+    /// Finishes the onboarding. An offer the last page showed counts as made, whether it was taken or not: no sheet
+    /// asks again afterwards.
+    func complete(_ model: HopperyModel) {
+        if appsOffer(model) != nil { model.markCloudListsOffered() }
+        model.completeOnboarding()
+    }
+
+    /// Every turned-on manager is installed and the catalog is loaded. (The permissions have steps of their own
+    /// before this one; one that was put off is asked for again where it's needed.)
+    func isSetupComplete(_ model: HopperyModel) -> Bool {
+        let managersReady = setupManagers(model).allSatisfy { kind in
+            if case .installed = rowState(for: kind, model: model) { return true }
+            return false
+        }
+        return managersReady && catalogState(model) == .loaded
+    }
+
+    /// True when the Setup step already started installing the manager on its own (it won't again after a cancel).
+    func hasStartedOnItsOwn(_ kind: SourceKind) -> Bool {
+        autoStarted.contains(kind)
+    }
+
+    /// True when this run installed the manager (the row then says "Installed at", not "Found at").
+    func didInstall(_ kind: SourceKind) -> Bool {
+        installOperations[kind]?.state == .succeeded
+    }
+
+    func rowState(for kind: SourceKind, model: HopperyModel) -> ManagerRowState {
+        let status = model.managerStatus[kind]
+        if let operation = installOperations[kind] {
+            // A failed or cancelled run can still leave the manager in place (a post-install step failed, or Cancel
+            // arrived just as the installer finished). What's on disk wins.
+            if operation.isFinished, status?.isInstalled == true { return Self.installedState(status) }
+            switch operation.state {
+            case .queued, .running: return .working(operation)
+            case .succeeded: return .installed(nil)
+            case .failed(let message): return .failed(operation, message: message)
+            case .cancelled: break
+            }
+        }
+        if waitingInstalls.contains(kind) { return .waiting }
+        if unavailableManagers.contains(kind) {
+            return .failed(nil, message: "Hoppery can’t install \(kind.displayName) on this Mac.")
+        }
+        if isChecking(kind, model: model) { return .checking }
+        if status?.isInstalled == true { return Self.installedState(status) }
+        return .missing
+    }
+
+    /// An installed manager: ready, or installed and blocked.
+    private static func installedState(_ status: BackendStatus?) -> ManagerRowState {
+        if let blocker = status?.blocker { return .blocked(blocker) }
+        return .installed(status)
+    }
+
+    /// VoiceOver doesn't read the row changing, so say how the install ended.
+    private func announceOutcome(of kind: SourceKind, model: HopperyModel) {
+        switch rowState(for: kind, model: model) {
+        case .installed:
+            announce("\(kind.displayName) installed.")
+        case .failed(_, let message):
+            announce("\(kind.displayName): \(message)")
+        default:
+            break
+        }
+    }
+
+    private func announce(_ text: String) {
+        AccessibilityNotification.Announcement(text).post()
+    }
+}
