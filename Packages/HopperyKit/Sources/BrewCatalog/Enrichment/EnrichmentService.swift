@@ -39,14 +39,45 @@ struct EnrichmentService: Sendable {
     /// How long a result is reused when no source answered; such results aren't written to disk.
     static let unavailableTTL: TimeInterval = 120
 
+    struct Hints: Sendable {
+        var downloadURL: URL?
+        var appStoreID: Int?
+    }
+
     /// Bump when enrichments gain data that cached entries lack.
     static let cacheFormat = 5
+
+    private struct CacheEntry: Codable {
+        var fetchedAt: Date
+        var isComplete: Bool
+        var enrichment: AppEnrichment
+        var format: Int
+        /// A `Depth.pictures` result, which `enrichment(for:hints:)` never answers from. Nil for full results.
+        var picturesOnly: Bool?
+
+        /// How long the entry answers `screenshots(for:hints:)`.
+        var picturesLifetime: TimeInterval {
+            guard isComplete else { return EnrichmentService.partialTTL }
+            return picturesOnly == true ? EnrichmentService.picturesTTL : EnrichmentService.keepLimit
+        }
+    }
 
     enum Depth: Sendable {
         /// Everything the product page shows.
         case full
         /// The screenshots from the App Store listing, `README.md` and the homepage; nothing from GitHub's API.
         case pictures
+    }
+
+    func enrichment(for app: CatalogApp, hints: Hints) async -> AppEnrichment {
+        if let cached = cached(app.id) { return cached }
+        return await lookups.run(app.id) {
+            await limiter.run {
+                // An earlier lookup may have finished this app while this one waited.
+                if let cached = cached(app.id) { return cached }
+                return await fetchEnrichment(for: app, hints: hints, depth: .full)
+            }
+        }
     }
 
     /// What an earlier lookup of any depth found, up to `keepLimit` old. No request is made.
@@ -69,6 +100,12 @@ struct EnrichmentService: Sendable {
         guard found.isEmpty, !Task.isCancelled, pictures(app.id) == nil,
               Self.repository(of: app, hints: hints) != nil else { return found }
         return await enrichment(for: app, hints: hints).screenshots
+    }
+
+    /// Forgets the results kept in memory; Clear Cache removes the disk copies.
+    func clearMemory() {
+        memory.removeAll()
+        pictureMemory.removeAll()
     }
 
     private static func repository(of app: CatalogApp, hints: Hints) -> GitHubRepository? {
@@ -232,6 +269,23 @@ struct EnrichmentService: Sendable {
         return await github.info(for: repository)
     }
 
+    private func fetchReadme(_ repository: GitHubRepository?,
+                             finder: ReadmeScreenshotFinder) async -> Readme? {
+        guard let repository else { return nil }
+        return await finder.fetchRawReadme(repository)
+    }
+
+    private static func isSameText(_ lhs: String, _ rhs: String?) -> Bool {
+        guard let rhs else { return false }
+        return lhs.simplified == rhs.simplified
+    }
+
+    // MARK: Cache
+
+    private func fileURL(_ id: AppID) -> URL {
+        directory.appending(path: id.rawValue.sha256Hex.prefix(32) + ".json")
+    }
+
     /// The entry on disk, when it has this version's format and is no older than `maxAge`.
     private func entry(_ id: AppID, within maxAge: TimeInterval) -> CacheEntry? {
         guard let data = try? Data(contentsOf: fileURL(id)),
@@ -282,5 +336,11 @@ struct EnrichmentService: Sendable {
         pictureMemory.set(enrichment, for: id, until: entry.fetchedAt.addingTimeInterval(entry.picturesLifetime))
         if let kept = self.entry(id, within: Self.keepLimit), kept.isComplete, kept.picturesOnly != true { return }
         write(entry, for: id)
+    }
+
+    private func write(_ entry: CacheEntry, for id: AppID) {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard let data = try? PayloadCodec.encode(entry) else { return }
+        try? data.write(to: fileURL(id), options: .atomic)
     }
 }
