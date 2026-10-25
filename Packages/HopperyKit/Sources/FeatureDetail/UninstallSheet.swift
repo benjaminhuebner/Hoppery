@@ -227,3 +227,8 @@ struct PackageCleanupInfo {
         .environment(model)
         .preferredColorScheme(.dark)
 }
+
+#Preview("Uninstall a command line tool") {
+    UninstallSheet(appID: .formula("jq"))
+        .environment(HopperyModel.preview(expertMode: true))
+}
