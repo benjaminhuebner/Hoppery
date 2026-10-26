@@ -98,6 +98,17 @@ public final class ScriptProcess: @unchecked Sendable {
         return result.withLock { $0 } ?? Result(ending: .failedToStart, status: 127, output: "", errorOutput: "")
     }
 
+    /// Runs the script to its end. Cancelling the task stops it like `terminate()`.
+    public func run() async -> Result {
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                start { continuation.resume(returning: $0) }
+            }
+        } onCancel: {
+            terminate()
+        }
+    }
+
     /// Starts the script. `completion` runs exactly once, on a background queue, when it is over.
     public func start(_ completion: @escaping @Sendable (Result) -> Void) {
         let stoppedEarly = state.withLock { s in
@@ -164,6 +175,13 @@ public final class ScriptProcess: @unchecked Sendable {
         }
     }
 
+    private func signal(_ target: pid_t) {
+        kill(target, SIGTERM)
+        // Also when the script itself is gone by then: something it started may have ignored SIGTERM. The group's id
+        // can't be reused while the group has members.
+        queue.asyncAfter(deadline: .now() + Self.killDelay.dispatchInterval) { _ = kill(target, SIGKILL) }
+    }
+
     private func watch(_ stream: Int) {
         let handle = pipes[stream].fileHandleForReading
         let fd = handle.fileDescriptor
@@ -190,6 +208,31 @@ public final class ScriptProcess: @unchecked Sendable {
             streamClosed(stream)
         }
         source.activate()
+    }
+
+    private func received(_ data: Data, stream: Int) {
+        let lines: [ProcessLine] = state.withLock { s in
+            // Collecting has stopped: a lingering program's output is read and dropped.
+            guard !s.finished else { return [] }
+            s.data[stream].append(data)
+            if s.data[stream].count > 2 * limits.outputBytes {
+                s.data[stream] = Data(s.data[stream].suffix(limits.outputBytes))
+            }
+            guard onLine != nil else { return [] }
+            return s.splitters[stream].feed(data, stream: stream == 0 ? .stdout : .stderr)
+        }
+        if let onLine { lines.forEach(onLine) }
+    }
+
+    private func streamClosed(_ stream: Int) {
+        let (lines, done): ([ProcessLine], Bool) = state.withLock { s in
+            s.openStreams -= 1
+            guard !s.finished else { return ([], false) }
+            let rest = onLine != nil ? s.splitters[stream].flush(stream: stream == 0 ? .stdout : .stderr) : []
+            return (rest, s.openStreams == 0 && s.exitStatus != nil)
+        }
+        if let onLine { lines.forEach(onLine) }
+        if done { finishCollecting() }
     }
 
     private func didExit(status: Int32) {
