@@ -116,6 +116,34 @@ struct InlineOperationProgress: View {
     }
 }
 
+// MARK: - Helpers
+
+extension HopperyModel {
+    /// Why the taps `names` can't be removed yet: removing a tap whose apps are installed would leave them without
+    /// updates. nil when none of them has installed apps.
+    func tapRemovalBlocker(_ names: [String]) -> String? {
+        let blocked = names.compactMap { name -> (sentence: String, count: Int)? in
+            let installed = installedPackages(fromTap: name).map(self.displayName(of:))
+            guard !installed.isEmpty else { return nil }
+            let verb = installed.count == 1 ? "comes" : "come"
+            return ("\(installed.englishList) \(verb) from \(name).", installed.count)
+        }
+        guard !blocked.isEmpty else { return nil }
+        let appCount = blocked.reduce(0) { $0 + $1.count }
+        let sentences = blocked.map(\.sentence).joined(separator: " ")
+        return sentences + (appCount == 1 ? " Remove it first." : " Remove them first.")
+    }
+
+    /// Clears the catalog data and pictures on disk and the decoded images in memory, then loads the apps again.
+    func clearCatalogCache() async {
+        await services.catalog.clearCache()
+        await services.artwork.clearCache()
+        ImageCache.shared.removeAll()
+        ImageMetrics.forgetHeadlines()
+        await refreshCatalog(policy: .reload)
+    }
+}
+
 extension View {
     /// A tooltip only when there is one.
     @ViewBuilder
