@@ -30,6 +30,11 @@ nonisolated public enum Formatters {
         value.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).locale(locale))
     }
 
+    /// Full count with grouping: `12,654`.
+    public static func count(_ value: Int) -> String {
+        value.formatted(.number.locale(locale))
+    }
+
     /// Whole percent for progress: `0.423` → `"42%"`.
     public static func percent(_ fraction: Double) -> String {
         min(max(fraction, 0), 1).formatted(.percent.precision(.fractionLength(0)).locale(locale))
@@ -81,6 +86,30 @@ nonisolated public enum Formatters {
         if seconds >= 0, seconds < 60 { return "just now" }
         if seconds >= 60, seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
         return date.formatted(.relative(presentation: .named, unitsStyle: .wide).locale(locale))
+    }
+
+    /// A relative date in the middle of a sentence: `"just now"`, `"5 min ago"`, `"yesterday"`, and after 30 days
+    /// `"on Jun 12, 2025"` ("Last checked on Jun 12, 2025").
+    public static func relativeDateInSentence(_ date: Date, now: Date = .now) -> String {
+        now.timeIntervalSince(date) >= 30 * 86_400 ? "on \(Self.date(date))" : relativePhrase(date, now: now)
+    }
+
+    /// "Last checked 5 min ago", "Last checked just now", "Not checked yet".
+    public static func lastChecked(_ date: Date?, now: Date = .now) -> String {
+        guard let date else { return "Not checked yet" }
+        // A stamp a moment after `now` still reads "just now".
+        return "Last checked \(relativeDateInSentence(min(date, now), now: now))"
+    }
+
+    // MARK: Paths
+
+    /// `"~/Applications"` for a path inside the home folder.
+    public static func abbreviatedPath(_ path: String) -> String {
+        (path as NSString).abbreviatingWithTildeInPath
+    }
+
+    public static func abbreviatedPath(_ url: URL) -> String {
+        abbreviatedPath(url.path(percentEncoded: false))
     }
 
     // MARK: Versions
