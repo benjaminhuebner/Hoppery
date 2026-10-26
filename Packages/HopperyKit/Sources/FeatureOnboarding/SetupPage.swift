@@ -96,6 +96,40 @@ struct SetupStep: View {
     }
 }
 
+// MARK: - Apps of another Mac
+
+/// "Apps from <Mac>": the Mac's own picture, how many of its apps aren't here yet, and Choose Apps…, which ends the
+/// onboarding and opens that Mac's list as a checklist (nothing installs before the user says which). A card of its
+/// own under the setup rows: it is an offer, not a step.
+private struct OtherMacAppsCard: View {
+    let mac: MacAppList
+    let count: Int
+    let choose: () -> Void
+
+    var body: some View {
+        OnboardingGroup {
+            HStack(spacing: Theme.Spacing.m) {
+                // The system's device picture has wide empty margins: drawn larger than the status glyphs' 20-point
+                // column it stands in, it looks their size.
+                MacDeviceIconView(name: mac.name, size: 30)
+                    .frame(width: 20, height: 20)
+                RowLabel(title: "Apps from \(mac.name)", detail: detail)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                Button("Choose Apps…", action: choose)
+                    .capsuleButton(large: false)
+                    .help("Choose which of them to install on this Mac")
+            }
+            .onboardingRow()
+        }
+    }
+
+    private var detail: String {
+        count == 1 ? "1 app isn’t on this Mac yet." : "\(Formatters.count(count)) apps aren’t on this Mac yet."
+    }
+}
+
 // MARK: - Rows
 
 /// A package manager: status glyph, name, what's going on and, while it installs, the liquid progress bar.
@@ -242,9 +276,92 @@ private struct StateKey: Equatable {
     }
 }
 
+/// 112 points of Terminal output on near-black, commands in amber, Hoppery's own notes dimmed. Follows the newest
+/// line; scroll up for earlier ones.
+private struct SetupTerminal: View {
+    let operation: BrewOperation
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if operation.log.isEmpty {
+                    Text(operation.isFinished ? "No output." : "Waiting for output…")
+                        .foregroundStyle(OnboardingColor.terminalQuiet)
+                }
+                ForEach(operation.log) { line in
+                    Text(verbatim: text(of: line))
+                        .foregroundStyle(color(of: line))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, Theme.Spacing.xxs)
+                }
+            }
+            .font(OnboardingFont.terminal)
+            .textSelection(.enabled)
+            .padding(.vertical, Theme.Spacing.s)
+            .padding(.horizontal, Theme.Spacing.m)
+        }
+        .defaultScrollAnchor(.bottom, for: .initialOffset)
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
+        .frame(height: 112)
+        // The setup group's radius above it (`Theme.Radius.card`).
+        .background(OnboardingColor.terminal, in: .rect(cornerRadius: Theme.Radius.card, style: .continuous))
+        .environment(\.colorScheme, .dark)
+        .accessibilityLabel("Setup output")
+    }
+
+    private func text(of line: LogLine) -> String {
+        let clean = ANSI.strip(line.text)
+        return line.stream == .command ? "$ \(clean)" : clean
+    }
+
+    private func color(of line: LogLine) -> Color {
+        switch line.stream {
+        case .command: OnboardingColor.terminalCommand
+        case .info: OnboardingColor.terminalQuiet
+        case .stderr: OnboardingColor.terminalError
+        case .stdout: OnboardingColor.terminalText
+        }
+    }
+}
+
 extension Text {
     /// "Found at /opt/homebrew" with the path in the terminal font.
     fileprivate static func path(_ lead: String, _ path: String) -> Text {
         Text("\(lead) \(Text(verbatim: path).font(OnboardingFont.terminal))")
     }
+}
+
+extension SourceKind {
+    /// Where the package manager lives on this Mac.
+    fileprivate var installLocation: String {
+        switch self {
+        case .homebrew: ShellEnvironment.isAppleSilicon ? "/opt/homebrew" : "/usr/local"
+        case .zerobrew: "/opt/zerobrew"
+        }
+    }
+
+    /// Where an installed manager was found: Homebrew's prefix from its `brew` executable, else the usual place.
+    fileprivate func location(for status: BackendStatus?) -> String {
+        if self == .homebrew, let path = status?.executablePath, path.hasSuffix("/bin/brew") {
+            return String(path.dropLast("/bin/brew".count))
+        }
+        return installLocation
+    }
+}
+
+#Preview("6 Setup, installing") {
+    let model = HopperyModel.preview(onboarded: false)
+    model.preferences.expertMode = true
+    let flow = OnboardingFlow(step: .setup, detectsManagers: false)
+    flow.prepare(model)
+    flow.install(.zerobrew, model: model)
+    return OnboardingView(onFinish: {}, flow: flow)
+        .environment(model)
+}
+
+#Preview("6 Setup, dark") {
+    OnboardingView(onFinish: {}, flow: OnboardingFlow(step: .setup, detectsManagers: false))
+        .environment(HopperyModel.preview(onboarded: false))
+        .preferredColorScheme(.dark)
 }
