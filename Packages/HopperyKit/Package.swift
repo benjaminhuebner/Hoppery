@@ -64,5 +64,8 @@ let package = Package(
         .testTarget(name: "BrewEngineTests", dependencies: ["BrewEngine", "BrewCore"]),
         .testTarget(name: "BrewUninstallTests", dependencies: ["BrewUninstall", "BrewCore"]),
         .testTarget(name: "BrewHelperTests", dependencies: ["BrewHelper", "BrewCore"]),
+        // The onboarding's flow (which page, what a relaunch carries on with), without its views.
+        .testTarget(name: "FeatureOnboardingTests", dependencies: ["FeatureOnboarding", "BrewCore"],
+                    swiftSettings: uiSettings),
     ]
 )
