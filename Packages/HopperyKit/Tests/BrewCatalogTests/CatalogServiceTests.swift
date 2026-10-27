@@ -87,6 +87,31 @@ struct CatalogServiceTests {
         #expect(log.all.count == 1)
     }
 
+    // MARK: Service end to end
+
+    private static func catalogHandler(log: RequestLog) -> StubURLProtocol.Handler {
+        { request in
+            log.record(request)
+            guard let url = request.url else { return nil }
+            switch (url.host() ?? "", url.path()) {
+            case ("formulae.brew.sh", "/api/cask.json"):
+                return .json(Fixtures.casksJSON, headers: ["ETag": "\"casks\""])
+            case ("formulae.brew.sh", "/api/formula.json"):
+                return .json(Fixtures.formulaeJSON)
+            case ("formulae.brew.sh", let path) where path.hasPrefix("/api/analytics/cask-install/"):
+                return StubURLProtocol.Response(body: Fixtures.analyticsJSON(rows: [("firefox", "12,654"), ("rectangle", "3,001")]))
+            case ("formulae.brew.sh", let path) where path.hasPrefix("/api/analytics/install-on-request/"):
+                return StubURLProtocol.Response(body: Fixtures.analyticsJSON(kind: "formula", rows: [("jq", "57,152")]))
+            case ("github.com", "/alielsokary/CaskFlow/releases/latest/download/categories.json"):
+                return .json(#"{"tokenToCategory":{"firefox":{"primary":"browsers","secondary":[]}},"iconTokens":["firefox"],"appIdentities":{}}"#)
+            case ("github.com", "/alielsokary/CaskFlow/releases/latest/download/added_dates.json"):
+                return .json(#"{"tokenAddedDates":{"rectangle":"2017-01-01T00:00:00Z"}}"#)
+            default:
+                return .notFound
+            }
+        }
+    }
+
     @Test func loadsMergesAndServesFromCacheOffline() async throws {
         let directory = temporaryDirectory()
         let log = RequestLog()
