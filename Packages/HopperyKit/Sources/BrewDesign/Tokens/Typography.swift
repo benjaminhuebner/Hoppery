@@ -89,4 +89,63 @@ extension View {
             .foregroundStyle(.brewTextPrimary)
             .accessibilityAddTraits(.isHeader)
     }
+
+    /// App name on a card: primary text.
+    public func cardTitle() -> some View {
+        font(Theme.Typography.cardTitle)
+            .foregroundStyle(.brewTextPrimary)
+    }
+
+    /// App name in a list row: primary text.
+    public func rowTitle() -> some View {
+        font(Theme.Typography.rowTitle)
+            .foregroundStyle(.brewTextPrimary)
+    }
+
+    /// Running text: primary text with `bodyLineSpacing`.
+    public func bodyText() -> some View {
+        font(Theme.Typography.body)
+            .foregroundStyle(.brewTextPrimary)
+            .lineSpacing(Theme.Typography.bodyLineSpacing)
+    }
+
+    public func secondaryText() -> some View {
+        font(Theme.Typography.secondary)
+            .foregroundStyle(.brewTextSecondary)
+    }
+
+    /// Notes ("Because you use Xcode") and small captions ("Yesterday").
+    public func captionText() -> some View {
+        font(Theme.Typography.caption)
+            .foregroundStyle(.brewTextSecondary)
+    }
+
+    /// Group label inside a popover, sheet or card: 12 semibold, secondary, one line, sentence case. Never above a
+    /// headline.
+    public func groupLabel() -> some View {
+        font(Theme.Typography.groupLabel)
+            .foregroundStyle(.brewTextSecondary)
+            .lineLimit(1)
+    }
+}
+
+#Preview("Typography") {
+    BrewPreviewPair {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            Text("Discover").pageTitle()
+            Text("Mac Essentials").sectionTitle()
+            Text("Trending").panelTitle()
+            Text("Rectangle").cardTitle()
+            Text("Raycast").rowTitle()
+            Text("Rectangle moves and resizes windows with keyboard shortcuts or by dragging them to the screen edges.")
+                .bodyText()
+                .frame(width: 320, alignment: .leading)
+            Text("Snap windows with keys or drag").secondaryText()
+            Text("Because you use Xcode").captionText()
+            Text("In progress").groupLabel()
+            Text("Downloads").secondaryText()
+            Text("1,234").font(Theme.Typography.figure)
+        }
+    }
+    .frame(width: 900, height: 520)
 }
