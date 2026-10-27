@@ -63,6 +63,18 @@ enum CatalogRowState: Equatable {
     case failed(String)
 }
 
+/// Where Hoppery's helper stands on the password page.
+enum HelperPhase: Equatable {
+    /// Being registered: nothing to press yet.
+    case preparing
+    /// Registered: waiting for the switch in System Settings.
+    case approval
+    /// Allowed: waiting for the password.
+    case password
+    /// Allowed, but it doesn't answer.
+    case silent
+}
+
 /// The footer's accent button on a permission page (`OnboardingFlow.permissionAction`).
 struct PermissionAction: Equatable {
     var title: String
@@ -167,6 +179,12 @@ final class OnboardingFlow {
         showsDetails = expert
     }
 
+    /// The user opened or closed the Terminal output on the Setup step.
+    func setShowsDetails(_ shown: Bool) {
+        hasToggledDetails = true
+        showsDetails = shown
+    }
+
     // MARK: - Navigation
 
     var isFirstStep: Bool { step == .welcome }
@@ -236,12 +254,36 @@ final class OnboardingFlow {
         }
     }
 
+    private func move(to newStep: OnboardingStep) {
+        guard newStep != step else { return }
+        motion.isForward = newStep > step
+        withBrewAnimation(Theme.Motion.smooth) {
+            step = newStep
+        }
+        saveProgress()
+    }
+
     // MARK: - Password
 
     /// True while "Use Password Instead" switches Hoppery to asking for the password.
     private var isSwitchingToPassword = false
     /// Why the switch to the password failed, shown under the password page's steps.
     private(set) var passwordFailure: String?
+
+    /// "Use Password Instead" (the password page's footer): the user doesn't want the helper, so Hoppery asks
+    /// for the password when an app needs it. The page then counts as done and moves on, and Homebrew can start.
+    private func usePassword(_ model: HopperyModel) async {
+        guard !isSwitchingToPassword else { return }
+        isSwitchingToPassword = true
+        passwordFailure = nil
+        do {
+            try await model.setAdminAccess(.password)
+        } catch let error where !error.isCancellation {
+            // Already one whole "Couldn’t …" sentence with the next step; a prefix would say it twice.
+            passwordFailure = error.brewMessage
+        } catch {}
+        isSwitchingToPassword = false
+    }
 
     // MARK: - Permission pages
 
@@ -454,6 +496,21 @@ final class OnboardingFlow {
     private static func installedState(_ status: BackendStatus?) -> ManagerRowState {
         if let blocker = status?.blocker { return .blocked(blocker) }
         return .installed(status)
+    }
+
+    private func processQueue(_ model: HopperyModel) async {
+        while let kind = waitingInstalls.first {
+            waitingInstalls.removeFirst()
+            guard let operation = model.installManager(kind) else {
+                unavailableManagers.insert(kind)
+                announce("Hoppery can’t install \(kind.displayName) on this Mac.")
+                continue
+            }
+            installOperations[kind] = operation
+            // `wait` includes the completion's status refresh.
+            await model.wait(for: [operation])
+            announceOutcome(of: kind, model: model)
+        }
     }
 
     /// VoiceOver doesn't read the row changing, so say how the install ended.
