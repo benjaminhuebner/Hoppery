@@ -27,6 +27,12 @@ extension HopperyModel {
         await refreshBackgroundItems()
     }
 
+    /// Registers the helper now (onboarding's Setup step), so the user can allow it before they finish.
+    public func registerHelper() async {
+        await setRegistered(.helper, true)
+        await refreshBackgroundItems()
+    }
+
     /// Reads the items' state from macOS and asks the helper whether it keeps a password. Call when Hoppery
     /// becomes active again: the user may have allowed the helper in System Settings meanwhile.
     public func refreshBackgroundItems() async {
@@ -152,5 +158,11 @@ extension HopperyModel {
         await refreshStorageEstimate()
         lines.append("A cleanup would free: \(housekeeping.reclaimableBytes.map { "\($0) bytes" } ?? "unknown"), unneeded dependencies: \(housekeeping.unneededDependencies.joined(separator: ", "))")
         return lines
+    }
+
+    /// Reads what HopperyAgent updated while Hoppery was closed.
+    func loadBackgroundUpdates() {
+        let records = BackgroundUpdateLog.load(since: .now.addingTimeInterval(-7 * 86_400))
+        if backgroundUpdates != records { backgroundUpdates = records }
     }
 }
