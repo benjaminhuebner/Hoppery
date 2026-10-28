@@ -38,6 +38,12 @@ public final class ImageCache {
         failures[key] = nil
     }
 
+    /// Clears everything, including remembered failures.
+    public func removeAll() {
+        images.removeAllObjects()
+        failures.removeAll()
+    }
+
     /// Whether loading `key` failed recently, so the caller shows its fallback right away.
     func hasRecentFailure(forKey key: String) -> Bool {
         guard let date = failures[key] else { return false }
@@ -59,6 +65,20 @@ public final class ImageCache {
         await cachedLoad(forKey: key) {
             guard let data = await load() else { return nil }
             return await Self.decode(data, maxPixelSize: maxPixelSize)
+        }
+    }
+
+    /// Like `image(forKey:maxPixelSize:load:)` for app icons: an icon whose artwork fills its whole frame (a plain
+    /// square, or a shape drawn edge to edge) is put on the macOS icon grid, so it sits at the same size as the
+    /// icons around it. Icons that already keep the grid's margin are returned as they are.
+    func icon(
+        forKey key: String,
+        maxPixelSize: CGFloat? = nil,
+        load: @escaping @Sendable () async -> Data?
+    ) async -> NSImage? {
+        await cachedLoad(forKey: key) {
+            guard let data = await load(), let decoded = await Self.decode(data, maxPixelSize: maxPixelSize) else { return nil }
+            return await Self.fittedToIconGrid(decoded)
         }
     }
 
@@ -91,6 +111,10 @@ public final class ImageCache {
     /// which is costly in a scrolling list.
     public static func pixels(of image: NSImage) -> CGImage? {
         (objc_getAssociatedObject(image, pixelsKey) as? PixelBox)?.image
+    }
+
+    private static func remember(_ pixels: CGImage, of image: NSImage) {
+        objc_setAssociatedObject(image, pixelsKey, PixelBox(image: pixels), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
     // The associated object's key: any stable address.
@@ -140,6 +164,56 @@ public final class ImageCache {
         // Points at 2x; views resize images anyway, this only keeps NSImage's metadata sensible.
         return Decoded(image: image, pointSize: NSSize(width: CGFloat(image.width) / 2, height: CGFloat(image.height) / 2))
     }
+
+    /// Puts edge-to-edge artwork on the macOS icon grid (see `icon(forKey:maxPixelSize:load:)`).
+    ///
+    /// macOS icons leave about 10 % of the frame empty on every side. Artwork that is opaque at the middle of all
+    /// four edges ignores that margin: a square (opaque corners too) is scaled to the grid's 80.5 % and clipped to
+    /// the icon squircle; any other edge-to-edge shape (a circle, an already rounded square) is only scaled.
+    @concurrent
+    private nonisolated static func fittedToIconGrid(_ decoded: Decoded) async -> Decoded {
+        let image = decoded.image
+        let side = max(image.width, image.height)
+        guard side >= 16, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else { return decoded }
+        let full = CGRect(x: 0, y: 0, width: side, height: side)
+        let fitted = CGRect(
+            x: CGFloat(side - image.width) / 2, y: CGFloat(side - image.height) / 2,
+            width: CGFloat(image.width), height: CGFloat(image.height)
+        )
+        context.draw(image, in: fitted)
+        guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return decoded }
+
+        func isOpaque(_ x: Double, _ y: Double) -> Bool {
+            let column = min(max(Int(x * Double(side)), 0), side - 1)
+            let row = min(max(Int(y * Double(side)), 0), side - 1)
+            return pixels[(row * side + column) * 4 + 3] > 235
+        }
+        let edges = [(0.5, 0.03), (0.5, 0.97), (0.03, 0.5), (0.97, 0.5)].allSatisfy { isOpaque($0.0, $0.1) }
+        guard edges else { return decoded }
+        let corners = [(0.03, 0.03), (0.97, 0.03), (0.03, 0.97), (0.97, 0.97)].allSatisfy { isOpaque($0.0, $0.1) }
+
+        context.clear(full)
+        // A square takes the icon body's size; a round or rounded shape reads smaller, so it gets a little more.
+        let scale: CGFloat = corners ? Theme.IconSize.gridScale : 0.86
+        let inner = full.insetBy(dx: CGFloat(side) * (1 - scale) / 2, dy: CGFloat(side) * (1 - scale) / 2)
+        if corners {
+            let radius = Theme.Radius.icon(for: inner.width)
+            context.addPath(CGPath(roundedRect: inner, cornerWidth: radius, cornerHeight: radius, transform: nil))
+            context.clip()
+        }
+        context.interpolationQuality = .high
+        let target = CGRect(
+            x: inner.minX + fitted.minX * scale, y: inner.minY + fitted.minY * scale,
+            width: fitted.width * scale, height: fitted.height * scale
+        )
+        context.draw(image, in: target)
+        guard let output = context.makeImage() else { return decoded }
+        return Decoded(image: output, pointSize: NSSize(width: CGFloat(side) / 2, height: CGFloat(side) / 2))
+    }
 }
 
 extension Image {
@@ -173,5 +247,19 @@ private enum FixedPixels {
         guard let made = image.cgImage(forProposedRect: &rect, context: nil, hints: nil) else { return nil }
         pixels[key] = made
         return made
+    }
+}
+
+extension Image {
+    /// An image that never changes while Hoppery runs and that many rows show (a generic icon, a source's logo), for
+    /// drawing about `side` points large. Its pixels are made once per image and size instead of once per row that
+    /// comes into view. Keep the image alive (a `static let`): it is known by its identity.
+    @MainActor
+    public init(fixed image: NSImage, side: CGFloat) {
+        if let pixels = FixedPixels.pixels(of: image, side: side) {
+            self.init(decorative: pixels, scale: 1)
+        } else {
+            self.init(nsImage: image)
+        }
     }
 }
