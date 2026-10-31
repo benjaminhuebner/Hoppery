@@ -293,6 +293,26 @@ extension EnvironmentValues {
     @Entry public var screenshotViewer: ScreenshotViewerState? = nil
 }
 
+/// The viewer over the whole window while one is open: lay it over the window's content, ignoring the safe area.
+public struct ScreenshotViewerOverlay: View {
+    private let state: ScreenshotViewerState
+
+    public init(state: ScreenshotViewerState) {
+        self.state = state
+    }
+
+    public var body: some View {
+        ZStack {
+            if let request = state.request {
+                ScreenshotViewer(request: request) { state.dismiss() }
+                    .id(request.id)
+                    .transition(.opacity)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
 // MARK: - Viewer
 
 /// The large screenshot viewer, a lightbox: one screenshot per page, each as large as the window allows, on an opaque
@@ -543,5 +563,101 @@ private struct ThumbnailStrip: View {
 
     private func source(for url: URL) -> RemoteImagePlaceholder {
         placeholders[url] ?? RemoteImagePlaceholder(url: ScreenshotURL.sized(url, width: 160), maxPixelSize: 160)
+    }
+}
+
+// MARK: - Keyboard
+
+/// An invisible AppKit view that takes the keyboard while the viewer is open: ← / → page, Esc and Space close, and
+/// `performClose:` (File → Close Window, ⌘W) closes the viewer, not the window behind it. It becomes first responder
+/// when it joins the window and when the viewer asks (after a click on a button in it), nothing else, so it can't
+/// loop.
+private struct ViewerKeyResponder: NSViewRepresentable {
+    let focusRequest: Int
+    let onClose: () -> Void
+    let onStep: (Int) -> Void
+
+    func makeNSView(context: Context) -> ResponderView {
+        let view = ResponderView()
+        view.onClose = onClose
+        view.onStep = onStep
+        return view
+    }
+
+    func updateNSView(_ view: ResponderView, context: Context) {
+        view.onClose = onClose
+        view.onStep = onStep
+        if view.focusRequest != focusRequest {
+            view.focusRequest = focusRequest
+            view.takeKeyboard()
+        }
+    }
+
+    static func dismantleNSView(_ view: ResponderView, coordinator: ()) {
+        view.giveUpKeyboard()
+    }
+
+    final class ResponderView: NSView {
+        var onClose: () -> Void = {}
+        var onStep: (Int) -> Void = { _ in }
+        var focusRequest = 0
+
+        override var acceptsFirstResponder: Bool { true }
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            #if DEBUG
+            // Lets an accessibility check see that this view has the keyboard (AXFocusedUIElement).
+            setAccessibilityElement(true)
+            setAccessibilityRole(.group)
+            setAccessibilityLabel("Screenshot viewer keyboard")
+            #else
+            setAccessibilityElement(false)
+            #endif
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+        // Clicks go to the viewer's SwiftUI content, never to this view.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window != nil { takeKeyboard() }
+        }
+
+        // On the next turn, after SwiftUI's own focus pass for the same update.
+        func takeKeyboard() {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let window = self.window, window.firstResponder !== self else { return }
+                window.makeFirstResponder(self)
+            }
+        }
+
+        func giveUpKeyboard() {
+            if let window, window.firstResponder === self {
+                window.makeFirstResponder(nil)
+            }
+        }
+
+        override func keyDown(with event: NSEvent) {
+            switch event.keyCode {
+            case 123: onStep(-1) // ←
+            case 124: onStep(1) // →
+            case 49: onClose() // Space, like Quick Look
+            case 53: onClose() // Esc
+            default: super.keyDown(with: event)
+            }
+        }
+
+        override func cancelOperation(_ sender: Any?) {
+            onClose()
+        }
+
+        // File → Close Window and ⌘W send `performClose:` along the responder chain, which reaches this view first.
+        @objc func performClose(_ sender: Any?) {
+            onClose()
+        }
     }
 }
