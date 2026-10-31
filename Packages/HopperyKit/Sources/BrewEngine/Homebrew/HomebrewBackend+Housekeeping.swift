@@ -14,12 +14,39 @@ import Foundation
 // Portable Ruby copies; never an installed package. Its autoremove is off (`environment`). `--dry-run` changes nothing.
 
 extension HomebrewBackend {
+    public func cleanUp(automatic: Bool, reporter: OperationReporter) async throws -> CleanupResult? {
+        let path = try requirePath()
+        if automatic, Self.cleanupTurnedOff(prefix: HomebrewFilesystem.prefix(forBrewAt: path).path,
+                                            home: ShellEnvironment.homeDirectory.path) {
+            reporter.info("Homebrew is set not to clean up by itself (HOMEBREW_NO_INSTALL_CLEANUP), so Hoppery doesn’t either.")
+            return nil
+        }
+        reporter.phase("Cleaning up")
+        let result = try await runCollectingWaitingForLock(command(["cleanup"], at: path), reporter: reporter)
+        let summary = HousekeepingOutput.homebrewCleanup(result.stdout + "\n" + result.stderr)
+        // "Could not cleanup old kegs! Fix your permissions on: …" fails the command after the rest was removed:
+        // what was freed counts, and the next health check looks at the permissions.
+        guard result.succeeded || summary.removedItems > 0 else {
+            throw Self.queryFailure(result, command: "brew cleanup")
+        }
+        return summary
+    }
+
     public func cleanupEstimate() async -> Int64? {
         guard let path = executablePath,
               let result = try? await runQuery(command(["cleanup", "--dry-run"], at: path)), result.succeeded else {
             return nil
         }
         return HousekeepingOutput.homebrewCleanup(result.stdout).freedBytes
+    }
+
+    // MARK: - Dependencies nothing needs
+
+    public func unneededDependencies() async throws -> [String] {
+        let path = try requirePath()
+        let result = try await runQuery(command(["autoremove", "--dry-run"], at: path))
+        guard result.succeeded else { throw Self.queryFailure(result, command: "brew autoremove --dry-run") }
+        return HousekeepingOutput.autoremoveCandidates(result.stdout)
     }
 
     /// Removes the formulae of `names` that Homebrew still calls unneeded now, by name, so nothing goes that the user
@@ -29,6 +56,16 @@ extension HomebrewBackend {
         let chosen = names.filter(current.contains)
         guard !chosen.isEmpty else { return CleanupResult(freedBytes: 0) }
         return try await uninstallFormulae(chosen, reporter: reporter)
+    }
+
+    /// `brew uninstall --formula a b c` with autoremove off; Homebrew still refuses one that something needs.
+    func uninstallFormulae(_ names: [String], reporter: OperationReporter) async throws -> CleanupResult {
+        let path = try requirePath()
+        let tokens = try names.map(PackageToken.validated)
+        let outcome = try await runWaitingForLock(command(["uninstall", "--formula"] + tokens, at: path, pty: true),
+                                                  parser: { BrewOutputParser(tool: .homebrew, action: .uninstall) },
+                                                  token: nil, reporter: reporter)
+        return HousekeepingOutput.uninstalled(outcome.parser.recentLines)
     }
 
     /// The formulae `token` needs, read before it is removed: a formula's recorded runtime dependencies (the whole
@@ -50,6 +87,24 @@ extension HomebrewBackend {
         guard let result = try? await runQuery(command(["info", "--json=v2", Self.flag(for: kind)] + tokens, at: path)),
               result.succeeded else { return nil }
         return try? DependencyInfo.decode(result.stdout)
+    }
+
+    /// After a package was removed: removes the formulae in `dependencies` that Homebrew calls unneeded now
+    /// (installed as a dependency, needed by nothing, not pinned), so a dependency something else or the user still
+    /// uses stays, and so does an orphan from anything else. A failure here is noted, not reported as the removal's.
+    func removeOrphanedDependencies(_ dependencies: Set<String>, of token: String, at path: String,
+                                    reporter: OperationReporter) async {
+        guard !Task.isCancelled, let candidates = try? await unneededDependencies() else { return }
+        let orphaned = candidates.filter { dependencies.contains($0) || dependencies.contains(TapName.shortName($0)) }
+        guard !orphaned.isEmpty, !Task.isCancelled else { return }
+        reporter.phase("Removing what it needed")
+        reporter.info("Also removing what only \(TapName.shortName(token)) needed: \(orphaned.englishList).")
+        do {
+            _ = try await uninstallFormulae(orphaned, reporter: reporter)
+        } catch {
+            // Homebrew's own lines, with the reason, are in the output above.
+            reporter.info("Couldn’t remove them, so they stay installed.")
+        }
     }
 
     /// Whether the user told Homebrew not to clean up by itself: `HOMEBREW_NO_INSTALL_CLEANUP` in the environment
