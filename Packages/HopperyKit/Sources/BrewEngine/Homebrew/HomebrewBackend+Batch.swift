@@ -42,6 +42,114 @@ extension HomebrewBackend {
         ["upgrade", flag(for: kind)] + tokens
     }
 
+    private func upgradeTogether(_ items: [UpgradeItem], kind: PackageKind, control: UpgradeControl,
+                                 session: UpgradeSession) async -> [String: UpgradeOutcome] {
+        var outcomes: [String: UpgradeOutcome] = [:]
+        var valid: [UpgradeItem] = []
+        for item in items {
+            // Outcomes are keyed by the token as given, so it has to be valid as it is (not only once trimmed).
+            if (try? PackageToken.validated(item.token)) == item.token {
+                valid.append(item)
+            } else {
+                outcomes[item.token] = .failed(BrewError.unsupported("Couldn’t use “\(item.token)” because it isn’t a valid name."))
+            }
+        }
+        let path: String
+        do {
+            path = try requirePath()
+        } catch {
+            for item in valid { outcomes[item.token] = .failed(error) }
+            return outcomes
+        }
+        for item in valid { item.reporter.phase("Preparing") }
+
+        // Casks whose caveats say to reinstall instead (e.g. libreoffice-language-pack) skip `brew upgrade`.
+        var reinstalls: [String: [String]] = [:]
+        if kind == .cask {
+            reinstalls = await reinstallOnlyCasks(valid.map(\.token), path: path)
+            for item in valid where reinstalls[item.token] != nil {
+                item.reporter.info("Homebrew can’t update \(TapName.shortName(item.token)) in place, so Hoppery installs it again.")
+                item.reporter.phase("Waiting to install")
+            }
+        }
+
+        var pending = valid.filter { reinstalls[$0.token] == nil }
+        var attempt = 0
+        var waited = Duration.zero
+        // A package that failed for an unrecognized reason: Homebrew is asked to check itself afterwards.
+        var unexplained: UpgradeItem?
+        while !pending.isEmpty {
+            for item in pending where control.isCancelled(item.token) { outcomes[item.token] = .cancelled }
+            pending.removeAll { outcomes[$0.token] != nil }
+            guard !pending.isEmpty else { break }
+
+            let run = await runUpgrade(pending, kind: kind, path: path, control: control, session: session)
+            let outdated = await stillOutdated(pending.map(\.token), kind: kind, path: path)
+            var waitForLock: [UpgradeItem] = []
+            for item in pending {
+                guard let lane = run.result.lane(item.token) else { continue }
+                // Without Homebrew's JSON, a package it reported done (and the run's exit status) are all there is.
+                let reportedDone = lane.reportedUpgraded && lane.parser.errorLines.isEmpty
+                let upgraded = outdated.map { !Self.contains($0, item.token) } ?? (run.exitCode == 0 || reportedDone)
+                if upgraded {
+                    outcomes[item.token] = .succeeded
+                } else if lane.cancelHonored {
+                    outcomes[item.token] = .cancelled
+                } else if let error = run.launchError {
+                    outcomes[item.token] = .failed(error)
+                } else if run.result.wasInterrupted(lane) {
+                    outcomes[item.token] = control.isCancelled(item.token) ? .cancelled : .interrupted
+                } else if kind == .cask,
+                          let arguments = HomebrewReinstall.suggestion(in: lane.parser.recentLines + lane.parser.errorLines,
+                                                                       token: item.token) {
+                    item.reporter.info("Homebrew couldn’t update \(lane.name) in place, so Hoppery installs it again.")
+                    reinstalls[item.token] = arguments
+                } else if HomebrewLock.isLockError(lines: run.result.errorLines(of: lane)) {
+                    waitForLock.append(item)
+                } else if reportedDone {
+                    // Its operation already finished as updated; this turns it into a failure.
+                    outcomes[item.token] = .failed(BrewError.commandFailed(
+                        command: run.commandLine, exitCode: run.exitCode ?? 0,
+                        message: "Couldn’t finish updating it. Try again."))
+                } else {
+                    outcomes[item.token] = .failed(run.result.failure(of: lane, exitCode: run.exitCode ?? 1,
+                                                                      command: run.commandLine))
+                    if unexplained == nil,
+                       BrewOutputParser.needsHealthCheck(errorLines: run.result.errorLines(of: lane),
+                                                         otherLines: lane.parser.recentLines, tool: .homebrew) {
+                        unexplained = item
+                    }
+                }
+            }
+            guard !waitForLock.isEmpty else { break }
+            guard let delay = lockWait.delay(after: attempt, waited: waited) else {
+                for item in waitForLock {
+                    guard let lane = run.result.lane(item.token) else { continue }
+                    outcomes[item.token] = .failed(run.result.failure(of: lane, exitCode: run.exitCode ?? 1,
+                                                                      command: run.commandLine))
+                }
+                break
+            }
+            for item in waitForLock { Self.reportWaiting(item.reporter, firstTime: attempt == 0) }
+            await waitForLockRelease(delay, items: waitForLock, control: control)
+            waited += delay
+            attempt += 1
+            pending = waitForLock
+        }
+
+        // Reinstalls run one at a time after the batch, each as its own command.
+        for item in valid {
+            guard let arguments = reinstalls[item.token], outcomes[item.token] == nil else { continue }
+            outcomes[item.token] = await reinstall(item, arguments: arguments, path: path, control: control,
+                                                   session: session)
+        }
+        // Repairs what it safely can for the next try; no retry here, the other outcomes are final.
+        if let unexplained, !Task.isCancelled {
+            _ = await repairAfterFailure(reporter: unexplained.reporter)
+        }
+        return outcomes
+    }
+
     // MARK: The run
 
     private struct Run {
@@ -122,6 +230,53 @@ extension HomebrewBackend {
             do { try await lockWait.sleep(step) } catch { return }
             left -= step
         }
+    }
+
+    private func reinstall(_ item: UpgradeItem, arguments: [String], path: String, control: UpgradeControl,
+                           session: UpgradeSession) async -> UpgradeOutcome {
+        if control.isCancelled(item.token) { return .cancelled }
+        let command = command(arguments, at: path, pty: true)
+        let task = Task<Void, any Error> {
+            try await runWaitingForLock(command, parser: { BrewOutputParser(tool: .homebrew, activity: .upgrade) },
+                                        token: item.token, reporter: item.reporter)
+        }
+        session.begin(task, for: item.token)
+        defer { session.end() }
+        if control.isCancelled(item.token) { task.cancel() }
+        do {
+            try await task.value
+            item.reporter.progress(1)
+            control.reportUpgraded(item.token)
+            return .succeeded
+        } catch where error.isCancellation {
+            return .cancelled
+        } catch {
+            return .failed(error)
+        }
+    }
+}
+
+// MARK: - Reinstalling instead of upgrading
+
+/// Casks `brew upgrade` can't update, for which Homebrew names `brew reinstall` instead: in their caveats
+/// ("… cannot be upgraded, instead use: brew reinstall --cask libreoffice-language-pack"), or when the installed cask
+/// file can't be loaded ("… To fix this, run: brew reinstall --cask --force x"). Only the command is read.
+enum HomebrewReinstall {
+    nonisolated(unsafe) private static let command = #/brew reinstall((?: --[a-z-]+)*) ([A-Za-z0-9@._+\-/]+)/#
+
+    /// The arguments for `brew reinstall` when one of `lines` names that command for `token`; only `--force` of
+    /// the options Homebrew suggests is kept.
+    static func suggestion(in lines: [String], token: String) -> [String]? {
+        let short = BrewOutputParser.displayName(token)
+        for line in lines {
+            for match in line.matches(of: command) {
+                let name = String(match.output.2)
+                guard name == token || BrewOutputParser.displayName(name) == short else { continue }
+                let force = match.output.1.split(separator: " ").contains("--force")
+                return ["reinstall", "--cask"] + (force ? ["--force"] : []) + [token]
+            }
+        }
+        return nil
     }
 }
 
