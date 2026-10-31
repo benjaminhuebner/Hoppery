@@ -48,6 +48,27 @@ enum ReadmeImages {
         return result
     }
 
+    /// The images a README shows as the app's icon, in document order: those named or described as an icon or logo.
+    /// Never an SVG or a badge, and nothing shown wider than `iconMaximumWidth` (a banner). The caller checks that
+    /// the file is square.
+    static func iconCandidates(in markdown: String, base: URL) -> [URL] {
+        let text = stripCodeAndComments(markdown)
+        let definitions = referenceDefinitions(in: text)
+        var seen = Set<URL>()
+        var result: [URL] = []
+        for reference in references(in: text, definitions: definitions) {
+            guard let url = resolve(reference.source, base: base),
+                  // No words: only badge hosts and SVGs are dropped here.
+                  !ScreenshotHeuristics.isLikelyDecoration(url, words: []),
+                  (reference.width ?? 0) <= iconMaximumWidth,
+                  ScreenshotHeuristics.isLikelyDecoration(url, words: iconWords)
+                    || ScreenshotHeuristics.pathWords(reference.hint).contains(where: iconWords.contains),
+                  seen.insert(url).inserted else { continue }
+            result.append(url)
+        }
+        return result
+    }
+
     private static let iconWords = ["icon", "logo"]
     /// The widest a README shows an app icon at, in points.
     private static let iconMaximumWidth = 320
@@ -163,6 +184,11 @@ enum ReadmeImages {
         return result
     }
 
+    /// A reference label as Markdown matches it: lower-cased, with runs of whitespace as one space.
+    static func normalizedLabel(_ label: some StringProtocol) -> String {
+        label.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
     /// Image references in document order.
     private static func references(in text: String, definitions: [String: String]) -> [Reference] {
         let bytes = Array(text.utf8)
@@ -209,6 +235,99 @@ enum ReadmeImages {
     private static let maxAltBytes = 1024
     private static let maxTagBytes = 4096
 
+    /// Parses `![alt](src "title")`, `![alt][label]`, `![alt][]` and `![label]` starting at `start` ("!").
+    /// Returns the reference (nil when it isn't an image) and the index to continue scanning at.
+    private static func markdownImage(_ bytes: [UInt8], at start: Int,
+                                      definitions: [String: String]) -> (Reference?, Int) {
+        // Alt text, allowing nested brackets and escapes, within one paragraph.
+        var index = start + 2
+        var depth = 1
+        let altEnd = min(bytes.count, start + 2 + maxAltBytes)
+        while index < altEnd {
+            let byte = bytes[index]
+            if byte == ASCII.backslash {
+                index += 2
+                continue
+            }
+            if byte == ASCII.openBracket {
+                depth += 1
+            } else if byte == ASCII.closeBracket {
+                depth -= 1
+                if depth == 0 { break }
+            } else if byte == ASCII.newline, index + 1 < bytes.count, bytes[index + 1] == ASCII.newline {
+                return (nil, index)
+            }
+            index += 1
+        }
+        guard index < altEnd else { return (nil, start + 2) }
+        let alt = String(decoding: bytes[(start + 2)..<index], as: UTF8.self)
+        let afterAlt = index + 1
+
+        if afterAlt < bytes.count, bytes[afterAlt] == ASCII.openParen {
+            let end = min(bytes.count, afterAlt + 1 + maxTagBytes)
+            var cursor = afterAlt + 1
+            while cursor < end, ASCII.isSpace(bytes[cursor]) { cursor += 1 }
+            let source: ArraySlice<UInt8>
+            if cursor < end, bytes[cursor] == ASCII.lessThan {
+                let open = cursor + 1
+                var close = open
+                while close < end, bytes[close] != ASCII.greaterThan, bytes[close] != ASCII.newline { close += 1 }
+                guard close < end, bytes[close] == ASCII.greaterThan else { return (nil, afterAlt) }
+                source = bytes[open..<close]
+                cursor = close + 1
+            } else {
+                let open = cursor
+                var parens = 0
+                while cursor < end {
+                    let byte = bytes[cursor]
+                    if ASCII.isSpace(byte) { break }
+                    if byte == ASCII.backslash {
+                        cursor += 2
+                        continue
+                    }
+                    if byte == ASCII.openParen {
+                        parens += 1
+                    } else if byte == ASCII.closeParen {
+                        if parens == 0 { break }
+                        parens -= 1
+                    }
+                    cursor += 1
+                }
+                cursor = min(cursor, end)
+                source = bytes[open..<cursor]
+            }
+            // Optional title, then ")".
+            var quote: UInt8?
+            while cursor < end {
+                let byte = bytes[cursor]
+                if let open = quote {
+                    if byte == open { quote = nil }
+                } else if byte == ASCII.doubleQuote || byte == ASCII.singleQuote {
+                    quote = byte
+                } else if byte == ASCII.closeParen {
+                    break
+                } else if byte == ASCII.newline, cursor + 1 < bytes.count, bytes[cursor + 1] == ASCII.newline {
+                    break
+                }
+                cursor += 1
+            }
+            guard cursor < end, bytes[cursor] == ASCII.closeParen, !source.isEmpty else { return (nil, afterAlt) }
+            return (Reference(source: String(decoding: source, as: UTF8.self), hint: alt), cursor + 1)
+        }
+
+        if afterAlt < bytes.count, bytes[afterAlt] == ASCII.openBracket {
+            var close = afterAlt + 1
+            while close < bytes.count, bytes[close] != ASCII.closeBracket, bytes[close] != ASCII.newline { close += 1 }
+            guard close < bytes.count, bytes[close] == ASCII.closeBracket else { return (nil, afterAlt) }
+            let label = String(decoding: bytes[(afterAlt + 1)..<close], as: UTF8.self)
+            let key = normalizedLabel(label.isEmpty ? alt : label)
+            return (definitions[key].map { Reference(source: $0, hint: alt) }, close + 1)
+        }
+
+        // Shortcut reference: `![label]`.
+        return (definitions[normalizedLabel(alt)].map { Reference(source: $0, hint: alt) }, afterAlt)
+    }
+
     /// Parses an `<img …>` tag starting at `start` ("<"). Nil when the tag isn't an img.
     private static func htmlImage(_ bytes: [UInt8], at start: Int) -> (Reference?, Int)? {
         let name = Array("img".utf8)
@@ -239,5 +358,12 @@ enum ReadmeImages {
         return (Reference(source: source, width: pixels(attributes["width"]), height: pixels(attributes["height"]),
                           hint: hint),
                 close + 1)
+    }
+
+    /// "600", "600px" → 600; percentages and junk → nil.
+    private static func pixels(_ value: String?) -> Int? {
+        guard let value = value?.trimmingCharacters(in: .whitespaces), !value.contains("%") else { return nil }
+        let digits = value.prefix { $0.isASCII && $0.isNumber }
+        return digits.isEmpty ? nil : Int(digits)
     }
 }

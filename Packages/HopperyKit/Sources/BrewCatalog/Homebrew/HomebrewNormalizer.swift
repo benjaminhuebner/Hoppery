@@ -115,6 +115,26 @@ enum HomebrewNormalizer {
         return nil
     }
 
+    // MARK: Formulae
+
+    static func normalize(_ formula: RawFormula) -> HomebrewPackage {
+        HomebrewPackage(
+            token: formula.name,
+            kind: .formula,
+            names: [formula.name],
+            desc: plainDescription(formula.desc),
+            homepage: URL(lenient: formula.homepage),
+            version: formula.stableVersion?.nonBlank,
+            isDeprecated: formula.deprecated,
+            isDisabled: formula.disabled,
+            caveats: formula.caveats?.nonBlank,
+            minimumMacOS: formula.minimumMacOS,
+            license: formula.license?.nonBlank,
+            dependencies: formula.dependencies,
+            downloadURL: URL(lenient: formula.stableURL)
+        )
+    }
+
     // MARK: Descriptions
 
     /// Words in a `desc` that only speak about price or license ("Free and open-source web browser").
@@ -331,6 +351,31 @@ enum HomebrewNormalizer {
         return end > index ? (end - index, onlyFree) : nil
     }
 
+    /// One price or license adjective at `index`: "free", "open-source" (also "Open-Source"), "open source" in lower
+    /// case, "free/open-source", "GPL-licensed", "BSD-style licensed".
+    private static func priceOrLicenseUnit(in words: [String], at index: Int) -> (length: Int, isFree: Bool)? {
+        // Fast path: every unit starts with the first letter of "free", "open" or one of `licenseKinds`.
+        guard index < words.count, let initial = words[index].first, "fFoOpPgGlLaAmMbB".contains(initial) else { return nil }
+        let word = words[index]
+        if word == "free" { return (1, true) }
+        let lowercased = word.lowercased()
+        if lowercased == "open-source" || word == "opensource" { return (1, false) }
+        if word == "open", index + 1 < words.count, words[index + 1] == "source" { return (2, false) }
+        if word.contains("/") {
+            let parts = word.split(separator: "/")
+            if parts.count > 1, parts.allSatisfy({ ["free", "open-source", "opensource"].contains($0.lowercased()) }) {
+                return (1, false)
+            }
+        }
+        for suffix in ["-licensed", "-licenced"] where lowercased.hasSuffix(suffix) {
+            if licenseKinds.contains(String(lowercased.dropLast(suffix.count))) { return (1, false) }
+        }
+        if licenseKinds.contains(lowercased), index + 1 < words.count, ["licensed", "licenced"].contains(words[index + 1]) {
+            return (2, false)
+        }
+        return nil
+    }
+
     /// Whether a lone "free" after `word` is one adjective among others: after an article or an adjective
     /// ("Powerful", "another"), not after a noun ("Ad free").
     private static func describesWhatFollows(_ word: String) -> Bool {
@@ -348,6 +393,31 @@ enum HomebrewNormalizer {
         if word.count == 2, !"aeiouAEIOU".contains(first) { return isCapital ? "A" : "a" }
         if word.count == 1, "aeioAEIO".contains(first) { return isCapital ? "An" : "an" }
         return word
+    }
+
+    /// Drops a license named at the end together with what introduces it: "… released under GPL", "…, GPL v3".
+    private static func droppingTrailingLicense(_ text: String) -> String {
+        // Fast path: only the last word is looked at for texts that don't end in a license.
+        let lastWord = text[(text.lastIndex(of: " ").map(text.index(after:)) ?? text.startIndex)...]
+        guard let last = lastWord.first, last == "v" || last.isNumber || (last.isUppercase && isLicenseName(String(lastWord))) else {
+            return text
+        }
+        var words = text.components(separatedBy: " ")
+        if words.count > 3, isLicenseName(words[words.count - 2]),
+           words[words.count - 1].drop(while: { $0 == "v" }).allSatisfy({ $0.isNumber || $0 == "." }) {
+            words.removeLast()
+        }
+        guard words.count > 2, let last = words.last, isLicenseName(last) else { return text }
+        words.removeLast()
+        if words.last == "the" { words.removeLast() }
+        if words.count > 2, words.suffix(2) == ["released", "under"] || words.suffix(2) == ["licensed", "under"] {
+            words.removeLast(2)
+        } else if let previous = words.last, previous.count > 1, previous.hasSuffix(",") {
+            words[words.count - 1].removeLast()
+        } else {
+            return text
+        }
+        return words.joined(separator: " ")
     }
 
     private static func isLicenseName(_ word: String) -> Bool {
@@ -402,6 +472,12 @@ enum HomebrewNormalizer {
             }
         }
         return rest
+    }
+
+    // MARK: Helpers
+
+    private static func lastPathComponent(_ path: String) -> String {
+        path.split(separator: "/").last.map(String.init) ?? path
     }
 
     /// Reverse-DNS shape, not Apple's own, no globs.
