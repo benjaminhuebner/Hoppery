@@ -44,6 +44,18 @@ struct PrivilegedHelperClientTests {
         #expect(PrivilegedHelper.timeLimit(for: .status) == .seconds(60))
     }
 
+    /// The answer, cancellation and the time limit race; the wait ends exactly once, with the first of them.
+    @Test func theWaitEndsOnceWithTheFirstResult() async throws {
+        let waiter = PrivilegedHelper.ReplyWaiter()
+        let reply = try await withCheckedThrowingContinuation { continuation in
+            #expect(waiter.start(continuation))
+            waiter.resume(with: .success(Reply(hasPassword: true)))
+            waiter.resume(with: .failure(CancellationError()))
+            waiter.resume(with: .success(Reply(hasPassword: false)))
+        }
+        #expect(reply.hasPassword == true)
+    }
+
     /// Cancelled before the wait began: the wait doesn't start, it ends with the cancellation at once.
     @Test func aResultBeforeTheWaitIsKept() async {
         let waiter = PrivilegedHelper.ReplyWaiter()
@@ -57,6 +69,13 @@ struct PrivilegedHelperClientTests {
             }
         }
         #expect(started.withLock { $0 } == false)
+    }
+
+    /// An unsigned or ad-hoc signed process (this test runner) is none of Hoppery's parts.
+    @Test func unsignedCodeIsNoneOfHopperysParts() {
+        let parts = [HopperyCode.appIdentifier, HopperyCode.agentIdentifier, HopperyCode.askpassIdentifier]
+        #expect(HopperyCode.signingIdentifier(ofProcess: getpid(), team: "A1B2C3D4E5", among: parts) == nil)
+        #expect(HopperyCode.signingIdentifier(ofProcess: -1, team: "A1B2C3D4E5", among: parts) == nil)
     }
 }
 
