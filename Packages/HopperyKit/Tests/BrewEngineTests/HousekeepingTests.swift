@@ -85,6 +85,27 @@ struct HousekeepingTests {
         #expect(result?.freedBytes == 1_200_000_000)
     }
 
+    @Test("The estimate is the dry run's amount")
+    func estimate() async {
+        let fake = FakeExecutor(["cleanup --dry-run": .init(output: HousekeepingFixtures.cleanupDryRun)])
+        #expect(await HomebrewBackend(executablePath: fakeTool, executor: fake).cleanupEstimate() == 666_600_000)
+        let failing = FakeExecutor([:])
+        #expect(await HomebrewBackend(executablePath: fakeTool, executor: failing).cleanupEstimate() == nil)
+    }
+
+    @Test("HOMEBREW_NO_INSTALL_CLEANUP in the environment or a brew.env file turns the automatic cleanup off")
+    func userOptOut() throws {
+        let home = try TemporaryDirectory()
+        let prefix = try TemporaryDirectory()
+        #expect(!HomebrewBackend.cleanupTurnedOff(prefix: prefix.url.path, home: home.url.path, environment: [:]))
+        #expect(HomebrewBackend.cleanupTurnedOff(prefix: prefix.url.path, home: home.url.path,
+                                                 environment: ["HOMEBREW_NO_INSTALL_CLEANUP": "1"]))
+        let config = home.url.appending(path: ".homebrew")
+        try FileManager.default.createDirectory(at: config, withIntermediateDirectories: true)
+        try "HOMEBREW_NO_ANALYTICS=1\nHOMEBREW_NO_INSTALL_CLEANUP=1\n".write(to: config.appending(path: "brew.env"), atomically: true, encoding: .utf8)
+        #expect(HomebrewBackend.cleanupTurnedOff(prefix: prefix.url.path, home: home.url.path, environment: [:]))
+    }
+
     // MARK: The dependency rule
 
     @Test("Removing a formula also removes the dependencies only it needed, and no other orphan")
@@ -118,6 +139,28 @@ struct HousekeepingTests {
         #expect(fake.argumentLines == ["info --json=v2 --formula ffmpeg", "uninstall --formula ffmpeg", "autoremove --dry-run"])
     }
 
+    @Test("A cask's formula dependencies go with it; a cask without any asks nothing more")
+    func caskDependencies() async throws {
+        let fake = FakeExecutor([
+            "info --json=v2 --cask gqrx": .init(output: HousekeepingFixtures.caskWithFormulaInfo),
+            "info --json=v2 --formula libusb": .init(output: HousekeepingFixtures.libusbInfo),
+            "uninstall --cask gqrx": .init(output: "==> Uninstalling Cask gqrx\r\n"),
+            "autoremove --dry-run": .init(output: "==> Would autoremove 1 unneeded formula:\nlibusb\n"),
+            "uninstall --formula libusb": .init(output: "Uninstalling /opt/homebrew/Cellar/libusb/1.0.29... (23 files, 578.9KB)\r\n"),
+        ])
+        try await HomebrewBackend(executablePath: fakeTool, executor: fake)
+            .uninstall(token: "gqrx", kind: .cask, removeData: false, reporter: .discard)
+        #expect(fake.argumentLines.last == "uninstall --formula libusb")
+
+        let plain = FakeExecutor([
+            "info --json=v2 --cask firefox": .init(output: HousekeepingFixtures.caskWithoutFormulaInfo),
+            "uninstall --cask firefox": .init(output: "==> Uninstalling Cask firefox\r\n"),
+        ])
+        try await HomebrewBackend(executablePath: fakeTool, executor: plain)
+            .uninstall(token: "firefox", kind: .cask, removeData: false, reporter: .discard)
+        #expect(plain.argumentLines == ["info --json=v2 --cask firefox", "uninstall --cask firefox"])
+    }
+
     @Test("When the dependencies can't be read, only the package is removed")
     func unreadableDependencies() async throws {
         let fake = FakeExecutor(["uninstall --formula jq": .init(output: "Uninstalling jq\r\n")])
@@ -137,5 +180,15 @@ struct HousekeepingTests {
         let result = try await brew.removeDependencies(["x264", "oniguruma"], reporter: .discard)
         #expect(fake.argumentLines == ["autoremove --dry-run", "uninstall --formula x264"])
         #expect(result.freedBytes == 4_400_000)
+    }
+
+    @Test("zerobrew cleans up with zb gc")
+    func zerobrewGarbageCollection() async throws {
+        let root = try TemporaryRoot()
+        let fake = FakeExecutor(["gc": .init(output: "Removed 2 store entries, freed 3.0 MB\r\n")])
+        let zb = ZerobrewBackend(executablePath: fakeTool, executor: fake, root: root.path)
+        let result = try await zb.cleanUp(automatic: true, reporter: .discard)
+        #expect(fake.argumentLines == ["gc"])
+        #expect(result?.freedBytes == 3_000_000)
     }
 }
