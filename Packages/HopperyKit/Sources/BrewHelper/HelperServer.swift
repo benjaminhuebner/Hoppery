@@ -96,6 +96,12 @@ public enum HelperServer {
         dispatchMain()
     }
 
+    /// An XPC connection, which may be used from any thread (Swift can't tell).
+    private struct Connection: @unchecked Sendable {
+        let object: xpc_connection_t
+        init(_ object: xpc_connection_t) { self.object = object }
+    }
+
     private static func decodeRequest(_ message: xpc_object_t) -> PrivilegedHelper.Request? {
         var length = 0
         guard let bytes = xpc_dictionary_get_data(message, PrivilegedHelper.requestKey, &length) else { return nil }
