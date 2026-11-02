@@ -11,5 +11,41 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<!-- App lists saved with Export My Apps…: plain text that `brew bundle --file` can also read. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Hoppery App List</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>$(HOPPERY_DOCUMENT_HANDLER_RANK)</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.benjaminhuebner.hoppery.app-list</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.benjaminhuebner.hoppery.app-list</string>
+			<key>UTTypeDescription</key>
+			<string>Hoppery App List</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>hoppery</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>

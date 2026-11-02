@@ -57,6 +57,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         HOPPERY_API_BASE_URL: "https://hoppery-api.benjaminhuebner.com"
+        # LSHandlerRank for .hoppery app lists (Config/Info.plist).
+        HOPPERY_DOCUMENT_HANDLER_RANK: Owner
         INFOPLIST_KEY_CFBundleDisplayName: Hoppery
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Benjamin Hübner"
@@ -75,6 +77,10 @@ targets:
         DEAD_CODE_STRIPPING: YES
         ENABLE_PREVIEWS: YES
         COMBINE_HIDPI_IMAGES: YES
+      configs:
+        Debug:
+          # Xcode registers Debug builds with LaunchServices; a double-clicked list must not open one.
+          HOPPERY_DOCUMENT_HANDLER_RANK: None
   # The helper programs inside Hoppery.app. HopperyHelper checks their signing identifiers (HopperyCode).
   HopperyAgent:
     type: tool
