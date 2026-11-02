@@ -36,6 +36,24 @@ struct OnboardingResumeTests {
         #expect(reopened.step == flow.steps[flow.steps.firstIndex(of: .appManagement)! - 1])
     }
 
+    @Test func aFinishedOnboardingStartsAtWelcomeAndWritesNothing() {
+        let model = HopperyModel.previewFirstLaunch()
+        let flow = OnboardingFlow(resuming: model.preferences)
+        flow.goForward(model)
+        flow.goForward(model)
+        #expect(model.preferences.onboardingResumeStep != nil)
+
+        model.completeOnboarding()
+        #expect(model.preferences.onboardingResumeStep == nil && model.preferences.onboardingResumePlan.isEmpty)
+
+        // Window → Welcome to Hoppery shows the pages again: from the start, and without leaving a page behind
+        // that the next launch would open on.
+        let again = OnboardingFlow(resuming: model.preferences)
+        #expect(again.step == .welcome)
+        again.goForward(model)
+        #expect(model.preferences.onboardingResumeStep == nil)
+    }
+
     @Test func aSavedPageWithoutAUsableListOfPagesGetsEveryPage() {
         let preferences = Preferences.inMemory()
         preferences.onboardingResumeStep = OnboardingStep.appData.rawValue
@@ -55,6 +73,23 @@ struct OnboardingResumeTests {
         preferences.onboardingResumeStep = 42
         #expect(OnboardingFlow(resuming: preferences).step == .welcome)
     }
+
+    @Test func appManagementThatCantBeCheckedLetsThePersonContinueOnceTheyWereSentToSystemSettings() {
+        let model = HopperyModel.previewFirstLaunch()
+        let flow = OnboardingFlow(resuming: model.preferences)
+        while flow.step != .appManagement { flow.goForward(model) }
+        model.appManagement = .cannotTell
+        #expect(!flow.cannotConfirm(.appManagement, model: model), "not before they were sent there")
+
+        flow.markOpenedSettings(.appManagement)
+        #expect(flow.cannotConfirm(.appManagement, model: model))
+        #expect(!flow.cannotConfirm(.appData, model: model))
+
+        model.appManagement = .notAllowed
+        #expect(!flow.cannotConfirm(.appManagement, model: model), "macOS said no: the page asks again")
+        model.appManagement = .allowed
+        #expect(flow.isGranted(.appManagement, model: model))
+    }
 }
 
 @MainActor
@@ -69,6 +104,84 @@ struct OnboardingHeightTests {
         // With the Dock showing too: never lower than the pages can scroll in.
         #expect(OnboardingMetrics.fittingHeight(screenHeight: 550) == OnboardingMetrics.minimumHeight)
         #expect(OnboardingMetrics.fittingHeight(screenHeight: nil) == 620)
+    }
+}
+
+/// The permission pages: the footer's accent button is the page's own step, and going without is a separate line
+/// above it, so pressing the button at the bottom right never skips a permission.
+@MainActor
+@Suite("Onboarding: the permission pages' button")
+struct OnboardingPermissionActionTests {
+    @Test func theAccentButtonLeadsThroughThePasswordPage() {
+        let model = HopperyModel.previewFirstLaunch()
+        let flow = OnboardingFlow(resuming: model.preferences)
+        #expect(flow.permissionAction(model) == nil && flow.alternative(model) == nil, "Welcome has Continue")
+        flow.goForward(model)
+        flow.goForward(model)
+        #expect(flow.step == .password)
+
+        // Being registered: the step is named, but there is nothing to press yet.
+        #expect(flow.permissionAction(model) == PermissionAction(title: "Open System Settings", isEnabled: false))
+        model.backgroundItems[.helper] = .requiresApproval
+        #expect(flow.permissionAction(model) == PermissionAction(title: "Open System Settings"))
+        #expect(flow.alternative(model)?.button == "Use Password Instead")
+        flow.performPermissionAction(model)
+        #expect(flow.openedSettings == [.password])
+
+        // Allowed: the second step.
+        model.backgroundItems[.helper] = .enabled
+        model.helperHasPassword = false
+        #expect(flow.permissionAction(model) == PermissionAction(title: "Enter Password…"))
+        flow.performPermissionAction(model)
+        #expect(flow.asksForPassword)
+        #expect(flow.step == .password, "pressing the accent button never leaves the page")
+
+        // The helper doesn't answer: nothing to do here, so the button is Continue; the way around stays.
+        model.helperHasPassword = nil
+        #expect(flow.permissionAction(model) == nil)
+        #expect(flow.alternative(model) != nil)
+
+        // Done: Continue, and nothing to go around.
+        model.helperHasPassword = true
+        #expect(flow.permissionAction(model) == nil && flow.alternative(model) == nil)
+    }
+
+    @Test func goingWithoutAPermissionIsItsOwnChoice() {
+        let model = HopperyModel.previewFirstLaunch()
+        let flow = OnboardingFlow(resuming: model.preferences)
+        while flow.step != .appManagement { flow.goForward(model) }
+        model.appManagement = .notAllowed
+        #expect(flow.permissionAction(model) == PermissionAction(title: "Open System Settings"))
+        #expect(flow.alternative(model)?.button == "Set Up Later")
+
+        // The accent button sends the user to System Settings and stays on the page.
+        flow.performPermissionAction(model)
+        #expect(flow.step == .appManagement && flow.openedSettings.contains(.appManagement))
+
+        // A Mac where it can't be checked: once they have been there, Continue.
+        model.appManagement = .cannotTell
+        #expect(flow.permissionAction(model) == nil && flow.alternative(model) == nil)
+
+        model.appManagement = .notAllowed
+        flow.chooseAlternative(model)
+        #expect(flow.step == .appData, "Set Up Later moves on")
+        #expect(flow.alternative(model)?.button == "Set Up Later")
+    }
+
+    /// A new Mac: no other app keeps data in a container yet, so macOS has nothing to ask about.
+    @Test func allowAccessOnANewMacSaysWhenMacOSWillAskAndLetsThePersonContinue() async throws {
+        let model = HopperyModel.previewFirstLaunch()
+        let flow = OnboardingFlow(resuming: model.preferences)
+        while flow.step != .appData { flow.goForward(model) }
+        #expect(!flow.isGranted(.appData, model: model))
+        #expect(flow.permissionAction(model) == PermissionAction(title: "Allow Access…"))
+
+        flow.performPermissionAction(model)
+        for _ in 0..<200 where !flow.hadNothingToAskAbout { try await Task.sleep(for: .milliseconds(10)) }
+
+        #expect(model.appDataAccess == .cannotTell && !model.preferences.hasAskedForAppData)
+        #expect(flow.isGranted(.appData, model: model), "nothing to do here: the page moves on")
+        #expect(flow.permissionAction(model) == nil && flow.alternative(model) == nil, "Continue, nothing to go around")
     }
 }
 
