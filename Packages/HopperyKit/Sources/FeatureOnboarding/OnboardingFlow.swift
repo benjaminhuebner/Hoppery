@@ -160,10 +160,24 @@ final class OnboardingFlow {
         openedSettings.insert(step)
     }
 
+    /// App Management can't be looked up on a Mac without an app from another developer (a new Mac: `cannotTell`).
+    /// Once the user has been to System Settings for it, the page can't learn more, also not after "Quit &
+    /// Reopen": it says so and lets them continue instead of sending them there again.
+    func cannotConfirm(_ step: OnboardingStep, model: HopperyModel) -> Bool {
+        step == .appManagement && openedSettings.contains(.appManagement) && model.appManagement == .cannotTell
+    }
+
     /// A saved list of pages can be carried on: in order, from Welcome to the setup, with the page it stopped on.
     private static func isPlan(_ steps: [OnboardingStep], with step: OnboardingStep) -> Bool {
         steps.first == .welcome && steps.last == .setup && steps.contains(step)
             && zip(steps, steps.dropFirst()).allSatisfy { $0 < $1 }
+    }
+
+    /// Writes where the run is (a first run only).
+    private func saveProgress() {
+        guard let progress, !progress.hasCompletedOnboarding else { return }
+        progress.onboardingResumeStep = step.rawValue
+        progress.onboardingResumePlan = (plan ?? []).map(\.rawValue)
     }
 
     /// Seeds view state from the saved preferences once.
@@ -347,6 +361,36 @@ final class OnboardingFlow {
         }
     }
 
+    func performPermissionAction(_ model: HopperyModel) {
+        guard permissionAction(model)?.isEnabled == true else { return }
+        switch step {
+        case .password:
+            if helperPhase(model) == .password {
+                asksForPassword = true
+            } else {
+                markOpenedSettings(.password)
+                model.openLoginItemsSettings()
+            }
+        case .appManagement:
+            markOpenedSettings(.appManagement)
+            model.openAppManagementSettings()
+        case .appData:
+            if isAppDataRefused(model) {
+                markOpenedSettings(.appData)
+                model.openFullDiskAccessSettings()
+            } else {
+                isAskingForAppData = true
+                Task {
+                    await model.refreshAppDataAccess(askIfNeeded: true)
+                    isAskingForAppData = false
+                    if model.appDataAccess == .cannotTell { hadNothingToAskAbout = true }
+                }
+            }
+        case .welcome, .mode, .setup:
+            break
+        }
+    }
+
     /// The way on without the page's permission, as one line above the footer: what going without it means and a
     /// text button that says what it does. Nil where there is nothing to go around.
     func alternative(_ model: HopperyModel) -> PermissionAlternative? {
@@ -386,6 +430,32 @@ final class OnboardingFlow {
     /// True while detection runs or a manager's state hasn't been determined yet.
     private func isChecking(_ kind: SourceKind, model: HopperyModel) -> Bool {
         isDetecting || model.managerStatus[kind] == nil || model.managerStatus[kind] == .unknown
+    }
+
+    /// Detects Homebrew and zerobrew once per run. A caller that arrives while detection runs waits for it.
+    /// Runs in its own task, so leaving a step doesn't cancel it halfway.
+    func detectIfNeeded(_ model: HopperyModel) async {
+        guard !hasDetected else { return }
+        if let detectionTask {
+            await detectionTask.value
+            return
+        }
+        let task = Task {
+            isDetecting = true
+            await model.refreshManagerStatus()
+            isDetecting = false
+            hasDetected = true
+            detectionTask = nil
+        }
+        detectionTask = task
+        await task.value
+    }
+
+    /// Detects again when the user comes back to the window (they may have installed a manager in Terminal).
+    /// Quiet: the rows keep their state while it runs, and nothing runs during an install.
+    func redetect(_ model: HopperyModel) async {
+        guard hasDetected, !isDetecting, !isInstalling else { return }
+        await model.refreshManagerStatus()
     }
 
     // MARK: - Setup
@@ -496,6 +566,11 @@ final class OnboardingFlow {
     private static func installedState(_ status: BackendStatus?) -> ManagerRowState {
         if let blocker = status?.blocker { return .blocked(blocker) }
         return .installed(status)
+    }
+
+    /// Takes a manager that hasn't started yet out of the queue.
+    func cancelWaiting(_ kind: SourceKind) {
+        waitingInstalls.removeAll { $0 == kind }
     }
 
     private func processQueue(_ model: HopperyModel) async {
