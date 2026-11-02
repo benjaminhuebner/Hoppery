@@ -136,6 +136,10 @@ public struct HousekeepingRecord: Codable, Sendable, Hashable {
         self.lastHealthCheck = lastHealthCheck; self.notices = notices; self.dismissedNotices = dismissedNotices
     }
 
+    enum CodingKeys: String, CodingKey {
+        case lastCleanup, lastCleanupAttempt, lastHealthCheck, notices, dismissedNotices
+    }
+
     /// Lenient: an unknown notice (from a newer version) is dropped, not the whole record.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -158,5 +162,18 @@ public struct HousekeepingRecord: Codable, Sendable, Hashable {
     public func save(to url: URL) {
         guard let data = try? JSONEncoder.brew.encode(self) else { return }
         try? data.write(to: url, options: .atomic)
+    }
+}
+
+extension OperationReporter {
+    /// Reports only into the expert console, for housekeeping that runs without an operation in the window.
+    public static let console = OperationReporter { event in
+        switch event {
+        case .output(let text, .stderr): CommandJournal.output(text, isError: true)
+        case .output(let text, .info): CommandJournal.note(text)
+        case .output(let text, _): CommandJournal.output(text)
+        // The process runner already records command lines, which is all an echo repeats.
+        case .echo, .command, .progress, .phase: break
+        }
     }
 }

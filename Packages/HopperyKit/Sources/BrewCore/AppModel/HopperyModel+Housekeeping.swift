@@ -87,6 +87,15 @@ extension HopperyModel {
         (housekeeping.record.lastHealthCheck ?? .distantPast).addingTimeInterval(Self.healthCheckInterval) <= .now
     }
 
+    /// The managers housekeeping may touch: installed and able to run (not blocked), their source turned on.
+    var housekeepingManagers: [(kind: SourceKind, backend: any PackageBackend)] {
+        [SourceKind.homebrew, .zerobrew].compactMap { kind in
+            guard managerStatus[kind]?.isUsable == true, source(kind.sourceID)?.isEnabled == true,
+                  let backend = services.backends[kind] else { return nil }
+            return (kind, backend)
+        }
+    }
+
     /// Whether a manager is there to clean up after (Settings disables Clean Up Now otherwise).
     public var canCleanUp: Bool { !housekeepingManagers.isEmpty }
 
@@ -101,6 +110,36 @@ extension HopperyModel {
         }
         // No report (an older Homebrew without `doctor --json`, or safe mode): tried again on the next pass.
         if let report { applyHealthReport(report) }
+    }
+
+    /// The Homebrew page's Check Now (expert mode): `brew doctor` at once, its report taken like the daily one's.
+    public func checkHealthNow() async {
+        let state = housekeeping
+        guard !state.isCheckingHealth, !isUninstallingHoppery,
+              let homebrew = housekeepingManagers.first(where: { $0.kind == .homebrew })?.backend else { return }
+        state.isCheckingHealth = true
+        defer { state.isCheckingHealth = false }
+        let report = await inLane(.homebrew) {
+            await homebrew.checkHealth(HealthCheckRequest(trigger: .requested), reporter: .console)
+        }
+        if let report { applyHealthReport(report) }
+    }
+
+    /// The pass's cleanup: when the last one is a week old, or when the pass updated something.
+    func runScheduledCleanup(afterUpdates: Bool) async {
+        guard !isUninstallingHoppery, preferences.cleansUpAutomatically, afterUpdates || isCleanupDue else { return }
+        await cleanUp(automatic: true)
+    }
+
+    // MARK: - After operations
+
+    /// Every time operations end (`askAboutUntrustedTaps`, from `refreshInstalled`): takes the report of a health
+    /// check a backend ran after a failure, and once a round of updates is over, cleans up after it.
+    func housekeepingAfterOperations() {
+        for kind in [SourceKind.homebrew, .zerobrew] {
+            if let report = services.backends[kind]?.takeHealthReport() { applyHealthReport(report) }
+        }
+        scheduleCleanupAfterUpdates()
     }
 
     /// Updates since the last cleanup, finished or still running, from Homebrew or zerobrew.
@@ -134,6 +173,48 @@ extension HopperyModel {
         }
     }
 
+    // MARK: - Cleanup
+
+    /// Cleans up with every manager housekeeping may touch, one after another in their lanes, and records what was
+    /// freed. Returns whether any manager ran.
+    @discardableResult
+    func cleanUp(automatic: Bool) async -> Bool {
+        let state = housekeeping
+        guard !isUninstallingHoppery, !state.isCleaningUp else { return false }
+        state.isCleaningUp = true
+        defer { state.isCleaningUp = false }
+        var total: CleanupResult?
+        var failures: [String] = []
+        var ran = false
+        for (kind, backend) in housekeepingManagers {
+            let outcome = await resultInLane(Lane(kind)) {
+                try await backend.cleanUp(automatic: automatic, reporter: .console)
+            }
+            switch outcome {
+            case .success(let result?):
+                ran = true
+                total = total.map { $0 + result } ?? result
+            case .success(nil):
+                ran = true
+            case .failure(let error):
+                failures.append("\(kind.displayName): \(error.brewMessage)")
+            }
+        }
+        // A cleanup that failed (or that safe mode refused) is tried again on the next pass, as a failed package manager
+        // update is; one that ran or was turned off waits a week.
+        if ran { state.record.lastCleanupAttempt = .now }
+        if let total {
+            state.record.lastCleanup = CleanupRecord(date: .now, freedBytes: total.freedBytes, automatic: automatic)
+            let freed = total.freedBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "an unknown amount"
+            CommandJournal.note("Hoppery cleaned up: \(freed) freed.")
+        }
+        // "Not cleaned up: Homebrew: Couldn’t finish …": the failure already starts with "Couldn’t".
+        for failure in failures { CommandJournal.note("Not cleaned up: \(failure)") }
+        if ran { state.save() }
+        if !automatic { state.failure = failures.isEmpty ? nil : failures.joined(separator: "\n") }
+        return total != nil
+    }
+
     /// Clean Up Now (Settings → Advanced → Storage): cleans up, then looks again at what's left.
     public func cleanUpNow() async {
         housekeeping.failure = nil
@@ -157,6 +238,36 @@ extension HopperyModel {
         }
         state.reclaimableBytes = bytes
         state.unneededDependencies = dependencies
+    }
+
+    /// Removes the dependencies nothing needs that Settings listed, after the user chose to (only those still
+    /// unneeded right now go; see `PackageBackend.removeDependencies`).
+    public func removeUnneededDependencies() async {
+        let state = housekeeping
+        let names = state.unneededDependencies
+        guard !names.isEmpty, !state.isRemovingDependencies, !isUninstallingHoppery,
+              let homebrew = housekeepingManagers.first(where: { $0.kind == .homebrew })?.backend else { return }
+        state.isRemovingDependencies = true
+        defer { state.isRemovingDependencies = false }
+        state.failure = nil
+        let outcome = await resultInLane(.homebrew) {
+            try await homebrew.removeDependencies(names, reporter: .console)
+        }
+        if case .failure(let error) = outcome, !error.isCancellation { state.failure = error.brewMessage }
+        await refreshInstalled()
+        await refreshStorageEstimate()
+    }
+
+    // MARK: - Health notices
+
+    /// The notice the Updates page shows, if any: the first by priority that the user didn't close, while Homebrew
+    /// is installed, turned on and not waiting for something else the user has to answer (the blocker's notice
+    /// comes first).
+    public var visibleHomebrewNotice: HomebrewNotice? {
+        guard managerStatus[.homebrew]?.isInstalled == true, source(SourceID.homebrew)?.isEnabled == true,
+              activeBlocker == nil else { return nil }
+        let record = housekeeping.record
+        return record.notices.first { !record.dismissedNotices.contains($0) }
     }
 
     /// Takes a health check's report: its notices replace the old ones, and what it repaired goes to the console.
