@@ -74,6 +74,15 @@ public struct AppIconView: View {
         .accessibilityHidden(true)
     }
 
+    // MARK: Subject
+
+    private var appID: AppID {
+        switch subject {
+        case .app(let app): app.id
+        case .request(let request, _): request.appID
+        }
+    }
+
     private var fallbackSymbol: String {
         switch subject {
         case .app(let app): app.isCommandLine ? "terminal" : "app"
@@ -119,6 +128,28 @@ public struct AppIconView: View {
     private func showsFallback(for key: String) -> Bool {
         if let loaded, loaded.key == key { return loaded.image == nil }
         return ImageCache.shared.hasRecentFailure(forKey: key)
+    }
+
+    private func load(key: String) async {
+        if let loaded, loaded.key == key, loaded.image != nil { return }
+        let base = baseKey
+        if let icon = held.icon, icon.key == key, icon.image != nil { return }
+        if let cached = ImageCache.shared.image(forKey: key) {
+            // Already on screen (the body reads the cache), so no state is written.
+            held.icon = LoadedIcon(key: key, base: base, image: cached)
+            return
+        }
+        let artwork = model.services.artwork
+        let request = self.request
+        let start = ContinuousClock.now
+        // At least 2x, so an icon decoded on a 1x display stays sharp on a Retina screen.
+        let image = await ImageCache.shared.icon(forKey: key, maxPixelSize: size * max(displayScale, 2)) {
+            await artwork.iconData(for: request)
+        }
+        guard !Task.isCancelled else { return }
+        withArrival(since: start) {
+            loaded = LoadedIcon(key: key, base: base, image: image)
+        }
     }
 
     private func showPlaceholderWhenSlow(key: String) async {
@@ -177,4 +208,29 @@ private struct IconPlaceholder: View {
             }
             .frame(width: size, height: size)
     }
+}
+
+#Preview("App icons") {
+    let model = HopperyModel.preview(expertMode: true)
+    return BrewPreviewPair {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+            HStack(spacing: Theme.Spacing.l) {
+                IconPlaceholder(size: 64)
+                IconPlaceholder(size: 64, symbol: "app")
+                IconPlaceholder(size: 64, symbol: "terminal")
+                AppIconView(app: SampleData.app("ghostty"), size: 64)
+            }
+            HStack(alignment: .bottom, spacing: Theme.Spacing.l) {
+                AppIconView(app: SampleData.app("ghostty"), size: 112)
+                AppIconView(app: SampleData.app("ghostty"), size: 48)
+                AppIconView(app: SampleData.app("ghostty"), size: 32)
+            }
+            HStack(spacing: Theme.Spacing.l) {
+                SourceIcon(kind: .zerobrew, size: 48)
+                SourceIcon(kind: .homebrew, size: 48)
+            }
+        }
+    }
+    .frame(width: 760, height: 460)
+    .environment(model)
 }

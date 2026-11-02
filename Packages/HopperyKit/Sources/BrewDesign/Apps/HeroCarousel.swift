@@ -146,6 +146,27 @@ private struct PageDotStyle: ButtonStyle {
     }
 }
 
+/// A screenshot out of focus, as the ground under a material, blurred once (`BlurredImage`), not live. Fills its frame
+/// and takes no clicks.
+public struct SoftPicture: View {
+    private let url: URL
+    private let radius: Double
+
+    /// - Parameter radius: how far out of focus, on the 320 px picture.
+    public init(url: URL, radius: Double = 10) {
+        self.url = url
+        self.radius = radius
+    }
+
+    public var body: some View {
+        Color.clear
+            .overlay { BlurredImage(url: url, luminance: .constant(nil), radius: radius) }
+            .clipped()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Card
 
 /// A hero page: a screenshot fills the card, and under the text the same screenshot turns into a frosted band
@@ -193,6 +214,50 @@ public struct HeroCard: View {
             }
             .background { ProductLinkLayer(app: app) }
             .appContextMenu(app)
+    }
+}
+
+/// The ground under a hero card's text: the card's own screenshot blurred and darkened, cut to the height of the text
+/// block, with a thin light line on its top edge. Until the blur arrives the band is the sharp screenshot darkened,
+/// so the text is readable from the first frame.
+///
+/// The darkening follows the screenshot's brightness (`opacity(forLuminance:)`), so white text stays readable over
+/// a white window. The blurred copy lies exactly over the sharp one and zooms with it on hover, inside the band's
+/// fixed outline, so the two stay in register.
+private struct FrostedBand: View {
+    let url: URL
+    let height: CGFloat
+
+    @State private var luminance: Double?
+
+    var body: some View {
+        Color.clear
+            .overlay(alignment: .top) {
+                BlurredImage(url: url, luminance: $luminance)
+                    .hoverZoom()
+            }
+            .overlay(Color.black.opacity(Self.opacity(forLuminance: luminance)))
+            .clipped()
+            .mask(alignment: .bottom) {
+                Rectangle().frame(height: height)
+            }
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(.white.opacity(0.12))
+                    .frame(height: 1)
+                    .padding(.bottom, max(height - 1, 0))
+            }
+            .opacity(height > 0 ? 1 : 0)
+            .accessibilityHidden(true)
+    }
+
+    /// The band's black: 0.45 under a screenshot of mean relative luminance below 0.5, otherwise as much as brings
+    /// its mean grey down to the encoded grey of luminance 0.10 (0.349). Black blends in the encoded values, so the
+    /// band is (1 − opacity) × the screenshot's grey.
+    nonisolated static func opacity(forLuminance luminance: Double?) -> Double {
+        guard let luminance, luminance >= 0.5 else { return 0.45 }
+        let grey = 1.055 * pow(min(luminance, 1), 1 / 2.4) - 0.055
+        return min(max(0.45, 1 - 0.349 / grey), 0.7)
     }
 }
 
