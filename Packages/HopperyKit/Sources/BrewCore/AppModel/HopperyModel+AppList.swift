@@ -120,6 +120,14 @@ extension HopperyModel {
         "\(value) \(value == 1 ? singular : plural)"
     }
 
+    // MARK: Import
+
+    /// Whether the catalog and the installed apps are loaded, so a list can be told apart into what's here, what
+    /// can be installed and what Hoppery doesn't know. Before that every entry would look unknown.
+    public var isReadyForAppList: Bool {
+        !snapshot.isEmpty && hasLoadedInstalled
+    }
+
     /// Installs the chosen entries. Taps they need are added first (the user was asked: adding a tap is their
     /// decision, and it trusts the tap), then the catalog is rebuilt so their apps are in it, then every app goes to
     /// `install(_:)` one after another, which queues them in their package manager's lane.
