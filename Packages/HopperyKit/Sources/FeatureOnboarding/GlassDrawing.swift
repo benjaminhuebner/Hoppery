@@ -8,6 +8,115 @@
 import AppKit
 import SwiftUI
 
+// MARK: - Picture
+
+/// The beer picture with the top of its foam mirrored above it, so the head can stand higher than the picture
+/// reaches. Built once, with the top band cut out of it once: only that band moves (`GlassDrawing`).
+///
+/// Its amber beer is moved toward the app icon's yellow-to-orange colors when it is built (`grade`).
+struct BeerPicture {
+    let image: Image
+    /// The top of `image`, from its top edge (the mirrored foam) to `GlassDrawing.bandBottom` units into the picture:
+    /// the head and the beer's surface, the only part the waves move.
+    let band: Image
+    /// Height of the whole image (headroom included) relative to its width.
+    let aspect: Double
+    /// Height of the mirrored foam above the picture, relative to the width.
+    let headroom: Double
+    /// Height of `band` relative to the width.
+    let bandHeight: Double
+
+    /// Nil when the picture isn't in the main bundle (package previews): the glass then draws plain colors.
+    static let shared: BeerPicture? = {
+        guard let source = NSImage(named: "BeerPanel"),
+              let picture = source.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let space = CGColorSpace(name: CGColorSpace.sRGB)
+        else { return nil }
+        let width = picture.width
+        let height = picture.height
+        // The top 50 points of the 300-point picture are foam only; 48 of them are mirrored.
+        let extra = Int((Double(width) * 48 / 300).rounded())
+        guard let context = CGContext(
+            data: nil, width: width, height: height + extra, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ) else { return nil }
+        context.interpolationQuality = .high
+        let frame = CGRect(x: 0, y: 0, width: width, height: height)
+        context.draw(picture, in: frame)
+        // Core Graphics counts from the bottom: the mirror image goes above the picture's top edge.
+        context.clip(to: CGRect(x: 0, y: height, width: width, height: extra))
+        context.translateBy(x: 0, y: CGFloat(2 * height))
+        context.scaleBy(x: 1, y: -1)
+        context.draw(picture, in: frame)
+        grade(context)
+        guard let composed = context.makeImage() else { return nil }
+        // `CGImage` counts from the top: the band is the mirrored foam plus the picture down to `bandBottom`.
+        let bandPixels = min(extra + Int((Double(width) * GlassDrawing.bandBottom / 300).rounded(.up)), height + extra)
+        guard let band = composed.cropping(to: CGRect(x: 0, y: 0, width: width, height: bandPixels)) else { return nil }
+        return BeerPicture(
+            image: Image(decorative: composed, scale: 1),
+            band: Image(decorative: band, scale: 1),
+            aspect: Double(height + extra) / Double(width),
+            headroom: Double(extra) / Double(width),
+            bandHeight: Double(bandPixels) / Double(width)
+        )
+    }()
+
+    /// How far a pixel of the beer moves toward the icon's color for its brightness: less keeps the picture's brown,
+    /// more flattens the beer to an orange without depth.
+    nonisolated static let gradeStrength: Float = 0.55
+
+    /// The icon's colors by brightness, as compiled: the lower leaf in shade, the lower leaf, the right middle leaf,
+    /// the center leaf, the top leaf. When the icon changes, these change with `Color.brewAction` and the liquid.
+    nonisolated private static let gradeRamp: [(brightness: Float, color: SIMD3<Float>)] = [
+        (0.25, rgb(0xD96A06)), (0.40, rgb(0xFF8E0D)), (0.55, rgb(0xFFA703)), (0.70, rgb(0xFFC61F)), (0.85, rgb(0xFFD973)),
+    ]
+
+    nonisolated private static func rgb(_ hex: UInt32) -> SIMD3<Float> {
+        SIMD3<Float>(Float((hex >> 16) & 0xFF), Float((hex >> 8) & 0xFF), Float(hex & 0xFF)) / 255
+    }
+
+    /// The beer of `picture`, graded like the panel's (`grade`), for the plain colors that stand in for it.
+    nonisolated static func graded(_ color: SIMD3<Float>) -> SIMD3<Float> {
+        let high = color.max()
+        let saturation = high > 0 ? (high - color.min()) / high : 0
+        // Only what has color: the foam, the bubbles' lights and white reflections stay as they are.
+        let t = min(max((saturation - 0.18) / 0.27, 0), 1)
+        let weight = t * t * (3 - 2 * t) * gradeStrength
+        guard weight > 0 else { return color }
+        let brightness = 0.299 * color.x + 0.587 * color.y + 0.114 * color.z
+        return color + (rampColor(at: brightness) - color) * weight
+    }
+
+    nonisolated private static func rampColor(at brightness: Float) -> SIMD3<Float> {
+        guard let first = gradeRamp.first, let last = gradeRamp.last else { return .zero }
+        if brightness <= first.brightness { return first.color }
+        for (lower, upper) in zip(gradeRamp, gradeRamp.dropFirst()) where brightness <= upper.brightness {
+            let t = (brightness - lower.brightness) / (upper.brightness - lower.brightness)
+            return lower.color + (upper.color - lower.color) * t
+        }
+        return last.color
+    }
+
+    /// Grades every pixel of the context in place (RGBX, 8 bits; about 800,000 pixels, once).
+    private static func grade(_ context: CGContext) {
+        guard let data = context.data, context.bitsPerPixel == 32 else { return }
+        let rowBytes = context.bytesPerRow
+        let pixels = data.bindMemory(to: UInt8.self, capacity: rowBytes * context.height)
+        for row in 0..<context.height {
+            var offset = row * rowBytes
+            for _ in 0..<context.width {
+                let color = SIMD3<Float>(Float(pixels[offset]), Float(pixels[offset + 1]), Float(pixels[offset + 2])) / 255
+                let result = (graded(color) * SIMD3<Float>(repeating: 255)).rounded(.toNearestOrAwayFromZero)
+                pixels[offset] = UInt8(min(max(result.x, 0), 255))
+                pixels[offset + 1] = UInt8(min(max(result.y, 0), 255))
+                pixels[offset + 2] = UInt8(min(max(result.z, 0), 255))
+                offset += 4
+            }
+        }
+    }
+}
+
 // MARK: - Glass drawing
 
 /// Where the beer and its head are for a level, a pour and a time, and the drawing. Lengths are in units of a
@@ -38,6 +147,18 @@ nonisolated struct GlassDrawing: Sendable {
     private var activity: Double { Self.restActivity + (1 - Self.restActivity) * min(max(pour, 0), 1) }
     private static let restActivity = 0.22
 
+    /// The head's upper edge at `x`: three slow, long waves that are the head's shape and drift over ten to twenty
+    /// seconds, plus two quicker ones that only a pour brings up (3 units then, under 1 at rest). The still frame
+    /// keeps only the slow shape.
+    private func headEdge(at x: Double) -> Double {
+        let slow = sin(2 * .pi * x / 236 + 0.31 * time)
+            + 0.5 * sin(2 * .pi * x / 141 - 0.43 * time + 1.3)
+            + 0.18 * sin(2 * .pi * x / 73 + 0.71 * time + 0.4)
+        guard moves else { return headTop - 6 * slow / 1.68 }
+        let quick = 0.65 * sin(2 * .pi * x / 97 - 2.4 * time) + 0.35 * sin(2 * .pi * x / 57 + 3.1 * time)
+        return headTop - (5 + 3 * activity) * slow / 1.68 - 3 * activity * quick
+    }
+
     /// The band that moves, in units down from the picture's top: the beer's surface is at 64…85, and the band reaches
     /// 30 units under it (plus the 5 units the waves move), so the seam to the still picture lies in the smooth beer.
     static let bandBottom = 120.0
@@ -45,6 +166,17 @@ nonisolated struct GlassDrawing: Sendable {
     private static let sloshAmplitude = 4.5
     /// How far the head's edge reaches above `headTop` at most, in units: the slow waves (8) and the quick ones (3).
     private static let edgeAmplitude = 11.0
+
+    /// How far the beer's surface (and the head standing on it) moves up or down at `x`: the two waves of the liquid
+    /// in the Get pill (`LiquidRenderer`) at half their pace, one swing in 2.2 s. Full height only while beer pours
+    /// in; at rest about a fifth of it (`activity`).
+    private func slosh(at x: Double) -> Double {
+        guard moves else { return 0 }
+        let omega = 2 * Double.pi * 0.45
+        let first = sin(2 * .pi * x / 260 + omega * time)
+        let second = 0.4 * sin(2 * .pi * x / 138 - 1.3 * omega * time)
+        return Self.sloshAmplitude * activity * (first + second) / 1.4
+    }
 
     private static let foam = Color(red: 244 / 255, green: 233 / 255, blue: 213 / 255)
     /// Stands in for the picture: foam, then the beer from its surface to the bottom, in the picture's colors
