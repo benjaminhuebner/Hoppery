@@ -1,0 +1,145 @@
+//
+//  HomebrewBackend+Taps.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 04.11.26.
+//
+
+import BrewCore
+import Foundation
+
+// MARK: - Third-party taps
+//
+// Homebrew's JSON API covers only homebrew/core and homebrew/cask, so other taps are read from the local Homebrew:
+// `brew tap-info` lists the taps and their packages, `brew info` describes them. Homebrew 7 loads a tap's packages
+// only once the tap is trusted, and Hoppery never turns that check off, so untrusted packages are listed by name only.
+
+extension HomebrewBackend {
+    /// `brew info` queries for tap packages that run at the same time.
+    static let concurrentTapQueries = 3
+    /// The longest `brew tap` may take: it clones a git repository.
+    static let tapTimeout: Duration = .seconds(600)
+
+    /// When the tap's git HEAD last moved (`.git/logs/HEAD`), else the repository folder's date. Reads file dates
+    /// only, never runs git.
+    static func lastChange(ofTapAt path: String) -> Date? {
+        for candidate in [".git/logs/HEAD", ".git/HEAD", ""] {
+            let url = URL(fileURLWithPath: path).appending(path: candidate)
+            if let date = FileManager.default.modificationDate(atPath: url.path) { return date }
+        }
+        return nil
+    }
+
+    public func tapCatalog(previous: TapCatalog) async throws -> TapCatalog {
+        let path = try requirePath()
+        // Both only read; they run side by side (see `outdatedPackages`).
+        async let trustRun = runQuery(command(["trust", "--json=v1"], at: path))
+        let info = try await runQuery(command(["tap-info", "--json", "--installed"], at: path))
+        guard info.succeeded, let listed = try? HomebrewTapInfo.decode(info.stdout) else {
+            throw Self.queryFailure(info, command: "brew tap-info --json --installed")
+        }
+        // A Homebrew without tap trust has no `brew trust`; then every tap loads.
+        let trustList = (try? await trustRun).flatMap { $0.succeeded ? try? HomebrewTrustList.decode($0.stdout) : nil }
+        let trustedOneByOne = Set((trustList?.formulae ?? []) + (trustList?.casks ?? []))
+
+        let taps = listed
+            .filter { $0.installed && TapName.isValid($0.name) && !TapName.isCoreOrCask($0.name) }
+            .map { info in
+                // Only names of this tap in the form Homebrew uses for them (`user/repository/name`).
+                let ownNames = { (names: [String]) in names.filter { TapName.ofPackage($0) == info.name } }
+                let formulae = ownNames(info.formulaNames), casks = ownNames(info.caskTokens)
+                return HomebrewTap(
+                    name: info.name, remote: info.remote, isOfficial: info.official, isTrusted: info.trusted,
+                    formulaNames: formulae, caskTokens: casks,
+                    trustedPackages: (formulae + casks).map { $0.lowercased() }.filter(trustedOneByOne.contains),
+                    lastChange: info.path.flatMap(Self.lastChange(ofTapAt:))
+                )
+            }
+            .sorted { $0.name < $1.name }
+        let details = await packageDetails(of: taps, previous: previous, at: path)
+        return TapCatalog(taps: taps, details: details, refreshedAt: .now)
+    }
+
+    /// One `brew info --json=v2` document per tap and kind, for the packages Homebrew trusts. A query that fails
+    /// (a package that doesn't load, a lock that didn't go away) keeps the document read before.
+    private func packageDetails(of taps: [HomebrewTap], previous: TapCatalog, at path: String) async -> [String: Data] {
+        struct Query: Sendable {
+            let key: String
+            let kind: PackageKind
+            let tokens: [String]
+        }
+        var queries: [Query] = []
+        for tap in taps {
+            for kind in [PackageKind.cask, .formula] {
+                let names = kind == .cask ? tap.caskTokens : tap.formulaNames
+                let tokens = names.filter { tap.trusts($0) && (try? PackageToken.validated($0)) == $0 }
+                guard !tokens.isEmpty else { continue }
+                queries.append(Query(key: TapCatalog.detailsKey(tap: tap.name, kind: kind), kind: kind, tokens: tokens))
+            }
+        }
+        return await withTaskGroup(of: (String, Data?).self) { group -> [String: Data] in
+            var queue = queries[...]
+            var out: [String: Data] = [:]
+            func start(_ query: Query) {
+                group.addTask { (query.key, await self.packageInfo(query.tokens, kind: query.kind, at: path)) }
+            }
+            for _ in 0..<Self.concurrentTapQueries {
+                guard let query = queue.popFirst() else { break }
+                start(query)
+            }
+            while let (key, data) = await group.next() {
+                if let data = data ?? previous.details[key] { out[key] = data }
+                if let query = queue.popFirst() { start(query) }
+            }
+            return out
+        }
+    }
+
+    /// What `brew info --json=v2` prints for `tokens` (full names of one kind), or nil when it couldn't.
+    private func packageInfo(_ tokens: [String], kind: PackageKind, at path: String) async -> Data? {
+        guard let result = try? await runQuery(command(["info", "--json=v2", Self.flag(for: kind)] + tokens, at: path)),
+              result.succeeded, (try? HomebrewInfoResponse.decode(result.stdout)) != nil else { return nil }
+        return Data(HomebrewInfoResponse.jsonPayload(result.stdout).utf8)
+    }
+
+    public func untrustedTap(of token: String, kind: PackageKind) async -> String? {
+        guard let tap = TapName.ofPackage(token), !TapName.isOfficial(tap),
+              (try? PackageToken.validated(token)) == token, let path = executablePath else { return nil }
+        guard let result = try? await runQuery(command(["info", "--json=v2", Self.flag(for: kind), token], at: path)),
+              !result.succeeded else { return nil }
+        let lines = (result.stderr + "\n" + result.stdout).split(whereSeparator: \.isNewline).map(String.init)
+        return lines.lazy.compactMap(BrewOutputParser.refusedTap(in:)).first
+    }
+
+    /// Fails with `TapTrust.refusal` before a package from an untrusted tap is installed, so the model can ask the
+    /// user first. Homebrew itself would install a package named by its full name and trust it on the way.
+    func requireTrust(for token: String, kind: PackageKind) async throws {
+        guard let tap = await untrustedTap(of: token, kind: kind) else { return }
+        throw BrewError.commandFailed(command: "brew info --json=v2 \(Self.flag(for: kind)) \(token)", exitCode: 1,
+                                      message: TapTrust.refusal(tap: tap))
+    }
+
+    public func removeTap(_ name: String, reporter: OperationReporter) async throws {
+        guard TapName.isValid(name), !TapName.isCoreOrCask(name) else {
+            throw BrewError.unsupported("Couldn’t remove “\(name)” here.")
+        }
+        let path = try requirePath()
+        // Never `--force`, which uninstalls the tap's packages first. Without it and without a terminal, Homebrew
+        // refuses while any of them is installed: "Refusing to untap <tap> because it contains the following
+        // installed formulae:", then one name per line.
+        let untap = command(["untap", name], at: path)
+        reporter.phase("Removing \(name)")
+        reporter.command(untap.shortDisplayString)
+        let result = try await runQuery(untap)
+        guard !result.succeeded else { return }
+        let lines = (result.stderr + "\n" + result.stdout).split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        if let refusal = lines.firstIndex(where: { $0.contains("Refusing to untap") }) {
+            let names = lines[(refusal + 1)...].prefix { !$0.isEmpty && !$0.contains(" ") }.map(TapName.shortName)
+            let list = names.isEmpty ? "" : ": " + Array(names).englishList
+            throw BrewError.commandFailed(command: untap.shortDisplayString, exitCode: result.exitCode,
+                                          message: "Couldn’t remove \(name) because apps or tools from it are still installed\(list). Remove them first.")
+        }
+        throw Self.queryFailure(result, command: untap.shortDisplayString)
+    }
+}
