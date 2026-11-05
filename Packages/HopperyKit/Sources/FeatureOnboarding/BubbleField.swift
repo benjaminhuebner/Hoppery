@@ -102,6 +102,30 @@ nonisolated struct BubbleField: Sendable {
     private static let swayB: [Double] = [0, -1.2, 1, -2, 1.2, -1.5, 1, -1, -0.5]
     private static let swayChain: [Double] = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8, 3]
 
+    private static func sample(_ values: [Double], at progress: Double) -> Double {
+        let position = progress * 8
+        let index = min(Int(position), 7)
+        let fraction = position - Double(index)
+        return values[index] + (values[index + 1] - values[index]) * fraction
+    }
+
+    /// Fades in over the first 5 %, out over the last 6 %.
+    private static func opacity(at progress: Double) -> Double {
+        if progress < 0.05 { return progress / 0.05 }
+        if progress > 0.94 { return (1 - progress) / 0.06 }
+        return 1
+    }
+
+    private static func progress(time: Double, duration: Double, delay: Double) -> Double {
+        let cycles = (time - delay) / duration
+        return cycles - cycles.rounded(.down)
+    }
+
+    /// `ease-out`, close enough for 3-point pops.
+    private static func easeOut(_ x: Double) -> Double {
+        x * (2 - x)
+    }
+
     // MARK: Drawing
 
     private static let bubbleGradient = Gradient(stops: [
@@ -131,5 +155,74 @@ nonisolated struct BubbleField: Sendable {
         for pop in pops {
             Self.draw(pop, in: &context, size: size, time: time)
         }
+    }
+
+    private static func draw(_ bubble: Bubble, in context: inout GraphicsContext, size: CGSize, time: Double) {
+        let progress = progress(time: time, duration: bubble.duration, delay: bubble.delay)
+        let alpha = opacity(at: progress)
+        guard alpha > 0.001 else { return }
+
+        let sway: [Double] = switch bubble.sway {
+        case .a: swayA
+        case .b: swayB
+        case .chain: swayChain
+        }
+        let verticalScale = size.height / designHeight
+        let radius = bubble.size / 2 * sample(scale, at: progress)
+        // The bubble starts with its bottom edge 14 points below the panel and scales around its center.
+        let centerX = bubble.left / 100 * size.width + bubble.size / 2 + sample(sway, at: progress)
+        let centerY = size.height + 14 - bubble.size / 2 - sample(rise, at: progress) * verticalScale
+        let rect = CGRect(x: centerX - radius, y: centerY - radius, width: radius * 2, height: radius * 2)
+
+        var bubbleContext = context
+        bubbleContext.opacity *= alpha
+        if bubble.isSpark {
+            bubbleContext.fill(Path(ellipseIn: rect.insetBy(dx: -1, dy: -1)), with: .color(sparkGlow))
+            bubbleContext.fill(Path(ellipseIn: rect), with: .color(spark))
+        } else {
+            // A highlight up and left of the center, fading into a clear body, with a thin bright rim.
+            let highlight = CGPoint(x: rect.minX + rect.width * 0.36, y: rect.minY + rect.height * 0.32)
+            bubbleContext.fill(
+                Path(ellipseIn: rect),
+                with: .radialGradient(bubbleGradient, center: highlight, startRadius: 0, endRadius: rect.width * 0.934)
+            )
+            bubbleContext.stroke(Path(ellipseIn: rect.insetBy(dx: 0.4, dy: 0.4)), with: .color(rim), lineWidth: 0.8)
+        }
+    }
+
+    private static func draw(_ pop: Pop, in context: inout GraphicsContext, size: CGSize, time: Double) {
+        let progress = progress(time: time, duration: pop.duration, delay: pop.delay)
+        // Scale 0.3 → 1.6 while lifting 4 points; opacity up to 95 % at 35 %, then out.
+        let eased = easeOut(progress)
+        let scale = 0.3 + 1.3 * eased
+        let lift = -4 * eased * scale
+        let alpha = progress < 0.35
+            ? 0.95 * easeOut(progress / 0.35)
+            : 0.95 * (1 - easeOut((progress - 0.35) / 0.65))
+        guard alpha > 0.001 else { return }
+
+        let radius = pop.size / 2 * scale
+        let centerX = pop.left / 100 * size.width + pop.size / 2
+        let centerY = pop.top * size.height / designHeight + pop.size / 2 + lift
+        var popContext = context
+        popContext.opacity *= alpha
+        popContext.fill(
+            Path(ellipseIn: CGRect(x: centerX - radius, y: centerY - radius, width: radius * 2, height: radius * 2)),
+            with: .color(popColor)
+        )
+    }
+}
+
+/// The Park–Miller minimal standard generator.
+nonisolated private struct DesignRandom {
+    private var seed: Int64
+
+    init(seed: Int64) {
+        self.seed = seed
+    }
+
+    mutating func next() -> Double {
+        seed = (seed * 16807) % 2_147_483_647
+        return Double(seed - 1) / 2_147_483_646
     }
 }
