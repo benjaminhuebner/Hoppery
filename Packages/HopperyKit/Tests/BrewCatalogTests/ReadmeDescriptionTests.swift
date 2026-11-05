@@ -87,6 +87,63 @@ struct ReadmeDescriptionTests {
         #expect(!text.contains("# Clipper") && !text.hasPrefix("Clipper\n"), "the title that is the app's name is left out")
     }
 
+    @Test func setextTitlesAndSubsectionsOfALeftOutSection() throws {
+        let readme = """
+        Clipper
+        =======
+
+        Clipper is a small menu bar app that keeps everything you copy, so you can find and paste it again later on.
+
+        Building
+        --------
+
+        You need Xcode.
+
+        ### Requirements for building
+
+        macOS 14 SDK.
+
+        Why
+        ---
+
+        Because the system clipboard only remembers the last thing you copied, and that is rarely enough.
+        """
+        let text = try #require(describe(readme))
+        #expect(text.hasPrefix("Clipper is a small menu bar app"))
+        #expect(!text.contains("Xcode") && !text.contains("SDK"), "a left-out section takes its subsections with it")
+        #expect(text.contains("**Why**\nBecause the system clipboard"))
+    }
+
+    @Test func aSectionWithOnlySubsectionsShowsTheSubsectionTitle() throws {
+        let readme = """
+        # Clipper
+
+        Clipper is a small menu bar app that keeps everything you copy, so you can find and paste it again later.
+
+        ## Features
+
+        ### Menu bar
+
+        It lives in the menu bar and opens with a shortcut from anywhere, also in full screen apps.
+        """
+        let text = try #require(describe(readme))
+        #expect(text.contains("**Menu bar**\nIt lives in the menu bar"))
+        #expect(!text.contains("**Features**"))
+    }
+
+    @Test func aReadmeThatSaysTooLittleGivesNothing() {
+        #expect(describe("# Clipper\n\nA clipboard manager.\n\n## Install\n\n`brew install clipper`") == nil)
+        #expect(describe("") == nil)
+    }
+
+    @Test func longReadmesEndAtAParagraph() throws {
+        let paragraph = String(repeating: "Clipper keeps what you copy. ", count: 20)
+        let readme = (0..<40).map { _ in paragraph }.joined(separator: "\n\n")
+        let text = try #require(describe(readme))
+        #expect(text.count <= ReadmeDescription.maxCharacters)
+        #expect(text.hasSuffix("copy."), "cut at the end of a paragraph")
+    }
+
     @Test func plainTitles() {
         #expect(ReadmeDescription.plainTitle("✨ Features :sparkles:") == "Features")
         #expect(ReadmeDescription.plainTitle("[Usage](#usage)") == "Usage")
