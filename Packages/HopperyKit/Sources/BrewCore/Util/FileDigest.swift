@@ -38,3 +38,19 @@ public enum FileDigest {
         return String(decoding: bytes, as: UTF8.self)
     }
 }
+
+extension Data {
+    /// Lower-case hex SHA-256 of the data.
+    public var sha256Hex: String { FileDigest.sha256Hex(of: self) }
+}
+
+extension String {
+    /// Lower-case hex SHA-256 of the string's UTF-8 bytes, used for cache file names.
+    public var sha256Hex: String { Data(utf8).sha256Hex }
+
+    /// Trimmed, or nil when only whitespace remains.
+    public var nonBlank: String? {
+        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+}
