@@ -97,6 +97,55 @@ struct HomebrewJSONTests {
         #expect(packages.allSatisfy { $0.kind == .formula })
     }
 
+    @Test("Outdated: stale Caskroom versions are dropped, auto_updates casks are always flagged")
+    func outdatedMapping() throws {
+        let response = try HomebrewOutdatedResponse.decode(Fixtures.brewOutdatedGreedyJSON)
+        let casks: [String: InstalledCaskInfo] = [
+            "firefox": InstalledCaskInfo(token: "firefox", appVersion: "156.0.1", autoUpdates: true),
+            "discord": InstalledCaskInfo(token: "discord", appVersion: "0.0.422", autoUpdates: true),
+            "steam": InstalledCaskInfo(token: "steam", appVersion: "6.1", autoUpdates: true),
+            "chatgpt": InstalledCaskInfo(token: "chatgpt", appVersion: nil, autoUpdates: true),
+            "applite": InstalledCaskInfo(token: "applite", appVersion: "1.3.1", autoUpdates: true),
+        ]
+
+        let updates = HomebrewMapping.pendingUpdates(response, casks: casks)
+        #expect(updates.map(\.appID) == [.cask("applite"), .cask("chatgpt"), .cask("firefox"),
+                                         .formula("ada-url"), .formula("cameroncooke/axe/axe")])
+        let firefox = try #require(updates.first { $0.token == "firefox" })
+        #expect(firefox.installedVersion == "156.0.1")
+        #expect(firefox.availableVersion == "160.0")
+        let chatgpt = try #require(updates.first { $0.token == "chatgpt" })
+        #expect(chatgpt.installedVersion == "1.2024.346")
+        let ada = try #require(updates.first { $0.token == "ada-url" })
+        #expect(ada.installedVersion == "4.0.0")
+        #expect(ada.availableVersion == "4.0.0_1")
+        #expect(!ada.isSelfUpdating)
+
+        // Homebrew 7 lists stale auto_updates casks even without --greedy-auto-updates; automatic updates
+        // must still skip them, so they're flagged whatever mode produced the list.
+        #expect(updates.filter(\.isSelfUpdating).map(\.token) == ["applite", "chatgpt", "firefox"])
+        let unflagged = casks.mapValues { InstalledCaskInfo(token: $0.token, appVersion: $0.appVersion, autoUpdates: false) }
+        #expect(HomebrewMapping.pendingUpdates(response, casks: unflagged).allSatisfy { !$0.isSelfUpdating })
+    }
+
+    @Test("Outdated: a cask is dropped only when its app updated itself past the Caskroom version", arguments: [
+        // (installed in Caskroom, real app version, current version, kept)
+        ("7.0.2,11016", "7.0.2", "7.0.2,11020", true),            // build-only bump
+        ("26.1.1-57288", "26.1.1", "26.1.1-57300", true),          // "-build" bump
+        ("3.0.0-alpha13", "3.0.0-alpha13", "3.0.0-alpha14", true), // prerelease bump
+        ("0.0.334", "0.0.422", "0.0.422", false),                  // discord updated itself
+        ("4.0", "6.1", "6.1,1787598634,984652b88a9737e3f4e77c656d9ffa67d5042c2c", false), // steam
+        ("137.0.2", "156.0.1", "160.0", true),                     // updated itself, still behind
+    ])
+    func outdatedRealVersionFilter(installed: String, real: String, current: String, kept: Bool) throws {
+        let json = """
+        {"formulae": [], "casks": [{"name": "app", "installed_versions": ["\(installed)"], "current_version": "\(current)", "pinned": false}]}
+        """
+        let response = try HomebrewOutdatedResponse.decode(json)
+        let casks = ["app": InstalledCaskInfo(token: "app", appVersion: real, autoUpdates: false)]
+        #expect(HomebrewMapping.pendingUpdates(response, casks: casks).isEmpty == !kept)
+    }
+
     @Test("Casks whose upgrade runs sudo are recognised by their artifacts", arguments: [
         // zoom: an installer package, and uninstall steps as root
         (#"[{"uninstall": [{"launchctl": ["us.zoom.updater"], "signal": ["KILL", "us.zoom.xos"], "pkgutil": "us.zoom.pkg.videomeeting", "delete": ["/Applications/zoom.us.app"]}]}, {"pkg": ["zoomusInstallerFull.pkg"]}, {"zap": [{"trash": ["~/.zoomus"]}]}]"#, true),
@@ -115,5 +164,17 @@ struct HomebrewJSONTests {
         let json = #"{"casks": [{"token": "example", "artifacts": "# + artifacts + "}]}"
         let cask = try #require(try HomebrewInfoResponse.decode(json).casks.first)
         #expect(cask.artifacts.contains(where: \.needsAdministrator) == needsAdministrator)
+    }
+
+    @Test("Tolerates stray output before the JSON and broken entries")
+    func lenientDecoding() throws {
+        let text = """
+        Warning: Treating sikarugir as a cask.
+        {"formulae": [{"full_name": "missing-name"}, {"name": "jq", "installed": [{"version": "1.8.1"}]}], "casks": []}
+        """
+        let response = try HomebrewInfoResponse.decode(text)
+        #expect(response.formulae.map(\.name) == ["jq"])
+        #expect(response.formulae.first?.activeKeg?.version == "1.8.1")
+        #expect(throws: (any Error).self) { try HomebrewInfoResponse.decode("Error: something broke") }
     }
 }
