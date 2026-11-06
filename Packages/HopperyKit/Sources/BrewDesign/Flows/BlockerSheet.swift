@@ -245,6 +245,42 @@ private struct BlockerPrompt: ViewModifier {
     }
 }
 
+/// Xcode's icon; a hammer when Xcode can't be found.
+private struct XcodeIcon: View {
+    var body: some View {
+        Group {
+            if let url = XcodeLicense.xcodeURL {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                    .resizable()
+                    .interpolation(.high)
+            } else {
+                Image(systemName: "hammer.fill")
+                    .font(.system(size: 26))
+                    .foregroundStyle(.brewTextSecondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.brewFill, in: .rect(cornerRadius: Theme.Radius.image, style: .continuous))
+            }
+        }
+        .frame(width: 56, height: 56)
+        .accessibilityHidden(true)
+    }
+}
+
+private enum XcodeLicense {
+    static var xcodeURL: URL? {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.dt.Xcode")
+    }
+
+    /// The agreement that ships inside Xcode (the text `xcodebuild -license` shows).
+    static var agreementURL: URL? {
+        guard let xcodeURL else { return nil }
+        let resources = xcodeURL.appending(path: "Contents/Resources")
+        return ["License.rtf", "en.lproj/License.rtf", "English.lproj/License.rtf"]
+            .map { resources.appending(path: $0) }
+            .first { FileManager.default.fileExists(atPath: $0.path) }
+    }
+}
+
 #Preview("Xcode license") {
     BlockerSheet(request: BlockerRequest(manager: .homebrew, blocker: .xcodeLicense))
         .environment(HopperyModel.preview())
