@@ -53,6 +53,15 @@ extension HopperyModel {
                                    helperHasPassword: helperHasPassword == true)
     }
 
+    /// Gives the helper the account password once. It checks the password against the account (which must be an
+    /// administrator) and keeps it in the Mac's System keychain, for Homebrew's `sudo` (`PasswordVault`).
+    /// - Throws: the helper's message, e.g. when the password is wrong.
+    public func storeAdminPassword(_ password: String) async throws {
+        _ = try await PrivilegedHelper.send(.storePassword(password))
+        helperHasPassword = true
+        refreshPrivilegedAccess()
+    }
+
     /// Switches how Hoppery gets administrator rights.
     /// - Touch ID: Hoppery adds its `pam_tid.so` line to `/etc/pam.d/sudo_local` (macOS asks for the password once).
     /// - Any other choice removes that line again (a line the user added stays): with it, `sudo` would show the
