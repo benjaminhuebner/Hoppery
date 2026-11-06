@@ -115,12 +115,44 @@ struct BalancedLines: Layout {
     }
 }
 
+// MARK: - Grouped box
+
+/// Rows in a card (`brewSurface`, hairline border, radius 12), divided by hairlines inset 16.
+struct OnboardingGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { subviews in
+                ForEach(subviews) { subview in
+                    if subview.id != subviews.first?.id {
+                        OnboardingSeparator()
+                            .padding(.horizontal, Theme.Spacing.cardPadding)
+                    }
+                    subview
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardChrome()
+    }
+}
+
 /// The 1-point hairline between the rows of a group.
 struct OnboardingSeparator: View {
     var body: some View {
         Rectangle()
             .fill(OnboardingColor.separator)
             .frame(height: 1)
+    }
+}
+
+extension View {
+    /// A row in an `OnboardingGroup`: 44 points high at least, 16 points from the sides.
+    func onboardingRow() -> some View {
+        padding(.horizontal, Theme.Spacing.cardPadding)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 }
 
@@ -225,6 +257,27 @@ struct PermissionCaption: View {
     }
 }
 
+/// The way on without a page's permission (`OnboardingFlow.alternative`): one sentence saying what going without
+/// means and a text button named for what it does, on one line above the footer. Quiet on purpose: the accent button
+/// under it is the page's step.
+struct PermissionAlternativeLine: View {
+    let alternative: PermissionAlternative
+    let choose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
+            Text(alternative.sentence)
+                .font(OnboardingFont.body)
+                .foregroundStyle(OnboardingColor.text2)
+            Button(alternative.button, action: choose)
+                .buttonStyle(.brewText)
+                .disabled(!alternative.isEnabled)
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// "Getting ready…" with a small spinner, where a button will appear once there is something to press.
 struct PreparingLabel: View {
     let text: String
@@ -237,6 +290,33 @@ struct PreparingLabel: View {
                 .font(OnboardingFont.body)
                 .foregroundStyle(OnboardingColor.text2)
         }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Where a permission page's button was, once the permission is in place: a quiet check and one line (13 semibold), at
+/// the action row's height.
+///
+/// `isQuiet` is the outcome under steps whose checks already say it's done (the password page): no symbol, 13 regular
+/// in the secondary color, so it reads as a status line and not as a third step title.
+struct GrantedLabel: View {
+    let text: String
+    var systemImage = "checkmark.circle.fill"
+    var isQuiet = false
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            if !isQuiet {
+                Image(systemName: systemImage)
+                    .font(.system(size: 18))
+                    .foregroundStyle(OnboardingColor.success)
+            }
+            Text(text)
+                .font(isQuiet ? OnboardingFont.body : OnboardingFont.rowTitle)
+                .foregroundStyle(isQuiet ? OnboardingColor.text2 : OnboardingColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: OnboardingMetrics.actionRowHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -344,6 +424,70 @@ private struct NoteLabelStyle: LabelStyle {
     }
 }
 
+/// The 20-point status glyph of a setup row: a quiet check when done, a ring that fills with the accent color while
+/// something installs (a spinner while the amount of work is unknown), an empty ring while waiting.
+struct SetupStatusIcon: View {
+    enum Status: Equatable {
+        case done
+        case waiting
+        case indeterminate
+        case progress(Double)
+        case failed
+    }
+
+    let status: Status
+
+    var body: some View {
+        Group {
+            switch status {
+            case .done:
+                Image(systemName: "checkmark.circle.fill")
+                    .resizable()
+                    .foregroundStyle(OnboardingColor.success)
+                    .accessibilityLabel("Done")
+            case .failed:
+                Image(systemName: "exclamationmark.circle.fill")
+                    .resizable()
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.brewDanger)
+                    .accessibilityLabel("Failed")
+            case .waiting:
+                ProgressRing(value: 0)
+                    .accessibilityLabel("Waiting")
+            case .progress(let value):
+                ProgressRing(value: value)
+                    .accessibilityLabel("In progress")
+                    .accessibilityValue(Formatters.percent(value))
+            case .indeterminate:
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel("In progress")
+            }
+        }
+        .scaledToFit()
+        .frame(width: 20, height: 20)
+    }
+}
+
+/// A progress ring: the empty-glass gray track with the accent arc on top, from 12 o'clock.
+private struct ProgressRing: View {
+    let value: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(OnboardingColor.track, lineWidth: 2)
+            Circle()
+                .trim(from: 0, to: max(0, min(value, 1)))
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .padding(2.5)
+        .animation(reduceMotion ? nil : .linear(duration: 0.2), value: value)
+    }
+}
+
 // MARK: - Choice cards
 
 /// One answer of a question as a card: the symbol and the answer on the first line with the radio mark at the
@@ -420,5 +564,24 @@ struct ChoiceCard: View {
         .accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
         .accessibilityHint(detail)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// The running app's icon at `size`, the visible squircle filling the frame: macOS icons keep about 10 % transparent
+/// margin around their squircle (the 824-of-1024 grid), so the image is drawn that much larger.
+struct BrewIcon: View {
+    let size: CGFloat
+
+    var body: some View {
+        Color.clear
+            .frame(width: size, height: size)
+            .overlay {
+                Image(nsImage: .brewAppIcon)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: size * 1024 / 824, height: size * 1024 / 824)
+            }
+            .accessibilityHidden(true)
     }
 }
