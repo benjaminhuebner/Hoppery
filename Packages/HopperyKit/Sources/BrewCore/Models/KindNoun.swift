@@ -28,6 +28,10 @@ public struct KindNoun: Hashable, Sendable {
     /// As a heading: "Apps", "Casks", "Command Line Tools", "Formulae".
     public let pluralTitle: String
 
+    private func form(for count: Int) -> String {
+        count == 1 ? singular : plural
+    }
+
     /// The heading form for `count` of them: "App" for one, else "Apps".
     public func titleForm(for count: Int) -> String {
         count == 1 ? title : pluralTitle
