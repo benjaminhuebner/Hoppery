@@ -175,6 +175,33 @@ private struct ManagerSetupRow: View {
         }
     }
 
+    /// The line under the name; nil for the name alone.
+    private func detail(for state: ManagerRowState) -> Text? {
+        switch state {
+        case .checking:
+            return Text(verbatim: "Checking…")
+        case .installed(let status):
+            if model.preferences.expertMode {
+                return .path(flow.didInstall(kind) ? "Installed at" : "Found at", kind.location(for: status))
+            }
+            // "Ready" while other rows still work; once all are, "Hoppery Is Ready" and the checks say it.
+            return isComplete ? nil : Text(verbatim: "Ready")
+        case .blocked(.xcodeLicense):
+            return Text(verbatim: "Waiting for you to accept Xcode’s license")
+        case .missing:
+            return Text(verbatim: flow.waitsForHelper(model) ? "Starts once the helper is allowed." : "Not installed")
+        case .waiting:
+            return Text(verbatim: "Waiting…")
+        case .working(let operation):
+            if operation.state == .queued { return Text(verbatim: "Waiting…") }
+            let action = operation.reportedPhase.map { $0.hasSuffix("…") ? $0 : "\($0)…" } ?? "Installing…"
+            guard let progress = operation.progress, operation.isRunning else { return Text(verbatim: action) }
+            return Text(verbatim: "\(action) \(Formatters.percent(progress))")
+        case .failed(_, let message):
+            return Text(verbatim: message)
+        }
+    }
+
     @ViewBuilder
     private func trailing(for state: ManagerRowState) -> some View {
         switch state {
@@ -273,6 +300,31 @@ private struct StateKey: Equatable {
         case .working: "working"
         case .failed: "failed"
         }
+    }
+}
+
+// MARK: - Details
+
+/// "Show Details" with a chevron that turns down when open.
+private struct DetailsToggle: View {
+    @Binding var isExpanded: Bool
+
+    var body: some View {
+        Button {
+            isExpanded.toggle()
+        } label: {
+            HStack(spacing: Theme.Spacing.xs) {
+                DisclosureChevron(isExpanded: isExpanded)
+                Text(isExpanded ? "Hide Details" : "Show Details")
+                    .font(OnboardingFont.small.weight(.medium))
+            }
+            .foregroundStyle(OnboardingColor.text)
+            .frame(height: 24)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help("Show the exact commands Hoppery runs and their output")
+        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 }
 
