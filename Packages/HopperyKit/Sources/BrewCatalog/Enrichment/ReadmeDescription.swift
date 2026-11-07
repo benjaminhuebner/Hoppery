@@ -147,6 +147,10 @@ enum ReadmeDescription {
         return nil
     }
 
+    private static func isListItem(_ line: String) -> Bool {
+        line.range(of: #"^\s*([-*+]|\d+[.)])\s"#, options: .regularExpression) != nil
+    }
+
     /// A title as plain text: links and emphasis reduced to their words, emoji short codes and pictographs removed.
     static func plainTitle(_ raw: String) -> String {
         var title = raw
@@ -298,6 +302,17 @@ enum ReadmeDescription {
         return url
     }
 
+    /// `https://github.com/<owner>/<repo>/blob/<ref>/<folder>/` for a raw README URL
+    /// (`https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<folder>/README.md`).
+    private static func githubPageBase(for base: URL) -> URL? {
+        guard base.host()?.lowercased() == "raw.githubusercontent.com" else { return nil }
+        let parts = base.path(percentEncoded: true).split(separator: "/").map(String.init)
+        guard parts.count >= 4 else { return nil }
+        let folder = parts.dropFirst(3).dropLast().joined(separator: "/")
+        let path = "https://github.com/\(parts[0])/\(parts[1])/blob/\(parts[2])/" + (folder.isEmpty ? "" : folder + "/")
+        return URL(string: path)
+    }
+
     private static func repositoryRoot(of pageBase: URL) -> URL? {
         let parts = pageBase.path(percentEncoded: true).split(separator: "/")
         guard parts.count >= 4 else { return nil }
@@ -376,6 +391,56 @@ enum ReadmeDescription {
     /// The line before an indented one belongs to a list, so the indented line continues the item (not code).
     private static func isListContinuation(_ line: Substring) -> Bool {
         isListItem(String(line)) || line.hasPrefix("  ")
+    }
+
+    /// HTML the way GitHub shows it, as Markdown: titles become headings, paragraphs and breaks become line breaks,
+    /// links and emphasis keep their meaning, images and everything else disappear. Inline code is left alone.
+    private static func htmlToMarkdown(_ text: String) -> String {
+        guard text.contains("<") else { return text }
+        // Protect inline code, where angle brackets are text.
+        var codes: [String] = []
+        var protected = ""
+        var rest = Substring(text)
+        while let match = rest.firstMatch(of: #/`[^`\n]+`/#) {
+            protected += rest[..<match.range.lowerBound]
+            protected += "\u{1}\(codes.count)\u{2}"
+            codes.append(String(rest[match.range]))
+            rest = rest[match.range.upperBound...]
+        }
+        protected += rest
+        // A link or title spread over several lines becomes one line, so it stays one link or one heading.
+        protected = protected.replacing(#/(?is)<(a|h[1-6])\b[^>]*>.*?</\1\s*>/#) { match in
+            match.output.0.replacingOccurrences(of: #"\s*\n\s*"#, with: " ", options: .regularExpression)
+        }
+
+        let rules: [(String, String)] = [
+            (#"(?is)<(picture|video|svg|script|style)\b.*?</\1\s*>"#, ""),
+            (#"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>"#, "\n\n\u{3}H$1\u{3} $2\n\n"),
+            (#"(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']*)["'][^>]*>(.*?)</a\s*>"#, "[$2]($1)"),
+            (#"(?is)<(b|strong)\b[^>]*>(.*?)</\1\s*>"#, "**$2**"),
+            (#"(?is)<(i|em)\b[^>]*>(.*?)</\1\s*>"#, "*$2*"),
+            (#"(?is)<code\b[^>]*>(.*?)</code\s*>"#, "`$1`"),
+            (#"(?i)<br\s*/?>"#, "\n"),
+            (#"(?i)<li\b[^>]*>"#, "\n- "),
+            (#"(?i)</?(p|div|center|details|summary|table|thead|tbody|tr|ul|ol|blockquote|section|article|header|footer|dl|dt|dd|hr)\b[^>]*>"#, "\n"),
+            (#"(?i)</?(td|th)\b[^>]*>"#, " "),
+            (#"</?[A-Za-z][A-Za-z0-9-]*(\s[^<>]*)?/?>"#, ""),
+        ]
+        var result = protected
+        for (pattern, template) in rules {
+            result = result.replacingOccurrences(of: pattern, with: template, options: .regularExpression)
+        }
+        // Headings from <hN> become "#" lines (the marker keeps the level through the tag rules).
+        for level in 1...6 {
+            result = result.replacingOccurrences(of: "\u{3}H\(level)\u{3}", with: String(repeating: "#", count: level))
+        }
+        // Empty links left by images inside <a>.
+        result = result.replacingOccurrences(of: #"\[\s*\]\([^)]*\)"#, with: "", options: .regularExpression)
+        result = HTMLHead.decodeEntities(result)
+        for (index, code) in codes.enumerated() {
+            result = result.replacingOccurrences(of: "\u{1}\(index)\u{2}", with: code)
+        }
+        return result
     }
 
     /// `[label]: destination` definitions, keyed by the normalized label.
