@@ -1,0 +1,207 @@
+//
+//  ActivityLogView.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 07.11.26.
+//
+
+import BrewCore
+import BrewDesign
+import SwiftUI
+
+/// The Activity Log window: this session's installs, updates and removals, grouped by day, with the selected
+/// operation's state and output beside the list. Expects the model in the environment.
+public struct ActivityLogView: View {
+    @EnvironmentModel private var model
+
+    /// nil follows `defaultSelection`.
+    @State private var selection: UUID?
+    @State private var uninstallRequest: UninstallRequest?
+
+    public init() {}
+
+    public var body: some View {
+        let running = model.runningOperationsInOrder
+        let finished = model.finishedOperations()
+        let all = running + finished
+        let shown = selection.flatMap { id in all.first { $0.id == id } } ?? Self.defaultSelection(running: running, finished: finished)
+
+        Group {
+            if all.isEmpty {
+                EmptyStateView("No Activity Yet", systemImage: "clock",
+                               message: "Installs, updates and removals appear here while Hoppery is open.")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.brewCanvas)
+            } else {
+                NavigationSplitView {
+                    ActivityList(
+                        groups: ActivityGroup.make(running: running, finished: finished),
+                        selection: Binding(get: { shown?.id }, set: { selection = $0 }),
+                        uninstallAgain: { id in uninstallRequest = UninstallRequest(appIDs: [id]) }
+                    )
+                    .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
+                } detail: {
+                    if let shown {
+                        ActivityDetail(operation: shown) { id in uninstallRequest = UninstallRequest(appIDs: [id]) }
+                            .id(shown.id)
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Clear Finished") {
+                            withBrewAnimation(Theme.Motion.smooth) {
+                                model.clearFinishedOperations()
+                            }
+                        }
+                        .disabled(finished.isEmpty)
+                    }
+                }
+            }
+        }
+        .sheet(item: $uninstallRequest) { request in
+            UninstallConfirmation(appIDs: request.appIDs)
+        }
+    }
+
+    private static func defaultSelection(running: [BrewOperation], finished: [BrewOperation]) -> BrewOperation? {
+        running.first ?? finished.first { $0.failureMessage != nil } ?? finished.first
+    }
+}
+
+// MARK: - List
+
+private struct ActivityList: View {
+    let groups: [ActivityGroup]
+    @Binding var selection: UUID?
+    let uninstallAgain: (AppID) -> Void
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        List(selection: $selection) {
+            ForEach(groups) { group in
+                Section(group.title) {
+                    ForEach(group.operations) { operation in
+                        ActivityRow(operation: operation)
+                            .tag(operation.id)
+                            .contextMenu {
+                                Button("Copy Log") { Clipboard.copy(operation.transcript) }
+                                    .disabled(operation.log.isEmpty)
+                                if operation.isFinished, OperationRetry.canRetry(operation) {
+                                    RetryButton(operation: operation, model: model, uninstallAgain: uninstallAgain)
+                                }
+                                if !operation.isFinished {
+                                    Divider()
+                                    Button("Cancel") { model.cancel(operation) }
+                                }
+                            }
+                    }
+                }
+            }
+        }
+        .listStyle(.sidebar)
+    }
+}
+
+private struct ActivityRow: View {
+    let operation: BrewOperation
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            ActivityIcon(operation: operation, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(operation.title)
+                    .font(Theme.Typography.rowTitle)
+                    .lineLimit(1)
+                ActivityStatus(operation: operation, includesDate: false)
+                    .font(Theme.Typography.secondary)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.vertical, Theme.Spacing.xxs)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct ActivityStatus: View {
+    let operation: BrewOperation
+    let includesDate: Bool
+
+    var body: some View {
+        switch operation.state {
+        case .queued:
+            Text("Waiting")
+        case .running:
+            let phase = operation.reportedPhase ?? operation.kind.verb
+            if let progress = operation.progress {
+                Text("\(phase) · \(Formatters.percent(progress))")
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: progress))
+            } else {
+                Text(phase)
+            }
+        case .succeeded:
+            Text("\(operation.kind.finishedWord) · \(time)")
+        case .cancelled:
+            Text(includesDate ? "Cancelled · \(time)" : "Cancelled")
+        case .failed:
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.brewWarning)
+                    .accessibilityLabel("Failed")
+                Text(includesDate ? "\(operation.kind.failedWord) · \(time)" : operation.kind.failedWord)
+            }
+        }
+    }
+
+    /// The list shows only the time (its group names the day); the detail adds the day, and the year only when it
+    /// isn't this year.
+    private var time: String {
+        let date = operation.finishedAt ?? operation.startedAt ?? operation.createdAt
+        let clock = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Formatters.locale))
+        guard includesDate else { return clock }
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return "Today at \(clock)" }
+        if calendar.isDateInYesterday(date) { return "Yesterday at \(clock)" }
+        guard calendar.isDate(date, equalTo: .now, toGranularity: .year) else { return Formatters.dateTime(date) }
+        let day = date.formatted(Date.FormatStyle(locale: Formatters.locale).month(.abbreviated).day())
+        return "\(day) at \(clock)"
+    }
+}
+
+private extension OperationKind {
+    var finishedWord: String {
+        switch self {
+        case .install, .bootstrap: "Installed"
+        case .update, .maintenance: "Updated"
+        case .uninstall: "Removed"
+        }
+    }
+
+    var failedWord: String {
+        switch self {
+        case .install, .bootstrap: "Couldn’t install"
+        case .update, .maintenance: "Couldn’t update"
+        case .uninstall: "Couldn’t uninstall"
+        }
+    }
+}
+
+// MARK: - Previews
+
+#Preview("Activity log") {
+    let model = HopperyModel.preview(expertMode: true)
+    model.previewStartInstall(.cask("ghostty"))
+    model.previewStartInstall(.cask("orbstack"))
+    model.updateManagers()
+    return ActivityLogView()
+        .environment(model)
+        .frame(width: 720, height: 600)
+}
+
+#Preview("Activity log, empty") {
+    ActivityLogView()
+        .environment(HopperyModel.preview())
+        .frame(width: 640, height: 420)
+}
