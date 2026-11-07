@@ -1,0 +1,263 @@
+//
+//  ActivityToolbarItem.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 07.11.26.
+//
+
+import BrewCore
+import BrewDesign
+import SwiftUI
+
+/// The window's activity indicator, the toolbar's trailing-most item: progress while work runs, then a checkmark or
+/// an exclamation mark for a moment; hidden while idle. A click shows the Activity popover.
+///
+/// SwiftUI lists an overlay's toolbar items after its content's, and a pushed page shows only its own items, so every
+/// page declares this in an overlay outside its own toolbar, all sharing the window's one `ActivityIndicatorState`.
+///
+/// The model is handed in: a toolbar item's host can be measured while it has no environment, and an
+/// `@Environment(HopperyModel.self)` here crashed on macOS 26.
+public struct ActivityToolbarItem: ToolbarContent {
+    private let model: HopperyModel
+    private let state: ActivityIndicatorState
+    private let showLog: () -> Void
+    private let showApp: (AppID) -> Void
+
+    /// - Parameters:
+    ///   - state: the window's one indicator state, shared by every page's item.
+    ///   - showLog: opens the activity log window (`ActivityLogView`).
+    ///   - showApp: shows the product page of an app whose row in the popover was clicked.
+    public init(model: HopperyModel, state: ActivityIndicatorState, showLog: @escaping () -> Void,
+                showApp: @escaping (AppID) -> Void = { _ in }) {
+        self.model = model
+        self.state = state
+        self.showLog = showLog
+        self.showApp = showApp
+    }
+
+    public var body: some ToolbarContent {
+        let active = model.activeOperations
+        let ending = active.isEmpty ? ActivityEnding(batch: state.batch, operations: model.operations) : nil
+        let isVisible = !active.isEmpty || state.isPresented || ending != nil
+
+        if isVisible {
+            // Its own glass, apart from the page's items.
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        ToolbarItem(placement: .primaryAction) {
+            ActivityIndicatorButton(model: model, state: state, ending: ending, showLog: showLog, showApp: showApp)
+        }
+        .hidden(!isVisible)
+    }
+}
+
+/// The activity indicator's state that outlives page changes; one per window.
+@Observable
+public final class ActivityIndicatorState {
+    /// The item stays visible while the popover is open, even after the last operation finished.
+    var isPresented = false
+    /// The operations seen since the indicator appeared; how they ended picks the checkmark or the exclamation mark.
+    /// Emptied when that ending is over.
+    var batch: Set<BrewOperation.ID> = []
+
+    public init() {}
+}
+
+/// How the batch ended, shown for a moment once nothing runs any more.
+private enum ActivityEnding: Equatable {
+    /// Everything finished; at least one succeeded.
+    case done
+    case failed([BrewOperation.ID])
+
+    /// nil when nothing of `batch` finished or all of it was cancelled; the indicator then just goes.
+    init?(batch: Set<BrewOperation.ID>, operations: [BrewOperation]) {
+        guard !batch.isEmpty else { return nil }
+        let finished = operations.filter { batch.contains($0.id) && $0.isFinished }
+        let failed = finished.filter { $0.failureMessage != nil }
+        if !failed.isEmpty {
+            self = .failed(failed.map(\.id))
+        } else if finished.contains(where: { $0.state == .succeeded }) {
+            self = .done
+        } else {
+            return nil
+        }
+    }
+
+    var duration: Duration {
+        switch self {
+        case .done: .milliseconds(1200)
+        case .failed: .seconds(3)
+        }
+    }
+}
+
+private struct ActivityIndicatorButton: View {
+    /// Handed in, not read from the environment (see `ActivityToolbarItem`).
+    let model: HopperyModel
+    @Bindable var state: ActivityIndicatorState
+    let ending: ActivityEnding?
+    let showLog: () -> Void
+    let showApp: (AppID) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isFading = false
+
+    var body: some View {
+        let active = model.activeOperations
+        let progress = Self.combinedProgress(of: active)
+        let summary = summary(active: active)
+
+        Button {
+            state.isPresented.toggle()
+        } label: {
+            DownloadGlass(face: face(active: active, progress: progress))
+                .opacity(isFading ? 0 : 1)
+                .contentShape(.circle)
+        }
+        .help(summary)
+        .accessibilityLabel("Activity")
+        .accessibilityValue(summary + (progress.map { ", \(Formatters.percent($0))" } ?? ""))
+        .accessibilityHint("Shows what’s installing and updating")
+        .popover(isPresented: $state.isPresented, arrowEdge: .bottom) {
+            ActivityPopover(
+                showLog: {
+                    state.isPresented = false
+                    showLog()
+                },
+                showApp: { id in
+                    state.isPresented = false
+                    showApp(id)
+                }
+            )
+            .environment(model)
+        }
+        // Work that starts while the indicator shows joins its batch; work after an ending starts a new one.
+        .onChange(of: active.map(\.id), initial: true) { old, new in
+            guard !new.isEmpty else { return }
+            if old.isEmpty || ending != nil || state.batch.isEmpty {
+                isFading = false
+                state.batch = Set(new)
+            } else {
+                state.batch.formUnion(new)
+            }
+        }
+        // While the popover is open, the ending waits for it to close.
+        .task(id: ending) {
+            guard let ending else { return }
+            try? await Task.sleep(for: ending.duration)
+            guard !Task.isCancelled, !state.isPresented else { return }
+            await finish()
+        }
+        .onChange(of: state.isPresented) { _, presented in
+            if !presented, ending != nil { Task { await finish() } }
+        }
+    }
+
+    /// Fades the indicator out and ends the batch, which hides the toolbar item.
+    private func finish() async {
+        withAnimation(Theme.Motion.resolve(.easeOut(duration: 0.25), reduceMotion: reduceMotion)) { isFading = true }
+        try? await Task.sleep(for: .milliseconds(250))
+        guard model.activeOperations.isEmpty, !state.isPresented else {
+            isFading = false
+            return
+        }
+        state.batch = []
+        isFading = false
+    }
+
+    private func face(active: [BrewOperation], progress: Double?) -> DownloadGlass.Face {
+        if !active.isEmpty { return .progress(progress) }
+        switch ending {
+        case .done: return .done
+        case .failed: return .failed
+        case nil: return .progress(0)
+        }
+    }
+
+    /// Queued and indeterminate operations count as 0; nil while nothing reports progress yet.
+    private static func combinedProgress(of operations: [BrewOperation]) -> Double? {
+        let known = operations.compactMap { $0.isRunning ? $0.progress : nil }
+        guard !known.isEmpty else { return nil }
+        return known.reduce(0, +) / Double(operations.count)
+    }
+
+    private func summary(active: [BrewOperation]) -> String {
+        switch active.count {
+        case 0:
+            switch ending {
+            case .done: return "Done"
+            case .failed(let ids):
+                let failed = model.operations.filter { ids.contains($0.id) }
+                if failed.count == 1, let operation = failed.first { return Self.failure(of: operation) }
+                return "Couldn’t finish \(ids.count) items"
+            case nil: return "Nothing in progress"
+            }
+        case 1: return "\(active[0].kind.verb) \(active[0].title)"
+        default: return "\(active.count) in progress"
+        }
+    }
+
+    private static func failure(of operation: BrewOperation) -> String {
+        let verb = switch operation.kind {
+        case .install, .bootstrap: "install"
+        case .update, .maintenance: "update"
+        case .uninstall: "remove"
+        }
+        return "Couldn’t \(verb) \(operation.title)"
+    }
+}
+
+private struct Beer: View {
+    let level: Double
+    let diameter: CGFloat
+
+    var body: some View {
+        let height = diameter * level
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: [.brewLiquidTop, .brewLiquidBottom], startPoint: .top, endPoint: .bottom)
+                .mask(alignment: .bottom) {
+                    Rectangle().frame(height: height)
+                }
+            Rectangle()
+                .fill(.brewFoam)
+                .frame(height: 1.5)
+                .offset(y: -max(height - 1.5, 0))
+                .opacity(level > 0 ? 1 : 0)
+        }
+        .frame(width: diameter, height: diameter)
+        .clipShape(.circle)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The indeterminate ring: a quarter arc that turns, and stands still with Reduce Motion.
+private struct SpinningArc<Ring: Shape>: View {
+    let ring: Ring
+    let lineWidth: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isTurning = false
+
+    var body: some View {
+        ring.trim(from: 0, to: 0.25)
+            .stroke(Color.brewLiquidBottom, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .rotationEffect(.degrees(isTurning ? 360 : 0))
+            .animation(reduceMotion ? nil : .linear(duration: 1.2).repeatForever(autoreverses: false), value: isTurning)
+            .onAppear { isTurning = !reduceMotion }
+            .onChange(of: reduceMotion) { _, reduced in isTurning = !reduced }
+    }
+}
+
+#Preview("Indicator faces") {
+    BrewPreviewPair {
+        HStack(spacing: Theme.Spacing.l) {
+            DownloadGlass(face: .progress(nil))
+            DownloadGlass(face: .progress(0.2))
+            DownloadGlass(face: .progress(0.6))
+            DownloadGlass(face: .done)
+            DownloadGlass(face: .failed)
+        }
+    }
+    .frame(width: 520, height: 120)
+}
