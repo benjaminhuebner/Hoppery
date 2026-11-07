@@ -1,0 +1,23 @@
+{
+  "id": "cask:slack",
+  "subtitle": "Team chat and channels",
+  "description": "Slack organizes work conversations into channels, direct messages and threads, with huddles for quick audio and video calls. It connects to thousands of other tools, from Google Drive to GitHub, so their notifications and actions show up in Slack.\n\nA workspace is usually set up by your company.",
+  "categories": [
+    "communication",
+    "business"
+  ],
+  "tags": [
+    "chat",
+    "team",
+    "messaging",
+    "channels"
+  ],
+  "developer": "Slack Technologies",
+  "isOpenSource": false,
+  "appStoreID": 803453959,
+  "_sources": [
+    "https://slack.com/",
+    "https://apps.apple.com/app/id803453959"
+  ],
+  "_checkedAt": "2026-11-07"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:rectangle",
+  "subtitle": "Snap windows with keys or drag",
+  "description": "Rectangle moves and resizes windows with keyboard shortcuts or by dragging them to screen edges and corners. It covers halves, thirds, quarters, maximize and moving windows between displays.\n\nIt is based on the discontinued Spectacle app.",
+  "categories": [
+    "utilities",
+    "menu-bar"
+  ],
+  "tags": [
+    "window-management",
+    "keyboard-shortcuts",
+    "snapping"
+  ],
+  "developer": "Ryan Hanson",
+  "isOpenSource": true,
+  "_sources": [
+    "https://rectangleapp.com/",
+    "https://github.com/rxhanson/Rectangle"
+  ],
+  "_checkedAt": "2026-11-07"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:alfred",
+  "subtitle": "App launcher and search",
+  "description": "Alfred is a launcher that opens apps, searches files and the web and does quick calculations from a keyboard shortcut. It learns which results you pick most often.",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "tags": [
+    "launcher",
+    "keyboard",
+    "workflows",
+    "search"
+  ],
+  "developer": "Running with Crayons",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.alfredapp.com/"
+  ],
+  "_checkedAt": "2026-11-06"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cask:tigervnc",
+  "subtitle": "VNC remote desktop viewer",
+  "description": "TigerVNC Viewer connects to remote desktops over the VNC protocol. It works with TigerVNC servers on Linux and with most other VNC servers.\n\nIt focuses on performance and supports encrypted connections.",
+  "categories": [
+    "networking",
+    "utilities"
+  ],
+  "tags": [
+    "vnc",
+    "remote-desktop",
+    "remote-access"
+  ],
+  "developer": "TigerVNC",
+  "isOpenSource": true,
+  "_sources": [
+    "https://tigervnc.org/",
+    "https://github.com/TigerVNC/tigervnc"
+  ],
+  "_checkedAt": "2026-11-07"
+}

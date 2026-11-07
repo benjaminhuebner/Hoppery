@@ -1,0 +1,19 @@
+{
+  "id": "cask:android-studio",
+  "subtitle": "Official IDE for Android",
+  "description": "Android Studio is Google’s development environment for Android apps. Based on JetBrains’ IntelliJ IDEA, it includes a layout editor, Jetpack Compose previews, the Android Emulator and profilers for CPU, memory and network use.\n\nIt bundles the Android SDK Manager and Gradle build integration, which makes it the usual starting point for writing Android apps in Kotlin or Java.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "android",
+    "ide",
+    "kotlin",
+    "emulator"
+  ],
+  "developer": "Google",
+  "_sources": [
+    "https://developer.android.com/studio/"
+  ],
+  "_checkedAt": "2026-11-07"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cask:signal",
+  "subtitle": "Encrypted messages and calls",
+  "description": "Signal Desktop links to the Signal app on your phone and brings your messages, voice and video calls and group chats to the Mac. Everything is end-to-end encrypted with the Signal Protocol.\n\nIt has no ads or trackers.",
+  "categories": [
+    "communication",
+    "security"
+  ],
+  "tags": [
+    "messaging",
+    "encryption",
+    "privacy",
+    "calls"
+  ],
+  "developer": "Signal",
+  "isOpenSource": true,
+  "_sources": [
+    "https://signal.org/",
+    "https://github.com/signalapp/Signal-Desktop"
+  ],
+  "_checkedAt": "2026-11-07"
+}

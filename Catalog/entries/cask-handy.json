@@ -1,0 +1,23 @@
+{
+  "id": "cask:handy",
+  "subtitle": "Offline speech to text",
+  "description": "Handy turns speech into text with a keyboard shortcut: hold or tap it, speak, and the transcription is pasted into the active text field. Transcription runs locally with Whisper models, so your audio never leaves the computer.\n\nIt is built to do one job and also runs on Windows and Linux.",
+  "categories": [
+    "productivity",
+    "ai"
+  ],
+  "tags": [
+    "dictation",
+    "speech-to-text",
+    "whisper",
+    "offline",
+    "privacy"
+  ],
+  "developer": "CJ Pais",
+  "isOpenSource": true,
+  "_sources": [
+    "https://handy.computer/",
+    "https://github.com/cjpais/Handy"
+  ],
+  "_checkedAt": "2026-11-06"
+}

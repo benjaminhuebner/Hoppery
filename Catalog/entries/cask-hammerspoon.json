@@ -1,0 +1,23 @@
+{
+  "id": "cask:hammerspoon",
+  "subtitle": "Automate macOS with Lua",
+  "description": "Hammerspoon connects macOS to a Lua scripting engine. Your configuration can move windows, react to Wi-Fi or USB changes, bind global hotkeys, draw on screen and control apps through a large set of built-in modules.\n\nIt suits people comfortable writing a little code. Ready-made modules called Spoons cover common tasks.",
+  "categories": [
+    "utilities",
+    "developer-tools"
+  ],
+  "tags": [
+    "automation",
+    "lua",
+    "scripting",
+    "hotkeys",
+    "window-management"
+  ],
+  "developer": "Hammerspoon",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.hammerspoon.org/",
+    "https://github.com/Hammerspoon/hammerspoon"
+  ],
+  "_checkedAt": "2026-11-07"
+}

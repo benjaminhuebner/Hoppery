@@ -1,0 +1,21 @@
+{
+  "id": "formula:uv",
+  "subtitle": "Python package manager",
+  "description": "uv is a Python package and project manager written in Rust. It covers what pip, pip-tools, virtualenv and pyenv do in one tool: it resolves and installs dependencies, maintains a lockfile and installs Python versions on demand.\n\nIt comes from the team behind the Ruff linter.",
+  "categories": [
+    "languages",
+    "developer-tools"
+  ],
+  "tags": [
+    "python",
+    "packages",
+    "virtualenv",
+    "rust"
+  ],
+  "developer": "Astral",
+  "isOpenSource": true,
+  "_sources": [
+    "https://docs.astral.sh/uv/"
+  ],
+  "_checkedAt": "2026-11-07"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cask:cmux",
+  "subtitle": "Terminal for AI coding agents",
+  "description": "cmux is a macOS terminal built on Ghostty with vertical tabs and a sidebar that shows each workspace’s Git branch, pull request status, working directory and listening ports. Panes and tabs light up when a coding agent such as Claude Code or Codex needs your attention.\n\nIt also has a browser pane, SSH workspaces and a CLI and socket API for scripting.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "terminal",
+    "ai",
+    "coding-agent",
+    "ghostty"
+  ],
+  "developer": "Manaflow",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.cmux.dev/",
+    "https://github.com/manaflow-ai/cmux"
+  ],
+  "_checkedAt": "2026-11-05"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "formula:fzf",
+  "subtitle": "Fuzzy finder for the shell",
+  "description": "fzf is an interactive fuzzy finder for the command line. Pipe any list into it, such as files, command history, processes or Git branches, type a few letters and pick the result.\n\nIts shell integration adds Ctrl-R history search, Ctrl-T file search and fuzzy completion for bash, zsh and fish. It is a single binary written in Go.",
+  "categories": [
+    "shell"
+  ],
+  "tags": [
+    "fuzzy-finder",
+    "search",
+    "shell",
+    "history"
+  ],
+  "developer": "Junegunn Choi",
+  "isOpenSource": true,
+  "_sources": [
+    "https://junegunn.github.io/fzf/"
+  ],
+  "_checkedAt": "2026-11-06"
+}

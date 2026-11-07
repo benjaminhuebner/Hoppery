@@ -1,0 +1,22 @@
+{
+  "id": "cask:localsend",
+  "subtitle": "Share files on your network",
+  "description": "LocalSend sends files and text to nearby devices over your local network, without an internet connection or an account. It runs on macOS, Windows, Linux, iOS and Android, so it works like AirDrop between any of them.\n\nTransfers are encrypted over HTTPS.",
+  "categories": [
+    "utilities",
+    "networking"
+  ],
+  "tags": [
+    "file-sharing",
+    "airdrop",
+    "local-network",
+    "cross-platform"
+  ],
+  "developer": "LocalSend",
+  "isOpenSource": true,
+  "_sources": [
+    "https://localsend.org/",
+    "https://github.com/localsend/localsend"
+  ],
+  "_checkedAt": "2026-11-06"
+}

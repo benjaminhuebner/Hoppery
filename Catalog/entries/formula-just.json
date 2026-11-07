@@ -1,0 +1,20 @@
+{
+  "id": "formula:just",
+  "subtitle": "Command runner for projects",
+  "description": "just runs project-specific commands, called recipes, from a justfile in your repository. Unlike make it is not a build system: recipes take arguments, can use any shell or language and list themselves with just --list.\n\nIt is written in Rust and works on macOS, Linux and Windows.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "task-runner",
+    "make",
+    "automation",
+    "rust"
+  ],
+  "developer": "Casey Rodarmor",
+  "isOpenSource": true,
+  "_sources": [
+    "https://just.systems"
+  ],
+  "_checkedAt": "2026-11-07"
+}

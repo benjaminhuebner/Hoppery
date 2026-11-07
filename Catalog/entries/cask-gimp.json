@@ -1,0 +1,21 @@
+{
+  "id": "cask:gimp",
+  "subtitle": "Edit photos and images",
+  "description": "GIMP is a raster image editor for photo retouching, image composition and digital painting. It supports layers, masks, filters, color correction and plug-ins, and reads and writes formats including PSD, PNG, JPEG and TIFF.\n\nVersion 3 brought non-destructive filters and an updated interface.",
+  "categories": [
+    "design",
+    "photo-video"
+  ],
+  "tags": [
+    "image-editing",
+    "photo",
+    "painting",
+    "layers"
+  ],
+  "developer": "The GIMP Team",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.gimp.org/"
+  ],
+  "_checkedAt": "2026-11-07"
+}

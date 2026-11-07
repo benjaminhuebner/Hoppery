@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-24T11:19:08Z",
+  "generatedAt": "2026-11-07T10:11:59Z",
   "apps": {
     "cask:1password": {
       "subtitle": "Password manager and vault",
@@ -16,6 +16,22 @@
         "autofill"
       ],
       "developer": "1Password",
+      "isOpenSource": false
+    },
+    "cask:alfred": {
+      "subtitle": "App launcher and search",
+      "description": "Alfred is a launcher that opens apps, searches files and the web and does quick calculations from a keyboard shortcut. It learns which results you pick most often.",
+      "categories": [
+        "productivity",
+        "utilities"
+      ],
+      "tags": [
+        "launcher",
+        "keyboard",
+        "workflows",
+        "search"
+      ],
+      "developer": "Running with Crayons",
       "isOpenSource": false
     },
     "cask:alt-tab": {
@@ -48,6 +64,20 @@
       ],
       "developer": "Ian Ynda-Hummel",
       "isOpenSource": true
+    },
+    "cask:android-studio": {
+      "subtitle": "Official IDE for Android",
+      "description": "Android Studio is Google’s development environment for Android apps. Based on JetBrains’ IntelliJ IDEA, it includes a layout editor, Jetpack Compose previews, the Android Emulator and profilers for CPU, memory and network use.\n\nIt bundles the Android SDK Manager and Gradle build integration, which makes it the usual starting point for writing Android apps in Kotlin or Java.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "android",
+        "ide",
+        "kotlin",
+        "emulator"
+      ],
+      "developer": "Google"
     },
     "cask:antigravity": {
       "subtitle": "Run coding agents in parallel",
@@ -222,6 +252,22 @@
       "developer": "Jason Young",
       "isOpenSource": true
     },
+    "cask:chatgpt": {
+      "subtitle": "AI assistant",
+      "description": "The ChatGPT app brings OpenAI’s assistant to a native Mac window. A keyboard shortcut opens a compact chat over any app, and you can attach files, screenshots and photos or talk to it by voice.\n\nIt needs an OpenAI account. Usage limits and the models you can use depend on your account.",
+      "categories": [
+        "ai",
+        "productivity"
+      ],
+      "tags": [
+        "ai",
+        "assistant",
+        "chat",
+        "voice"
+      ],
+      "developer": "OpenAI",
+      "isOpenSource": false
+    },
     "cask:cloudflare-warp": {
       "subtitle": "Encrypt traffic with 1.1.1.1",
       "description": "Cloudflare WARP sends your Mac’s DNS queries to Cloudflare’s 1.1.1.1 resolver and can encrypt all traffic through Cloudflare’s network.\n\nCompanies use the same client to connect devices to Cloudflare Zero Trust, which applies security policies and grants access to private networks.",
@@ -237,6 +283,22 @@
       ],
       "developer": "Cloudflare",
       "isOpenSource": false
+    },
+    "cask:cmux": {
+      "subtitle": "Terminal for AI coding agents",
+      "description": "cmux is a macOS terminal built on Ghostty with vertical tabs and a sidebar that shows each workspace’s Git branch, pull request status, working directory and listening ports. Panes and tabs light up when a coding agent such as Claude Code or Codex needs your attention.\n\nIt also has a browser pane, SSH workspaces and a CLI and socket API for scripting.",
+      "categories": [
+        "developer-tools",
+        "ai"
+      ],
+      "tags": [
+        "terminal",
+        "ai",
+        "coding-agent",
+        "ghostty"
+      ],
+      "developer": "Manaflow",
+      "isOpenSource": true
     },
     "cask:codexbar": {
       "subtitle": "AI coding limits at a glance",
@@ -397,6 +459,22 @@
       "developer": "FreeCAD Project",
       "isOpenSource": true
     },
+    "cask:gimp": {
+      "subtitle": "Edit photos and images",
+      "description": "GIMP is a raster image editor for photo retouching, image composition and digital painting. It supports layers, masks, filters, color correction and plug-ins, and reads and writes formats including PSD, PNG, JPEG and TIFF.\n\nVersion 3 brought non-destructive filters and an updated interface.",
+      "categories": [
+        "design",
+        "photo-video"
+      ],
+      "tags": [
+        "image-editing",
+        "photo",
+        "painting",
+        "layers"
+      ],
+      "developer": "The GIMP Team",
+      "isOpenSource": true
+    },
     "cask:godot": {
       "subtitle": "2D and 3D game engine",
       "description": "Godot is a game engine for 2D and 3D games, built around scenes and nodes and its own Python-like scripting language, GDScript. The editor is a small download and exports games to desktop, mobile and the web.",
@@ -446,6 +524,40 @@
       "developer": "xAI",
       "isOpenSource": false
     },
+    "cask:hammerspoon": {
+      "subtitle": "Automate macOS with Lua",
+      "description": "Hammerspoon connects macOS to a Lua scripting engine. Your configuration can move windows, react to Wi-Fi or USB changes, bind global hotkeys, draw on screen and control apps through a large set of built-in modules.\n\nIt suits people comfortable writing a little code. Ready-made modules called Spoons cover common tasks.",
+      "categories": [
+        "utilities",
+        "developer-tools"
+      ],
+      "tags": [
+        "automation",
+        "lua",
+        "scripting",
+        "hotkeys",
+        "window-management"
+      ],
+      "developer": "Hammerspoon",
+      "isOpenSource": true
+    },
+    "cask:handy": {
+      "subtitle": "Offline speech to text",
+      "description": "Handy turns speech into text with a keyboard shortcut: hold or tap it, speak, and the transcription is pasted into the active text field. Transcription runs locally with Whisper models, so your audio never leaves the computer.\n\nIt is built to do one job and also runs on Windows and Linux.",
+      "categories": [
+        "productivity",
+        "ai"
+      ],
+      "tags": [
+        "dictation",
+        "speech-to-text",
+        "whisper",
+        "offline",
+        "privacy"
+      ],
+      "developer": "CJ Pais",
+      "isOpenSource": true
+    },
     "cask:herdr-app": {
       "subtitle": "Workspace for coding agents",
       "description": "Herdr is a desktop app for running terminals and coding agents. Work is organized into spaces, the sidebar shows which agents need you, and terminals keep running when you close the window.\n\nYou can reshape the interface by asking your agent to change it, from the sidebar to new panels, and connect to other machines over SSH.",
@@ -491,6 +603,22 @@
         "swiftui"
       ],
       "developer": "Homebrew",
+      "isOpenSource": true
+    },
+    "cask:iina": {
+      "subtitle": "Video player made for the Mac",
+      "description": "IINA is a video player designed for macOS and built on the mpv engine. It plays almost any format and adds a native interface with Picture in Picture, trackpad gestures, online subtitle search and playlists.\n\nAdvanced users can still pass mpv options and scripts or extend it with plugins.",
+      "categories": [
+        "photo-video",
+        "entertainment"
+      ],
+      "tags": [
+        "video",
+        "player",
+        "mpv",
+        "subtitles"
+      ],
+      "developer": "IINA",
       "isOpenSource": true
     },
     "cask:inkscape": {
@@ -677,6 +805,39 @@
         "acceleration"
       ],
       "developer": "LinearMouse",
+      "isOpenSource": true
+    },
+    "cask:lm-studio": {
+      "subtitle": "Run local AI models",
+      "description": "LM Studio lets you discover, download and chat with open language models on your own computer. It runs models with Apple’s MLX on Apple silicon and with llama.cpp for GGUF files, and it can serve them through a local OpenAI-compatible API.\n\nPrompts and documents stay on your Mac.",
+      "categories": [
+        "ai",
+        "developer-tools"
+      ],
+      "tags": [
+        "llm",
+        "ai",
+        "local",
+        "mlx",
+        "models"
+      ],
+      "developer": "Element Labs",
+      "isOpenSource": false
+    },
+    "cask:localsend": {
+      "subtitle": "Share files on your network",
+      "description": "LocalSend sends files and text to nearby devices over your local network, without an internet connection or an account. It runs on macOS, Windows, Linux, iOS and Android, so it works like AirDrop between any of them.\n\nTransfers are encrypted over HTTPS.",
+      "categories": [
+        "utilities",
+        "networking"
+      ],
+      "tags": [
+        "file-sharing",
+        "airdrop",
+        "local-network",
+        "cross-platform"
+      ],
+      "developer": "LocalSend",
       "isOpenSource": true
     },
     "cask:logi-options+": {
@@ -974,6 +1135,22 @@
       "developer": "Podman Desktop",
       "isOpenSource": true
     },
+    "cask:postman": {
+      "subtitle": "Build and test APIs",
+      "description": "Postman is an API platform for designing, sending and testing requests over HTTP, GraphQL, gRPC and WebSocket. Requests live in collections with environments and variables, and test scripts can run in the app or in CI.\n\nWork is stored in your Postman account and syncs to the cloud, which makes sharing with a team straightforward.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "api",
+        "http",
+        "rest",
+        "testing",
+        "graphql"
+      ],
+      "developer": "Postman",
+      "isOpenSource": false
+    },
     "cask:qlmarkdown": {
       "name": "QLMarkdown",
       "subtitle": "Preview Markdown in Quick Look",
@@ -1024,6 +1201,21 @@
       "developer": "Raycast",
       "isOpenSource": false
     },
+    "cask:rectangle": {
+      "subtitle": "Snap windows with keys or drag",
+      "description": "Rectangle moves and resizes windows with keyboard shortcuts or by dragging them to screen edges and corners. It covers halves, thirds, quarters, maximize and moving windows between displays.\n\nIt is based on the discontinued Spectacle app.",
+      "categories": [
+        "utilities",
+        "menu-bar"
+      ],
+      "tags": [
+        "window-management",
+        "keyboard-shortcuts",
+        "snapping"
+      ],
+      "developer": "Ryan Hanson",
+      "isOpenSource": true
+    },
     "cask:rustdesk": {
       "subtitle": "Remote desktop app",
       "description": "RustDesk connects to and controls other computers remotely, similar to TeamViewer or AnyDesk. It works across macOS, Windows, Linux, iOS and Android and supports file transfer, chat and multiple monitors.\n\nYou can run your own relay and ID server so connections don’t depend on anyone else. Public servers are available for quick setup.",
@@ -1054,6 +1246,39 @@
         "measurement"
       ],
       "isOpenSource": false
+    },
+    "cask:signal": {
+      "subtitle": "Encrypted messages and calls",
+      "description": "Signal Desktop links to the Signal app on your phone and brings your messages, voice and video calls and group chats to the Mac. Everything is end-to-end encrypted with the Signal Protocol.\n\nIt has no ads or trackers.",
+      "categories": [
+        "communication",
+        "security"
+      ],
+      "tags": [
+        "messaging",
+        "encryption",
+        "privacy",
+        "calls"
+      ],
+      "developer": "Signal",
+      "isOpenSource": true
+    },
+    "cask:slack": {
+      "subtitle": "Team chat and channels",
+      "description": "Slack organizes work conversations into channels, direct messages and threads, with huddles for quick audio and video calls. It connects to thousands of other tools, from Google Drive to GitHub, so their notifications and actions show up in Slack.\n\nA workspace is usually set up by your company.",
+      "categories": [
+        "communication",
+        "business"
+      ],
+      "tags": [
+        "chat",
+        "team",
+        "messaging",
+        "channels"
+      ],
+      "developer": "Slack Technologies",
+      "isOpenSource": false,
+      "appStoreID": 803453959
     },
     "cask:spotify": {
       "subtitle": "Music and podcasts",
@@ -1119,6 +1344,21 @@
       "developer": "Ping.gg",
       "isOpenSource": true
     },
+    "cask:tailscale-app": {
+      "subtitle": "Mesh VPN built on WireGuard",
+      "description": "Tailscale connects your computers, servers and phones into a private network, called a tailnet, so they can reach each other directly from anywhere. Connections are encrypted with WireGuard, and you sign in with an existing identity provider such as Google, Microsoft or GitHub.\n\nThe app lives in the menu bar, where you can switch networks, choose an exit node or send files with Taildrop.",
+      "categories": [
+        "networking",
+        "security"
+      ],
+      "tags": [
+        "vpn",
+        "wireguard",
+        "networking",
+        "remote-access"
+      ],
+      "developer": "Tailscale"
+    },
     "cask:telegram": {
       "subtitle": "Cloud-based messaging",
       "description": "Telegram for macOS is a native client for the Telegram messaging service, written in Swift. Your chats sync across devices through Telegram’s cloud, with groups, channels, bots, voice and video calls and large file sharing.\n\nSecret chats are end-to-end encrypted and stay on one device. Regular chats are stored in Telegram’s cloud.",
@@ -1163,6 +1403,21 @@
         "7z"
       ],
       "developer": "MacPaw"
+    },
+    "cask:tigervnc": {
+      "subtitle": "VNC remote desktop viewer",
+      "description": "TigerVNC Viewer connects to remote desktops over the VNC protocol. It works with TigerVNC servers on Linux and with most other VNC servers.\n\nIt focuses on performance and supports encrypted connections.",
+      "categories": [
+        "networking",
+        "utilities"
+      ],
+      "tags": [
+        "vnc",
+        "remote-desktop",
+        "remote-access"
+      ],
+      "developer": "TigerVNC",
+      "isOpenSource": true
     },
     "cask:transmission": {
       "subtitle": "BitTorrent client",
@@ -1326,6 +1581,22 @@
       "developer": "Meta",
       "isOpenSource": false
     },
+    "cask:windows-app": {
+      "subtitle": "Connect to Windows PCs",
+      "description": "Windows App, formerly Microsoft Remote Desktop, connects to Windows PCs and cloud desktops such as Windows 365, Azure Virtual Desktop and Microsoft Dev Box. It supports multiple monitors, clipboard and folder redirection, and microphone and camera passthrough.\n\nYou need access to a Windows PC or a cloud PC provided by your organization.",
+      "categories": [
+        "utilities",
+        "business"
+      ],
+      "tags": [
+        "remote-desktop",
+        "windows",
+        "rdp",
+        "cloud-pc"
+      ],
+      "developer": "Microsoft",
+      "isOpenSource": false
+    },
     "cask:wireshark-app": {
       "subtitle": "Network protocol analyzer",
       "description": "Wireshark captures network traffic and decodes it for inspection, with dissectors for thousands of protocols. Display filters, coloring rules and follow-stream views help you troubleshoot network problems or study how a protocol behaves.\n\nIt also installs command line tools such as tshark and a helper that allows packet capture without running as root.",
@@ -1355,6 +1626,21 @@
         "ai"
       ],
       "developer": "Zed Industries",
+      "isOpenSource": true
+    },
+    "cask:zen": {
+      "subtitle": "Browser built on Firefox",
+      "description": "Zen is a browser built on Firefox with a vertical tab sidebar, workspaces for separating contexts, split view for two pages side by side and a compact mode that hides the interface.\n\nIt supports Firefox add-ons.",
+      "categories": [
+        "browsers"
+      ],
+      "tags": [
+        "browser",
+        "firefox",
+        "vertical-tabs",
+        "workspaces"
+      ],
+      "developer": "Zen Browser",
       "isOpenSource": true
     },
     "cask:zoom": {
@@ -1495,6 +1781,21 @@
       "developer": "FFmpeg project",
       "isOpenSource": true
     },
+    "formula:fzf": {
+      "subtitle": "Fuzzy finder for the shell",
+      "description": "fzf is an interactive fuzzy finder for the command line. Pipe any list into it, such as files, command history, processes or Git branches, type a few letters and pick the result.\n\nIts shell integration adds Ctrl-R history search, Ctrl-T file search and fuzzy completion for bash, zsh and fish. It is a single binary written in Go.",
+      "categories": [
+        "shell"
+      ],
+      "tags": [
+        "fuzzy-finder",
+        "search",
+        "shell",
+        "history"
+      ],
+      "developer": "Junegunn Choi",
+      "isOpenSource": true
+    },
     "formula:git-lfs": {
       "subtitle": "Large files in Git repos",
       "description": "Git LFS stores large files such as images, audio, video and datasets outside your Git repository and keeps small pointer files in their place. The real files download when you check out, which keeps clones small.\n\nRun git lfs install once, then git lfs track for the file types you want to manage. GitHub, GitLab and Bitbucket support it.",
@@ -1599,6 +1900,21 @@
         "scripting"
       ],
       "developer": "jqlang",
+      "isOpenSource": true
+    },
+    "formula:just": {
+      "subtitle": "Command runner for projects",
+      "description": "just runs project-specific commands, called recipes, from a justfile in your repository. Unlike make it is not a build system: recipes take arguments, can use any shell or language and list themselves with just --list.\n\nIt is written in Rust and works on macOS, Linux and Windows.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "task-runner",
+        "make",
+        "automation",
+        "rust"
+      ],
+      "developer": "Casey Rodarmor",
       "isOpenSource": true
     },
     "formula:kubernetes-cli": {
@@ -1815,6 +2131,22 @@
         "ssh"
       ],
       "developer": "tmux project",
+      "isOpenSource": true
+    },
+    "formula:uv": {
+      "subtitle": "Python package manager",
+      "description": "uv is a Python package and project manager written in Rust. It covers what pip, pip-tools, virtualenv and pyenv do in one tool: it resolves and installs dependencies, maintains a lockfile and installs Python versions on demand.\n\nIt comes from the team behind the Ruff linter.",
+      "categories": [
+        "languages",
+        "developer-tools"
+      ],
+      "tags": [
+        "python",
+        "packages",
+        "virtualenv",
+        "rust"
+      ],
+      "developer": "Astral",
       "isOpenSource": true
     },
     "formula:xcbeautify": {

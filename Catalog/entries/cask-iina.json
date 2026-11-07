@@ -1,0 +1,22 @@
+{
+  "id": "cask:iina",
+  "subtitle": "Video player made for the Mac",
+  "description": "IINA is a video player designed for macOS and built on the mpv engine. It plays almost any format and adds a native interface with Picture in Picture, trackpad gestures, online subtitle search and playlists.\n\nAdvanced users can still pass mpv options and scripts or extend it with plugins.",
+  "categories": [
+    "photo-video",
+    "entertainment"
+  ],
+  "tags": [
+    "video",
+    "player",
+    "mpv",
+    "subtitles"
+  ],
+  "developer": "IINA",
+  "isOpenSource": true,
+  "_sources": [
+    "https://iina.io/",
+    "https://github.com/iina/iina"
+  ],
+  "_checkedAt": "2026-11-06"
+}

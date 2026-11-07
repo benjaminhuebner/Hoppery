@@ -1,0 +1,21 @@
+{
+  "id": "cask:chatgpt",
+  "subtitle": "AI assistant",
+  "description": "The ChatGPT app brings OpenAI’s assistant to a native Mac window. A keyboard shortcut opens a compact chat over any app, and you can attach files, screenshots and photos or talk to it by voice.\n\nIt needs an OpenAI account. Usage limits and the models you can use depend on your account.",
+  "categories": [
+    "ai",
+    "productivity"
+  ],
+  "tags": [
+    "ai",
+    "assistant",
+    "chat",
+    "voice"
+  ],
+  "developer": "OpenAI",
+  "isOpenSource": false,
+  "_sources": [
+    "https://chatgpt.com/"
+  ],
+  "_checkedAt": "2026-11-05"
+}

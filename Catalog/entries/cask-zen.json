@@ -1,0 +1,21 @@
+{
+  "id": "cask:zen",
+  "subtitle": "Browser built on Firefox",
+  "description": "Zen is a browser built on Firefox with a vertical tab sidebar, workspaces for separating contexts, split view for two pages side by side and a compact mode that hides the interface.\n\nIt supports Firefox add-ons.",
+  "categories": [
+    "browsers"
+  ],
+  "tags": [
+    "browser",
+    "firefox",
+    "vertical-tabs",
+    "workspaces"
+  ],
+  "developer": "Zen Browser",
+  "isOpenSource": true,
+  "_sources": [
+    "https://zen-browser.app/",
+    "https://github.com/zen-browser/desktop"
+  ],
+  "_checkedAt": "2026-11-07"
+}

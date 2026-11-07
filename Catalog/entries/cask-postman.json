@@ -1,0 +1,21 @@
+{
+  "id": "cask:postman",
+  "subtitle": "Build and test APIs",
+  "description": "Postman is an API platform for designing, sending and testing requests over HTTP, GraphQL, gRPC and WebSocket. Requests live in collections with environments and variables, and test scripts can run in the app or in CI.\n\nWork is stored in your Postman account and syncs to the cloud, which makes sharing with a team straightforward.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "api",
+    "http",
+    "rest",
+    "testing",
+    "graphql"
+  ],
+  "developer": "Postman",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.postman.com/"
+  ],
+  "_checkedAt": "2026-11-07"
+}
