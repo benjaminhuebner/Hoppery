@@ -170,6 +170,80 @@ private struct ActivityStatus: View {
     }
 }
 
+// MARK: - Detail
+
+private struct ActivityDetail: View {
+    let operation: BrewOperation
+    let uninstallAgain: (AppID) -> Void
+
+    @EnvironmentModel private var model
+    @State private var showsOutput = false
+
+    var body: some View {
+        let expert = model.preferences.expertMode
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+            HStack(alignment: .center, spacing: Theme.Spacing.m) {
+                ActivityIcon(operation: operation, size: 48)
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                    Text(operation.title)
+                        .panelTitle()
+                        .lineLimit(1)
+                    ActivityStatus(operation: operation, includesDate: true)
+                        .secondaryText()
+                        .lineLimit(1)
+                }
+                Spacer(minLength: Theme.Spacing.m)
+                if !operation.isFinished {
+                    Button("Cancel") { model.cancel(operation) }
+                        .pillButton(.neutral)
+                } else if OperationRetry.canRetry(operation) {
+                    RetryButton(operation: operation, model: model, uninstallAgain: uninstallAgain)
+                        .pillButton(.neutral)
+                }
+            }
+
+            if !operation.isFinished {
+                LiquidProgressBar(value: operation.state == .queued ? 0 : operation.progress)
+                    .transition(.opacity)
+            }
+
+            if let message = operation.failureMessage {
+                // No `fixedSize`: the split view measures the detail at a sliver's width, where a fixed-height text
+                // grows hundreds of points tall and pushes both columns out of the window.
+                Text(message)
+                    .bodyText()
+                    .textSelection(.enabled)
+                    .frame(maxWidth: Theme.textWidth, alignment: .leading)
+            }
+
+            if expert {
+                ConsoleView(operation: operation)
+                    .frame(minHeight: 200, maxHeight: .infinity)
+            } else {
+                Button {
+                    withBrewAnimation(Theme.Motion.smooth) { showsOutput.toggle() }
+                } label: {
+                    HStack(spacing: Theme.Spacing.xs) {
+                        Text(showsOutput ? "Hide Output" : "Show Output")
+                        DisclosureChevron(isExpanded: showsOutput)
+                    }
+                }
+                .buttonStyle(.brewText(.secondary))
+                .accessibilityLabel(showsOutput ? "Hide output of \(operation.title)" : "Show output of \(operation.title)")
+                if showsOutput {
+                    ConsoleView(operation: operation)
+                        .frame(minHeight: 200, maxHeight: .infinity)
+                        .transition(.opacity)
+                }
+            }
+        }
+        .padding(Theme.Spacing.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.brewCanvas)
+        .brewAnimation(Theme.Motion.smooth, value: operation.isFinished)
+    }
+}
+
 private extension OperationKind {
     var finishedWord: String {
         switch self {
