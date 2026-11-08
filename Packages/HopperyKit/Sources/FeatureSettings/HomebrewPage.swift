@@ -477,6 +477,17 @@ private struct StorageGroup: View {
             Task { await model.removeUnneededDependencies() }
         }
     }
+
+    /// "667 MB can be freed · cleaned up 3 days ago", "Cleaned up 3 days ago", "Not cleaned up yet", "Cleaning up…".
+    private func cleanupDetail(_ state: Housekeeping) -> String {
+        if state.isCleaningUp { return "Cleaning up…" }
+        let last = state.record.lastCleanup.map { Formatters.relativeDateInSentence($0.date) }
+        if let bytes = state.reclaimableBytes, bytes > 0 {
+            let freeable = "\(Formatters.byteSize(bytes)) can be freed"
+            return last.map { "\(freeable) · cleaned up \($0)" } ?? freeable
+        }
+        return last.map { "Cleaned up \($0)" } ?? "Not cleaned up yet"
+    }
 }
 
 #Preview("Homebrew") {

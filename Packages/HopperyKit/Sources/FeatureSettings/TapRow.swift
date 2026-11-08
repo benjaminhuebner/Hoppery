@@ -152,6 +152,20 @@ struct TapRow: View {
             isConfirmingRemoval = true
         }
     }
+
+    private func run(_ work: @escaping @MainActor () async throws -> Void) {
+        failure = nil
+        isWorking = true
+        Task {
+            defer { isWorking = false }
+            do {
+                try await work()
+            } catch {
+                guard !error.isCancellation else { return }
+                failure = error.brewMessage
+            }
+        }
+    }
 }
 
 #Preview("Taps") {
@@ -165,4 +179,14 @@ struct TapRow: View {
     .formStyle(.grouped)
     .frame(width: 560)
     .environment(HopperyModel.preview(expertMode: true))
+}
+
+#Preview("Taps, standard mode, dark") {
+    Form {
+        ForEach(SampleData.tapCatalog.taps) { TapRow(tap: $0) }
+    }
+    .formStyle(.grouped)
+    .frame(width: 560)
+    .environment(HopperyModel.preview())
+    .preferredColorScheme(.dark)
 }
