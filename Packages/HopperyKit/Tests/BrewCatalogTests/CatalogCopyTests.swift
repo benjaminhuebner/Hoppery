@@ -93,6 +93,43 @@ struct CatalogCopyTests {
         }
     }
 
+    /// Every text of `Catalog/entries/*.json` and `Catalog/editorial.json` that reaches a person.
+    static func catalogTexts() throws -> [CopyText] {
+        let entriesFolder = catalogFolder.appending(path: "entries", directoryHint: .isDirectory)
+        let files = try FileManager.default.contentsOfDirectory(at: entriesFolder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        var texts: [CopyText] = []
+        for url in files {
+            let entry = try JSONDecoder.brew.decode(EntryText.self, from: Data(contentsOf: url))
+            let file = "entries/\(url.lastPathComponent)"
+            let fields: [(String, String?)] = [
+                ("name", entry.name), ("subtitle", entry.subtitle), ("description", entry.description),
+                ("editorsNote", entry.editorsNote),
+            ]
+            for case let (field, text?) in fields { texts.append(CopyText(file: file, field: field, text: text)) }
+            for (index, tag) in (entry.tags ?? []).enumerated() {
+                texts.append(CopyText(file: file, field: "tags[\(index)]", text: tag))
+            }
+        }
+
+        let editorial = try JSONDecoder.brew.decode(
+            EditorialText.self, from: Data(contentsOf: catalogFolder.appending(path: "editorial.json")))
+        for story in editorial.stories {
+            let fields: [(String, String?)] = [("eyebrow", story.eyebrow), ("title", story.title), ("body", story.body)]
+            for case let (field, text?) in fields {
+                texts.append(CopyText(file: "editorial.json", field: "stories[\(story.id)].\(field)", text: text))
+            }
+        }
+        for collection in editorial.collections {
+            let fields: [(String, String?)] = [("title", collection.title), ("subtitle", collection.subtitle)]
+            for case let (field, text?) in fields {
+                texts.append(CopyText(file: "editorial.json", field: "collections[\(collection.id)].\(field)", text: text))
+            }
+        }
+        return texts
+    }
+
     /// The fields of a curated entry that a person reads (`CuratedEntry`; workflow `_` keys are never shown).
     private struct EntryText: Decodable {
         var name: String?
