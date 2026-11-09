@@ -132,6 +132,18 @@ public struct ConsoleCommand: Sendable, Hashable {
         return .success(words)
     }
 
+    /// Whether the command can change what's installed, so Hoppery reads its lists again afterwards.
+    public var mayChangeInstalled: Bool {
+        let readOnly: Set<String> = [
+            "info", "abv", "list", "ls", "search", "-S", "outdated", "config", "--version", "-v", "--prefix", "--cellar",
+            "--repository", "--repo", "--caskroom", "--cache", "deps", "uses", "leaves", "desc", "options", "doctor",
+            "dr", "tap-info", "commands", "help", "--help", "-h", "log", "missing", "shellenv", "--env", "formulae",
+            "casks", "home", "cat", "fetch", "-V", "which",
+        ]
+        guard let subcommand = arguments.first else { return false }
+        return !readOnly.contains(subcommand)
+    }
+
     /// The line as the console shows it ("brew info firefox").
     public var displayString: String {
         ([manager == .homebrew ? "brew" : "zb"] + arguments).map(ShellCommand.quote).joined(separator: " ")
