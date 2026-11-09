@@ -162,6 +162,147 @@ final class UpgradeOutputRouter: Sendable {
             return parser.failure(exitCode: exitCode, command: command, token: lane.token)
         }
     }
+
+    var result: Result {
+        state.withLock { Result(lanes: $0.lanes, shared: $0.shared, stopped: $0.stopped) }
+    }
+}
+
+// MARK: - Routing
+
+fileprivate extension UpgradeOutputRouter.State {
+    /// Feeds one line to its owner. Returns true when the process has to be stopped now.
+    mutating func consume(_ line: ProcessLine) -> Bool {
+        let trimmed = line.text.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+
+        if let key = UpgradeOutputRouterProbe.frameKey(line.text) {
+            let target = UpgradeOutputRouterProbe.packageName(frameKey: key).flatMap(laneIndex(name:)) ?? current
+            feed(line, to: target)
+            if let target { lanes[target].inFrame = true } else { sharedInFrame = true }
+            // The frame's last line: every package that got one of its lines recomputes now.
+            if line.isRedraw { endFrame() }
+            return false
+        }
+        endFrame()
+
+        if trimmed.hasPrefix("==>") {
+            let heading = trimmed.dropFirst(3).trimmingCharacters(in: .whitespaces)
+            if let name = UpgradeOutputRouterProbe.sectionName(heading) {
+                if beginSection(laneIndex(name: name)) {
+                    // Stopped before this package began: the heading is all it printed.
+                    CommandJournal.output(line.text)
+                    return true
+                }
+            } else if let index = laneIndex(name: heading) {
+                // "==> firefox": its caveats, listed after every install.
+                endSection()
+                current = index
+            } else if UpgradeOutputRouterProbe.isRunHeading(heading) {
+                endSection()
+                current = nil
+            }
+        }
+        let owner = UpgradeOutputRouterProbe.ownerName(trimmed).flatMap(laneIndex(name:)) ?? current
+        feed(line, to: owner)
+        // A formula upgraded as another one's dependency prints its line in that one's section.
+        if let name = UpgradeOutputRouterProbe.upgradedName(trimmed), let index = laneIndex(name: name) {
+            markFinished(index)
+        }
+        return false
+    }
+
+    /// Reports a package done unless it has an error line of its own (then only the JSON check decides).
+    mutating func markFinished(_ index: Int) {
+        guard !lanes[index].reportedUpgraded, !lanes[index].cancelHonored,
+              lanes[index].parser.errorLines.isEmpty else { return }
+        lanes[index].reportedUpgraded = true
+        finishedToReport.append(lanes[index].token)
+    }
+
+    /// A package's install begins. Returns true when a cancel waits for this moment.
+    mutating func beginSection(_ index: Int?) -> Bool {
+        endSection()
+        if stopAtNextSection {
+            stopAtNextSection = false
+            stopped = true
+            current = nil
+            return true
+        }
+        sawSection = true
+        current = index
+        if let index { lanes[index].stage = .installing }
+        // Their downloads are done; Homebrew installs them in turn.
+        for other in lanes.indices where lanes[other].stage == .waiting && !lanes[other].cancelHonored {
+            lanes[other].reporter.phase("Waiting to install")
+        }
+        return false
+    }
+
+    mutating func endSection() {
+        for index in lanes.indices where lanes[index].stage == .installing {
+            lanes[index].stage = .done
+            lanes[index].reporter.phase("Finishing")
+            // Its install steps ran through without an error for it.
+            markFinished(index)
+        }
+    }
+
+    mutating func endFrame() {
+        for index in lanes.indices where lanes[index].inFrame {
+            lanes[index].inFrame = false
+            deliver(lanes[index].parser.flushFrame(), to: index)
+        }
+        if sharedInFrame {
+            sharedInFrame = false
+            deliverShared(shared.flushFrame())
+        }
+    }
+
+    mutating func feed(_ line: ProcessLine, to index: Int?) {
+        if let index {
+            deliver(lanes[index].parser.consume(line), to: index)
+        } else {
+            deliverShared(shared.consume(line))
+        }
+    }
+
+    func deliver(_ events: [BrewOutputParser.Event], to index: Int) {
+        let reporter = lanes[index].reporter
+        for event in events {
+            switch event {
+            case .log(let text, let stream):
+                CommandJournal.output(text, isError: stream == .stderr)
+                reporter.echo(text, stream: stream)
+            case .phase(let text):
+                reporter.phase(text)
+            case .progress(let value):
+                reporter.progress(value)
+            }
+        }
+    }
+
+    /// Lines of the whole run: every package logs them (the console once); phases reach the packages still
+    /// waiting ("Downloading" after "Fetching downloads for: …"). Progress comes only from a package's own downloads.
+    func deliverShared(_ events: [BrewOutputParser.Event]) {
+        for event in events {
+            switch event {
+            case .log(let text, let stream):
+                CommandJournal.output(text, isError: stream == .stderr)
+                for lane in lanes { lane.reporter.echo(text, stream: stream) }
+            case .phase(let text):
+                for lane in lanes where lane.stage == .waiting && !lane.cancelHonored { lane.reporter.phase(text) }
+            case .progress:
+                break
+            }
+        }
+    }
+
+    /// The lane for a name as Homebrew prints it: the token itself, or its short name.
+    func laneIndex(name: String) -> Int? {
+        let short = BrewOutputParser.displayName(name)
+        return lanes.firstIndex { $0.token == name } ?? lanes.firstIndex { $0.name == short }
+    }
 }
 
 /// What a line of `brew upgrade` output says about the package it belongs to.
