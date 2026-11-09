@@ -249,6 +249,23 @@ private struct SpinningArc<Ring: Shape>: View {
     }
 }
 
+// MARK: - Previews
+
+#Preview("Toolbar item") {
+    let model = HopperyModel.preview()
+    model.previewStartInstall(.cask("ghostty"))
+    model.previewStartInstall(.cask("raycast"))
+    return NavigationStack {
+        Color.brewCanvas
+            .toolbar {
+                ToolbarSpacer(.flexible)
+                ActivityToolbarItem(model: model, state: ActivityIndicatorState(), showLog: {})
+            }
+    }
+    .environment(model)
+    .frame(width: 520, height: 320)
+}
+
 #Preview("Indicator faces") {
     BrewPreviewPair {
         HStack(spacing: Theme.Spacing.l) {
@@ -260,4 +277,15 @@ private struct SpinningArc<Ring: Shape>: View {
         }
     }
     .frame(width: 520, height: 120)
+}
+
+#Preview("Popover") {
+    let model = HopperyModel.preview()
+    model.previewStartInstall(.cask("ghostty"))
+    model.update(.cask("iterm2"))
+    return BrewPreviewPair(padding: 0) {
+        ActivityPopover(showLog: {}, showApp: { _ in })
+    }
+    .environment(model)
+    .frame(width: 760, height: 360)
 }
