@@ -116,6 +116,24 @@ struct InlineOperationProgress: View {
     }
 }
 
+/// Selectable monospaced text for paths and commands (expert mode).
+struct CodeText: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(Theme.Typography.console)
+            .foregroundStyle(.brewTextSecondary)
+            .textSelection(.enabled)
+            .lineLimit(2)
+            .truncationMode(.middle)
+    }
+}
+
 // MARK: - Helpers
 
 extension HopperyModel {
