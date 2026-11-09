@@ -145,3 +145,18 @@ struct ProductMetrics: View {
         return (packageKind.noun(expert: true).title, app.isCommandLine ? "Command line" : "Mac app")
     }
 }
+
+#Preview("Metrics") {
+    let model = HopperyModel.preview()
+    return BrewPreviewPair(alignment: .topLeading) {
+        VStack(spacing: Theme.Spacing.l) {
+            ProductMetrics(app: SampleData.app("iterm2"), chartRank: 7, sizeBytes: nil, reservesSize: true, releaseDate: nil)
+            // Size unknown once the enrichment arrived: no "Size —".
+            ProductMetrics(app: SampleData.app("iterm2"), chartRank: nil, sizeBytes: nil, reservesSize: false, releaseDate: nil)
+            ProductMetrics(app: SampleData.app("ghostty"), chartRank: 3, sizeBytes: 48_000_000, reservesSize: false,
+                           releaseDate: .now.addingTimeInterval(-6 * 86_400))
+        }
+    }
+    .frame(width: 1500, height: 260)
+    .environment(model)
+}
