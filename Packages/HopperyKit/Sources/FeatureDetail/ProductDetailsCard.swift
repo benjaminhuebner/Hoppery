@@ -193,6 +193,74 @@ private struct DetailRow<Value: View>: View {
     }
 }
 
+// MARK: - Sources
+
+/// Where the app comes from: the installed source (or the one Get uses), then every other enabled source that
+/// offers it, each with its own Install button.
+private struct ProductSources: View {
+    let app: CatalogApp
+    let expertMode: Bool
+
+    @EnvironmentModel private var model
+
+    /// Whether a normal person needs to know where the app comes from: a developer's source (a tap other than
+    /// Homebrew's own), or more than one source offering it.
+    static func matters(for app: CatalogApp) -> Bool {
+        app.offers.count > 1 || app.offers.contains { offer in
+            TapName.ofPackage(offer.token).map { !TapName.isOfficial($0) } ?? false
+        }
+    }
+
+    var body: some View {
+        let installed = model.installedPackage(for: app.id)
+        let primaryID = installed.map { pkg in app.offers.first { $0.sourceID == pkg.sourceID }?.id }
+            ?? (model.effectiveOffer(for: app) ?? app.preferredOffer)?.id
+        let primary = app.offers.first { $0.id == primaryID }
+        let others = app.offers.filter { $0.id != primaryID }
+
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            InfoCell("Source") {
+                if let primary {
+                    OfferRow(app: app, offer: primary, installedSource: installed?.sourceID, isPrimary: true,
+                             expertMode: expertMode)
+                } else if let installed {
+                    Text(model.sourceName(of: installed.sourceID))
+                } else {
+                    Text("None of your sources offers this app.")
+                        .secondaryText()
+                }
+            }
+            if !others.isEmpty {
+                // Which source a new install uses is a tooltip, not a paragraph in the side column. Expert mode has no
+                // Sources pane in Settings: its sources are on the Homebrew page.
+                InfoCell("Also available from", help: ProductSourcesText.firstSource(expertMode: expertMode)) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.rowGap) {
+                        ForEach(others) { offer in
+                            OfferRow(app: app, offer: offer, installedSource: installed?.sourceID, isPrimary: false,
+                                     expertMode: expertMode)
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+            } else if expertMode, let primary, skipsZerobrew(for: primary) {
+                Text("zerobrew installs formulae and casks that are only command line programs, so this one comes from Homebrew.")
+                    .secondaryText()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// zerobrew is ahead of the source in the user's list but can't install this package (it installs formulae
+    /// and binary-only casks, not Mac apps).
+    private func skipsZerobrew(for primary: SourceOffer) -> Bool {
+        let enabled = model.sources.filter(\.isEnabled)
+        guard let position = enabled.firstIndex(where: { $0.id == primary.sourceID }) else { return false }
+        return enabled[..<position].contains(where: { $0.kind == .zerobrew })
+            && !app.offers.contains(where: { $0.sourceKind == .zerobrew })
+            && !app.isCommandLine
+    }
+}
+
 #Preview("Details card") {
     let model = HopperyModel.preview(expertMode: true)
     return BrewPreviewPair(alignment: .topLeading) {
