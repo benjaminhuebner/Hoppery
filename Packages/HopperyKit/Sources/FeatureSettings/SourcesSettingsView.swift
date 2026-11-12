@@ -134,6 +134,56 @@ private enum SourceReordering {
     }
 }
 
+/// macOS 27: the system reorder container around the sources list.
+private struct SourceReorderContainer: ViewModifier {
+    let model: HopperyModel
+
+    func body(content: Content) -> some View {
+        if #available(macOS 27, *) {
+            content.reorderContainer(for: PackageSource.self) { difference in
+                let beforeID: SourceID? = switch difference.destination.position {
+                case .before(let id): id
+                case .end: nil
+                }
+                SourceReordering.move(difference.sources, before: beforeID, in: model)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// macOS 26: each row is draggable and accepts a dropped row, highlighted while targeted.
+private struct LegacySourceDragReordering: ViewModifier {
+    let sourceID: SourceID
+    let model: HopperyModel
+
+    @State private var isTargeted = false
+
+    func body(content: Content) -> some View {
+        if #available(macOS 27, *) {
+            content
+        } else {
+            content
+                .draggable(sourceID.rawValue)
+                .dropDestination(for: String.self, action: { items, _ in
+                    guard let raw = items.first,
+                          let dragged = model.sources.first(where: { $0.id.rawValue == raw })?.id else { return false }
+                    return withBrewAnimation(Theme.Motion.snappy) {
+                        SourceReordering.drop(dragged, onto: sourceID, in: model)
+                    }
+                }, isTargeted: { isTargeted = $0 })
+                .background {
+                    if isTargeted {
+                        RoundedRectangle(cornerRadius: Theme.Radius.chip, style: .continuous)
+                            .fill(.brewFill)
+                            .padding(-Theme.Spacing.xs)
+                    }
+                }
+        }
+    }
+}
+
 // MARK: - Previews
 
 #Preview("Sources") {
