@@ -146,3 +146,24 @@ private struct MacSection: View {
         return "\(LibraryFormat.count(missing, "app", "apps")) not on this Mac · updated \(when)"
     }
 }
+
+/// An app from a tap that isn't on this Mac yet: the catalog doesn't know it, so it has no page and no Get button.
+private struct TapAppRow: View {
+    let item: AppListPlanItem
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        InstalledListRow(name: item.name) {
+            AppIconView(request: ArtworkRequest(appID: item.appID, name: item.name, hasCaskFlowIcon: false),
+                        isCommandLine: item.isCommandLine, size: Theme.IconSize.row)
+        } detail: {
+            if case .needsTap(let tap) = item.status {
+                Text(model.preferences.expertMode ? "From \(tap)" : "From a developer’s source")
+            }
+        } trailing: {
+            EmptyView()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
