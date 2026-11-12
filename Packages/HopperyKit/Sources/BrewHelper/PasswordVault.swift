@@ -29,8 +29,17 @@ struct PasswordVault: Sendable {
 
     func hasPassword(for user: uid_t) -> Bool { password(for: user) != nil }
 
+    func store(_ password: String, for user: uid_t) throws {
+        try keychain.set(Data(password.utf8), account: Self.account(user))
+    }
+
     func remove(for user: uid_t) {
         try? keychain.remove(account: Self.account(user))
+    }
+
+    /// Removes every account's password (Uninstall Hoppery). What is already gone counts as removed.
+    func removeAll() throws {
+        try keychain.removeAll()
     }
 
     private static func account(_ user: uid_t) -> String { String(user) }
@@ -56,6 +65,35 @@ struct KeychainFailure: Error, CustomStringConvertible {
         let text = SecCopyErrorMessageString(status, nil) as String?
         return "Keychain error \(status)" + (text.map { ": \($0)" } ?? "")
     }
+}
+
+/// Generic password items of Hoppery's helper in a file-based keychain: the System keychain, or (tests) a keychain
+/// file of their own.
+///
+/// An item is added without an access list of its own, so macOS gives it the default one: the program that added it,
+/// HopperyHelper, identified by its code signature (the same for every later version signed by the same team), may
+/// read it without asking; any other program makes macOS ask an administrator first, and where nobody can be asked
+/// it is refused. A changed password is written as a new item (`set` removes the old one first), so its access list
+/// always names the helper that wrote it.
+struct SystemKeychain: PasswordKeychain {
+    /// The items' service name. Keychain Access shows them as "Hoppery" in the System keychain.
+    static let service = PrivilegedHelper.passwordService
+    static let label = "Hoppery"
+    static let comment = "Kept by Hoppery’s helper so installing and updating apps doesn’t ask for your password. "
+        + "To remove it, choose “Ask for my password” in Hoppery’s Settings → Permissions."
+
+    /// A keychain file other than the System keychain (tests).
+    var path: String?
+
+    func data(account: String) throws -> Data? { try calls.data(account: account, path: path) }
+    func set(_ data: Data, account: String) throws { try calls.set(data, account: account, path: path) }
+    func remove(account: String) throws { try calls.remove(account: account, path: path) }
+    func removeAll() throws { try calls.remove(account: nil, path: path) }
+
+    /// The calls go through the protocol: the file-based keychain's functions are marked deprecated since macOS 10.10
+    /// without a replacement for a daemon, and a deprecated witness is how Swift lets one use them without a warning
+    /// at every call.
+    private var calls: any FileKeychainCalls { DeprecatedFileKeychainCalls() }
 }
 
 private protocol FileKeychainCalls {
