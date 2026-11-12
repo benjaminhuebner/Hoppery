@@ -43,6 +43,42 @@ struct SourceAppsView: View {
     }
 }
 
+// MARK: - Header
+
+/// The source's picture (the GitHub owner's, else a glyph), then the name as the page title, what the source is, and
+/// its facts line. The same layout as `PageHeader`, which takes only plain text (this header has a link).
+private struct SourceHeader: View {
+    let tap: HomebrewTap
+
+    @EnvironmentModel private var model
+
+    private var summary: String {
+        let expert = model.preferences.expertMode
+        if tap.isOfficial { return expert ? "One of Homebrew’s own taps." : "One of Homebrew’s own sources." }
+        return expert
+            ? "A third-party tap. Neither Homebrew nor Hoppery reviews it."
+            : "A developer’s source you added. Neither Homebrew nor Hoppery reviews its apps."
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 20) {
+            SourceAvatar(tap: tap, size: 72)
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                Text(verbatim: tap.name)
+                    .pageTitle()
+                    .lineLimit(1)
+                Text(summary)
+                    .pageSubtitle()
+                    .lineLimit(1)
+                    .frame(maxWidth: Theme.textWidth, alignment: .leading)
+                SourceFacts(tap: tap)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// What the source offers on one secondary line with its web page as a link ("1 app · 5 command line tools ·
 /// github.com"); in expert mode the git address under it, unless it is that page.
 private struct SourceFacts: View {
@@ -215,6 +251,17 @@ private struct SourceAppList: View {
     }
 }
 
+private struct SourceListing {
+    /// The catalog and tap the list was built for; a different key means it's being rebuilt.
+    let key: ListingKey
+    /// What the source offers on each side of the store, A–Z (the formulae's only in expert mode).
+    let packages: [PackageKind: [CatalogApp]]
+
+    var isEmpty: Bool { packages.isEmpty }
+
+    func packages(of kind: PackageKind) -> [CatalogApp] { packages[kind] ?? [] }
+}
+
 private struct ListingKey: Hashable {
     let stamp: CatalogStamp
     let tap: String
@@ -235,6 +282,21 @@ private struct SourceCatalogStatus: View {
     }
 }
 
+private struct SourceEmptyState: View {
+    let tap: HomebrewTap
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        if tap.caskTokens.isEmpty, !tap.formulaNames.isEmpty, !model.preferences.showCommandLineTools {
+            ExpertModeRequiredState("This source offers command line tools, which are part of expert mode.")
+        } else {
+            EmptyStateView("No Apps Yet", systemImage: "shippingbox",
+                           message: "This source doesn’t offer any apps right now.")
+        }
+    }
+}
+
 #Preview("Source") {
     NavigationStack {
         SourceAppsView(tap: "acme/apps")
@@ -250,4 +312,12 @@ private struct SourceCatalogStatus: View {
     .frame(width: 900, height: 520)
     .environment(HopperyModel.preview(expertMode: true, taps: true))
     .preferredColorScheme(.dark)
+}
+
+#Preview("Source: missing") {
+    NavigationStack {
+        SourceAppsView(tap: "acme/gone")
+    }
+    .frame(width: 800, height: 400)
+    .environment(HopperyModel.preview())
 }
