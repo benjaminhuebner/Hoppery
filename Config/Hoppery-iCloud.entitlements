@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Developer ID builds (Scripts/sign-app.sh): Hoppery.entitlements plus iCloud key-value storage for the app
+	     lists of other Macs. Needs the embedded Developer ID provisioning profile. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.application-identifier</key>
+	<string>F6A5PBNZF2.com.benjaminhuebner.Hoppery</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>F6A5PBNZF2</string>
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>F6A5PBNZF2.com.benjaminhuebner.Hoppery</string>
+</dict>
+</plist>
