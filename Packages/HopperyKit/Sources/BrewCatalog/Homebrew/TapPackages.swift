@@ -67,4 +67,17 @@ enum TapPackages {
             fullName = try? decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(String.self, forKey: .fullToken)
         }
     }
+
+    /// A formula entry: the API fields plus `full_name`.
+    private struct Formula: Decodable {
+        let raw: RawFormula
+        let fullName: String?
+
+        enum CodingKeys: String, CodingKey { case fullName = "full_name" }
+
+        init(from decoder: any Decoder) throws {
+            raw = try RawFormula(from: decoder)
+            fullName = try? decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(String.self, forKey: .fullName)
+        }
+    }
 }
