@@ -56,6 +56,24 @@ struct CancellationTests {
         #expect(!BrewOutputParser(tool: .zerobrew, activity: .upgrade).isCommitted)
     }
 
+    // MARK: StreamedCommand
+
+    @Test("A cancel before the point of no return stops the command")
+    func cancelBeforeCommit() async throws {
+        let executor = FakeExecutor([
+            "install --cask rectangle": .init(output: "==> Fetching downloads for: rectangle\r\n", hold: .seconds(30)),
+        ])
+        let task = Task {
+            try await StreamedCommand.run(command(["install", "--cask", "rectangle"]), executor: executor,
+                                          parser: BrewOutputParser(tool: .homebrew, activity: .install),
+                                          token: "rectangle", reporter: .discard)
+        }
+        for await _ in executor.holding.stream { break }
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(executor.sawCancel)
+    }
+
     @Test("A cancel after the point of no return lets the command finish and reports its real result")
     func cancelAfterCommit() async throws {
         let executor = FakeExecutor([
@@ -74,6 +92,31 @@ struct CancellationTests {
         #expect(outcome.result.succeeded)
         #expect(!executor.sawCancel)
         #expect(recorder.outputs.contains(StreamedCommand.finishingNotice))
+    }
+
+    @Test("Uninstalls are never interrupted once started, but don't start when already cancelled")
+    func uninstallIsNeverInterrupted() async throws {
+        let executor = FakeExecutor(["uninstall jq": .init(output: "==> Uninstalling jq...\r\n", hold: .milliseconds(200))])
+        let task = Task {
+            try await StreamedCommand.run(command(["uninstall", "jq"]), executor: executor,
+                                          parser: BrewOutputParser(tool: .zerobrew, activity: .uninstall),
+                                          token: "jq", reporter: .discard)
+        }
+        for await _ in executor.holding.stream { break }
+        task.cancel()
+        #expect(try await task.value.result.succeeded)
+        #expect(!executor.sawCancel)
+
+        let fake = FakeExecutor([:])
+        let early = Task {
+            try? await Task.sleep(for: .seconds(30))  // returns as soon as the task is cancelled
+            return try await StreamedCommand.run(command(["uninstall", "jq"]), executor: fake,
+                                                 parser: BrewOutputParser(tool: .zerobrew, activity: .uninstall),
+                                                 token: "jq", reporter: .discard)
+        }
+        early.cancel()
+        await #expect(throws: CancellationError.self) { try await early.value }
+        #expect(fake.commands.isEmpty)
     }
 
     // MARK: TerminalProcess (real, harmless processes in a temporary folder)
