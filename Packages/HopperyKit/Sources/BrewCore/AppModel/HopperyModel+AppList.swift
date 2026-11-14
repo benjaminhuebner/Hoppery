@@ -105,6 +105,29 @@ extension HopperyModel {
         return AppList(taps: taps, entries: entries)
     }
 
+    /// The file Hoppery saves: a two-line header saying where the list came from and what to do with it, then the
+    /// list.
+    /// - Parameter origin: this Mac's name, for the header.
+    public func appListFile(origin: String?, savedAt date: Date = .now, timeZone: TimeZone = .current) -> String {
+        let list = exportedAppList()
+        let tools = list.entries.count { entry in
+            switch entry {
+            case .formula: true
+            case .cask(let token): app(.cask(token))?.isCommandLine ?? false
+            }
+        }
+        let apps = list.entries.count - tools
+        var counts = [Self.count(apps, "app", "apps")]
+        if tools > 0 { counts.append(Self.count(tools, "command line tool", "command line tools")) }
+        let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted,
+                                                  locale: Locale(identifier: "en_US_POSIX"), timeZone: timeZone))
+        let from = origin.map { " from \($0)" } ?? ""
+        return list.text(header: [
+            "\(counts.joined(separator: " and "))\(from), saved by Hoppery on \(day).",
+            "To install them on another Mac, open this file there with Hoppery.",
+        ])
+    }
+
     /// Homebrew writes a tap's remote only when it isn't GitHub's default for the name (`Tap#default_remote`).
     private static func customRemote(_ remote: String, tap: String) -> String? {
         func normalized(_ value: String) -> String {
@@ -126,6 +149,12 @@ extension HopperyModel {
     /// can be installed and what Hoppery doesn't know. Before that every entry would look unknown.
     public var isReadyForAppList: Bool {
         !snapshot.isEmpty && hasLoadedInstalled
+    }
+
+    /// Each entry of `list` as this Mac sees it, in the list's order. Follows the model: once Homebrew is installed,
+    /// a tap is added or command line tools are shown, the entries waiting for it become available.
+    public func appListPlan(_ list: AppList) -> [AppListPlanItem] {
+        list.entries.map(planItem(for:))
     }
 
     /// Installs the chosen entries. Taps they need are added first (the user was asked: adding a tap is their
@@ -168,6 +197,20 @@ extension HopperyModel {
             result.started.append(current.appID)
         }
         return result
+    }
+
+    // MARK: Internals
+
+    func planItem(for entry: AppList.Entry) -> AppListPlanItem {
+        let (kind, token): (PackageKind, String) = switch entry {
+        case .cask(let token): (.cask, token)
+        case .formula(let name): (.formula, name)
+        }
+        let found = app(AppID(kind: kind, token: token))
+        let id = found?.id ?? AppID(kind: kind, token: token)
+        return AppListPlanItem(entry: entry, appID: id, name: found?.name ?? TapName.shortName(token),
+                               isCommandLine: found?.isCommandLine ?? (kind == .formula),
+                               status: listStatus(entry, id: id, app: found))
     }
 
     private func listStatus(_ entry: AppList.Entry, id: AppID, app: CatalogApp?) -> AppListPlanItem.Status {

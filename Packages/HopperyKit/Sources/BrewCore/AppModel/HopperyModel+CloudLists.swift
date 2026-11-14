@@ -104,6 +104,16 @@ extension HopperyModel {
         }
     }
 
+    /// A shared setting changed on this Mac: written to iCloud a moment later, so a run of changes is one write.
+    func scheduleSettingsSync() {
+        settingsSyncTask?.cancel()
+        settingsSyncTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            self?.syncSettingsWithICloud()
+        }
+    }
+
     /// Settings → General: turned on, this Mac takes over what iCloud has and adds its own; turned off, it keeps its
     /// settings to itself (what is in iCloud stays for the other Macs).
     public func setKeepsSettingsInICloud(_ keeps: Bool) {
