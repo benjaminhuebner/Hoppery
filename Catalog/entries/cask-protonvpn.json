@@ -1,0 +1,21 @@
+{
+  "id": "cask:protonvpn",
+  "subtitle": "Encrypt your internet traffic",
+  "description": "Proton VPN encrypts your internet connection and routes it through servers in many countries. It includes a kill switch, Secure Core routing through privacy-friendly countries and NetShield, which blocks ads, trackers and malware domains.\n\nIt comes from the Swiss company behind Proton Mail.",
+  "categories": [
+    "security",
+    "networking"
+  ],
+  "tags": [
+    "vpn",
+    "privacy",
+    "encryption",
+    "kill-switch"
+  ],
+  "developer": "Proton",
+  "isOpenSource": true,
+  "_sources": [
+    "https://protonvpn.com/"
+  ],
+  "_checkedAt": "2026-11-14"
+}

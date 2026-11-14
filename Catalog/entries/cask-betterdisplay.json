@@ -1,0 +1,23 @@
+{
+  "id": "cask:betterdisplay",
+  "subtitle": "Display scaling and control",
+  "description": "BetterDisplay gives you more control over connected displays: flexible HiDPI scaling, custom resolutions, brightness and volume control over DDC for external monitors, extra brightness on XDR and HDR screens, and virtual screens.\n\nIt is especially useful with monitors from other makers that macOS scales poorly.",
+  "categories": [
+    "utilities",
+    "menu-bar"
+  ],
+  "tags": [
+    "display",
+    "hidpi",
+    "monitor",
+    "brightness",
+    "ddc"
+  ],
+  "developer": "waydabber",
+  "isOpenSource": false,
+  "_sources": [
+    "https://betterdisplay.pro/",
+    "https://github.com/waydabber/BetterDisplay"
+  ],
+  "_checkedAt": "2026-11-14"
+}

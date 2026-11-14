@@ -1,0 +1,21 @@
+{
+  "id": "formula:pipx",
+  "subtitle": "Isolated Python app installer",
+  "description": "pipx installs Python command line applications, such as black, httpie or poetry, each into its own virtual environment while putting their commands on your PATH. Their dependencies stay separate from each other and from your projects.\n\nIt can also run an app once without installing it, with pipx run.",
+  "categories": [
+    "developer-tools",
+    "languages"
+  ],
+  "tags": [
+    "python",
+    "packages",
+    "virtualenv",
+    "cli"
+  ],
+  "developer": "Python Packaging Authority",
+  "isOpenSource": true,
+  "_sources": [
+    "https://pipx.pypa.io"
+  ],
+  "_checkedAt": "2026-11-12"
+}

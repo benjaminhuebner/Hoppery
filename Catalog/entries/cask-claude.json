@@ -1,0 +1,21 @@
+{
+  "id": "cask:claude",
+  "subtitle": "AI assistant",
+  "description": "The Claude desktop app brings Anthropic’s Claude models to a native window, with chat, file uploads and Projects for keeping related conversations and documents together. It can connect to local tools and data through the Model Context Protocol (MCP).\n\nIt needs a Claude account. Usage limits and features depend on your account.",
+  "categories": [
+    "ai",
+    "productivity"
+  ],
+  "tags": [
+    "ai",
+    "assistant",
+    "chat",
+    "mcp"
+  ],
+  "developer": "Anthropic",
+  "isOpenSource": false,
+  "_sources": [
+    "https://claude.com/download"
+  ],
+  "_checkedAt": "2026-11-14"
+}

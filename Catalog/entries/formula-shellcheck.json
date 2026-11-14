@@ -1,0 +1,21 @@
+{
+  "id": "formula:shellcheck",
+  "subtitle": "Find bugs in shell scripts",
+  "description": "ShellCheck analyzes bash and sh scripts and warns about common mistakes such as unquoted variables, wrong test syntax, unused variables and portability problems. Each warning has a code with an explanation on the ShellCheck wiki.\n\nIt integrates with editors and CI, so problems show up before a script runs.",
+  "categories": [
+    "developer-tools",
+    "shell"
+  ],
+  "tags": [
+    "shell",
+    "linter",
+    "bash",
+    "scripts"
+  ],
+  "developer": "Vidar Holen",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.shellcheck.net/"
+  ],
+  "_checkedAt": "2026-11-14"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "formula:ripgrep",
+  "subtitle": "Search text in files",
+  "description": "ripgrep (rg) searches file contents recursively for a regular expression. It respects .gitignore, skips hidden and binary files by default and is usually faster than grep and similar tools.\n\nIt is written in Rust, and editors including Visual Studio Code use it for project-wide search.",
+  "categories": [
+    "shell",
+    "developer-tools"
+  ],
+  "tags": [
+    "search",
+    "grep",
+    "regex",
+    "rust"
+  ],
+  "developer": "Andrew Gallant",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/BurntSushi/ripgrep"
+  ],
+  "_checkedAt": "2026-11-13"
+}

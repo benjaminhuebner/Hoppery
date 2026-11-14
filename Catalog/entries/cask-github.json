@@ -1,0 +1,21 @@
+{
+  "id": "cask:github",
+  "subtitle": "Git with a visual interface",
+  "description": "GitHub Desktop is a Git client for repositories on GitHub and elsewhere. You can review changes, stage individual lines, commit, switch branches and open pull requests without the command line.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "git",
+    "github",
+    "version-control",
+    "pull-requests"
+  ],
+  "developer": "GitHub",
+  "isOpenSource": true,
+  "_sources": [
+    "https://desktop.github.com/",
+    "https://github.com/desktop/desktop"
+  ],
+  "_checkedAt": "2026-11-14"
+}

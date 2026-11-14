@@ -1,0 +1,21 @@
+{
+  "id": "cask:google-drive",
+  "subtitle": "Google Drive in Finder",
+  "description": "Google Drive for desktop makes your Drive files and shared drives available in Finder. Files can stream on demand to save disk space or be mirrored locally for offline use, and changes sync back automatically.\n\nIt can also back up folders such as Desktop and Documents to Google Drive and photos to Google Photos. A Google account is required, and storage is shared with Gmail and Google Photos.",
+  "categories": [
+    "productivity",
+    "networking"
+  ],
+  "tags": [
+    "cloud-storage",
+    "sync",
+    "backup",
+    "google"
+  ],
+  "developer": "Google",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.google.com/drive/"
+  ],
+  "_checkedAt": "2026-11-12"
+}

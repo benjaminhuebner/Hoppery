@@ -1,0 +1,20 @@
+{
+  "id": "formula:starship",
+  "subtitle": "Prompt for any shell",
+  "description": "Starship is a customizable prompt for zsh, bash, fish and other shells. It shows context such as the Git branch and status, language versions, cloud profiles and command duration, but only when it is relevant to the current directory.\n\nIt is written in Rust and configured with a single starship.toml file. Use a Nerd Font to see its icons.",
+  "categories": [
+    "shell"
+  ],
+  "tags": [
+    "prompt",
+    "shell",
+    "zsh",
+    "customization"
+  ],
+  "developer": "Starship",
+  "isOpenSource": true,
+  "_sources": [
+    "https://starship.rs/"
+  ],
+  "_checkedAt": "2026-11-13"
+}

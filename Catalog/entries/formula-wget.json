@@ -1,0 +1,19 @@
+{
+  "id": "formula:wget",
+  "subtitle": "Download files from the web",
+  "description": "GNU Wget downloads files over HTTP, HTTPS and FTP from the command line. It resumes interrupted downloads, can follow links to mirror whole sites and keeps working in the background.\n\nmacOS ships curl but not wget, and many scripts and install guides expect it.",
+  "categories": [
+    "networking"
+  ],
+  "tags": [
+    "downloads",
+    "http",
+    "mirroring"
+  ],
+  "developer": "GNU Project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.gnu.org/software/wget/"
+  ],
+  "_checkedAt": "2026-11-14"
+}

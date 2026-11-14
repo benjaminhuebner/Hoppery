@@ -1,0 +1,20 @@
+{
+  "id": "formula:gh",
+  "subtitle": "GitHub from your terminal",
+  "description": "gh is GitHub’s official command line tool. It lets you create and review pull requests, work with issues, check Actions runs, clone repositories and call the GitHub API without leaving the terminal.\n\nIt supports extensions, aliases and GitHub Enterprise Server. Run gh auth login once to connect your account.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "github",
+    "git",
+    "pull-requests",
+    "cli"
+  ],
+  "developer": "GitHub",
+  "isOpenSource": true,
+  "_sources": [
+    "https://cli.github.com/"
+  ],
+  "_checkedAt": "2026-11-12"
+}

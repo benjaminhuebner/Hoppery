@@ -1,0 +1,21 @@
+{
+  "id": "cask:puremac",
+  "subtitle": "Mac cleanup and care",
+  "description": "PureMac cleans caches, logs and project artifacts such as Xcode and Homebrew caches, manages and uninstalls apps, explores storage by size and runs system checks. Cleanups can also run on a schedule.\n\nIt sends no telemetry, and a command line version is also available.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "cleanup",
+    "disk-space",
+    "uninstaller",
+    "caches"
+  ],
+  "developer": "Moamen Basel",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/momenbasel/PureMac",
+    "https://github.com/momenbasel/PureMac"
+  ],
+  "_checkedAt": "2026-11-13"
+}

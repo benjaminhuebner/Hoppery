@@ -1,0 +1,20 @@
+{
+  "id": "cask:dockdoor",
+  "subtitle": "Window previews from the Dock",
+  "description": "DockDoor shows previews of an app’s windows when you hover over its Dock icon, and you can click a preview to switch to that window. It also adds a Windows-style window switcher with keyboard controls.\n\nEverything stays on your Mac.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "dock",
+    "window-previews",
+    "window-switcher"
+  ],
+  "developer": "ejbills",
+  "isOpenSource": true,
+  "_sources": [
+    "https://dockdoor.net/",
+    "https://github.com/ejbills/DockDoor"
+  ],
+  "_checkedAt": "2026-11-12"
+}

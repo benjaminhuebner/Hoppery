@@ -1,0 +1,23 @@
+{
+  "id": "cask:stats",
+  "subtitle": "System monitor in the menu bar",
+  "description": "Stats shows CPU, GPU, memory, disk, network, battery, sensor and fan information as compact widgets in the menu bar. Each module can be turned on or off and opens a detailed popup with charts and the busiest processes.",
+  "categories": [
+    "menu-bar",
+    "utilities"
+  ],
+  "tags": [
+    "system-monitor",
+    "cpu",
+    "memory",
+    "network",
+    "battery"
+  ],
+  "developer": "Serhiy Mytrovtsiy",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/exelban/stats",
+    "https://github.com/exelban/stats"
+  ],
+  "_checkedAt": "2026-11-13"
+}

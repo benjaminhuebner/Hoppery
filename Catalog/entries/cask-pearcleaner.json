@@ -1,0 +1,20 @@
+{
+  "id": "cask:pearcleaner",
+  "subtitle": "Uninstall apps and leftovers",
+  "description": "Pearcleaner removes apps together with their leftover files, such as caches, preferences, containers and launch agents. It can also find orphaned files from apps you deleted earlier, and an optional Sentinel monitor offers cleanup when an app goes to the Trash.",
+  "categories": [
+    "utilities"
+  ],
+  "tags": [
+    "uninstaller",
+    "cleanup",
+    "leftovers",
+    "disk-space"
+  ],
+  "developer": "Alin Lupascu",
+  "_sources": [
+    "https://itsalin.com/appInfo/?id=pearcleaner",
+    "https://github.com/alienator88/Pearcleaner"
+  ],
+  "_checkedAt": "2026-11-14"
+}

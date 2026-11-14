@@ -1,0 +1,20 @@
+{
+  "id": "formula:fd",
+  "subtitle": "Find files by name",
+  "description": "fd finds files and folders by name and is a friendlier alternative to find. It has a short syntax (fd pattern), searches in parallel, colors its output and skips hidden files and anything in .gitignore by default.\n\nIt is written in Rust and pairs well with fzf and ripgrep.",
+  "categories": [
+    "shell"
+  ],
+  "tags": [
+    "search",
+    "files",
+    "find",
+    "rust"
+  ],
+  "developer": "David Peter",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/sharkdp/fd"
+  ],
+  "_checkedAt": "2026-11-14"
+}

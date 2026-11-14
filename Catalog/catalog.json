@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-07T10:11:59Z",
+  "generatedAt": "2026-11-14T14:50:34Z",
   "apps": {
     "cask:1password": {
       "subtitle": "Password manager and vault",
@@ -140,6 +140,23 @@
       "developer": "Balena",
       "isOpenSource": true
     },
+    "cask:betterdisplay": {
+      "subtitle": "Display scaling and control",
+      "description": "BetterDisplay gives you more control over connected displays: flexible HiDPI scaling, custom resolutions, brightness and volume control over DDC for external monitors, extra brightness on XDR and HDR screens, and virtual screens.\n\nIt is especially useful with monitors from other makers that macOS scales poorly.",
+      "categories": [
+        "utilities",
+        "menu-bar"
+      ],
+      "tags": [
+        "display",
+        "hidpi",
+        "monitor",
+        "brightness",
+        "ddc"
+      ],
+      "developer": "waydabber",
+      "isOpenSource": false
+    },
     "cask:bitwarden": {
       "subtitle": "Password manager",
       "description": "Bitwarden stores passwords, passkeys, cards and secure notes in an end-to-end encrypted vault that syncs across your devices. The desktop app works alongside the browser extensions and supports Touch ID.\n\nIt is regularly audited by independent security firms. There is no limit on passwords or devices, and you can host your own server if you prefer.",
@@ -266,6 +283,22 @@
         "voice"
       ],
       "developer": "OpenAI",
+      "isOpenSource": false
+    },
+    "cask:claude": {
+      "subtitle": "AI assistant",
+      "description": "The Claude desktop app brings Anthropic’s Claude models to a native window, with chat, file uploads and Projects for keeping related conversations and documents together. It can connect to local tools and data through the Model Context Protocol (MCP).\n\nIt needs a Claude account. Usage limits and features depend on your account.",
+      "categories": [
+        "ai",
+        "productivity"
+      ],
+      "tags": [
+        "ai",
+        "assistant",
+        "chat",
+        "mcp"
+      ],
+      "developer": "Anthropic",
       "isOpenSource": false
     },
     "cask:cloudflare-warp": {
@@ -398,6 +431,20 @@
       "developer": "Discord",
       "isOpenSource": false
     },
+    "cask:dockdoor": {
+      "subtitle": "Window previews from the Dock",
+      "description": "DockDoor shows previews of an app’s windows when you hover over its Dock icon, and you can click a preview to switch to that window. It also adds a Windows-style window switcher with keyboard controls.\n\nEverything stays on your Mac.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "dock",
+        "window-previews",
+        "window-switcher"
+      ],
+      "developer": "ejbills",
+      "isOpenSource": true
+    },
     "cask:docker-desktop": {
       "subtitle": "Build and run containers",
       "description": "Docker Desktop installs the Docker Engine, the docker CLI, Compose and an optional Kubernetes cluster inside a lightweight Linux virtual machine, and adds a dashboard for containers, images and volumes.\n\nUse it to run the same containers locally that you deploy to servers.",
@@ -412,6 +459,22 @@
       ],
       "developer": "Docker",
       "isOpenSource": false
+    },
+    "cask:drawio": {
+      "subtitle": "Diagrams and flowcharts",
+      "description": "draw.io Desktop is a diagram editor for flowcharts, network and architecture diagrams, UML, org charts and wireframes. It comes with large shape libraries and exports to PNG, SVG and PDF.\n\nThe desktop app works fully offline and saves diagrams as files on your Mac.",
+      "categories": [
+        "productivity",
+        "design"
+      ],
+      "tags": [
+        "diagrams",
+        "flowcharts",
+        "uml",
+        "offline"
+      ],
+      "developer": "JGraph",
+      "isOpenSource": true
     },
     "cask:figma": {
       "subtitle": "Collaborative interface design",
@@ -459,6 +522,21 @@
       "developer": "FreeCAD Project",
       "isOpenSource": true
     },
+    "cask:ghostty": {
+      "subtitle": "Native Mac terminal",
+      "description": "Ghostty is a terminal emulator that uses native macOS interface elements for tabs, splits and windows and renders text on the GPU with Metal. It works well out of the box and is configured through a plain text file.\n\nIt also runs on Linux.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "terminal",
+        "gpu",
+        "shell",
+        "metal"
+      ],
+      "developer": "Mitchell Hashimoto",
+      "isOpenSource": true
+    },
     "cask:gimp": {
       "subtitle": "Edit photos and images",
       "description": "GIMP is a raster image editor for photo retouching, image composition and digital painting. It supports layers, masks, filters, color correction and plug-ins, and reads and writes formats including PSD, PNG, JPEG and TIFF.\n\nVersion 3 brought non-destructive filters and an updated interface.",
@@ -473,6 +551,21 @@
         "layers"
       ],
       "developer": "The GIMP Team",
+      "isOpenSource": true
+    },
+    "cask:github": {
+      "subtitle": "Git with a visual interface",
+      "description": "GitHub Desktop is a Git client for repositories on GitHub and elsewhere. You can review changes, stage individual lines, commit, switch branches and open pull requests without the command line.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "git",
+        "github",
+        "version-control",
+        "pull-requests"
+      ],
+      "developer": "GitHub",
       "isOpenSource": true
     },
     "cask:godot": {
@@ -491,6 +584,37 @@
       ],
       "developer": "Godot Foundation",
       "isOpenSource": true
+    },
+    "cask:google-chrome": {
+      "subtitle": "Browser with Google sync",
+      "description": "Chrome is Google’s web browser, built on the Chromium project. Signing in with a Google account syncs bookmarks, passwords, history and open tabs across devices, and the Chrome Web Store offers a large catalog of extensions.\n\nIt includes Google Password Manager, page translation and Safe Browsing warnings for malicious sites.",
+      "categories": [
+        "browsers"
+      ],
+      "tags": [
+        "browser",
+        "chromium",
+        "extensions",
+        "sync"
+      ],
+      "developer": "Google",
+      "isOpenSource": false
+    },
+    "cask:google-drive": {
+      "subtitle": "Google Drive in Finder",
+      "description": "Google Drive for desktop makes your Drive files and shared drives available in Finder. Files can stream on demand to save disk space or be mirrored locally for offline use, and changes sync back automatically.\n\nIt can also back up folders such as Desktop and Documents to Google Drive and photos to Google Photos. A Google account is required, and storage is shared with Gmail and Google Photos.",
+      "categories": [
+        "productivity",
+        "networking"
+      ],
+      "tags": [
+        "cloud-storage",
+        "sync",
+        "backup",
+        "google"
+      ],
+      "developer": "Google",
+      "isOpenSource": false
     },
     "cask:google-gemini": {
       "subtitle": "AI assistant",
@@ -948,6 +1072,22 @@
       ],
       "developer": "MongoDB"
     },
+    "cask:monitorcontrol": {
+      "subtitle": "External display brightness",
+      "description": "MonitorControl lets you change the brightness and volume of external displays with your keyboard’s media keys, like on a built-in Apple display, and shows the native macOS on-screen indicator. It talks to most monitors over DDC and falls back to software dimming when that isn’t available.\n\nIt lives in the menu bar.",
+      "categories": [
+        "utilities",
+        "menu-bar"
+      ],
+      "tags": [
+        "display",
+        "brightness",
+        "monitor",
+        "ddc"
+      ],
+      "developer": "MonitorControl",
+      "isOpenSource": true
+    },
     "cask:moonlight": {
       "subtitle": "Stream games from your PC",
       "description": "Moonlight streams games from a gaming PC to your Mac over your local network or the internet. It connects to a host running Sunshine or NVIDIA GameStream and supports up to 4K, HDR, high frame rates and game controllers.\n\nIt is available on many other platforms too.",
@@ -1105,6 +1245,20 @@
       "developer": "Orbital Labs",
       "isOpenSource": false
     },
+    "cask:pearcleaner": {
+      "subtitle": "Uninstall apps and leftovers",
+      "description": "Pearcleaner removes apps together with their leftover files, such as caches, preferences, containers and launch agents. It can also find orphaned files from apps you deleted earlier, and an optional Sentinel monitor offers cleanup when an app goes to the Trash.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "uninstaller",
+        "cleanup",
+        "leftovers",
+        "disk-space"
+      ],
+      "developer": "Alin Lupascu"
+    },
     "cask:pgadmin4": {
       "subtitle": "PostgreSQL administration",
       "description": "pgAdmin is a widely used administration and development tool for PostgreSQL. It has a query tool with syntax highlighting, a visual explain plan, a schema browser, backup and restore, and dashboards for server activity.\n\nIt runs as a desktop app or as a web server for teams.",
@@ -1150,6 +1304,37 @@
       ],
       "developer": "Postman",
       "isOpenSource": false
+    },
+    "cask:protonvpn": {
+      "subtitle": "Encrypt your internet traffic",
+      "description": "Proton VPN encrypts your internet connection and routes it through servers in many countries. It includes a kill switch, Secure Core routing through privacy-friendly countries and NetShield, which blocks ads, trackers and malware domains.\n\nIt comes from the Swiss company behind Proton Mail.",
+      "categories": [
+        "security",
+        "networking"
+      ],
+      "tags": [
+        "vpn",
+        "privacy",
+        "encryption",
+        "kill-switch"
+      ],
+      "developer": "Proton",
+      "isOpenSource": true
+    },
+    "cask:puremac": {
+      "subtitle": "Mac cleanup and care",
+      "description": "PureMac cleans caches, logs and project artifacts such as Xcode and Homebrew caches, manages and uninstalls apps, explores storage by size and runs system checks. Cleanups can also run on a schedule.\n\nIt sends no telemetry, and a command line version is also available.",
+      "categories": [
+        "utilities"
+      ],
+      "tags": [
+        "cleanup",
+        "disk-space",
+        "uninstaller",
+        "caches"
+      ],
+      "developer": "Moamen Basel",
+      "isOpenSource": true
     },
     "cask:qlmarkdown": {
       "name": "QLMarkdown",
@@ -1296,6 +1481,23 @@
       "developer": "Spotify",
       "isOpenSource": false
     },
+    "cask:stats": {
+      "subtitle": "System monitor in the menu bar",
+      "description": "Stats shows CPU, GPU, memory, disk, network, battery, sensor and fan information as compact widgets in the menu bar. Each module can be turned on or off and opens a detailed popup with charts and the busiest processes.",
+      "categories": [
+        "menu-bar",
+        "utilities"
+      ],
+      "tags": [
+        "system-monitor",
+        "cpu",
+        "memory",
+        "network",
+        "battery"
+      ],
+      "developer": "Serhiy Mytrovtsiy",
+      "isOpenSource": true
+    },
     "cask:steam": {
       "subtitle": "PC game store and library",
       "description": "Steam is Valve’s store and launcher for PC games. It keeps your library, downloads and updates games, syncs saves through Steam Cloud and includes friends, chat and Remote Play.\n\nThe store shows which games support macOS. A Steam account is required.",
@@ -1327,6 +1529,22 @@
       ],
       "developer": "Sublime HQ",
       "isOpenSource": false
+    },
+    "cask:swiftbar": {
+      "subtitle": "Scripts in your menu bar",
+      "description": "SwiftBar puts the output of any script in the menu bar. Write a plugin in Bash, Python, JavaScript or any other language, and SwiftBar runs it on the schedule you choose and can show menus, images and actions.\n\nIt runs most plugins written for BitBar and xbar.",
+      "categories": [
+        "menu-bar",
+        "developer-tools"
+      ],
+      "tags": [
+        "menu-bar",
+        "scripting",
+        "plugins",
+        "automation"
+      ],
+      "developer": "Ameba Labs",
+      "isOpenSource": true
     },
     "cask:t3-code": {
       "subtitle": "One app for your coding agents",
@@ -1765,6 +1983,36 @@
       "developer": "Docker",
       "isOpenSource": true
     },
+    "formula:docker-compose": {
+      "subtitle": "Multi-container apps in YAML",
+      "description": "Docker Compose defines multi-container applications in a compose.yaml file, including services, networks and volumes, and starts them all with docker compose up.\n\nThis installs Compose as a plugin for the docker CLI, and its Setup Notes explain how to register it. It needs a container engine such as Colima, OrbStack or Docker Desktop.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "containers",
+        "docker",
+        "compose",
+        "yaml"
+      ],
+      "developer": "Docker",
+      "isOpenSource": true
+    },
+    "formula:fd": {
+      "subtitle": "Find files by name",
+      "description": "fd finds files and folders by name and is a friendlier alternative to find. It has a short syntax (fd pattern), searches in parallel, colors its output and skips hidden files and anything in .gitignore by default.\n\nIt is written in Rust and pairs well with fzf and ripgrep.",
+      "categories": [
+        "shell"
+      ],
+      "tags": [
+        "search",
+        "files",
+        "find",
+        "rust"
+      ],
+      "developer": "David Peter",
+      "isOpenSource": true
+    },
     "formula:ffmpeg": {
       "subtitle": "Convert audio and video",
       "description": "FFmpeg converts, records, streams and filters audio and video in almost any format. One command can change containers, re-encode with codecs such as H.264, HEVC, AV1 and Opus, cut clips, extract audio or scale video.\n\nMany media apps use its libraries internally.",
@@ -1794,6 +2042,36 @@
         "history"
       ],
       "developer": "Junegunn Choi",
+      "isOpenSource": true
+    },
+    "formula:gh": {
+      "subtitle": "GitHub from your terminal",
+      "description": "gh is GitHub’s official command line tool. It lets you create and review pull requests, work with issues, check Actions runs, clone repositories and call the GitHub API without leaving the terminal.\n\nIt supports extensions, aliases and GitHub Enterprise Server. Run gh auth login once to connect your account.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "github",
+        "git",
+        "pull-requests",
+        "cli"
+      ],
+      "developer": "GitHub",
+      "isOpenSource": true
+    },
+    "formula:git": {
+      "subtitle": "Distributed version control",
+      "description": "Git tracks changes to files and lets many people work on the same project through branches, merges and remote repositories. It is the version control system behind GitHub, GitLab and most software projects.\n\nmacOS includes an older Git with the Xcode Command Line Tools. This installs the latest release.",
+      "categories": [
+        "developer-tools"
+      ],
+      "tags": [
+        "git",
+        "version-control",
+        "branches",
+        "scm"
+      ],
+      "developer": "Git project",
       "isOpenSource": true
     },
     "formula:git-lfs": {
@@ -2043,6 +2321,22 @@
       "developer": "Ollama",
       "isOpenSource": true
     },
+    "formula:opencode": {
+      "subtitle": "Coding agent in your terminal",
+      "description": "OpenCode is an AI coding agent with a terminal interface. It reads your project, edits files and runs commands, and it works with many model providers, including Anthropic, OpenAI, Google and local models.\n\nIt supports MCP servers and custom agents. A desktop app with the same agent is also available.",
+      "categories": [
+        "developer-tools",
+        "ai"
+      ],
+      "tags": [
+        "ai",
+        "coding-agent",
+        "terminal",
+        "llm"
+      ],
+      "developer": "Anomaly",
+      "isOpenSource": true
+    },
     "formula:pandoc": {
       "subtitle": "Universal document converter",
       "description": "Pandoc converts documents between dozens of markup formats, including Markdown, HTML, LaTeX, Word (docx), EPUB and reStructuredText. It understands citations, footnotes, tables and math.\n\nWriters and researchers use it to produce PDFs, slides and e-books from Markdown. PDF output needs a LaTeX engine or another PDF backend.",
@@ -2056,6 +2350,22 @@
         "latex"
       ],
       "developer": "John MacFarlane",
+      "isOpenSource": true
+    },
+    "formula:pipx": {
+      "subtitle": "Isolated Python app installer",
+      "description": "pipx installs Python command line applications, such as black, httpie or poetry, each into its own virtual environment while putting their commands on your PATH. Their dependencies stay separate from each other and from your projects.\n\nIt can also run an app once without installing it, with pipx run.",
+      "categories": [
+        "developer-tools",
+        "languages"
+      ],
+      "tags": [
+        "python",
+        "packages",
+        "virtualenv",
+        "cli"
+      ],
+      "developer": "Python Packaging Authority",
       "isOpenSource": true
     },
     "formula:pnpm": {
@@ -2118,6 +2428,53 @@
       "developer": "Nick Craig-Wood",
       "isOpenSource": true
     },
+    "formula:ripgrep": {
+      "subtitle": "Search text in files",
+      "description": "ripgrep (rg) searches file contents recursively for a regular expression. It respects .gitignore, skips hidden and binary files by default and is usually faster than grep and similar tools.\n\nIt is written in Rust, and editors including Visual Studio Code use it for project-wide search.",
+      "categories": [
+        "shell",
+        "developer-tools"
+      ],
+      "tags": [
+        "search",
+        "grep",
+        "regex",
+        "rust"
+      ],
+      "developer": "Andrew Gallant",
+      "isOpenSource": true
+    },
+    "formula:shellcheck": {
+      "subtitle": "Find bugs in shell scripts",
+      "description": "ShellCheck analyzes bash and sh scripts and warns about common mistakes such as unquoted variables, wrong test syntax, unused variables and portability problems. Each warning has a code with an explanation on the ShellCheck wiki.\n\nIt integrates with editors and CI, so problems show up before a script runs.",
+      "categories": [
+        "developer-tools",
+        "shell"
+      ],
+      "tags": [
+        "shell",
+        "linter",
+        "bash",
+        "scripts"
+      ],
+      "developer": "Vidar Holen",
+      "isOpenSource": true
+    },
+    "formula:starship": {
+      "subtitle": "Prompt for any shell",
+      "description": "Starship is a customizable prompt for zsh, bash, fish and other shells. It shows context such as the Git branch and status, language versions, cloud profiles and command duration, but only when it is relevant to the current directory.\n\nIt is written in Rust and configured with a single starship.toml file. Use a Nerd Font to see its icons.",
+      "categories": [
+        "shell"
+      ],
+      "tags": [
+        "prompt",
+        "shell",
+        "zsh",
+        "customization"
+      ],
+      "developer": "Starship",
+      "isOpenSource": true
+    },
     "formula:tmux": {
       "subtitle": "Terminal multiplexer",
       "description": "tmux runs several terminal sessions in one window, split into panes and windows you switch between with the keyboard. Sessions keep running on their own, so you can detach, close the terminal or drop an SSH connection and reattach later.\n\nIt is configured with a ~/.tmux.conf file and has a large ecosystem of plugins and themes.",
@@ -2147,6 +2504,20 @@
         "rust"
       ],
       "developer": "Astral",
+      "isOpenSource": true
+    },
+    "formula:wget": {
+      "subtitle": "Download files from the web",
+      "description": "GNU Wget downloads files over HTTP, HTTPS and FTP from the command line. It resumes interrupted downloads, can follow links to mirror whole sites and keeps working in the background.\n\nmacOS ships curl but not wget, and many scripts and install guides expect it.",
+      "categories": [
+        "networking"
+      ],
+      "tags": [
+        "downloads",
+        "http",
+        "mirroring"
+      ],
+      "developer": "GNU Project",
       "isOpenSource": true
     },
     "formula:xcbeautify": {

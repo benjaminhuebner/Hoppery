@@ -1,0 +1,22 @@
+{
+  "id": "cask:monitorcontrol",
+  "subtitle": "External display brightness",
+  "description": "MonitorControl lets you change the brightness and volume of external displays with your keyboard’s media keys, like on a built-in Apple display, and shows the native macOS on-screen indicator. It talks to most monitors over DDC and falls back to software dimming when that isn’t available.\n\nIt lives in the menu bar.",
+  "categories": [
+    "utilities",
+    "menu-bar"
+  ],
+  "tags": [
+    "display",
+    "brightness",
+    "monitor",
+    "ddc"
+  ],
+  "developer": "MonitorControl",
+  "isOpenSource": true,
+  "_sources": [
+    "https://github.com/MonitorControl/MonitorControl",
+    "https://github.com/MonitorControl/MonitorControl"
+  ],
+  "_checkedAt": "2026-11-12"
+}

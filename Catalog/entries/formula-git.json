@@ -1,0 +1,20 @@
+{
+  "id": "formula:git",
+  "subtitle": "Distributed version control",
+  "description": "Git tracks changes to files and lets many people work on the same project through branches, merges and remote repositories. It is the version control system behind GitHub, GitLab and most software projects.\n\nmacOS includes an older Git with the Xcode Command Line Tools. This installs the latest release.",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "git",
+    "version-control",
+    "branches",
+    "scm"
+  ],
+  "developer": "Git project",
+  "isOpenSource": true,
+  "_sources": [
+    "https://git-scm.com"
+  ],
+  "_checkedAt": "2026-11-12"
+}

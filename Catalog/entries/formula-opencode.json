@@ -1,0 +1,22 @@
+{
+  "id": "formula:opencode",
+  "subtitle": "Coding agent in your terminal",
+  "description": "OpenCode is an AI coding agent with a terminal interface. It reads your project, edits files and runs commands, and it works with many model providers, including Anthropic, OpenAI, Google and local models.\n\nIt supports MCP servers and custom agents. A desktop app with the same agent is also available.",
+  "categories": [
+    "developer-tools",
+    "ai"
+  ],
+  "tags": [
+    "ai",
+    "coding-agent",
+    "terminal",
+    "llm"
+  ],
+  "developer": "Anomaly",
+  "isOpenSource": true,
+  "_sources": [
+    "https://opencode.ai",
+    "https://github.com/anomalyco/opencode"
+  ],
+  "_checkedAt": "2026-11-14"
+}

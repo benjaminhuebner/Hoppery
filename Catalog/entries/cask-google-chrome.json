@@ -1,0 +1,20 @@
+{
+  "id": "cask:google-chrome",
+  "subtitle": "Browser with Google sync",
+  "description": "Chrome is Google’s web browser, built on the Chromium project. Signing in with a Google account syncs bookmarks, passwords, history and open tabs across devices, and the Chrome Web Store offers a large catalog of extensions.\n\nIt includes Google Password Manager, page translation and Safe Browsing warnings for malicious sites.",
+  "categories": [
+    "browsers"
+  ],
+  "tags": [
+    "browser",
+    "chromium",
+    "extensions",
+    "sync"
+  ],
+  "developer": "Google",
+  "isOpenSource": false,
+  "_sources": [
+    "https://www.google.com/chrome/"
+  ],
+  "_checkedAt": "2026-11-14"
+}

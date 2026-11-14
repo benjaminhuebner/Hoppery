@@ -1,0 +1,22 @@
+{
+  "id": "cask:drawio",
+  "subtitle": "Diagrams and flowcharts",
+  "description": "draw.io Desktop is a diagram editor for flowcharts, network and architecture diagrams, UML, org charts and wireframes. It comes with large shape libraries and exports to PNG, SVG and PDF.\n\nThe desktop app works fully offline and saves diagrams as files on your Mac.",
+  "categories": [
+    "productivity",
+    "design"
+  ],
+  "tags": [
+    "diagrams",
+    "flowcharts",
+    "uml",
+    "offline"
+  ],
+  "developer": "JGraph",
+  "isOpenSource": true,
+  "_sources": [
+    "https://www.diagrams.net/",
+    "https://github.com/jgraph/drawio-desktop"
+  ],
+  "_checkedAt": "2026-11-14"
+}

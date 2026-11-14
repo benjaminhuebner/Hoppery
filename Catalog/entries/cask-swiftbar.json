@@ -1,0 +1,22 @@
+{
+  "id": "cask:swiftbar",
+  "subtitle": "Scripts in your menu bar",
+  "description": "SwiftBar puts the output of any script in the menu bar. Write a plugin in Bash, Python, JavaScript or any other language, and SwiftBar runs it on the schedule you choose and can show menus, images and actions.\n\nIt runs most plugins written for BitBar and xbar.",
+  "categories": [
+    "menu-bar",
+    "developer-tools"
+  ],
+  "tags": [
+    "menu-bar",
+    "scripting",
+    "plugins",
+    "automation"
+  ],
+  "developer": "Ameba Labs",
+  "isOpenSource": true,
+  "_sources": [
+    "https://swiftbar.app/",
+    "https://github.com/swiftbar/SwiftBar"
+  ],
+  "_checkedAt": "2026-11-12"
+}
