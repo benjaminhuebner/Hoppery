@@ -116,6 +116,60 @@ public struct AppListImportSheet: View {
         }
     }
 
+    private func selectAllRow(_ plan: [AppListPlanItem]) -> some View {
+        let choosable = plan.filter { $0.status.isSelectable && !started.contains($0.id) }
+        let chosen = choosable.filter(isChosen)
+        return HStack(spacing: Theme.Spacing.m) {
+            Toggle(sources: choosable.map(choice), isOn: \.self) {
+                Text("Select All")
+                    .font(Theme.Typography.body)
+                    .foregroundStyle(.brewTextPrimary)
+            }
+            .toggleStyle(.checkbox)
+            .disabled(choosable.isEmpty)
+            Spacer(minLength: Theme.Spacing.m)
+            Text("\(Formatters.count(chosen.count)) of \(Formatters.count(choosable.count)) selected")
+                .secondaryText()
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(chosen.count)))
+        }
+        .padding(.horizontal, Theme.Spacing.m)
+        .frame(height: 44)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(.brewHairline)
+                .frame(height: 1)
+        }
+    }
+
+    /// What can be fixed right here: a missing package manager, command line tools outside expert mode, and what
+    /// couldn't start.
+    @ViewBuilder
+    private func notes(_ plan: [AppListPlanItem]) -> some View {
+        let missing = Self.missingManagers(plan)
+        let needsExpertMode = plan.contains { $0.status == .needsExpertMode }
+        if !missing.isEmpty || needsExpertMode || !failures.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                ForEach(missing, id: \.self) { kind in
+                    ManagerNote(kind: kind)
+                }
+                if needsExpertMode {
+                    NoteLine(text: "Command line tools are part of expert mode.", systemImage: "terminal") {
+                        Button("Turn On Expert Mode") { model.setExpertMode(true) }
+                            .pillButton(.neutral)
+                    }
+                }
+                ForEach(failures, id: \.self) { failure in
+                    Label(failure, systemImage: "exclamationmark.triangle.fill")
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(.brewDanger)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+            }
+        }
+    }
+
     private func footer(plan: [AppListPlanItem], chosen: [AppListPlanItem]) -> some View {
         HStack(spacing: Theme.Spacing.s) {
             if let mac = opened.cloudMac {
@@ -242,6 +296,142 @@ private struct Confirmation: Identifiable {
     }
 }
 
+// MARK: - Rows
+
+private struct ListRow: View {
+    let item: AppListPlanItem
+    @Binding var isSelected: Bool
+    let wasStarted: Bool
+    let showsDivider: Bool
+
+    @EnvironmentModel private var model
+
+    private static let iconSize: CGFloat = 32
+    private static let checkboxWidth: CGFloat = 18
+    /// Where the name starts; the hairline between rows starts there.
+    private static let textInset = Theme.Spacing.m + checkboxWidth + Theme.Spacing.m + iconSize + Theme.Spacing.m
+
+    var body: some View {
+        let app = model.app(item.appID)
+        let showsInstall = (wasStarted || item.status == .installing) && app != nil && !item.needsAdding
+
+        HStack(spacing: Theme.Spacing.m) {
+            Toggle(isOn: checkbox(showsInstall: showsInstall)) { EmptyView() }
+                .toggleStyle(.checkbox)
+                .labelsHidden()
+                .frame(width: Self.checkboxWidth)
+                .disabled(!item.status.isSelectable || wasStarted)
+                .accessibilityLabel(item.name)
+
+            HStack(spacing: Theme.Spacing.m) {
+                icon(app)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.name)
+                        .rowTitle()
+                        .lineLimit(1)
+                    if let failure {
+                        Text("Couldn’t install: \(failure)")
+                            .font(Theme.Typography.secondary)
+                            .foregroundStyle(.brewDanger)
+                            .lineLimit(1)
+                            .help(failure)
+                    } else {
+                        Text(detail(app))
+                            .secondaryText()
+                            .lineLimit(1)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            // A click on the name flips the row like a checkbox label; not on the whole row, where the checkbox and
+            // the Get button handle their own clicks.
+            .onTapGesture {
+                if item.status.isSelectable, !wasStarted { isSelected.toggle() }
+            }
+
+            if showsInstall, let app {
+                GetButton(app: app)
+            } else if let status = statusText {
+                Text(status)
+                    .font(Theme.Typography.secondary)
+                    .foregroundStyle(.brewTextSecondary)
+                    .lineLimit(1)
+                    .help(statusHelp ?? "")
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.m)
+        .frame(height: 48)
+        .overlay(alignment: .top) {
+            if showsDivider {
+                Rectangle()
+                    .fill(.brewHairline)
+                    .frame(height: 1)
+                    .padding(.leading, Self.textInset)
+            }
+        }
+    }
+
+    /// Why an install started from this sheet failed, while the app is still missing.
+    private var failure: String? {
+        guard wasStarted, item.status != .installed,
+              let last = model.operations.last(where: { $0.appID == item.appID }) else { return nil }
+        return last.failureMessage
+    }
+
+    /// Installed and installing rows show a check that can't be changed; rows that can't be chosen an empty one.
+    private func checkbox(showsInstall: Bool) -> Binding<Bool> {
+        if item.status == .installed || showsInstall { return .constant(true) }
+        if !item.status.isSelectable || wasStarted { return .constant(false) }
+        return $isSelected
+    }
+
+    @ViewBuilder
+    private func icon(_ app: CatalogApp?) -> some View {
+        if let app {
+            AppIconView(app: app, size: Self.iconSize)
+        } else {
+            AppIconView(request: ArtworkRequest(appID: item.appID, name: item.name, hasCaskFlowIcon: false),
+                        isCommandLine: item.isCommandLine, size: Self.iconSize)
+        }
+    }
+
+    private func detail(_ app: CatalogApp?) -> String {
+        switch item.status {
+        case .needsTap(let tap):
+            return model.preferences.expertMode ? "From \(tap)" : "From a developer’s source"
+        default:
+            return app?.displaySubtitle ?? model.preferences.noun(for: item.listedKind).title
+        }
+    }
+
+    private var statusText: String? {
+        switch item.status {
+        case .available, .needsTap: nil
+        case .installed: "Installed"
+        case .installing: "Installing…"
+        case .checking: "Checking…"
+        case .needsManager(let kind): "Needs \(kind.displayName)"
+        case .needsExpertMode: "Expert mode only"
+        case .notAvailable, .notInHoppery: "Not available"
+        }
+    }
+
+    private var statusHelp: String? {
+        switch item.status {
+        case .needsManager(let kind):
+            // Expert mode has no Sources pane in Settings: the managers are on the Homebrew page.
+            model.preferences.expertMode
+                ? "\(kind.displayName) installs this. Install it below, or on the Homebrew page."
+                : "\(kind.displayName) installs this. Install it below, or in Settings → Sources."
+        case .needsExpertMode: "Command line tools are part of expert mode. Turn it on to install this one."
+        case .notAvailable: "None of the sources on this Mac can install it."
+        case .notInHoppery: "None of Hoppery’s sources offers it."
+        default: nil
+        }
+    }
+}
+
 private extension AppListPlanItem {
     /// Its tap isn't on this Mac yet.
     var needsAdding: Bool {
@@ -263,4 +453,39 @@ private struct SectionLabel: View {
             .padding(.bottom, 2)
             .accessibilityAddTraits(.isHeader)
     }
+}
+
+/// A package manager the list needs that isn't on this Mac, with a button that installs it.
+private struct ManagerNote: View {
+    let kind: SourceKind
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        let installing = model.activeOperations.contains { $0.kind == .bootstrap && $0.sourceID == kind.sourceID }
+        NoteLine(text: "Some apps on this list need \(kind.displayName).", systemImage: "shippingbox") {
+            Button(installing ? "Installing \(kind.displayName)…" : "Install \(kind.displayName)") {
+                model.installManager(kind)
+            }
+            .pillButton(.neutral)
+            .disabled(installing)
+        }
+    }
+}
+
+#Preview("Install from a list") {
+    let model = HopperyModel.preview()
+    let list = AppList(parsing: """
+        tap "openai/tools"
+        brew "jq"
+        brew "ripgrep"
+        cask "firefox"
+        cask "raycast"
+        cask "obsidian"
+        cask "maccy"
+        cask "not-a-real-app"
+        cask "openai/tools/openai"
+        """)
+    return AppListImportSheet(opened: AppListTransfer.OpenedList(list: list, name: "My Apps from Alex’s MacBook Pro"))
+        .environment(model)
 }
