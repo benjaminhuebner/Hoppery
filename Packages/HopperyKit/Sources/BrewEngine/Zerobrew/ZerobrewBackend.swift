@@ -59,6 +59,15 @@ public struct ZerobrewBackend: PackageBackend {
         ShellEnvironment.base(extra: ["ZEROBREW_ROOT": root, "ZEROBREW_PREFIX": root].merging(extra) { _, new in new })
     }
 
+    func command(_ arguments: [String], at path: String, pty: Bool = false) -> ShellCommand {
+        ShellCommand(executable: path, arguments: arguments, environment: Self.environment(root: rootPath), usePTY: pty)
+    }
+
+    private func requirePath() throws -> String {
+        guard let path = executablePath else { throw BrewError.managerNotInstalled(.zerobrew) }
+        return path
+    }
+
     /// A command typed into the console.
     public func runConsoleCommand(_ arguments: [String],
                                   onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32 {
@@ -109,6 +118,22 @@ public struct ZerobrewBackend: PackageBackend {
         return await version(at: path)
     }
 
+    // MARK: - Installed & outdated
+
+    public func installedPackages() async throws -> [InstalledPackage] {
+        let path = try requirePath()
+        guard isInitialized else { return [] }
+        let result = try await executor.run(command(["list"], at: path), timeout: Self.queryTimeout)
+        guard result.succeeded else { throw Self.queryFailure(result, command: "zb list") }
+        let dates = ZerobrewDatabase.installedDates(databasePath: rootPath + "/db/zb.sqlite3")
+        return ZerobrewParsing.parseList(result.stdout).map { entry in
+            let identity = ZerobrewParsing.identity(forKegNamed: entry.name)
+            return InstalledPackage(appID: identity.appID, sourceID: .zerobrew, token: identity.token,
+                                    kind: identity.kind, installedVersion: entry.version,
+                                    installedAt: dates[entry.name])
+        }
+    }
+
     public func outdatedPackages(includeSelfUpdating: Bool) async throws -> [PendingUpdate] {
         let path = try requirePath()
         guard isInitialized else { return [] }
@@ -126,6 +151,14 @@ public struct ZerobrewBackend: PackageBackend {
         }
     }
 
+    static func queryFailure(_ result: ProcessResult, command: String) -> BrewError {
+        let lines = (result.stderr + "\n" + result.stdout).split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let errors = lines.compactMap { BrewOutputParser.dropPrefix($0, "error:") }
+        return BrewOutputParser.failure(errorLines: errors, otherLines: lines, tool: .zerobrew,
+                                        exitCode: result.exitCode, command: command, token: nil)
+    }
+
     // MARK: - Package operations
 
     public func install(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
@@ -133,6 +166,53 @@ public struct ZerobrewBackend: PackageBackend {
         let path = try requirePath()
         try requireInitialized()
         try await run(["install", name], at: path, activity: .install, token: name, reporter: reporter)
+        reporter.progress(1)
+    }
+
+    public func upgrade(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
+        let name = try ZerobrewParsing.kegName(token: PackageToken.validated(token), kind: kind)
+        let path = try requirePath()
+        try requireInitialized()
+
+        if let version = await knownVersion(at: path), !ZerobrewParsing.supportsUpgradeCommand(version) {
+            reporter.info("zerobrew \(version) has no upgrade command, so \(name) is reinstalled instead. Update zerobrew to upgrade in place.")
+            try await reinstall(name, at: path, reporter: reporter)
+            return
+        }
+
+        let outcome = try await run(["upgrade", name], at: path, activity: .upgrade, token: name, reporter: reporter,
+                                    throwOnFailure: false)
+        if !outcome.result.succeeded {
+            let unknownCommand = outcome.parser.recentLines.contains { $0.contains("unrecognized subcommand") }
+            guard unknownCommand else {
+                throw outcome.parser.failure(exitCode: outcome.result.exitCode, command: "zb upgrade \(name)", token: name)
+            }
+            reporter.info("This zerobrew version has no upgrade command, so \(name) is reinstalled instead.")
+            try await reinstall(name, at: path, reporter: reporter)
+            return
+        }
+        reporter.progress(1)
+    }
+
+    /// Upgrade for zerobrew < 0.3.0: uninstall, then install the current version.
+    ///
+    /// A cancel is honored only before the uninstall. Past that point it would leave the package removed, so the
+    /// reinstall finishes: an unstructured task doesn't inherit the operation's cancellation.
+    private func reinstall(_ name: String, at path: String, reporter: OperationReporter) async throws {
+        try Task.checkCancellation()
+        try await Task {
+            try await run(["uninstall", name], at: path, activity: .uninstall, token: name, reporter: reporter)
+            do {
+                reporter.phase("Preparing")
+                try await run(["install", name], at: path, activity: .install, token: name, reporter: reporter)
+            } catch {
+                let shown = TapName.shortName(name)
+                // Stays in the log even if the operation ends up reported as cancelled.
+                reporter.info("\(shown) was removed, but the new version couldn’t be installed. \(error.brewMessage)")
+                throw BrewError.commandFailed(command: "zb install \(name)", exitCode: 1,
+                                              message: "Couldn’t install the new version of \(shown), so it’s no longer installed. Get it again in Hoppery.")
+            }
+        }.value
         reporter.progress(1)
     }
 
@@ -149,6 +229,14 @@ public struct ZerobrewBackend: PackageBackend {
         throw BrewError.unsupported("Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way.")
     }
 
+    @discardableResult
+    private func run(_ arguments: [String], at path: String, activity: BrewOutputParser.Activity, token: String,
+                     reporter: OperationReporter, throwOnFailure: Bool = true) async throws -> StreamedCommand.Outcome {
+        try await StreamedCommand.run(command(arguments, at: path, pty: true), executor: executor,
+                                      parser: BrewOutputParser(tool: .zerobrew, activity: activity),
+                                      token: token, reporter: reporter, throwOnFailure: throwOnFailure)
+    }
+
     // MARK: - Maintenance
 
     public func installManager(reporter: OperationReporter) async throws {
@@ -158,6 +246,22 @@ public struct ZerobrewBackend: PackageBackend {
         try await ZerobrewInstaller(executor: executor, root: rootPath)
             .install(existingExecutable: existing, reporter: reporter)
         versionCache.clear()
+    }
+
+    public func updateManager(reporter: OperationReporter) async throws {
+        let path = try requirePath()
+        try requireInitialized()
+        let installer = ZerobrewInstaller(executor: executor, root: rootPath)
+        let current = await version(at: path)
+        try await installer.selfUpdate(executableAt: path, currentVersion: current, reporter: reporter)
+        versionCache.clear()
+
+        reporter.phase("Updating the list of tools")
+        reporter.progress(0.9)
+        try await StreamedCommand.run(command(["update"], at: path), executor: executor,
+                                      parser: BrewOutputParser(tool: .zerobrew, activity: .maintenance),
+                                      token: nil, reporter: reporter)
+        reporter.progress(1)
     }
 
     /// zerobrew's latest GitHub release when it is newer than this copy and Hoppery can install it (Homebrew's
