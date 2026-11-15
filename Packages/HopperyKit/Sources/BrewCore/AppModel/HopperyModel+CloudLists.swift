@@ -29,6 +29,26 @@ extension HopperyModel {
     /// Someone is signed in to iCloud on this Mac.
     public var isSignedInToICloud: Bool { services.appListCloud.isSignedIn }
 
+    /// Reads the lists and follows iCloud's changes until Hoppery quits. Called once startup knows the installed
+    /// apps, so this Mac's list is written right away too.
+    func startCloudLists() {
+        let cloud = services.appListCloud
+        guard cloud.isAvailable, cloudListsTask == nil else { return }
+        reloadCloudLists()
+        publishAppListToICloud()
+        syncSettingsWithICloud()
+        preferences.onSharedSettingChange = { [weak self] in self?.scheduleSettingsSync() }
+        let changes = cloud.changes()
+        cloudListsTask = Task { [weak self] in
+            for await _ in changes {
+                // Only read: a Mac whose list was removed elsewhere writes it again at its next launch or change of
+                // apps, not the moment the removal arrives.
+                self?.reloadCloudLists()
+                self?.syncSettingsWithICloud()
+            }
+        }
+    }
+
     func reloadCloudLists() {
         let ownID = MacIdentity.id
         let others = services.appListCloud.lists()
@@ -39,6 +59,26 @@ extension HopperyModel {
         if withApps != otherMacLists { otherMacLists = withApps }
     }
 
+    /// Writes this Mac's list when it differs from the one in iCloud. Nothing before the installed apps are known
+    /// (an empty list would replace the real one), and nothing while the user turned it off.
+    func publishAppListToICloud() {
+        let cloud = services.appListCloud
+        guard cloud.isAvailable, hasLoadedInstalled, preferences.keepsAppListInICloud else { return }
+        let id = MacIdentity.id
+        let stored = cloud.lists().first { $0.id == id }
+        // With every developer's source of this Mac, also one nothing is installed from yet: the other Macs offer
+        // to add it (`sourcesOnOtherMacs`).
+        let list = exportedAppList(withEverySource: true)
+        guard !list.entries.isEmpty || !list.taps.isEmpty else {
+            if stored != nil { cloud.remove(id: id) }
+            return
+        }
+        let text = list.text(header: [])
+        let name = MacIdentity.name ?? "Mac"
+        guard stored?.list != text || stored?.name != name else { return }
+        cloud.save(MacAppList(id: id, name: name, updatedAt: .now, list: text))
+    }
+
     /// Settings → General: turned off, this Mac's list leaves iCloud; turned on, it's written again.
     public func setKeepsAppListInICloud(_ keeps: Bool) {
         preferences.keepsAppListInICloud = keeps
@@ -47,6 +87,13 @@ extension HopperyModel {
         } else {
             services.appListCloud.remove(id: MacIdentity.id)
         }
+    }
+
+    /// Removes another Mac's list (one that was sold or given away). Its apps stay where they are; if Hoppery still
+    /// runs on that Mac, it writes the list again at its next launch.
+    public func removeAppListFromICloud(_ id: String) {
+        services.appListCloud.remove(id: id)
+        reloadCloudLists()
     }
 
     /// Uninstall Hoppery: this Mac's list goes, and nothing writes it again. The shared settings stay: the other
@@ -128,8 +175,23 @@ extension HopperyModel {
         appListPlan(mac.appList).count { $0.status.isSelectable }
     }
 
+    /// The list Hoppery offers by itself, once in this copy's life: the most recently changed list of another Mac
+    /// with apps this Mac could install. Nil until the catalog and the installed apps are known (before that every
+    /// app would look missing), and for good once any list was offered (`Preferences.hasOfferedCloudList`).
+    private var offerableCloudList: MacAppList? {
+        guard !preferences.hasOfferedCloudList, isReadyForAppList else { return nil }
+        return otherMacLists.first { installableCount(from: $0) > 0 }
+    }
+
     /// The list the onboarding's last page offers (`SetupStep`), so a new Mac is asked as part of setting up.
     public var cloudListForOnboarding: MacAppList? { offerableCloudList }
+
+    /// The list to offer in a sheet after the onboarding: only when the onboarding couldn't (iCloud brought the list
+    /// later), and only once.
+    public var cloudListToOffer: MacAppList? {
+        guard preferences.hasCompletedOnboarding else { return nil }
+        return offerableCloudList
+    }
 
     /// A list was offered: Hoppery never offers one by itself again on this Mac, also not another Mac's.
     public func markCloudListsOffered() {
