@@ -497,3 +497,12 @@ private struct StorageGroup: View {
     .environment(HopperyModel.preview(expertMode: true, taps: true))
     .frame(width: 1100, height: 900)
 }
+
+#Preview("Homebrew, dark") {
+    NavigationStack {
+        HomebrewView()
+    }
+    .environment(HopperyModel.preview(expertMode: true, taps: true))
+    .frame(width: 800, height: 1200)
+    .preferredColorScheme(.dark)
+}
