@@ -45,6 +45,13 @@ public struct HomebrewTap: Hashable, Codable, Sendable, Identifiable {
     public func trusts(_ token: String) -> Bool {
         isTrusted || trustedPackages.contains(token.lowercased())
     }
+
+    /// The tap's web page. https only: an ssh: or file: remote must not open another app.
+    public var webURL: URL? {
+        guard let remote, let url = URL(string: remote.hasSuffix(".git") ? String(remote.dropLast(4)) : remote),
+              url.scheme?.lowercased() == "https", url.host() != nil else { return nil }
+        return url
+    }
 }
 
 /// The names Homebrew gives taps and their packages (`tap_constants.rb`).
@@ -91,6 +98,14 @@ public enum TapName {
     private static func isComponent(_ part: Substring, characters: CharacterSet) -> Bool {
         !part.isEmpty && part.count <= 128 && part != "." && part != ".." && !part.hasPrefix("-")
             && part.unicodeScalars.allSatisfy(characters.contains)
+    }
+}
+
+extension AppID {
+    /// The third-party tap of a package: "openai/tools" for `cask:openai/tools/openai`. Tap packages are named by
+    /// their full token, so a tap's `firefox` can't be mistaken for `cask:firefox`. Nil for Homebrew's own packages.
+    public var tap: String? {
+        TapName.ofPackage(token)
     }
 }
 
@@ -216,5 +231,23 @@ public struct TapTrustRequest: Hashable, Sendable, Identifiable {
 
     public init(tap: String, appID: AppID? = nil, appName: String? = nil) {
         self.tap = tap; self.appID = appID; self.appName = appName
+    }
+}
+
+/// The failure message for an untrusted tap, and its inverse. The model turns such a failure into a question
+/// (`HopperyModel.askAboutUntrustedTaps()`), so the message is built and read in one place.
+public enum TapTrust {
+    private static let prefix = "Couldn’t use the developer’s source "
+    private static let suffix = " because it isn’t trusted yet. Choose Try Again to trust it."
+
+    public static func refusal(tap: String) -> String {
+        prefix + tap + suffix
+    }
+
+    /// The tap a `refusal(tap:)` message names, or nil for any other message.
+    public static func tap(inRefusal message: String) -> String? {
+        guard message.hasPrefix(prefix), message.hasSuffix(suffix) else { return nil }
+        let tap = String(message.dropFirst(prefix.count).dropLast(suffix.count))
+        return TapName.isValid(tap) ? tap : nil
     }
 }
