@@ -77,10 +77,14 @@ targets:
         DEAD_CODE_STRIPPING: YES
         ENABLE_PREVIEWS: YES
         COMBINE_HIDPI_IMAGES: YES
+        # 32 MB main-thread stack instead of 8 MB, as headroom.
+        OTHER_LDFLAGS: "$(inherited) -Wl,-stack_size,0x2000000"
       configs:
         Debug:
           # Xcode registers Debug builds with LaunchServices; a double-clicked list must not open one.
           HOPPERY_DOCUMENT_HANDLER_RANK: None
+          # Debug links the app as Hoppery.debug.dylib for previews, and ld allows -stack_size only for executables.
+          OTHER_LDFLAGS: "$(inherited)"
   # The helper programs inside Hoppery.app. HopperyHelper checks their signing identifiers (HopperyCode).
   HopperyAgent:
     type: tool
