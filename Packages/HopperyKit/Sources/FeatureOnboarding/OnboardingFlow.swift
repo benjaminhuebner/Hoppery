@@ -419,6 +419,14 @@ final class OnboardingFlow {
         }
     }
 
+    /// The last button waits until nothing is in flight on Setup.
+    func canContinue(_ model: HopperyModel) -> Bool {
+        switch step {
+        case .setup: !isSetupBusy(model)
+        case .welcome, .mode, .password, .appManagement, .appData: true
+        }
+    }
+
     // MARK: - Sources
 
     func isEnabled(_ kind: SourceKind, model: HopperyModel) -> Bool {
@@ -508,10 +516,42 @@ final class OnboardingFlow {
         }
     }
 
+    /// Something on the Setup step is still checking, installing or loading, or a manager waits for the helper to
+    /// install it. The rows' Install buttons are the way on without the helper.
+    private func isSetupBusy(_ model: HopperyModel) -> Bool {
+        if isDetecting || isInstalling || !waitingInstalls.isEmpty { return true }
+        if waitsForHelper(model), setupManagers(model).contains(where: { kind in
+            guard !autoStarted.contains(kind), case .missing = rowState(for: kind, model: model) else { return false }
+            return true
+        }) { return true }
+        let managersBusy = setupManagers(model).contains { kind in
+            switch rowState(for: kind, model: model) {
+            case .checking, .waiting, .working: true
+            case .installed, .blocked, .missing, .failed: false
+            }
+        }
+        if managersBusy { return true }
+        switch catalogState(model) {
+        case .waiting, .loading: return true
+        case .loaded, .failed: return false
+        }
+    }
+
     // MARK: - Apps of another Mac
 
     /// The window can show another Mac's list of apps (the app passes a handler; previews don't).
     @ObservationIgnored var canOfferApps = false
+
+    /// The other Mac whose apps the last page offers: once everything is ready, on a first run, when iCloud has a list
+    /// with apps this Mac could install and Hoppery hasn't offered one yet (`HopperyModel.cloudListForOnboarding`).
+    ///
+    /// It is a card with its own button, and the footer keeps "Start Using Hoppery": pressing the button at the
+    /// bottom right must never start installing dozens of apps.
+    func appsOffer(_ model: HopperyModel) -> MacAppList? {
+        guard canOfferApps, step == .setup, !model.preferences.hasCompletedOnboarding, isSetupComplete(model)
+        else { return nil }
+        return model.cloudListForOnboarding
+    }
 
     /// Finishes the onboarding. An offer the last page showed counts as made, whether it was taken or not: no sheet
     /// asks again afterwards.
@@ -566,6 +606,30 @@ final class OnboardingFlow {
     private static func installedState(_ status: BackendStatus?) -> ManagerRowState {
         if let blocker = status?.blocker { return .blocked(blocker) }
         return .installed(status)
+    }
+
+    /// The operation whose output the details show: the running one, else the most recent.
+    var detailsOperation: BrewOperation? {
+        let operations = installOperations.values
+        return operations.first { !$0.isFinished } ?? operations.max { $0.createdAt < $1.createdAt }
+    }
+
+    // MARK: - Installing
+
+    /// Installs a manager. Installs run one after another, so at most one administrator prompt is on screen.
+    func install(_ kind: SourceKind, model: HopperyModel) {
+        if case .working = rowState(for: kind, model: model) { return }
+        guard !waitingInstalls.contains(kind) else { return }
+        installOperations[kind] = nil
+        unavailableManagers.remove(kind)
+        waitingInstalls.append(kind)
+        guard installTask == nil else { return }
+        isInstalling = true
+        installTask = Task {
+            await processQueue(model)
+            installTask = nil
+            isInstalling = false
+        }
     }
 
     /// Takes a manager that hasn't started yet out of the queue.
