@@ -165,3 +165,10 @@ public final class UbiquitousAppListCloud: AppListCloud {
         }
     }
 }
+
+/// Notification observers, removed together when the stream ends.
+private final class ObserverTokens: @unchecked Sendable {
+    private let tokens: [any NSObjectProtocol]
+    init(_ tokens: [any NSObjectProtocol]) { self.tokens = tokens }
+    func remove() { tokens.forEach(NotificationCenter.default.removeObserver) }
+}
