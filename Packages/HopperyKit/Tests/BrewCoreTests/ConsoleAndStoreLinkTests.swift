@@ -45,6 +45,50 @@ import Testing
         #expect(error("brew --verbose edit wget") == .needsTerminal("brew edit"))
         #expect(parsed("brew bundle dump") != nil)
     }
+
+    @Test func knowsWhichCommandsOnlyRead() {
+        #expect(parsed("brew info firefox")?.mayChangeInstalled == false)
+        #expect(parsed("brew list")?.mayChangeInstalled == false)
+        #expect(parsed("brew install --cask firefox")?.mayChangeInstalled == true)
+        #expect(parsed("brew upgrade")?.mayChangeInstalled == true)
+        #expect(parsed("zb uninstall jq")?.mayChangeInstalled == true)
+        #expect(parsed("brew install 'my tool'")?.displayString == "brew install 'my tool'")
+    }
+}
+
+@Suite struct StoreLinkTests {
+    @Test func macAppStoreLinksOpenTheAppStore() {
+        var enrichment = AppEnrichment()
+        #expect(enrichment.appStoreAppURL == nil)
+        enrichment.appStoreURL = URL(string: "https://apps.apple.com/us/app/things-3/id904280696?mt=12&uo=4")
+        #expect(enrichment.appStoreAppURL?.absoluteString == "macappstore://apps.apple.com/us/app/things-3/id904280696")
+        enrichment.appStoreURL = URL(string: "https://example.com/app")
+        #expect(enrichment.appStoreAppURL?.absoluteString == "https://example.com/app")
+        enrichment.appStoreURL = URL(string: "file:///Applications/Things.app")
+        #expect(enrichment.appStoreAppURL == nil, "only web addresses")
+    }
+
+    @Test func appStoreScreenshotsAtThumbnailSize() {
+        let full = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/ab/cd/ef/x.png/2880x1800bb.jpg")!
+        #expect(ScreenshotURL.sized(full, width: 935).absoluteString
+            == "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/ab/cd/ef/x.png/935x584bb.jpg")
+        #expect(ScreenshotURL.sized(full, width: 4000) == full, "never larger than it is")
+        let other = URL(string: "https://raw.githubusercontent.com/a/b/HEAD/2880x1800bb.jpg")!
+        #expect(ScreenshotURL.sized(other, width: 900) == other, "only Apple's image CDN renders sizes")
+    }
+
+    @Test func releaseVersions() {
+        #expect(AppRelease(tag: "v1.4.2").version == "1.4.2")
+        #expect(AppRelease(tag: "release-2.0").version == "2.0")
+        #expect(AppRelease(tag: "version").version == "version")
+        #expect(AppRelease(tag: "stable", name: "Clipper 3.1").version == "Clipper 3.1")
+        #expect(AppRelease(tag: "vNext").version == "vNext")
+    }
+
+    @Test func appManagementRefusals() {
+        #expect(AppManagementStatus.isRefusal(AppManagementStatus.refusalMessage))
+        #expect(!AppManagementStatus.isRefusal("The download failed."))
+    }
 }
 
 @MainActor @Suite struct ConsoleInputTests {
