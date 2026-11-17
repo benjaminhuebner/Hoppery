@@ -153,6 +153,56 @@ private struct HomebrewUpdateButton: View {
     }
 }
 
+// MARK: - Groups
+
+/// A titled card of rows divided by hairlines, with an optional footer for what holds for several of its rows.
+private struct PageGroup<Trailing: View, Content: View>: View {
+    let title: String
+    var kind: SourceKind?
+    var tag: String?
+    var footer: String?
+    @ViewBuilder let trailing: Trailing
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.groupHeaderGap) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
+                if let kind {
+                    // The tile without an app icon's margin, as tall as the title's capitals look.
+                    SourceIcon(kind: kind, size: HomebrewPageMetrics.titleIcon, fillsFrame: true)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+                        .accessibilityHidden(true)
+                }
+                Text(title)
+                    .panelTitle()
+                if let tag {
+                    RowTag(text: tag)
+                }
+                Spacer(minLength: Theme.Spacing.s)
+                trailing
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Group(subviews: content) { rows in
+                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                        if index > 0 {
+                            Divider().padding(.leading, HomebrewPageMetrics.rowHorizontal)
+                        }
+                        row
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardChrome()
+            if let footer {
+                Text(footer)
+                    .secondaryText()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, HomebrewPageMetrics.rowHorizontal)
+            }
+        }
+    }
+}
+
 extension PageGroup where Trailing == EmptyView {
     init(title: String, kind: SourceKind? = nil, tag: String? = nil, footer: String? = nil,
          @ViewBuilder content: () -> Content) {
@@ -294,6 +344,78 @@ private struct HomebrewGroup: View {
                 .font(.system(size: 20))
                 .foregroundStyle(.brewTextSecondary)
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+/// zerobrew's switch, its update switch, which manager formulae come from first, and where it is installed. The
+/// rows under the switch are dimmed while it is off.
+private struct ZerobrewGroup: View {
+    @EnvironmentModel private var model
+
+    var body: some View {
+        @Bindable var preferences = model.preferences
+        let zerobrew = model.source(SourceKind.zerobrew.sourceID)
+        let isOn = zerobrew?.isEnabled == true
+        PageGroup(title: "zerobrew", kind: .zerobrew, tag: "Beta",
+                  footer: "zerobrew installs formulae and casks that are only command line programs. Mac apps always come from Homebrew.") {
+            PageRow("Use zerobrew") {
+                EmptyView()
+            } detail: {
+                ManagerStatusLines(kind: .zerobrew, style: .version)
+            } trailing: {
+                HStack(spacing: Theme.Spacing.m) {
+                    ManagerActionButton(kind: .zerobrew)
+                    if let zerobrew {
+                        Toggle("Use zerobrew", isOn: Binding(
+                            get: { zerobrew.isEnabled },
+                            set: { on in withBrewAnimation(Theme.Motion.smooth) { model.setSource(zerobrew.id, enabled: on) } }
+                        ))
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                        .controlSize(.small)
+                        .goldSwitch()
+                    }
+                }
+            }
+            AutoUpdateRow(kind: .zerobrew, isOn: $preferences.autoUpdateZerobrew, isEnabled: isOn)
+            if let zerobrew {
+                preferredRow(zerobrew, isEnabled: isOn)
+            }
+            PageRow("Location", regular: true) {
+                EmptyView()
+            } detail: {
+                ManagerStatusLines(kind: .zerobrew, style: .path)
+            }
+            .contextMenu {
+                ManagerPathMenuItems(kind: .zerobrew)
+            }
+        }
+    }
+
+    /// The order of the two sources, as a pop-up.
+    private func preferredRow(_ zerobrew: PackageSource, isEnabled: Bool) -> some View {
+        PageRow("Preferred for formulae", regular: true) {
+            EmptyView()
+        } trailing: {
+            Picker("Preferred for formulae", selection: Binding(
+                get: { model.shownSources.first?.kind ?? .homebrew },
+                set: { move(zerobrew, toFront: $0 == .zerobrew) }
+            )) {
+                Text("zerobrew").tag(SourceKind.zerobrew)
+                Text("Homebrew").tag(SourceKind.homebrew)
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        }
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.45)
+    }
+
+    private func move(_ zerobrew: PackageSource, toFront: Bool) {
+        withBrewAnimation(Theme.Motion.snappy) {
+            model.moveSource(zerobrew.id, by: toFront ? -1 : 1)
         }
     }
 }
@@ -487,6 +609,21 @@ private struct StorageGroup: View {
             return last.map { "\(freeable) · cleaned up \($0)" } ?? freeable
         }
         return last.map { "Cleaned up \($0)" } ?? "Not cleaned up yet"
+    }
+
+    private var cacheDetail: String {
+        if isClearing { return "Clearing…" }
+        if let clearedAt { return "Cleared \(Formatters.relativeDateInSentence(clearedAt))" }
+        return "App info and images"
+    }
+
+    private func clearCache() {
+        isClearing = true
+        Task {
+            await model.clearCatalogCache()
+            isClearing = false
+            clearedAt = .now
+        }
     }
 }
 

@@ -109,6 +109,98 @@ public struct SourcesView: View {
         }
     }
 
+    // MARK: Table
+
+    /// The ideal column widths add up to what fits the narrowest window: on macOS 26 a `Table` starts every column at
+    /// least at its ideal width. No background of its own: in dark mode the table view painted a lighter panel.
+    private func table(_ items: [SourceItem]) -> some View {
+        Table(items, selection: $selection, sortOrder: $sortOrder) {
+            TableColumn("Source", value: \.name) { item in
+                HStack(spacing: Theme.Spacing.s) {
+                    SourceAvatar(tap: item.tap, size: 22)
+                    Text(verbatim: item.name)
+                        .fontWeight(.medium)
+                        .lineLimit(1)
+                    if working.contains(item.name) {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityLabel("Working on \(item.name)")
+                    }
+                }
+            }
+            .width(min: 140, ideal: 158)
+            TableColumn("Trusted", value: \.trustSortKey) { item in
+                Text(item.tap.isTrusted ? "Yes" : "No")
+                    .foregroundStyle(item.tap.isTrusted ? Color.brewTextPrimary : Color.brewTextSecondary)
+            }
+            .width(min: 52, ideal: 56)
+            TableColumn("Casks", value: \.casks) { item in
+                Text(verbatim: "\(item.casks)")
+                    .monospacedDigit()
+                    .foregroundStyle(item.casks == 0 ? Color.brewTextSecondary : Color.brewTextPrimary)
+            }
+            .width(min: 40, ideal: 44)
+            .alignment(.numeric)
+            TableColumn("Formulae", value: \.formulae) { item in
+                Text(verbatim: "\(item.formulae)")
+                    .monospacedDigit()
+                    .foregroundStyle(item.formulae == 0 ? Color.brewTextSecondary : Color.brewTextPrimary)
+            }
+            .width(min: 56, ideal: 60)
+            .alignment(.numeric)
+            TableColumn("Last Change", value: \.lastChangeSortKey) { item in
+                Text(item.lastChangeText ?? "—")
+                    .lineLimit(1)
+                    .foregroundStyle(item.lastChangeText == nil ? Color.brewTextSecondary : Color.brewTextPrimary)
+            }
+            .width(min: 90, ideal: 100)
+            TableColumn("") { item in
+                // Trailing-aligned by its frame, not a Spacer, whose gaps squeezed the button's title in narrow
+                // windows.
+                HStack(spacing: Theme.Spacing.s) {
+                    if item.casks + item.formulae > 0 {
+                        // Explicitly bezeled: inside a table cell the default style turns borderless and reads as
+                        // disabled text.
+                        Button("Show Apps") { model.requestTapApps(item.name) }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .fixedSize()
+                            .accessibilityLabel("Show apps from \(item.name)")
+                    }
+                    Menu {
+                        menuItems(for: [item.name])
+                    } label: {
+                        Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.borderless)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .accessibilityLabel("More options for \(item.name)")
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .width(min: 112, ideal: 112)
+        }
+        .contextMenu(forSelectionType: String.self) { names in
+            menuItems(for: Array(names))
+        } primaryAction: { names in
+            if let name = names.first { model.requestTapApps(name) }
+        }
+        .onDeleteCommand {
+            let names = Array(selection)
+            if !names.isEmpty { askToRemove(names.sorted()) }
+        }
+        .onCopyCommand {
+            let names = items.map(\.name).filter(selection.contains)
+            guard !names.isEmpty else { return [] }
+            return [NSItemProvider(object: names.joined(separator: "\n") as NSString)]
+        }
+        .alternatingRowBackgrounds(.disabled)
+        .scrollContentBackground(.hidden)
+        .frame(minHeight: 240)
+    }
+
     @ViewBuilder
     private func emptyState(isEmpty: Bool, hasSources: Bool) -> some View {
         if !hasSources {
@@ -122,6 +214,51 @@ public struct SourcesView: View {
         } else if isEmpty {
             ContentUnavailableView.search(text: filter)
         }
+    }
+
+    /// "6 sources", or "2 of 6 sources" while filtering, then a failure if one happened.
+    private func footer(shown: Int, total: Int) -> some View {
+        HStack(spacing: Theme.Spacing.s) {
+            Text(filter.isEmpty || shown == total
+                 ? (total == 1 ? "1 source" : "\(total) sources")
+                 : "\(shown) of \(total) sources")
+                .monospacedDigit()
+            if let failure {
+                Text(failure)
+                    .foregroundStyle(.brewDanger)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .textSelection(.enabled)
+                    .help(failure)
+            }
+            Spacer(minLength: 0)
+        }
+        .captionText()
+    }
+
+    @ViewBuilder
+    private func menuItems(for names: [String]) -> some View {
+        let taps = names.compactMap { name in model.taps.first { $0.name == name } }
+        if taps.count == 1, let tap = taps.first {
+            Button("Show Apps") { model.requestTapApps(tap.name) }
+            if let page = tap.webURL {
+                Button("Open Repository") { NSWorkspace.shared.open(page) }
+            }
+            Button("Copy Tap Name") { Clipboard.copy(tap.name) }
+            Divider()
+            if !tap.isTrusted {
+                Button("Trust…") { pendingTrust = tap.name }
+            }
+        }
+        if !taps.isEmpty {
+            Button(taps.count == 1 ? "Remove…" : "Remove \(taps.count) Sources…", role: .destructive) {
+                askToRemove(taps.map(\.name))
+            }
+        }
+    }
+
+    private var removalTitle: String {
+        pendingRemoval.count == 1 ? "Remove “\(pendingRemoval[0])”?" : "Remove \(pendingRemoval.count) sources?"
     }
 
     private func askToRemove(_ names: [String]) {
@@ -166,6 +303,14 @@ nonisolated struct SourceItem: Identifiable, Sendable {
         self.tap = tap
         lastChangeText = tap.lastChange.map { Formatters.relativeDate($0) }
     }
+}
+
+#Preview("Developer Sources") {
+    NavigationStack {
+        SourcesView()
+    }
+    .environment(HopperyModel.preview(expertMode: true, taps: true))
+    .frame(width: 1000, height: 600)
 }
 
 #Preview("Developer Sources, none, dark") {
