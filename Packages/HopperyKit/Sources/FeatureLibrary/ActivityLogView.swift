@@ -68,6 +68,37 @@ public struct ActivityLogView: View {
     }
 }
 
+// MARK: - Groups
+
+private struct ActivityGroup: Identifiable {
+    let title: String
+    let operations: [BrewOperation]
+    var id: String { title }
+
+    static func make(running: [BrewOperation], finished: [BrewOperation]) -> [ActivityGroup] {
+        let calendar = Calendar.current
+        let now = Date.now
+        var today: [BrewOperation] = [], yesterday: [BrewOperation] = [], earlier: [BrewOperation] = []
+        for operation in finished {
+            let date = operation.startedAt ?? operation.createdAt
+            if calendar.isDate(date, inSameDayAs: now) {
+                today.append(operation)
+            } else if let previous = calendar.date(byAdding: .day, value: -1, to: now),
+                      calendar.isDate(date, inSameDayAs: previous) {
+                yesterday.append(operation)
+            } else {
+                earlier.append(operation)
+            }
+        }
+        return [
+            ActivityGroup(title: "In Progress", operations: running),
+            ActivityGroup(title: "Today", operations: today),
+            ActivityGroup(title: "Yesterday", operations: yesterday),
+            ActivityGroup(title: "Earlier", operations: earlier),
+        ].filter { !$0.operations.isEmpty }
+    }
+}
+
 // MARK: - List
 
 private struct ActivityList: View {
@@ -241,6 +272,25 @@ private struct ActivityDetail: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.brewCanvas)
         .brewAnimation(Theme.Motion.smooth, value: operation.isFinished)
+    }
+}
+
+/// The app's icon, or the package manager's logo for a source operation.
+private struct ActivityIcon: View {
+    let operation: BrewOperation
+    let size: CGFloat
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        if let id = operation.appID, let app = model.app(id) {
+            AppIconView(app: app, size: size)
+        } else if let id = operation.appID {
+            AppIconView(request: ArtworkRequest(appID: id, name: operation.title), isCommandLine: id.kind == .formula,
+                        size: size)
+        } else {
+            SourceIcon(kind: operation.sourceID.map { model.sourceKind(of: $0) } ?? .homebrew, size: size)
+        }
     }
 }
 
