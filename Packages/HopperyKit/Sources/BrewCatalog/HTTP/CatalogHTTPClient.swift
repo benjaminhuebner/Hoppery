@@ -59,6 +59,12 @@ final class CatalogHTTPClient: Sendable {
     let session: URLSession
     let store: CatalogDiskStore
 
+    private struct MemoryEntry: Sendable {
+        var meta: ResourceMeta
+        /// Always the `Value` type of the resource stored under the key.
+        var value: any Sendable
+    }
+
     private let memory = Mutex<[String: MemoryEntry]>([:])
     private let inFlight = Mutex<[String: Task<any Sendable, any Error>]>([:])
     /// Network fetches by resource key, shared across policies: a `.reload` and a `.preferCache` that both reach
@@ -89,6 +95,11 @@ final class CatalogHTTPClient: Sendable {
         let value = try await task.value
         guard let typed = value as? Value else { throw CatalogFetchError.notCached }
         return typed
+    }
+
+    /// Validators and fetch date of the cached copy, if any.
+    private func cachedMeta(_ key: String) -> ResourceMeta? {
+        memory.withLock { $0[key]?.meta } ?? store.meta(key)
     }
 
     func clearMemory() {
@@ -157,8 +168,56 @@ final class CatalogHTTPClient: Sendable {
         return value
     }
 
+    private func fetch<Value>(_ resource: CachedResource<Value>, validators: ResourceMeta?) async throws -> Value {
+        var request = Self.request(resource.url, timeout: resource.timeout)
+        if let etag = validators?.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
+        if let modified = validators?.lastModified { request.setValue(modified, forHTTPHeaderField: "If-Modified-Since") }
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw CatalogFetchError.notHTTP }
+
+        if http.statusCode == 304, var meta = validators {
+            guard let value: Value = cachedValue(resource.key) else { throw CatalogFetchError.notModifiedButUnreadable }
+            meta.fetchedAt = .now
+            if let etag = http.value(forHTTPHeaderField: "ETag") { meta.etag = etag }
+            store.writeMeta(resource.key, meta: meta)
+            memory.withLock { $0[resource.key] = MemoryEntry(meta: meta, value: value) }
+            return value
+        }
+        guard (200..<300).contains(http.statusCode) else { throw CatalogFetchError.http(http.statusCode, resource.url) }
+
+        let value = try resource.transform(data)
+        let meta = ResourceMeta(
+            url: resource.url,
+            etag: http.value(forHTTPHeaderField: "ETag"),
+            lastModified: http.value(forHTTPHeaderField: "Last-Modified"),
+            fetchedAt: .now
+        )
+        do {
+            try store.write(resource.key, meta: meta, payload: try PayloadCodec.encode(value))
+        } catch {
+            catalogLog.error("Couldn't cache \(resource.key, privacy: .public): \(error.localizedDescription, privacy: .public)")
+        }
+        memory.withLock { $0[resource.key] = MemoryEntry(meta: meta, value: value) }
+        return value
+    }
+
     private func memoryHas(_ key: String) -> Bool {
         memory.withLock { $0[key] != nil }
+    }
+
+    private func cachedValue<Value: Codable & Sendable>(_ key: String) -> Value? {
+        if let entry = memory.withLock({ $0[key] }), let value = entry.value as? Value { return value }
+        guard let meta = store.meta(key), let data = store.payload(key) else { return nil }
+        do {
+            let value = try PayloadCodec.decode(Value.self, from: data)
+            memory.withLock { $0[key] = MemoryEntry(meta: meta, value: value) }
+            return value
+        } catch {
+            catalogLog.error("Discarding unreadable cache \(key, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            store.remove(key)
+            return nil
+        }
     }
 
     // MARK: Plain requests
@@ -169,6 +228,16 @@ final class CatalogHTTPClient: Sendable {
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue(accept, forHTTPHeaderField: "Accept")
         return request
+    }
+
+    /// Downloads at most `maxBytes`, streaming so a huge or endless body is never buffered: with `truncate` the first
+    /// `maxBytes`, otherwise it throws `.tooLarge`. The whole download, redirects included, ends after `deadline`.
+    static func fetchLimited(_ request: URLRequest, maxBytes: Int, deadline: TimeInterval, truncate: Bool = false,
+                             session: URLSession,
+                             delegate: (any URLSessionTaskDelegate)? = nil) async throws -> (Data, HTTPURLResponse) {
+        try await withDeadline(deadline) {
+            try await stream(request, maxBytes: maxBytes, truncate: truncate, session: session, delegate: delegate)
+        }
     }
 
     private static func stream(_ request: URLRequest, maxBytes: Int, truncate: Bool, session: URLSession,
@@ -207,5 +276,30 @@ final class CatalogHTTPClient: Sendable {
         data.append(contentsOf: buffer)
         if truncate { bytes.task.cancel() }
         return (data, http)
+    }
+}
+
+/// Follows at most `maxHops` redirects, each to https:// (or http:// with `allowsHTTP`), and to this Mac or the local
+/// network (`URL.isLocalHost`) only when the request started there. Any other redirect ends the request with its 3xx
+/// response, which `fetchLimited` reports as `CatalogFetchError.http`.
+final class RedirectPolicy: NSObject, URLSessionTaskDelegate, Sendable {
+    let maxHops: Int
+    let allowsHTTP: Bool
+    private let hops = Mutex(0)
+
+    init(maxHops: Int, allowsHTTP: Bool = false) {
+        self.maxHops = maxHops
+        self.allowsHTTP = allowsHTTP
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        let hop = hops.withLock { count -> Int in
+            count += 1
+            return count
+        }
+        guard hop <= maxHops, let url = request.url, allowsHTTP ? url.isWebURL : url.isSecureWebURL else { return nil }
+        if url.isLocalHost, task.originalRequest?.url?.isLocalHost != true { return nil }
+        return request
     }
 }
