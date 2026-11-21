@@ -401,6 +401,25 @@ private final class CarouselMotion {
     var isUnderHand = false
 }
 
+/// Over a card that is the previous or the next one: veils it and makes the whole card one target that pages to
+/// it. Not a button, so the keyboard never stops on a card that is mostly outside the window; the arrows and the
+/// carousel's own keys do that.
+private struct HeroPreviewCover: View {
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: FeaturedHero.cornerRadius, style: .continuous)
+        // The window's own ground: the neighbours step back pale in a light window and dark in a dark one.
+        shape
+            .fill(Color.brewCanvas.opacity(isOn ? HeroGeometry.previewDim : 0))
+            .contentShape(shape)
+            .onTapGesture(perform: action)
+            .allowsHitTesting(isOn)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The card inside a full-width page (`inset` from the left and right edges), for the focus ring.
 nonisolated private struct HeroCardShape: Shape {
     let inset: CGFloat
@@ -568,6 +587,32 @@ private struct HeroDots: View {
             }
         }
         .brewAnimation(Theme.Motion.page, value: selected)
+    }
+}
+
+private struct HeroDot: View {
+    let name: String
+    let isOn: Bool
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        let width: CGFloat = isOn ? 20 : 6
+        Button(action: action) {
+            Capsule()
+                .fill(isOn || isHovered ? Color.brewTextPrimary : Color.brewTextSecondary)
+                .frame(width: width, height: 6)
+                // 5 pt on each side: dots 10 pt apart, the hit area at least 16 × 16.
+                .frame(width: width + 10, height: 16)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .brewAnimation(Theme.Motion.hover, value: isHovered)
+        .help(name)
+        .accessibilityLabel("Show \(name)")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
