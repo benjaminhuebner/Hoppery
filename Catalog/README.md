@@ -139,6 +139,56 @@ The checker can't catch everything. Also avoid: claims you can't verify, compari
 Y" constructions, and filler such as "whether you're a beginner or a pro". When unsure, say less. Use the
 typographic apostrophe (’).
 
+## Editorial
+
+`editorial.json` has two arrays. App lists use the key `apps`, matching the coding keys of `EditorialCollection`
+and `FeaturedStory`.
+
+```json
+{
+  "stories": [
+    {
+      "id": "first-apps",
+      "eyebrow": "GET STARTED",
+      "title": "Three small apps for a new Mac",
+      "body": "Rectangle snaps windows into place, Maccy remembers what you copied, and Stats shows CPU and memory in the menu bar.",
+      "apps": ["cask:rectangle", "cask:maccy", "cask:stats"],
+      "tint": "#2D4A3E"
+    }
+  ],
+  "collections": [
+    {
+      "id": "command-line-basics",
+      "title": "Command Line Basics",
+      "subtitle": "Tools many Mac developers install first",
+      "apps": ["formula:git", "formula:gh", "formula:wget", "formula:jq", "formula:ripgrep", "formula:fd"],
+      "style": "list",
+      "requiresFormulae": true
+    }
+  ]
+}
+```
+
+Stories:
+
+- `id`: lowercase slug, unique.
+- `eyebrow`: one of `GET STARTED`, `WORKFLOW`, `NEW ON HOMEBREW`, `FOR DEVELOPERS`, `MENU BAR`, `PRIVACY`.
+- `title`: at most 48 characters. `body`: one or two sentences.
+- `apps`: 1 to 3 AppIDs; the first is the hero app.
+- `tint`: optional `#RRGGBB`, muted, with at least 4.5:1 contrast against white text (checked). Avoid purple and
+  cyan.
+- `imageURL`: optional https URL; without it the app composes the card from the hero app.
+
+Collections:
+
+- `id`: lowercase slug, unique. `title`: at most 40 characters; `subtitle`: at most 70.
+- `apps`: 6 to 14 AppIDs, no duplicates.
+- `style`: `shelf` (default), `grid` or `list`.
+
+Anything that features a formula must set `requiresFormulae: true`, so people who only see Mac apps never get a
+command line tool. Apps referenced in editorial content should have a curated entry; the build warns when one is
+missing.
+
 ## Adding or updating entries
 
 1. Pick candidates from `--todo` output: popular, not yet curated, not disabled.
@@ -147,3 +197,14 @@ typographic apostrophe (’).
 3. Write the entry, then run `python3 -I Tools/catalog-seed/build_seed.py --cache <dir> --check`.
 4. Rebuild without `--check` and commit the entry together with the regenerated `catalog.json` and
    `SeedCatalog.json`.
+
+## Current contents
+
+Built on 2026-11-14 from Homebrew data of that day and CaskFlow release `caskflow-v2026.11.13`:
+
+- 165 curated entries: 119 Mac apps (the most installed GUI casks of the last 30 days, without fonts, drivers, SDKs,
+  JDKs, CLI-only packages and deprecated casks, plus Alfred, The Unarchiver, Amethyst and Loop for the collections)
+  and 46 of the most requested formulae.
+- 6 stories and 10 collections.
+- 4,999 category assignments, 3,940 bundle identifiers and 4,561 icon tokens.
+- `SeedCatalog.json` is about 510 KB.
