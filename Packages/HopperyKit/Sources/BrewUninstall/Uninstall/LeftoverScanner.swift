@@ -258,4 +258,18 @@ public struct LeftoverScanner: LeftoverService {
             throw BrewError.unsupported("Couldn’t move some files to the Trash.")
         }
     }
+
+    /// For an `.app` bundle in `/Applications` or `~/Applications` (or one folder below), the resolved folder
+    /// it lives in. Hoppery itself is never returned.
+    private func applicationsFolder(containing url: URL) -> String? {
+        guard url.pathExtension.lowercased() == "app",
+              let parent = FileProbe.realPath(url.deletingLastPathComponent().path) else { return nil }
+        if let own = Bundle.main.bundleURL.standardizedFileURL.path.nonBlank, own == url.path { return nil }
+        let roots = ["/Applications", validator.homeDirectory.appending(path: "Applications").path].compactMap(FileProbe.realPath)
+        for root in roots {
+            if parent == root { return parent }
+            if parent.hasPrefix(root + "/"), !parent.dropFirst(root.count + 1).contains("/") { return parent }
+        }
+        return nil
+    }
 }
