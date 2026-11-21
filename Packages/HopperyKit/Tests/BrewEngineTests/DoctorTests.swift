@@ -11,6 +11,31 @@ import Foundation
 import Synchronization
 import Testing
 
+/// Records the administrator scripts it was asked to run, and says whether the helper runs them.
+final class AdministratorRecorder: Sendable {
+    private let scripts = Mutex<[String]>([])
+    private let helper: Bool
+    private let interactive: Bool
+    private let failure: BrewError?
+
+    init(helper: Bool, interactive: Bool = true, failure: BrewError? = nil) {
+        self.helper = helper; self.interactive = interactive; self.failure = failure
+    }
+
+    var ran: [String] { scripts.withLock { $0 } }
+
+    var access: AdministratorAccess {
+        AdministratorAccess(
+            run: { [self] script, _, _ in
+                scripts.withLock { $0.append(script) }
+                if let failure { throw failure }
+            },
+            runsWithoutPrompt: { [helper] in helper },
+            isInteractive: { [interactive] in interactive }
+        )
+    }
+}
+
 /// `brew doctor --json` and what Hoppery does about its findings.
 @Suite("Homebrew health")
 struct DoctorTests {
@@ -84,6 +109,17 @@ struct DoctorTests {
         #expect(remedy(HousekeepingFixtures.unlinkedKegs.text, commands: HousekeepingFixtures.unlinkedKegs.commands) == .log)
     }
 
+    @Test("Deleting, git, untap and sudo remediations are never run")
+    func destructiveRemediationsAreLogged() {
+        #expect(remedy("You have multiple Cellars.\n", commands: ["rm -rf /opt/homebrew/Homebrew/Cellar"]) == .log)
+        #expect(remedy("You have uncommitted modifications to Homebrew/brew.\n",
+                       commands: ["git -C \"/opt/homebrew\" stash -u && git -C \"/opt/homebrew\" clean -d -f"]) == .log)
+        #expect(remedy("You have an unnecessary local Core tap!\n", commands: ["brew untap homebrew/core"]) == .log)
+        #expect(remedy("Your Xcode is configured with an invalid path.\n",
+                       commands: ["sudo xcode-select --switch /Applications/Xcode.app"]) == .log)
+        #expect(remedy("You have not agreed to the Xcode license.\n", commands: ["sudo xcodebuild -license"]) == .log)
+    }
+
     @Test("Permissions are repaired by a script Hoppery writes, for Homebrew's own folders only")
     func permissionScript() {
         guard case .administrator(let fix) = remedy(HousekeepingFixtures.notWritable.text,
@@ -129,6 +165,32 @@ struct DoctorTests {
         }
         #expect(HomebrewDoctor.validUser("me; rm -rf /") == nil)
         #expect(HomebrewDoctor.validUser("-R") == nil)
+    }
+
+    @Test("What can't be repaired here and matters becomes a plain notice")
+    func notices() {
+        #expect(remedy("No developer tools installed.\n") == .notice(.developerToolsMissing))
+        #expect(remedy("Your Command Line Tools are too outdated.\n") == .notice(.developerToolsOutdated))
+        #expect(remedy("Your Xcode (15.0) at /Applications/Xcode.app is too outdated.\n") == .notice(.xcodeOutdated))
+        #expect(remedy("You are using macOS 13.\nWe (and Apple) do not provide support for this old version.\n") == .notice(.macOSUnsupported))
+        #expect(remedy("You are using macOS on Intel x86_64.\nWe do not provide support for this platform (as-of September 2026, announced August 2025).\n") == .notice(.intelUnsupported))
+        // A pre-release macOS is the user's own choice: logged only.
+        #expect(remedy("You are using macOS 28.\nWe do not provide support for this pre-release version.\n") == .log)
+        // Only a newer release available: Software Update says so itself.
+        #expect(remedy("A newer Command Line Tools release is available.") == .log)
+    }
+
+    // MARK: Who runs administrator repairs
+
+    @Test("Administrator repairs run through the helper without a prompt, else only when the user asked in the app")
+    func administratorRouting() {
+        let scheduled = HealthCheckRequest(trigger: .scheduled)
+        let asked = HealthCheckRequest(trigger: .requested, allowsAdministratorPrompt: true)
+        #expect(AdministratorAccess.mayRun(scheduled, runsWithoutPrompt: true, isInteractive: false))   // agent, helper
+        #expect(!AdministratorAccess.mayRun(scheduled, runsWithoutPrompt: false, isInteractive: false)) // agent, no helper
+        #expect(!AdministratorAccess.mayRun(scheduled, runsWithoutPrompt: false, isInteractive: true))  // app, unasked
+        #expect(AdministratorAccess.mayRun(asked, runsWithoutPrompt: false, isInteractive: true))       // app, Repair…
+        #expect(!AdministratorAccess.mayRun(asked, runsWithoutPrompt: false, isInteractive: false))
     }
 
     @Test("Without the helper a permission repair waits for Repair…; with it, it runs")
@@ -194,6 +256,39 @@ struct DoctorTests {
     private static let developerToolsSelected = FakeExecutor.Reply(output: FileManager.default.temporaryDirectory.path + "\n")
     private static let noDeveloperTools = FakeExecutor.Reply(exitCode: 2, stderr: "xcode-select: error: unable to get active developer directory\n")
 
+    /// Without Apple's command line tools, `brew doctor` would bring up macOS's install dialog, so it doesn't run.
+    /// With the helper the tools are installed first; without it the check reports them missing.
+    @Test("Without the command line tools doctor doesn't run; the helper installs them first")
+    func missingDeveloperTools() async {
+        let withoutHelper = FakeExecutor(["--print-path": Self.noDeveloperTools])
+        let noHelper = AdministratorRecorder(helper: false)
+        let report = await HomebrewBackend(executablePath: fakeTool, executor: withoutHelper, administrator: noHelper.access)
+            .checkHealth(HealthCheckRequest(trigger: .scheduled), reporter: .discard)
+        #expect(report?.notices == [.developerToolsMissing])
+        #expect(withoutHelper.argumentLines == ["--print-path"], "doctor never runs")
+        #expect(noHelper.ran.isEmpty)
+
+        // Safe mode looks only.
+        let helper = AdministratorRecorder(helper: true)
+        let readOnly = await HomebrewBackend(executablePath: fakeTool, executor: FakeExecutor(["--print-path": Self.noDeveloperTools]),
+                                             administrator: helper.access)
+            .checkHealth(HealthCheckRequest(trigger: .scheduled, appliesFixes: false), reporter: .discard)
+        #expect(readOnly?.notices == [.developerToolsMissing])
+        #expect(helper.ran.isEmpty)
+
+        // With the helper: Software Update installs them as root, then doctor runs. (The fake's tools never appear,
+        // so the install counts as failed and the notice stays; what matters is what ran.)
+        let installs = FakeExecutor(["--print-path": Self.noDeveloperTools])
+        let root = AdministratorRecorder(helper: true)
+        let installed = await HomebrewBackend(executablePath: fakeTool, executor: installs, administrator: root.access)
+            .checkHealth(HealthCheckRequest(trigger: .scheduled), reporter: .discard)
+        #expect(root.ran.count == 1)
+        #expect(root.ran.first?.contains("softwareupdate -i \"$label\"") == true)
+        #expect(root.ran.first?.contains("CommandLineTools.installondemand.in-progress") == true)
+        #expect(installed?.notices == [.developerToolsMissing])
+        #expect(!installs.argumentLines.contains("doctor --json"))
+    }
+
     @Test("Once Software Update installed the tools, the check goes on with doctor")
     func developerToolsInstalledThenDoctor() async {
         let tools = Mutex(false)
@@ -221,5 +316,63 @@ struct DoctorTests {
         #expect(!asks(["Refusing to load cask user/tap/thing from untrusted tap user/tap."]))
         #expect(!asks(["It seems there is already an App at '/Applications/Firefox.app'."]))
         #expect(!asks(["You have not agreed to the Xcode license. Please resolve this by running:"]))
+    }
+
+    @Test("An unexplained failure asks doctor once, repairs, and runs the command again")
+    func repairAndRetry() async throws {
+        let executor = FakeExecutor(script: [
+            "upgrade --cask firefox": [
+                .init(exitCode: 1, output: "Error: Something nobody has seen before went wrong.\r\n"),
+                .init(output: Fixtures.brewUpgradeLines.joined(separator: "\r\n") + "\r\n"),
+            ],
+            "--print-path": [Self.developerToolsSelected],
+            "doctor --json": [.init(exitCode: 1, output: HousekeepingFixtures.doctor([HousekeepingFixtures.brokenSymlinks]))],
+            "cleanup --prune-prefix": [.init(output: "Pruned 1 symbolic links from /opt/homebrew\n")],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor, lockWait: PauseRecorder().lockWait)
+        let recorder = EventRecorder()
+        try await brew.upgrade(token: "firefox", kind: .cask, reporter: recorder.reporter)
+        #expect(executor.argumentLines == ["upgrade --cask firefox", "--print-path", "doctor --json", "cleanup --prune-prefix",
+                                           "upgrade --cask firefox"])
+        #expect(recorder.outputs.contains("Hoppery repaired Homebrew and tries again."))
+        let report = brew.takeHealthReport()
+        #expect(report?.repaired.count == 1)
+        #expect(brew.takeHealthReport() == nil)
+    }
+
+    @Test("Doctor isn't asked again for a failure right after the last check, and nothing repaired means no retry")
+    func noRepeatedChecks() async {
+        let executor = FakeExecutor(script: [
+            "upgrade --cask firefox": [.init(exitCode: 1, output: "Error: Something nobody has seen before went wrong.\r\n")],
+            "--print-path": [Self.developerToolsSelected],
+            "doctor --json": [.init(exitCode: 1, output: HousekeepingFixtures.doctor)],
+        ])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor, lockWait: PauseRecorder().lockWait)
+        await #expect(throws: BrewError.self) { try await brew.upgrade(token: "firefox", kind: .cask, reporter: .discard) }
+        await #expect(throws: BrewError.self) { try await brew.upgrade(token: "firefox", kind: .cask, reporter: .discard) }
+        #expect(executor.argumentLines == ["upgrade --cask firefox", "--print-path", "doctor --json", "upgrade --cask firefox"])
+    }
+}
+
+/// Answers `xcode-select --print-path` by whether the tools are installed yet; everything else goes to `base`.
+private final class ToolsAppearExecutor: CommandExecuting {
+    let base: FakeExecutor
+    let installed: @Sendable () -> Bool
+    let selected: FakeExecutor.Reply
+    let missing: FakeExecutor.Reply
+
+    init(base: FakeExecutor, installed: @escaping @Sendable () -> Bool, selected: FakeExecutor.Reply,
+         missing: FakeExecutor.Reply) {
+        self.base = base; self.installed = installed; self.selected = selected; self.missing = missing
+    }
+
+    func run(_ command: ShellCommand, timeout: Duration?) async throws -> ProcessResult {
+        guard command.arguments == ["--print-path"] else { return try await base.run(command, timeout: timeout) }
+        let reply = installed() ? selected : missing
+        return ProcessResult(exitCode: reply.exitCode, stdout: reply.output, stderr: reply.stderr)
+    }
+
+    func stream(_ command: ShellCommand, onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> ProcessResult {
+        try await base.stream(command, onLine: onLine)
     }
 }
