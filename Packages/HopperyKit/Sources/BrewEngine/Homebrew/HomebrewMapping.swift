@@ -112,3 +112,12 @@ struct InstalledCaskInfo: Sendable, Hashable {
     /// Upgrading it runs `sudo` (`CaskArtifact.needsAdministrator`).
     var needsAdministrator = false
 }
+
+extension InstalledPackage {
+    fileprivate func with(displayName: String?, retirement: String?) -> InstalledPackage {
+        var package = self
+        package.displayName = displayName
+        package.retirement = retirement
+        return package
+    }
+}
