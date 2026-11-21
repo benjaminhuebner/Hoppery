@@ -83,6 +83,47 @@ public struct OperationProgressView: View {
     }
 }
 
+/// Phase while running; outcome when finished. Only finished rows tick (every 30 s) to keep "5 min ago" true.
+private struct StatusLine: View {
+    let operation: BrewOperation
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.xs) {
+            switch operation.state {
+            case .succeeded:
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.brewTextSecondary)
+                    .accessibilityHidden(true)
+                TimelineView(.periodic(from: .now, by: 30)) { context in
+                    Text(succeededText(now: context.date))
+                }
+            case .failed(let message):
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.brewDanger)
+                    .accessibilityLabel("Failed")
+                Text(message)
+                    .textSelection(.enabled)
+            case .cancelled:
+                Text("Cancelled")
+            case .queued:
+                Text("Waiting")
+            case .running:
+                // The verb until the first phase ("Downloading", "Verifying") arrives.
+                Text(operation.reportedPhase ?? operation.kind.verb)
+                    .contentTransition(.opacity)
+            }
+        }
+        .font(Theme.Typography.secondary)
+        .foregroundStyle(.brewTextSecondary)
+        .lineLimit(2)
+    }
+
+    private func succeededText(now: Date) -> String {
+        guard let date = operation.finishedAt else { return operation.kind.pastTense }
+        return "\(operation.kind.pastTense) \(Formatters.relativeDateInSentence(date, now: now))"
+    }
+}
+
 /// The app's icon, or the package manager's for its own operations.
 private struct OperationIcon: View {
     let operation: BrewOperation
@@ -133,10 +174,72 @@ public struct ConsoleView: View {
         .clipShape(.rect(cornerRadius: Theme.Radius.image, style: .continuous))
     }
 
+    private var header: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            Text("Output").groupLabel()
+            Spacer()
+            Button {
+                copyLog()
+            } label: {
+                Label(didCopy ? "Copied" : "Copy Log", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                    .labelStyle(.titleAndIcon)
+                    .contentTransition(.opacity)
+            }
+            .buttonStyle(.brewText)
+            .disabled(operation.log.isEmpty)
+            .help("Copy the full log")
+        }
+        .padding(.horizontal, Theme.Spacing.m)
+        .padding(.top, Theme.Spacing.m)
+        .padding(.bottom, Theme.Spacing.xs)
+    }
+
+    private var output: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 2) {
+                if operation.log.isEmpty {
+                    Text(operation.isFinished ? "No output" : "Waiting for output…")
+                        .font(Theme.Typography.console)
+                        .foregroundStyle(.brewTextSecondary)
+                }
+                ForEach(operation.log) { line in
+                    ConsoleLine(line: line)
+                }
+            }
+            .padding(.horizontal, Theme.Spacing.m)
+            .padding(.bottom, Theme.Spacing.m)
+            .padding(.top, Theme.Spacing.xs)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollPosition($position)
+        .defaultScrollAnchor(.bottom, for: .initialOffset)
+        .onScrollPhaseChange { _, newPhase, context in
+            switch newPhase {
+            case .interacting, .tracking, .idle:
+                followsOutput = isAtBottom(context.geometry)
+            default:
+                break
+            }
+        }
+        .onChange(of: operation.log.last?.id) {
+            guard followsOutput, !operation.isFinished else { return }
+            position.scrollTo(edge: .bottom)
+        }
+    }
+
     private func isAtBottom(_ geometry: ScrollGeometry) -> Bool {
         let visibleBottom = geometry.contentOffset.y + geometry.containerSize.height
         let contentBottom = geometry.contentSize.height + geometry.contentInsets.bottom
         return visibleBottom >= contentBottom - 24
+    }
+
+    private func copyLog() {
+        Clipboard.copy(operation.transcript)
+        withBrewAnimation(Theme.Motion.fade) { didCopy = true }
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            withBrewAnimation(Theme.Motion.fade) { didCopy = false }
+        }
     }
 }
 
