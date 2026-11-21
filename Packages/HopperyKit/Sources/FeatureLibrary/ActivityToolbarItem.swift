@@ -207,6 +207,86 @@ private struct ActivityIndicatorButton: View {
     }
 }
 
+/// The symbol inside the toolbar item's system glass: a progress ring, beer rising with the progress, and the arrow
+/// (a checkmark when done) drawn twice, in the label color above the beer and dark where the beer is behind it, so it
+/// reads over both.
+private struct DownloadGlass: View {
+    enum Face: Equatable {
+        /// Running; nil while no percent is known.
+        case progress(Double?)
+        case done
+        case failed
+    }
+
+    let face: Face
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let size: CGFloat = 28
+    private static let ringWidth: CGFloat = 2
+    private static let beerDiameter: CGFloat = size - 2 * (ringWidth + 4)
+
+    var body: some View {
+        let level = fillLevel
+        let ring = Circle().inset(by: Self.ringWidth / 2)
+        ZStack {
+            ring.stroke(Color.primary.opacity(0.12), lineWidth: Self.ringWidth)
+            switch face {
+            case .progress(nil):
+                SpinningArc(ring: ring, lineWidth: Self.ringWidth)
+            case .failed:
+                EmptyView()
+            case .progress, .done:
+                ring.trim(from: 0, to: level)
+                    .stroke(Color.brewLiquidBottom, style: StrokeStyle(lineWidth: Self.ringWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            ZStack {
+                Beer(level: level, diameter: Self.beerDiameter)
+                symbol(level: level)
+            }
+            .frame(width: Self.beerDiameter, height: Self.beerDiameter)
+        }
+        .frame(width: Self.size, height: Self.size)
+        .animation(Theme.Motion.resolve(Theme.Motion.liquid, reduceMotion: reduceMotion), value: level)
+        .animation(Theme.Motion.resolve(Theme.Motion.fade, reduceMotion: reduceMotion), value: face == .done)
+    }
+
+    private var fillLevel: Double {
+        switch face {
+        case .progress(let progress): min(max(progress ?? 0, 0), 1)
+        case .done: 1
+        case .failed: 0
+        }
+    }
+
+    @ViewBuilder
+    private func symbol(level: Double) -> some View {
+        if face == .failed {
+            Image(systemName: "exclamationmark")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.brewWarning)
+        } else {
+            let name = face == .done ? "checkmark" : "arrow.down"
+            let image = Image(systemName: name)
+                .font(.system(size: 11, weight: .bold))
+                .frame(width: Self.beerDiameter, height: Self.beerDiameter)
+            let beerHeight = Self.beerDiameter * level
+            ZStack {
+                image.foregroundStyle(.primary)
+                    .mask(alignment: .top) {
+                        Rectangle().frame(height: Self.beerDiameter - beerHeight)
+                    }
+                image.foregroundStyle(.brewOnAction)
+                    .mask(alignment: .bottom) {
+                        Rectangle().frame(height: beerHeight)
+                    }
+            }
+            .contentTransition(.symbolEffect(.replace))
+        }
+    }
+}
+
 private struct Beer: View {
     let level: Double
     let diameter: CGFloat
@@ -246,6 +326,90 @@ private struct SpinningArc<Ring: Shape>: View {
             .animation(reduceMotion ? nil : .linear(duration: 1.2).repeatForever(autoreverses: false), value: isTurning)
             .onAppear { isTurning = !reduceMotion }
             .onChange(of: reduceMotion) { _, reduced in isTurning = !reduced }
+    }
+}
+
+/// What's running, then the last 10 finished items.
+private struct ActivityPopover: View {
+    let showLog: () -> Void
+    let showApp: (AppID) -> Void
+
+    @EnvironmentModel private var model
+
+    private static let width: CGFloat = 340
+    private static let maxListHeight: CGFloat = 440
+
+    var body: some View {
+        let running = model.runningOperationsInOrder
+        let recent = model.finishedOperations(limit: 10)
+
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Activity").panelTitle()
+                Spacer(minLength: Theme.Spacing.m)
+                if !recent.isEmpty {
+                    Button("Clear") {
+                        withBrewAnimation(Theme.Motion.smooth) { model.clearFinishedOperations() }
+                    }
+                    .buttonStyle(.brewText)
+                    .help("Remove finished items from this list")
+                }
+            }
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.top, Theme.Spacing.l)
+            .padding(.bottom, Theme.Spacing.m)
+
+            if running.isEmpty, recent.isEmpty {
+                Text("Nothing in progress")
+                    .secondaryText()
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, Theme.Spacing.s)
+                    .padding(.bottom, Theme.Spacing.xl)
+            } else {
+                ViewThatFits(in: .vertical) {
+                    list(running: running, recent: recent)
+                    ScrollView { list(running: running, recent: recent) }
+                }
+                .frame(maxHeight: Self.maxListHeight, alignment: .top)
+            }
+
+            Divider()
+            HStack {
+                Spacer(minLength: 0)
+                Button("Show Activity Log", action: showLog)
+                    .buttonStyle(.brewText)
+            }
+            .padding(.horizontal, Theme.Spacing.l)
+            .frame(height: 36)
+        }
+        .frame(width: Self.width)
+        .brewAnimation(Theme.Motion.smooth, value: running.map(\.id))
+    }
+
+    private func list(running: [BrewOperation], recent: [BrewOperation]) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+            if !running.isEmpty {
+                group("In Progress", running)
+            }
+            if !recent.isEmpty {
+                group("Recent", recent)
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.bottom, Theme.Spacing.l)
+    }
+
+    private func group(_ title: String, _ operations: [BrewOperation]) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.groupHeaderGap) {
+            Text(title).groupLabel()
+            VStack(alignment: .leading, spacing: Theme.Spacing.rowGap) {
+                ForEach(operations) { operation in
+                    OperationProgressView(operation: operation, onSelect: operation.appID.map { id in
+                        { showApp(id) }
+                    })
+                }
+            }
+        }
     }
 }
 
