@@ -102,6 +102,63 @@ extension HopperyModel {
         } while needsRecheck && !Task.isCancelled
     }
 
+    private func checkOnce(refreshingInstalled: Bool) async {
+        changedDuringCheck = []
+        if refreshingInstalled { await refreshInstalled() }
+
+        let includeSelfUpdating = preferences.includeSelfUpdatingApps
+        // Sources the user turned off aren't queried (no `brew outdated`).
+        let backends = services.backends.filter {
+            managerStatus[$0.key]?.isUsable == true && source($0.key.sourceID)?.isEnabled == true
+        }
+        let names = Dictionary(uniqueKeysWithValues: backends.keys.map { ($0, sourceName(of: $0.sourceID)) })
+
+        // The managers' own new versions, asked alongside their packages.
+        async let newManagerVersions = Self.availableManagerUpdates(backends)
+
+        var failures: [String] = []
+        var failed: Set<SourceKind> = []
+        var cancelled = false
+        let results = await withTaskGroup(of: (SourceKind, Result<[PendingUpdate], Error>).self) { group in
+            for (kind, backend) in backends {
+                group.addTask {
+                    do { return (kind, .success(try await backend.outdatedPackages(includeSelfUpdating: includeSelfUpdating))) }
+                    catch { return (kind, .failure(error)) }
+                }
+            }
+            var out: [PendingUpdate] = []
+            for await (kind, result) in group {
+                switch result {
+                case .success(let list):
+                    out += list
+                case .failure(let error):
+                    if error.isCancellation { cancelled = true; continue }
+                    failed.insert(kind)
+                    failures.append("\(names[kind] ?? kind.rawValue): \(error.brewMessage)")
+                }
+            }
+            return out
+        }
+        // A cancelled check proves nothing: keep the previous results and timestamp.
+        if cancelled || Task.isCancelled { return }
+
+        // Keep the previous entries of a source whose query failed (same rule as refreshInstalled), so a broken
+        // tap or an offline moment doesn't make its updates disappear.
+        var map = updates.filter { failed.contains(sourceKind(of: $0.value.sourceID)) }
+        for update in results where installed[update.appID]?.sourceID == update.sourceID || installed[update.appID] == nil {
+            map[update.appID] = update
+        }
+        var fresh = canonicalized(map, appID: \.appID)
+        // Results for apps installed, updated or removed while the check ran predate that change.
+        for id in changedDuringCheck { fresh.removeValue(forKey: id) }
+        setUpdates(fresh)
+        let managerVersions = await newManagerVersions
+        if managerUpdates != managerVersions { managerUpdates = managerVersions }
+        lastUpdateCheckFailure = failures.isEmpty ? nil : failures.joined(separator: " · ")
+        // Stamped even after a failure; otherwise the scheduler would retry a broken source every minute.
+        preferences.lastUpdateCheck = .now
+    }
+
     /// The newer version of each manager that has one (none when offline).
     nonisolated private static func availableManagerUpdates(_ backends: [SourceKind: any PackageBackend]) async -> [SourceKind: String] {
         await withTaskGroup(of: (SourceKind, String?).self) { group in
@@ -114,6 +171,21 @@ extension HopperyModel {
             }
             return versions
         }
+    }
+
+    // MARK: - Apps on disk
+
+    func refreshExternalApps() async {
+        let found = await Task.detached(priority: .utility) { LocalApps.scan() }.value
+        var external: [AppID: URL] = [:]
+        let managedPaths = Set(installed.values.compactMap { $0.appPath?.standardizedFileURL.path })
+        for (name, url) in found {
+            guard let id = artifactIndex[name], installed[id] == nil,
+                  !managedPaths.contains(url.standardizedFileURL.path) else { continue }
+            external[id] = url
+        }
+        if external != externallyInstalled { externallyInstalled = external }
+        await refreshOpenable()
     }
 
     /// Resolves which installed apps have a bundle on disk, off the main actor (file system + LaunchServices).
@@ -150,6 +222,22 @@ extension HopperyModel {
         guard hasFoundAppBundles, let package = installed[id], package.kind == .cask,
               let app = app(id), !app.isCommandLine, !app.appArtifacts.isEmpty else { return false }
         return !openableApps.contains(id)
+    }
+
+    /// The offer Get installs `app` from right now: for an app whose bundle is gone (`isAppMissing`), the source that
+    /// still lists it, so it comes back from where it was installed (Homebrew then runs `brew reinstall --cask`,
+    /// `HomebrewBackend.installArguments`); else the first source that can install it.
+    public func installOffer(for app: CatalogApp) -> SourceOffer? {
+        if isAppMissing(app.id), let package = installed[app.id] { return offer(for: package) }
+        return effectiveOffer(for: app)
+    }
+
+    /// The catalog's offer for an installed package's source, or one made from the package when the catalog has none.
+    private func offer(for package: InstalledPackage) -> SourceOffer {
+        app(package.appID)?.offers.first { $0.sourceID == package.sourceID }
+            ?? SourceOffer(sourceID: package.sourceID, sourceKind: sourceKind(of: package.sourceID),
+                           sourceName: sourceName(of: package.sourceID), token: package.token, kind: package.kind,
+                           version: nil)
     }
 
     // MARK: - Opening apps
