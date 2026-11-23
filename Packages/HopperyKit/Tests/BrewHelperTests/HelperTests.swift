@@ -72,6 +72,16 @@ struct SudoChainTests {
     }
 }
 
+/// The requests of one part of Hoppery: `caller` is the identifier its connection is pinned to (`HelperServer`).
+private struct Client {
+    let requests: HelperRequests
+    let caller: String?
+
+    func handle(_ request: PrivilegedHelper.Request, from pid: pid_t, user: uid_t) -> HelperRequests.Reply {
+        requests.handle(request, caller: caller, pid: pid, user: user)
+    }
+}
+
 @Suite("Helper: who may ask what")
 struct HelperRequestTests {
     private let keychain = InMemoryPasswordKeychain()
@@ -129,6 +139,12 @@ struct HelperRequestTests {
         #expect(requests(caller: HopperyCode.askpassIdentifier, processes: processes)
             .handle(.sudoPassword, from: 500, user: 501).password == nil)
     }
+
+    @Test func onlyTheAppForgetsAndOnlyItsPartsStore() {
+        #expect(requests(caller: HopperyCode.agentIdentifier).handle(.forgetPassword, from: 100, user: 501).error != nil)
+        #expect(requests(caller: HopperyCode.agentIdentifier).handle(.storePassword("right"), from: 100, user: 501).error != nil)
+        #expect(requests(caller: HopperyCode.askpassIdentifier).handle(.storePassword("right"), from: 500, user: 501).hasPassword == true)
+    }
 }
 
 @Suite("Helper: running scripts as root")
@@ -176,5 +192,41 @@ struct RootScriptTests {
         #expect(result.status == 0)
         #expect(result.output.utf8.count == 1000)
         #expect(result.output.hasSuffix("x\nlast line\n"))
+    }
+}
+
+@Suite("Touch ID for sudo")
+struct TouchIDSudoTests {
+    @Test func recognizesAnActiveLine() {
+        #expect(TouchIDSudo.isEnabled(in: "auth       sufficient     pam_tid.so\n"))
+        #expect(TouchIDSudo.isEnabled(in: "auth optional /opt/homebrew/lib/pam/pam_reattach.so\nauth sufficient pam_tid.so # added by Hoppery\n"))
+        #expect(!TouchIDSudo.isEnabled(in: "# sudo_local: local config file which survives system update\n#auth       sufficient     pam_tid.so\n"))
+        #expect(!TouchIDSudo.isEnabled(in: ""))
+    }
+
+    @Test func scriptsTouchOnlyHopperysLine() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "pam-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "sudo_local").path
+        try "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n".write(toFile: file, atomically: true, encoding: .utf8)
+
+        // The scripts run as root in the app; here they run against a copy, without chown.
+        func run(_ script: String) {
+            let local = script.replacingOccurrences(of: TouchIDSudo.path, with: file)
+                .replacingOccurrences(of: "/usr/sbin/chown root:wheel", with: "/usr/bin/true")
+            #expect(RootScript.run(local).status == 0, "\(local)")
+        }
+        run(TouchIDSudo.enableScript)
+        var contents = try String(contentsOfFile: file, encoding: .utf8)
+        #expect(contents == "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n\(TouchIDSudo.line)\n")
+        #expect(TouchIDSudo.isEnabled(in: contents))
+
+        run(TouchIDSudo.enableScript)   // already on: unchanged
+        #expect(try String(contentsOfFile: file, encoding: .utf8) == contents)
+
+        run(TouchIDSudo.disableScript)
+        contents = try String(contentsOfFile: file, encoding: .utf8)
+        #expect(contents == "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n")
     }
 }
