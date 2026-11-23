@@ -12,6 +12,10 @@ import Testing
 /// The lists of the user's Macs in iCloud (`HopperyModel+CloudLists`), with the store in memory.
 @MainActor
 @Suite struct CloudListTests {
+    private static func list(_ id: String, _ entries: [AppList.Entry], updated: Date = .now) -> MacAppList {
+        MacAppList(id: id, name: "Mac \(id)", updatedAt: updated, list: AppList(entries: entries).text(header: []))
+    }
+
     @Test func thisMacsListIsWrittenWhenItChangesAndLeavesWhenTurnedOff() throws {
         let cloud = InMemoryAppListCloud()
         let model = HopperyModel.previewReplacing(appListCloud: cloud)
@@ -107,6 +111,34 @@ import Testing
         #expect(model.cloudListForOnboarding == nil)
     }
 
+    @Test func noOfferBeforeOnboardingIsDone() {
+        let cloud = InMemoryAppListCloud([Self.list("old", [.cask("maccy")])])
+        let model = HopperyModel.previewReplacing(appListCloud: cloud)
+        model.preferences.hasCompletedOnboarding = false
+        model.startCloudLists()
+        #expect(model.cloudListToOffer == nil)
+        model.preferences.hasCompletedOnboarding = true
+        #expect(model.cloudListToOffer?.id == "old")
+    }
+
+    @Test func aListFromAnotherMacArrivesWhileRunning() async {
+        let cloud = InMemoryAppListCloud()
+        let model = HopperyModel.previewReplacing(appListCloud: cloud)
+        model.startCloudLists()
+        #expect(model.otherMacLists.isEmpty)
+        cloud.receive(Self.list("new", [.cask("maccy")]))
+        for _ in 0..<100 where model.otherMacLists.isEmpty { await Task.yield() }
+        #expect(model.otherMacLists.map(\.id) == ["new"])
+    }
+
+    @Test func withoutICloudNothingHappens() {
+        let model = HopperyModel.previewReplacing()
+        #expect(!model.canKeepAppListsInICloud)
+        model.startCloudLists()
+        model.publishAppListToICloud()
+        #expect(model.otherMacLists.isEmpty)
+    }
+
     @Test func theMacsIDIsStableAndNotTheHardwareUUID() {
         #expect(MacIdentity.id == MacIdentity.id)
         #expect(MacIdentity.id.count == 16)
@@ -124,6 +156,38 @@ import Testing
         model.tapCatalog = .empty
         model.publishAppListToICloud()
         #expect(cloud.lists().isEmpty, "no apps and no sources: no entry")
+    }
+
+    // MARK: Settings
+
+    @Test func aSettingChangedHereGoesToICloudAndALaterChangeElsewhereComesBack() throws {
+        let cloud = InMemoryAppListCloud()
+        let model = HopperyModel.previewReplacing(appListCloud: cloud)
+        model.startCloudLists()
+        #expect(cloud.settings() == nil, "a Mac whose settings are as Hoppery came writes nothing")
+
+        model.setExpertMode(true)
+        model.syncSettingsWithICloud()
+        let saved = try #require(cloud.settings())
+        #expect(saved.entries.keys.sorted() == ["expertMode"])
+        #expect(saved.entries["expertMode"]?.value == .bool(true))
+
+        // Another Mac: changed the sidebar later, and still has an old "expert mode off".
+        var theirs = saved
+        theirs.entries["pinnedCategories"] = .init(value: .strings(["design", "utilities"]), changedAt: .now.addingTimeInterval(5))
+        theirs.entries["expertMode"] = .init(value: .bool(false), changedAt: .distantPast)
+        cloud.saveSettings(theirs)
+        model.syncSettingsWithICloud()
+        #expect(model.preferences.pinnedCategories == [.design, .utilities])
+        #expect(model.preferences.expertMode, "the later change wins, setting by setting")
+        // This Mac's later value is back in iCloud, the other Mac's sidebar stays.
+        let merged = try #require(cloud.settings())
+        #expect(merged.entries["expertMode"]?.value == .bool(true))
+        #expect(merged.entries["pinnedCategories"]?.value == .strings(["design", "utilities"]))
+
+        // Taking a value over is not a change of this Mac's: nothing is written again.
+        model.syncSettingsWithICloud()
+        #expect(cloud.settings() == merged)
     }
 
     @Test func aNewMacTakesOverWhatICloudHas() async throws {
