@@ -154,6 +154,12 @@ struct ProductDetailsCard: View {
         return githubStars == 1 ? "1 star on GitHub" : "\(Formatters.compactCount(githubStars)) stars on GitHub"
     }
 
+    /// "exelban/stats" from `https://github.com/exelban/stats`.
+    private static func repositoryName(_ url: URL) -> String {
+        let path = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return path.isEmpty ? url.displayHost : path
+    }
+
     /// "cask firefox", "formula git".
     private var packageText: String {
         "\(app.kind.rawValue) \(app.token)"
@@ -190,6 +196,24 @@ private struct DetailRow<Value: View>: View {
         }
         .padding(.vertical, Theme.Spacing.rowPadding)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Rows with a hairline between every two.
+private struct DividedRows<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group(subviews: content) { rows in
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    if index > 0 {
+                        Divider()
+                    }
+                    row
+                }
+            }
+        }
     }
 }
 
@@ -258,6 +282,84 @@ private struct ProductSources: View {
         return enabled[..<position].contains(where: { $0.kind == .zerobrew })
             && !app.offers.contains(where: { $0.sourceKind == .zerobrew })
             && !app.isCommandLine
+    }
+}
+
+private struct OfferRow: View {
+    let app: CatalogApp
+    let offer: SourceOffer
+    let installedSource: SourceID?
+    let isPrimary: Bool
+    /// The version is in the facts row; the row repeats it only in expert mode, where sources can differ.
+    let expertMode: Bool
+
+    @EnvironmentModel private var model
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.m) {
+            SourceIcon(kind: offer.sourceKind, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(offer.sourceName)
+                    .rowTitle()
+                    .lineLimit(1)
+                if expertMode, let version = offer.version {
+                    Text("Version \(Formatters.version(version))")
+                        .secondaryText()
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: Theme.Spacing.s)
+            if installedSource == offer.sourceID {
+                Text("Installed").secondaryText()
+            } else if !isPrimary {
+                let unavailable = unavailableReason
+                Button("Install") {
+                    model.install(app.id, using: offer)
+                }
+                .pillButton(.neutral)
+                .disabled(unavailable != nil)
+                .help(unavailable ?? "Installs \(app.name) with \(offer.sourceName)")
+                .accessibilityLabel("Install from \(offer.sourceName)")
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var unavailableReason: String? {
+        if model.activeOperation(for: app.id) != nil {
+            return "\(app.name) is busy"
+        }
+        if let installedSource {
+            return "\(app.name) is already installed from \(model.sourceName(of: installedSource)). Uninstall it first to switch sources."
+        }
+        if model.externallyInstalled[app.id] != nil {
+            return "\(app.name) is already in your Applications folder."
+        }
+        if model.managerStatus[offer.sourceKind] == .unknown {
+            return "Checking for \(offer.sourceKind.displayName)…"
+        }
+        if model.managerStatus[offer.sourceKind]?.isInstalled != true {
+            return ProductSourcesText.requires(offer.sourceKind.displayName, expertMode: expertMode)
+        }
+        return nil
+    }
+}
+
+/// Where a person finds the sources: Settings → Sources, or in expert mode, where Settings has no Sources pane, the
+/// Homebrew page (package managers and sources).
+enum ProductSourcesText {
+    /// "Requires zerobrew. Install it in Settings → Sources." / "… on the Homebrew page."
+    static func requires(_ manager: String, expertMode: Bool) -> String {
+        expertMode
+            ? "Requires \(manager). Install it on the Homebrew page."
+            : "Requires \(manager). Install it in Settings → Sources."
+    }
+
+    /// Which source a new install uses.
+    static func firstSource(expertMode: Bool) -> String {
+        expertMode
+            ? "Hoppery uses the first source on the Homebrew page."
+            : "Hoppery uses the first source in Settings → Sources."
     }
 }
 
