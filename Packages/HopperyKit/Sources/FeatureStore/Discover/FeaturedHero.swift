@@ -570,6 +570,15 @@ private struct FeaturedLockup: View {
     }
 }
 
+/// Who makes the app: the developer's name, or the website it comes from ("jellyfin.org").
+enum FeaturedFacts {
+    static func maker(of app: CatalogApp) -> String? {
+        if let developer = app.developer, !developer.isEmpty { return developer }
+        guard let host = app.homepage?.hostWithoutWWW else { return nil }
+        return host == "github.com" ? nil : host
+    }
+}
+
 // MARK: - Page dots
 
 /// One dot per featured app under the card: the shown one a 20 × 6 capsule in primary, the others 6 pt dots in
