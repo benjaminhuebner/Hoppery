@@ -119,6 +119,33 @@ extension HomebrewBackend {
                                       message: TapTrust.refusal(tap: tap))
     }
 
+    public func addTap(_ tap: TapReference, reporter: OperationReporter) async throws {
+        guard TapName.isValid(tap.name) else {
+            throw BrewError.unsupported("Couldn’t add “\(tap.name)” because it isn’t a source name. Enter it like acme/apps.")
+        }
+        guard !TapName.isCoreOrCask(tap.name) else {
+            throw BrewError.unsupported("Couldn’t add it because Homebrew’s own apps and tools are already in Hoppery.")
+        }
+        if let remote = tap.remote, remote.hasPrefix("-") || remote.contains(where: \.isWhitespace) {
+            throw BrewError.unsupported("Couldn’t add the source because “\(remote)” isn’t a valid address.")
+        }
+        let path = try requirePath()
+        let tapCommand = command(["tap", tap.name] + (tap.remote.map { [$0] } ?? []), at: path)
+        reporter.phase("Adding \(tap.name)")
+        reporter.command(tapCommand.shortDisplayString)
+        // Homebrew runs git with `GIT_TERMINAL_PROMPT=0`, so a private or missing repository fails instead of waiting.
+        let result = try await runQuery(tapCommand, timeout: Self.tapTimeout)
+        guard !result.succeeded else { return }
+        let output = (result.stderr + "\n" + result.stdout).lowercased()
+        if output.contains("repository not found") || output.contains("could not read username")
+            || (output.contains("fatal: repository") && output.contains("not found")) {
+            throw BrewError.commandFailed(
+                command: tapCommand.shortDisplayString, exitCode: result.exitCode,
+                message: "Couldn’t find a source at \(tap.displayRemote). Check the name, and that the source is public.")
+        }
+        throw Self.queryFailure(result, command: tapCommand.shortDisplayString)
+    }
+
     public func removeTap(_ name: String, reporter: OperationReporter) async throws {
         guard TapName.isValid(name), !TapName.isCoreOrCask(name) else {
             throw BrewError.unsupported("Couldn’t remove “\(name)” here.")
@@ -141,5 +168,19 @@ extension HomebrewBackend {
                                           message: "Couldn’t remove \(name) because apps or tools from it are still installed\(list). Remove them first.")
         }
         throw Self.queryFailure(result, command: untap.shortDisplayString)
+    }
+
+    /// `brew trust <tap>` writes the user's own trust list (`~/.homebrew/trust.json`), so it runs without
+    /// administrator rights; as root it would write root's list instead.
+    public func trustTap(_ name: String, reporter: OperationReporter) async throws {
+        guard TapName.isValid(name) else { throw BrewError.unsupported("Couldn’t trust “\(name)” because it isn’t a source name.") }
+        let path = try requirePath()
+        let trust = command(["trust", name], at: path)
+        reporter.command(trust.shortDisplayString)
+        let result = try await runQuery(trust)
+        guard !result.succeeded else { return }
+        // A Homebrew from before tap trust has no `trust` command, and loads every tap anyway.
+        if (result.stderr + result.stdout).localizedCaseInsensitiveContains("unknown command") { return }
+        throw Self.queryFailure(result, command: trust.shortDisplayString)
     }
 }
