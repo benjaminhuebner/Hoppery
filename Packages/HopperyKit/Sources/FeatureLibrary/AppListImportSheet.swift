@@ -67,6 +67,32 @@ public struct AppListImportSheet: View {
         .cloudListRemovalAlert(for: $macToRemove) { dismiss() }
     }
 
+    // MARK: Parts
+
+    private func header(_ plan: [AppListPlanItem]) -> some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.l) {
+            if let mac = opened.cloudMac {
+                MacDeviceIconView(name: mac.name, size: 56)
+            } else {
+                Image(nsImage: NSWorkspace.shared.icon(for: .hopperyAppList))
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 56, height: 56)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                Text(opened.cloudMac.map { "Install Apps from \($0.name)" } ?? "Install Apps from Your Other Mac")
+                    .panelTitle()
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(summary(plan))
+                    .font(Theme.Typography.body)
+                    .foregroundStyle(.brewTextSecondary)
+                    .lineSpacing(Theme.Typography.bodyLineSpacing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     @ViewBuilder
     private func listArea(_ plan: [AppListPlanItem]) -> some View {
         if model.isReadyForAppList {
@@ -200,6 +226,17 @@ public struct AppListImportSheet: View {
         }
     }
 
+    // MARK: Actions
+
+    private func install(_ chosen: [AppListPlanItem]) {
+        guard !chosen.isEmpty else { return }
+        if chosen.contains(where: \.needsAdding) {
+            confirmation = Confirmation(items: chosen, namesTaps: model.preferences.expertMode)
+        } else {
+            start(chosen)
+        }
+    }
+
     private func start(_ chosen: [AppListPlanItem]) {
         isStarting = true
         started.formUnion(chosen.map(\.id))
@@ -223,6 +260,19 @@ public struct AppListImportSheet: View {
             get: { isChosen(item) },
             set: { on in if on { deselected.remove(item.id) } else { deselected.insert(item.id) } }
         )
+    }
+
+    /// Rows that can be chosen first, then the rest, each A–Z. A row started here keeps its place when it turns into
+    /// "Installed".
+    private func sorted(_ items: [AppListPlanItem]) -> [AppListPlanItem] {
+        func choosable(_ item: AppListPlanItem) -> Bool {
+            item.status.isSelectable || started.contains(item.id)
+        }
+        return items.sorted { lhs, rhs in
+            let left = choosable(lhs), right = choosable(rhs)
+            if left != right { return left }
+            return HopperyModel.sortKey(lhs.name) < HopperyModel.sortKey(rhs.name)
+        }
     }
 
     private func summary(_ plan: [AppListPlanItem]) -> String {
@@ -452,6 +502,25 @@ private struct SectionLabel: View {
             .padding(.top, Theme.Spacing.s)
             .padding(.bottom, 2)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A note with, at the trailing edge, what fixes it.
+private struct NoteLine<Action: View>: View {
+    let text: String
+    let systemImage: String
+    @ViewBuilder let action: Action
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            Label(text, systemImage: systemImage)
+                .font(Theme.Typography.body)
+                .foregroundStyle(.brewTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+            Spacer(minLength: Theme.Spacing.m)
+            action
+        }
     }
 }
 
