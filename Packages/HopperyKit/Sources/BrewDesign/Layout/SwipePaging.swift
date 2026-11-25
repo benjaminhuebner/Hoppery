@@ -69,3 +69,29 @@ public final class SwipeOrigin: @unchecked Sendable {
 
     nonisolated init() {}
 }
+
+extension View {
+    /// Snaps like `behavior` and pages by a light swipe (`SwipePaging`).
+    public func swipePaging<Base>(_ behavior: SwipePaging<Base>) -> some View {
+        modifier(SwipePagingModifier(behavior: behavior))
+    }
+}
+
+private struct SwipePagingModifier<Base: ScrollTargetBehavior>: ViewModifier {
+    let behavior: SwipePaging<Base>
+    // One per row for its whole life: the phase handler writes where a swipe began, the behavior reads it.
+    @State private var origin = SwipeOrigin()
+
+    func body(content: Content) -> some View {
+        content
+            .scrollTargetBehavior(SwipePaging(base: behavior.base, step: behavior.step, origin: origin))
+            .onScrollPhaseChange { old, new, context in
+                if new == .interacting, old != .interacting {
+                    // In the targets' terms: they count from the first item's place, past the leading inset.
+                    origin.start = context.geometry.contentOffset.x + context.geometry.contentInsets.leading
+                } else if new == .idle {
+                    origin.start = nil
+                }
+            }
+    }
+}
