@@ -119,6 +119,20 @@ public struct UninstallConfirmation: View {
         apps.count == 1 ? "Uninstall \(apps[0].name)?" : "Uninstall \(apps.count) Apps?"
     }
 
+    private func explanation(_ apps: [CatalogApp]) -> String {
+        guard !apps.isEmpty else { return "These apps aren’t installed anymore." }
+        if apps.count > 1 {
+            let names = apps.map(\.name).englishList
+            return "\(names) will be removed from your Mac."
+        }
+        let app = apps[0]
+        if let installed = model.installedPackage(for: app.id) {
+            let others = model.uninstallsAsCommandLineTool(app) ? " Other tools that use it may stop working." : ""
+            return model.removalSentence(for: app, installed: installed) + others
+        }
+        return "\(app.name) was installed without Hoppery. It will be moved to the Trash."
+    }
+
     // MARK: Rules
 
     private func usesPackageCleanup(_ app: CatalogApp, wantsData: Bool) -> Bool {
@@ -137,6 +151,28 @@ public struct UninstallConfirmation: View {
         selection = Set(results.values.flatMap(\.owned))
         withBrewAnimation(Theme.Motion.fade) { scan = .done(results) }
     }
+
+    private func uninstall(_ apps: [CatalogApp], wantsData: Bool) {
+        var failed: [String] = []
+        for app in apps {
+            var leftovers: [LeftoverItem] = []
+            if wantsData, !model.uninstallsAsCommandLineTool(app), let result = scan.results?[app.id] {
+                leftovers = result.selected(selection)
+            }
+            let cleanup = usesPackageCleanup(app, wantsData: wantsData)
+            // nil while a blocked package manager's question is up isn't a failure: the removal runs once it's
+            // answered.
+            if model.uninstall(app.id, removeData: cleanup, leftovers: leftovers) == nil,
+               model.blockerRequest == nil {
+                failed.append(app.name)
+            }
+        }
+        if !failed.isEmpty {
+            let names = failed.englishList
+            model.showBanner("\(names) \(failed.count == 1 ? "isn’t" : "aren’t") installed anymore", kind: .info)
+        }
+        dismiss()
+    }
 }
 
 private enum Scan {
@@ -150,6 +186,110 @@ private enum Scan {
     }
 
     var isDone: Bool { results != nil }
+}
+
+// MARK: - Views
+
+/// The first app's icon, or up to three overlapping icons for several apps.
+private struct IconStack: View {
+    let apps: [CatalogApp]
+
+    var body: some View {
+        if apps.count <= 1, let app = apps.first {
+            AppIconView(app: app, size: 56)
+        } else {
+            let shown = Array(apps.prefix(3))
+            ZStack(alignment: .topLeading) {
+                ForEach(shown) { app in
+                    let index = shown.firstIndex { $0.id == app.id } ?? 0
+                    AppIconView(app: app, size: 40)
+                        .offset(x: CGFloat(index) * 10, y: CGFloat(index) * 8)
+                        .zIndex(Double(3 - index))
+                }
+            }
+            .frame(width: 60, height: 56, alignment: .topLeading)
+        }
+    }
+}
+
+/// What "Also move app data" would remove: a summary, and the items with checkboxes behind "Show Items".
+private struct DataSummary: View {
+    let scan: Scan
+    let apps: [CatalogApp]
+    @Binding var selection: Set<LeftoverItem.ID>
+    @Binding var showsItems: Bool
+
+    var body: some View {
+        switch scan {
+        case .idle, .scanning:
+            HStack(spacing: Theme.Spacing.s) {
+                ProgressView().controlSize(.small)
+                Text("Looking for app data…").secondaryText()
+            }
+            .frame(minHeight: 20)
+        case .done(let results):
+            let items = apps.flatMap { results[$0.id]?.items ?? [] }
+            if items.isEmpty {
+                Text("No app data found. Only the app is removed.")
+                    .secondaryText()
+            } else {
+                let chosen = items.filter { selection.contains($0.id) }
+                let size = chosen.reduce(Int64(0)) { $0 + ($1.sizeBytes ?? 0) }
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    HStack(spacing: Theme.Spacing.m) {
+                        Text(summary(count: chosen.count, of: items.count, size: size))
+                            .secondaryText()
+                            .monospacedDigit()
+                        Spacer(minLength: Theme.Spacing.s)
+                        Button(showsItems ? "Hide Items" : "Show Items") {
+                            withBrewAnimation(Theme.Motion.smooth) { showsItems.toggle() }
+                        }
+                        .buttonStyle(.brewText)
+                    }
+                    if showsItems {
+                        ItemList(apps: apps, results: results, selection: $selection)
+                            .transition(.opacity)
+                    }
+                }
+            }
+        }
+    }
+
+    private func summary(count: Int, of total: Int, size: Int64) -> String {
+        let items = LibraryFormat.count(count, "item", "items")
+        let base = count == total ? items : "\(items) of \(Formatters.count(total))"
+        return size > 0 ? "\(base) selected · \(Formatters.byteSize(size))" : "\(base) selected"
+    }
+}
+
+private struct ItemList: View {
+    let apps: [CatalogApp]
+    let results: [AppID: AppDataScan]
+    @Binding var selection: Set<LeftoverItem.ID>
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 6) {
+                ForEach(apps) { app in
+                    if let result = results[app.id], !result.items.isEmpty {
+                        if apps.count > 1 {
+                            Text(app.name)
+                                .groupLabel()
+                                .padding(.top, Theme.Spacing.xs)
+                        }
+                        ForEach(result.items) { item in
+                            ItemRow(item: item, appName: app.name, isUnclear: result.unclear.contains(item.id),
+                                    selection: $selection)
+                        }
+                    }
+                }
+            }
+            .padding(Theme.Spacing.m)
+        }
+        .frame(maxHeight: 200)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(.brewFill, in: .rect(cornerRadius: Theme.Radius.image, style: .continuous))
+    }
 }
 
 private struct ItemRow: View {
@@ -182,6 +322,18 @@ private struct ItemRow: View {
               ? "Maybe not \(appName)’s own. \(item.url.path)"
               : item.url.path)
     }
+}
+
+// MARK: - Previews
+
+#Preview("Uninstall one app") {
+    let model = HopperyModel.preview()
+    model.preferences.removeDataByDefault = true
+    return BrewPreviewPair(padding: 0) {
+        UninstallConfirmation(appIDs: [.cask("firefox")])
+    }
+    .environment(model)
+    .frame(width: 1040, height: 420)
 }
 
 #Preview("Uninstall several apps") {
