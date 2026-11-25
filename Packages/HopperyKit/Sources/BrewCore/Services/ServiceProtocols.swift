@@ -268,6 +268,17 @@ public final class UpgradeControl: Sendable {
     }
 }
 
+// MARK: - Catalog
+
+public enum CachePolicy: Sendable, Hashable {
+    /// Only use what's on disk. Returns quickly; may be empty on first launch.
+    case cachedOnly
+    /// Use cached data when younger than the refresh interval, otherwise revalidate (ETag).
+    case preferCache
+    /// Always revalidate with the network (still uses ETags).
+    case reload
+}
+
 public struct CatalogBuildInput: Sendable, Hashable {
     /// Sources in priority order (index 0 = highest priority). Disabled sources are ignored.
     public var sources: [PackageSource]
@@ -318,6 +329,15 @@ public protocol CatalogService: Sendable {
 
     /// Removes all cached catalog data.
     func clearCache() async
+}
+
+extension CatalogService {
+    public func keptEnrichment(for app: CatalogApp) async -> AppEnrichment? { nil }
+
+    public func screenshots(for app: CatalogApp) async -> [URL] {
+        guard app.screenshots.isEmpty else { return app.screenshots }
+        return await enrichment(for: app).screenshots
+    }
 }
 
 /// Asks the server a cask downloads from how large the file is (`LiveCatalogService`). Kept apart from
