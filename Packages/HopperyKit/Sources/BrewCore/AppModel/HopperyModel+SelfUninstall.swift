@@ -1,0 +1,145 @@
+//
+//  HopperyModel+SelfUninstall.swift
+//  Hoppery
+//
+//  Created by Benjamin Hübner on 26.11.26.
+//
+
+import Foundation
+import Observation
+
+// MARK: - Uninstall Hoppery
+//
+// Settings → Advanced → "Uninstall Hoppery…" (and the same item in the app menu) removes Hoppery from the Mac:
+// the background updater, the password its helper kept, the Touch ID line it added, the helper, its files and the app
+// itself, in that order (`SelfUninstallStep` says why). Apps installed with Hoppery stay, and so do Homebrew and
+// zerobrew.
+//
+// It doesn't start while Hoppery works on apps or runs its scheduled pass, nor while HopperyAgent runs one: it
+// takes the maintenance lock the agent runs under and keeps it. While the steps run nothing starts on its own: the
+// scheduler stops, and waking or activation don't start a pass (`resumeIfDue` waits for `hasFinishedStartup`). A
+// failed step stops the rest and brings the scheduler back; Try Again goes on from that step. When every step is
+// done the sheet quits Hoppery.
+
+/// What the uninstall sheet shows: the steps for this Mac and how far they got (`HopperyModel.selfUninstall`).
+@MainActor
+@Observable
+public final class SelfUninstall {
+    public enum StepState: Sendable, Equatable {
+        case waiting
+        case running
+        case done
+        /// Why it failed, for the user.
+        case failed(String)
+    }
+
+    public enum Phase: Sendable, Equatable {
+        /// Not started yet, or the sheet was closed after a failure.
+        case ready
+        case running
+        /// This step failed; the ones after it didn't run.
+        case failed(SelfUninstallStep)
+        /// Every step is done; Hoppery quits.
+        case finished
+    }
+
+    /// Set by "Uninstall Hoppery…" (Settings and the app menu); Settings → Advanced shows the sheet while it's true.
+    public internal(set) var isRequested = false
+    /// The steps this Mac needs, in order (`SelfUninstalling.plan()`); empty until the sheet asked for them.
+    public internal(set) var steps: [SelfUninstallStep] = []
+    public internal(set) var phase: Phase = .ready
+    /// Why the last try didn't start (Hoppery or HopperyAgent was busy).
+    public internal(set) var refusal: String?
+    var stepStates: [SelfUninstallStep: StepState] = [:]
+
+    public func state(of step: SelfUninstallStep) -> StepState {
+        stepStates[step] ?? .waiting
+    }
+
+    var hasFailed: Bool {
+        if case .failed = phase { return true }
+        return false
+    }
+
+    /// Removing Hoppery right now, or already done.
+    var isUninstalling: Bool {
+        phase == .running || phase == .finished
+    }
+
+    /// Back to the start: the next try asks for the plan again (what a failed try removed stays removed).
+    func reset() {
+        steps = []
+        stepStates = [:]
+        phase = .ready
+        refusal = nil
+    }
+}
+
+extension HopperyModel {
+    /// Shows the uninstall sheet (Settings → Advanced, the app menu).
+    public func requestSelfUninstall() {
+        let state = selfUninstall
+        if state.phase != .running { state.refusal = nil }
+        state.isRequested = true
+    }
+
+    /// Asks which steps this Mac needs, for the sheet's list.
+    public func prepareSelfUninstall() async {
+        let state = selfUninstall
+        guard state.phase == .ready, state.steps.isEmpty else { return }
+        let steps = await services.system.selfUninstaller.plan()
+        if state.phase == .ready, state.steps.isEmpty { state.steps = steps }
+    }
+
+    /// - Parameter lockURL: the maintenance lock to take; by default the one Hoppery and HopperyAgent share
+    ///   (none for previews and tests, as in `performScheduledMaintenance`).
+    func uninstallHoppery(lockURL: URL?) async {
+        let state = selfUninstall
+        guard state.phase == .ready || state.hasFailed else { return }
+        state.refusal = nil
+        if let reason = selfUninstallWaitReason {
+            state.refusal = reason
+            return
+        }
+        // Startup ends by registering the background items again and starting the scheduler; a pass may be running.
+        guard hasFinishedStartup, maintenanceTask == nil else {
+            state.refusal = "Hoppery is checking for updates. Try again in a moment."
+            return
+        }
+        // HopperyAgent holds this lock for its whole run. Kept until Hoppery quits, so the agent doesn't start a
+        // pass while it's being removed.
+        let lockURL = lockURL ?? (persistence != nil ? MaintenanceLock.defaultURL : nil)
+        let lock = lockURL.flatMap { MaintenanceLock.acquire(at: $0) }
+        if lockURL != nil, lock == nil {
+            state.refusal = "Hoppery is updating apps in the background. Try again in a few minutes."
+            return
+        }
+        defer { lock?.release() }
+
+        state.phase = .running
+        backgroundTask?.cancel()
+        backgroundTask = nil
+        // Its list in iCloud goes with it; the other Macs keep theirs.
+        forgetThisMacInICloud()
+        hasFinishedStartup = false
+
+        let uninstaller = services.system.selfUninstaller
+        if state.steps.isEmpty { state.steps = await uninstaller.plan() }
+        for step in state.steps where state.state(of: step) != .done {
+            state.stepStates[step] = .running
+            do {
+                try await uninstaller.perform(step)
+                state.stepStates[step] = .done
+            } catch {
+                state.stepStates[step] = .failed(error.brewMessage)
+                state.phase = .failed(step)
+                // Hoppery goes on working until the user tries again (or keeps it).
+                hasFinishedStartup = true
+                startBackgroundLoop()
+                await refreshBackgroundItems()
+                return
+            }
+        }
+        state.phase = .finished
+    }
+}
