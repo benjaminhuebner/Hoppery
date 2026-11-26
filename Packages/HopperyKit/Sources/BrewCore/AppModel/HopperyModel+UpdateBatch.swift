@@ -110,6 +110,18 @@ final class UpdateBatch {
 }
 
 extension HopperyModel {
+    /// Queues a Homebrew update: into the batch of its kind that hasn't started, else into a new one.
+    func enqueueHomebrewUpdate(_ op: BrewOperation, token: String, kind: PackageKind, app: CatalogApp,
+                               backend: any PackageBackend) {
+        let batch = activeOperations.lazy.compactMap(\.updateBatch).first { $0.isOpen && $0.kind == kind }
+            ?? startUpdateBatch(kind: kind, backend: backend)
+        batch.add(UpdateBatch.Member(op: op, token: token, app: app, reporter: op.makeReporter()))
+        op.updateBatch = batch
+        op.workTask = batch.task
+        op.cancelHandler = { [weak batch] op in batch?.cancel(op) }
+        track(op)
+    }
+
     private func startUpdateBatch(kind: PackageKind, backend: any PackageBackend) -> UpdateBatch {
         let batch = UpdateBatch(kind: kind)
         let previous = laneTails[.homebrew]
