@@ -12,6 +12,10 @@ command line tools (formulae), with Homebrew and zerobrew doing the work underne
   shows it once and uses the source highest in your list.
 - **Updates**: automatic app updates, also while Hoppery is closed, plus updates of Homebrew and zerobrew themselves.
 - **Clean uninstall**: removes the app with its support files, caches and preferences, always into the Trash.
+- **Other Macs**: each Mac keeps its list of apps in your iCloud, so another Mac's apps can be installed here in one
+  go. A list file (File menu) covers a Mac with another Apple ID.
+- **Expert mode**: shows the exact `brew`/`zb` commands and their output, and a console for typing your own.
+- **Guided setup**: the onboarding installs Homebrew, asks for the permissions Hoppery needs and gets everything ready.
 
 Requires macOS 26 or later.
 
@@ -33,6 +37,10 @@ cd Packages/HopperyKit && swift test
 Debug builds should be started with `-safeMode YES`: the package managers are then read-only and every install,
 update and uninstall is simulated.
 
+`Scripts/build-local-app.sh` builds a signed Release copy into `Build/Local/Hoppery.app`. `Scripts/sign-app.sh` signs a
+build with the Developer ID certificate in the keychain; the root helper and iCloud work only in such a copy. Hoppery
+is not sandboxed: it runs package managers and installs into /Applications.
+
 ## Structure
 
 A thin app target (`Hoppery/`) composes the local Swift package `Packages/HopperyKit`:
@@ -47,7 +55,8 @@ A thin app target (`Hoppery/`) composes the local Swift package `Packages/Hopper
 | `BrewDesign` | Design tokens and shared components |
 | `Feature*` | Store, product page, library, onboarding and settings UIs |
 
-The curated catalog lives in `Catalog/` ([Catalog/README.md](Catalog/README.md)).
+`HopperyAgent` (updates while the app is closed), `HopperyHelper` (the root helper) and `hoppery-askpass` are small
+programs inside the app bundle. The curated catalog lives in `Catalog/` ([Catalog/README.md](Catalog/README.md)).
 
 ## Data sources
 
