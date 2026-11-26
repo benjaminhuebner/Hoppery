@@ -29,6 +29,11 @@ public struct ConsolePanel: View {
         min(max(height, heightRange.lowerBound), heightRange.upperBound)
     }
 
+    /// How much of the window's bottom the console covers (pages keep that much free).
+    public static func coveredHeight(isExpanded: Bool, height: Double) -> Double {
+        isExpanded ? clamped(height) : Double(barHeight) + 1
+    }
+
     /// - Parameters:
     ///   - isExpanded: unfolded, or folded to its bar.
     ///   - height: the unfolded panel's height including its bar.
@@ -124,6 +129,38 @@ public struct ConsolePanel: View {
         .frame(height: Self.barHeight)
     }
 
+    private func commandText(_ line: String) -> some View {
+        Text(verbatim: Self.shortCommand(line))
+            .font(Theme.Typography.console)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+    }
+
+    private var lastCommand: (line: String, failed: Bool)? {
+        let entries = journal.entries
+        guard let index = entries.lastIndex(where: { $0.kind == .command }) else { return nil }
+        let line = entries[index].text
+        return (line, Self.didFail(Self.status(ofCommandAt: index, in: entries)))
+    }
+
+    /// "brew info --cask" for "/opt/homebrew/bin/brew info --cask", also when the journal quoted a path with spaces.
+    private static func shortCommand(_ line: String) -> String {
+        let executable: Substring
+        let arguments: Substring
+        if line.hasPrefix("'"), let close = line.dropFirst().firstIndex(of: "'") {
+            executable = line[line.index(after: line.startIndex)..<close]
+            arguments = line[line.index(after: close)...]
+        } else if let space = line.firstIndex(of: " ") {
+            executable = line[..<space]
+            arguments = line[space...]
+        } else {
+            executable = line[...]
+            arguments = ""
+        }
+        return (String(executable) as NSString).lastPathComponent + arguments
+    }
+
     /// The status `CommandJournal` wrote for the command at `index`: the one that names it ("brew info: exit 1 ·
     /// 0.4 s") when other lines came in between, else the unnamed one right after it; nil while it still runs.
     private static func status(ofCommandAt index: Int, in entries: [ConsoleEntry]) -> String? {
@@ -165,6 +202,15 @@ public struct ConsolePanel: View {
                     .onEnded { _ in dragStartHeight = nil }
             )
             .accessibilityHidden(true)
+    }
+
+    private func copyAll() {
+        Clipboard.copy(journal.transcript)
+        didCopy = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            didCopy = false
+        }
     }
 }
 
@@ -341,4 +387,20 @@ private struct ConsoleTextView: NSViewRepresentable {
         }
         return result
     }
+}
+
+#Preview("Console") {
+    let install = CommandJournal.begin(commandLine: "/opt/homebrew/bin/brew install --cask firefox")
+    CommandJournal.output("==> Fetching downloads for: firefox")
+    CommandJournal.output("✔︎ Cask firefox (160.0)  Verified 140.0MB/140.0MB")
+    CommandJournal.output("==> Installing Cask firefox")
+    install.end(exitCode: 0)
+    _ = CommandJournal.begin(commandLine: "/opt/homebrew/bin/brew outdated --json=v2")
+    CommandJournal.shared.drain()
+    return VStack(spacing: 0) {
+        Color.clear
+        ConsolePanel(isExpanded: .constant(true), height: .constant(ConsolePanel.defaultHeight))
+    }
+    .frame(width: 900, height: 480)
+    .environment(HopperyModel.preview(expertMode: true))
 }
