@@ -54,6 +54,35 @@ struct FeaturedHero: View {
             .arrivalAnimation(value: state.phase)
     }
 
+    @ViewBuilder
+    private func content(_ state: HeroLoader.State) -> some View {
+        switch state {
+        case .carousel(let items) where !items.isEmpty:
+            // A new list of pages is a new carousel: it starts on its first page.
+            FeaturedCarousel(items: items)
+                .id(items.map(\.id))
+                .transition(.opacity)
+        case .fallback(let app):
+            VStack(spacing: 0) {
+                FeaturedIconCard(app: app)
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
+                Color.clear.frame(height: HeroGeometry.dotsHeight)
+            }
+            .transition(.opacity)
+        case .empty:
+            EmptyView()
+        case .loading, .carousel:
+            VStack(spacing: 0) {
+                SkeletonShape(height: HeroGeometry.cardHeight, radius: Self.cornerRadius)
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
+                Color.clear.frame(height: HeroGeometry.dotsHeight)
+            }
+            .transition(.opacity)
+            .accessibilityElement()
+            .accessibilityLabel("Loading featured apps")
+        }
+    }
+
     /// The curated stories' apps first, then the most installed apps; pages need a clean screenshot. No channel
     /// variants (`firefox@nightly`): the hero features apps, not their beta builds.
     private static func candidates(model: HopperyModel) -> [CatalogApp] {
@@ -622,6 +651,41 @@ private struct HeroDot: View {
         .help(name)
         .accessibilityLabel("Show \(name)")
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+// MARK: - Without screenshots
+
+/// The featured card for an app without a usable screenshot: the same card and lockup, with the icon on a plain
+/// ground instead of the picture.
+private struct FeaturedIconCard: View {
+    let app: CatalogApp
+
+    @EnvironmentModel private var model
+    @State private var size: Int64?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: FeaturedHero.cornerRadius, style: .continuous)
+        HStack(spacing: 0) {
+            FeaturedHero.stage
+                .overlay {
+                    AppIconView(app: app, size: Theme.IconSize.product)
+                        .accessibilityHidden(true)
+                }
+                .containerRelativeFrame(.horizontal) { length, _ in
+                    HeroGeometry.pictureWidth(inCard: length - 2 * Theme.Spacing.pageMargin)
+                }
+                .allowsHitTesting(false)
+            FeaturedLockup(app: app, size: size)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Color.brewSurface)
+        }
+            .background { ProductLinkLayer(app: app) }
+            .frame(height: HeroGeometry.cardHeight)
+            .task(id: app.id) { size = await model.downloadSize(for: app.id) }
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color.brewHairline, lineWidth: 1) }
+            .appContextMenu(app)
     }
 }
 
