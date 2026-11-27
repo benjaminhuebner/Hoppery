@@ -100,3 +100,15 @@ private struct DependencyList: View {
         .frame(maxWidth: ProductLayout.textWidth, alignment: .leading)
     }
 }
+
+#Preview("Information") {
+    let model = HopperyModel.preview(expertMode: true)
+    return BrewPreviewPair(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.groupGap) {
+            ProductInformation(app: SampleData.app("ghostty"))
+            ProductInformation(app: SampleData.app("jq"))
+        }
+    }
+    .frame(width: 1300, height: 420)
+    .environment(model)
+}
