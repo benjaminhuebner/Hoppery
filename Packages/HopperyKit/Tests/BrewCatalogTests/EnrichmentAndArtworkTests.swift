@@ -157,6 +157,31 @@ struct EnrichmentAndArtworkTests {
         #expect(log.all.count == before)
     }
 
+    @Test func homepageScreenshotsAreNotSocialImages() async {
+        let wide = TestImages.png(width: 1600, height: 1000)
+        let session = StubURLProtocol.session { request in
+            switch (request.url?.host() ?? "", request.url?.path() ?? "") {
+            case ("shots.example.com", "/"):
+                return StubURLProtocol.Response(headers: ["Content-Type": "text/html"], body: Data(#"""
+                <head><meta property="og:image" content="https://shots.example.com/share.png"></head>
+                <body><img src="/img/screenshot-main.png" alt="The main window"></body>
+                """#.utf8))
+            case ("card.example.com", "/"):
+                return StubURLProtocol.Response(headers: ["Content-Type": "text/html"], body: Data(#"""
+                <head><meta property="og:image" content="https://card.example.com/share.png"></head>
+                """#.utf8))
+            default: return StubURLProtocol.Response(body: wide)
+            }
+        }
+        let finder = HomepageImageFinder(session: session)
+        #expect(await finder.find(homepage: URL(string: "https://shots.example.com/")!, excluding: [])
+            == .screenshots([URL(string: "https://shots.example.com/img/screenshot-main.png")!]),
+            "an image on the page named like a screenshot is a screenshot")
+        #expect(await finder.find(homepage: URL(string: "https://card.example.com/")!, excluding: [])
+            == .socialImage(URL(string: "https://card.example.com/share.png")!),
+            "the og:image alone is the page's social image")
+    }
+
     @Test func unavailableAppStoreLookupIsNotCachedAsMissing() async throws {
         let log = RequestLog()
         let itunesStatus = Mutex(429)
@@ -187,6 +212,34 @@ struct EnrichmentAndArtworkTests {
         #expect(log.all.filter { $0.url?.host() == "itunes.apple.com" }.count == 2)
     }
 
+    @Test func appStoreBackoffIsSharedPerSession() async {
+        let log = RequestLog()
+        let session = StubURLProtocol.session { request in
+            log.record(request)
+            return StubURLProtocol.Response(status: 403)
+        }
+        let artwork = AppStoreLookup(directory: temporaryDirectory(), session: session)
+        let catalog = AppStoreLookup(directory: temporaryDirectory(), session: session)
+        #expect(await artwork.lookup(bundleID: "com.example.a").isAvailable == false)
+        #expect(await catalog.lookup(bundleID: "com.example.b").isAvailable == false)
+        #expect(log.all.count == 1, "the second lookup on the same session waits out the backoff")
+    }
+
+    @Test func gitHubForbiddenWithoutRateLimitBacksOffBriefly() async throws {
+        let reset = String(Int(Date.now.timeIntervalSince1970) + 600)
+        let session = StubURLProtocol.session { _ in
+            // e.g. "Repository access blocked": GitHub sends the rate limit headers on every response.
+            StubURLProtocol.Response(status: 403, headers: ["x-ratelimit-remaining": "30", "x-ratelimit-reset": reset])
+        }
+        let client = GitHubClient(session: session, shortBackoff: 0.5)
+        guard case .unavailable = await client.info(for: GitHubRepository(owner: "a", name: "blocked")) else {
+            Issue.record("expected unavailable"); return
+        }
+        #expect(client.isBlocked)
+        try await Task.sleep(for: .milliseconds(700))
+        #expect(!client.isBlocked, "not until the reset")
+    }
+
     @Test func gitHubStopsAtTheReserve() async {
         let log = RequestLog()
         let reset = String(Int(Date.now.timeIntervalSince1970) + 600)
@@ -203,6 +256,23 @@ struct EnrichmentAndArtworkTests {
         #expect(!complete, "the release lookup is left for later")
         #expect(client.isBlocked)
         #expect(log.all.count == 1)
+    }
+
+    @Test func gitHubRateLimitBlocksFurtherCalls() async {
+        let log = RequestLog()
+        let session = StubURLProtocol.session { request in
+            log.record(request)
+            return StubURLProtocol.Response(status: 403, headers: ["x-ratelimit-remaining": "0",
+                                                                   "x-ratelimit-reset": String(Int(Date.now.timeIntervalSince1970) + 600)])
+        }
+        let client = GitHubClient(session: session)
+        let repo = GitHubRepository(owner: "a", name: "b")
+        guard case .unavailable = await client.info(for: repo) else { Issue.record("expected unavailable"); return }
+        #expect(client.isBlocked)
+        guard case .unavailable = await client.info(for: GitHubRepository(owner: "c", name: "d")) else {
+            Issue.record("expected unavailable"); return
+        }
+        #expect(log.all.count == 1, "no request while blocked")
     }
 
     @Test func enrichmentNeverThrowsOffline() async {
@@ -272,6 +342,46 @@ struct EnrichmentAndArtworkTests {
         #expect(!log.all.contains { $0.url?.path().hasSuffix("/git/trees/HEAD") == true })
     }
 
+    @Test func readmeGivesTheDescriptionAndTheRepositoryTheScreenshots() async throws {
+        let log = RequestLog()
+        let wide = TestImages.png(width: 1440, height: 900)
+        let readme = """
+        # Clipper
+
+        Clipper keeps a history of everything you copy and lets you paste any of it again with one shortcut, from any app.
+
+        ## Install
+
+        `brew install --cask clipper`
+        """
+        let session = StubURLProtocol.session { request in
+            log.record(request)
+            guard let url = request.url else { return nil }
+            switch (url.host() ?? "", url.path()) {
+            case ("itunes.apple.com", "/lookup"): return .json(#"{"resultCount":0,"results":[]}"#)
+            case ("api.github.com", "/repos/acme/clipper"):
+                return .json(#"{"stargazers_count":12,"description":"Clipboard history","html_url":"https://github.com/acme/clipper"}"#)
+            case ("api.github.com", "/repos/acme/clipper/releases"): return .json("[]")
+            case ("api.github.com", "/repos/acme/clipper/git/trees/HEAD"):
+                return .json(#"{"tree":[{"path":"docs/Screenshots/main.png","type":"blob","size":420000},{"path":"Clipper/Assets.xcassets/AppIcon.appiconset/1024.png","type":"blob","size":90000}]}"#)
+            case ("raw.githubusercontent.com", "/acme/clipper/HEAD/README.md"): return StubURLProtocol.Response(body: Data(readme.utf8))
+            case ("raw.githubusercontent.com", "/acme/clipper/HEAD/docs/Screenshots/main.png"): return StubURLProtocol.Response(body: wide)
+            default: return .notFound
+            }
+        }
+        let directory = temporaryDirectory()
+        let app = CatalogApp(id: .cask("clipper"), kind: .cask, name: "Clipper", homepage: URL(string: "https://github.com/acme/clipper"))
+        let enrichment = await EnrichmentService(
+            session: session,
+            appStore: AppStoreLookup(directory: directory.appending(path: "AppStore"), session: session),
+            github: GitHubClient(session: session), directory: directory.appending(path: "Enrichment")
+        ).enrichment(for: app, hints: .init())
+        #expect(enrichment.readmeDescription?.hasPrefix("Clipper keeps a history") == true)
+        #expect(enrichment.longDescription == nil, "the README replaces the repository's one line")
+        #expect(enrichment.screenshots.map(\.path) == ["/acme/clipper/HEAD/docs/Screenshots/main.png"])
+        #expect(log.count(path: "/acme/clipper/HEAD/Clipper/Assets.xcassets/AppIcon.appiconset/1024.png") == 0)
+    }
+
     // MARK: Artwork
 
     @Test func imageDataIsCachedAndValidated() async throws {
@@ -312,6 +422,25 @@ struct EnrichmentAndArtworkTests {
         let artwork = LiveArtworkService(cacheDirectory: directory.appending(path: "Artwork"),
                                          session: StubURLProtocol.session { _ in nil })
         #expect(await artwork.imageData(at: file) == nil)
+    }
+
+    @Test func caskFlowIconFallsBackToGitHubMirror() async throws {
+        let png = TestImages.png(width: 64, height: 64)
+        let log = RequestLog()
+        let session = StubURLProtocol.session { request in
+            log.record(request)
+            switch request.url?.host() {
+            case "cdn.jsdelivr.net":
+                // jsDelivr's answer while the package is over its size limit.
+                return StubURLProtocol.Response(status: 403, headers: ["Cache-Control": "max-age=60"])
+            case "raw.githubusercontent.com": return StubURLProtocol.Response(body: png)
+            default: return .notFound
+            }
+        }
+        let artwork = LiveArtworkService(cacheDirectory: temporaryDirectory(), session: session)
+        let request = ArtworkRequest(appID: .cask("firefox"), name: "Firefox", iconURL: HopperyAPI.caskFlowIconURL(token: "firefox"))
+        #expect(await artwork.iconData(for: request) == png)
+        #expect(log.all.compactMap(\.url?.absoluteString).last == "https://raw.githubusercontent.com/alielsokary/CaskFlow/icons/firefox.png")
     }
 
     @Test func iconFallsBackToAppStoreArtwork() async throws {
