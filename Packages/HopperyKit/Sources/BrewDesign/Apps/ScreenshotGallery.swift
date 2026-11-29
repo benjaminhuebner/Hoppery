@@ -99,6 +99,11 @@ public struct ScreenshotGallery: View {
         scrolledID.flatMap { urls.firstIndex(of: $0) } ?? 0
     }
 
+    /// A Mac App Store screenshot comes at the thumbnail's size instead of 2880 px.
+    private func thumbnailURL(_ url: URL) -> URL {
+        ScreenshotURL.sized(url, width: Int(thumbnailPixels.rounded(.up)))
+    }
+
     private func open(_ url: URL) {
         let all = viewerURLs.contains(url) ? viewerURLs : urls
         // The row's thumbnails are what's on screen; a given copy is larger (the banner's) and wins.
@@ -566,6 +571,41 @@ private struct ThumbnailStrip: View {
     }
 }
 
+private struct StripThumbnail: View {
+    let source: RemoteImagePlaceholder
+    let isOn: Bool
+    let label: String
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            RemoteImage(url: source.url, maxPixelSize: source.maxPixelSize) { phase in
+                if case .success(let image) = phase {
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                } else {
+                    Color.primary.opacity(0.06)
+                }
+            }
+            .frame(width: ThumbnailStrip.size.width, height: ThumbnailStrip.size.height)
+            .clipShape(.rect(cornerRadius: Theme.Radius.thumb, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.thumb, style: .continuous)
+                    .strokeBorder(Color.brewHairline, lineWidth: 1)
+            }
+            .opacity(isOn ? 1 : (isHovered ? 0.75 : 0.45))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .animation(Theme.Motion.hover, value: isHovered)
+        .animation(Theme.Motion.smooth, value: isOn)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
 // MARK: - Keyboard
 
 /// An invisible AppKit view that takes the keyboard while the viewer is open: ← / → page, Esc and Space close, and
@@ -660,4 +700,14 @@ private struct ViewerKeyResponder: NSViewRepresentable {
             onClose()
         }
     }
+}
+
+#Preview("Screenshot gallery") {
+    let urls = (1...4).map { URL(string: "https://example.com/shot\($0).png")! }
+    return BrewPreviewPair(padding: 0) {
+        ScreenshotGallery(urls: urls, height: 180)
+            .padding(.vertical, Theme.Spacing.xl)
+    }
+    .frame(width: 1100, height: 260)
+    .environment(HopperyModel.preview())
 }
