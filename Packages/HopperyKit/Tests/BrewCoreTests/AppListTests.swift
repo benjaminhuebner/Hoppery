@@ -7,6 +7,30 @@
 
 import Foundation
 import Testing
+@testable import BrewCore
+
+/// The preview catalog plus what the model's taps add, merged the way the real catalog merges them: the casks
+/// `tapCasks` names for each tap on this Mac.
+struct ListCatalog: CatalogService {
+    var tapCasks: [String: [String]] = [:]
+    let base = PreviewCatalogService()
+
+    func loadSnapshot(_ input: CatalogBuildInput, policy: CachePolicy) async throws -> CatalogSnapshot {
+        var snapshot = SampleData.snapshot
+        for tap in input.tapCatalog.taps {
+            for token in tapCasks[tap.name] ?? [] {
+                snapshot.apps[.cask(token)] = CatalogApp(
+                    id: .cask(token), kind: .cask, name: TapName.shortName(token), version: "1.0",
+                    offers: [SourceOffer(sourceID: .homebrew, sourceKind: .homebrew, sourceName: "Homebrew (\(tap.name))",
+                                         token: token, kind: .cask, version: "1.0")])
+            }
+        }
+        return snapshot
+    }
+    func enrichment(for app: CatalogApp) async -> AppEnrichment { .empty }
+    func clearCache() async {}
+}
+
 // MARK: - Reading and writing the file
 
 @Suite struct AppListFormatTests {
@@ -127,6 +151,68 @@ import Testing
         #expect(!read.entries.contains(.formula("oniguruma")), "dependencies stay out")
     }
 
+    // MARK: Planning
+
+    @Test func planSaysWhatEachEntryIsOnThisMac() throws {
+        let model = model()
+        let list = AppList(parsing: """
+            tap "openai/tools"
+            brew "jq"
+            brew "ripgrep"
+            cask "firefox"
+            cask "raycast"
+            cask "not-a-real-app"
+            cask "openai/tools/openai"
+            """)
+        func status(_ key: String) -> AppListPlanItem.Status? {
+            model.appListPlan(list).first { $0.id == key }?.status
+        }
+
+        #expect(status("cask:firefox") == .installed)
+        #expect(status("formula:jq") == .installed, "installed also outside expert mode")
+        #expect(status("cask:raycast") == .available)
+        #expect(status("cask:not-a-real-app") == .notInHoppery)
+        #expect(status("formula:ripgrep") == .needsExpertMode)
+        #expect(status("cask:openai/tools/openai") == .needsTap("openai/tools"), "a developer's source, for everyone")
+        let raycast = try #require(model.appListPlan(list).first { $0.id == "cask:raycast" })
+        #expect(raycast.name == "Raycast")
+        #expect(!raycast.isCommandLine)
+
+        model.preferences.expertMode = true
+        #expect(status("formula:ripgrep") == .available)
+
+        // Homebrew isn't on this Mac: its apps wait for it, and say so once it's known.
+        model.managerStatus[.homebrew] = .unknown
+        #expect(status("cask:raycast") == .checking)
+        model.managerStatus[.homebrew] = .notInstalled
+        #expect(status("cask:raycast") == .needsManager(.homebrew))
+        #expect(status("cask:openai/tools/openai") == .needsManager(.homebrew))
+        #expect(status("cask:firefox") == .installed)
+
+        // Before the installed apps are known, nothing is called unknown.
+        model.hasLoadedInstalled = false
+        #expect(status("cask:not-a-real-app") == .checking)
+    }
+
+    // MARK: Installing
+
+    @Test func installStartsTheChosenAppsOnly() async throws {
+        let backend = TapBackend()
+        let model = model(homebrew: backend)
+        let list = AppList(entries: [.cask("firefox"), .cask("raycast"), .cask("obsidian"), .cask("maccy"),
+                                     .cask("not-a-real-app")])
+        let chosen = model.appListPlan(list).filter { $0.status.isSelectable && $0.id != "cask:maccy" }
+
+        let result = await model.installFromList(chosen)
+
+        #expect(result.started == [.cask("raycast"), .cask("obsidian")])
+        #expect(result.failures.isEmpty)
+        let operations = try result.started.map { try #require(model.activeOperation(for: $0)) }
+        await model.wait(for: operations)
+        #expect(backend.calls == ["install raycast", "install obsidian"], "one after another, in Homebrew's lane")
+        #expect(model.operations.allSatisfy { $0.appID != .cask("maccy") && $0.appID != .cask("firefox") })
+    }
+
     @Test func installAddsAndTrustsATapFirst() async throws {
         let backend = TapBackend()
         let model = model(homebrew: backend, catalog: ListCatalog(tapCasks: ["openai/tools": [openai.token]]))
@@ -144,5 +230,18 @@ import Testing
         let operation = try #require(model.activeOperation(for: openai))
         await model.wait(for: [operation])
         #expect(backend.calls == ["tap openai/tools", "trust openai/tools", "install openai/tools/openai"])
+    }
+
+    @Test func aSourceThatCantBeAddedSkipsItsAppsAndSaysSo() async {
+        let model = model()
+        // Homebrew's own taps come with Homebrew; Hoppery doesn't add them.
+        let item = AppListPlanItem(entry: .cask("homebrew/cask/x"), appID: .cask("homebrew/cask/x"), name: "X",
+                                   isCommandLine: false, status: .needsTap("homebrew/cask"))
+
+        let result = await model.installFromList([item])
+
+        #expect(result.started.isEmpty)
+        #expect(result.failures.count == 1)
+        #expect(model.operations.isEmpty)
     }
 }

@@ -75,6 +75,28 @@ import Testing
         #expect(model.otherMacLists.map(\.id) == ["same"])
     }
 
+    @Test("The sidebar has On Other Macs exactly while another Mac's list with apps is in iCloud")
+    func otherMacsShowsOnlyWhileAnotherMacHasApps() {
+        let cloud = InMemoryAppListCloud([Self.list(MacIdentity.id, [.cask("firefox")])])
+        let model = HopperyModel.previewReplacing(appListCloud: cloud)
+        model.startCloudLists()
+        #expect(model.canKeepAppListsInICloud)
+        #expect(!model.showsOtherMacs, "this Mac's own list isn't another Mac")
+
+        // A Mac that only has a developer's source, no apps: nothing to list.
+        cloud.save(MacAppList(id: "sources-only", name: "Mac mini", updatedAt: .now, list: "tap \"acme/apps\"\n"))
+        model.reloadCloudLists()
+        #expect(!model.showsOtherMacs)
+
+        cloud.save(Self.list("air", [.cask("firefox")]))
+        model.reloadCloudLists()
+        #expect(model.showsOtherMacs, "also when every app of it is already here: the page says so")
+
+        // Removing the last list (the page's "Remove from iCloud…") takes the page out of the sidebar.
+        model.removeAppListFromICloud("air")
+        #expect(!model.showsOtherMacs)
+    }
+
     /// One question in this copy's life: not the next Mac right after, and not a Mac that appears later.
     @Test func oneOfferAndNeverAgain() async {
         let cloud = InMemoryAppListCloud([
@@ -143,6 +165,39 @@ import Testing
         #expect(MacIdentity.id == MacIdentity.id)
         #expect(MacIdentity.id.count == 16)
         #expect(MacIdentity.id.allSatisfy { $0.isHexDigit })
+    }
+
+    // MARK: Sources
+
+    @Test func thisMacsEntryNamesEveryDeveloperSourceAndTheOthersAreOffered() throws {
+        let other = MacAppList(id: "air", name: "MacBook Air", updatedAt: .now, list: AppList(
+            taps: [AppList.Tap(name: "acme/apps", remote: "https://git.example.com/acme/homebrew-apps.git"),
+                   AppList.Tap(name: "openai/tools"), AppList.Tap(name: "homebrew/cask-fonts")],
+            entries: []
+        ).text(header: []))
+        let cloud = InMemoryAppListCloud([other])
+        let model = HopperyModel.previewReplacing(appListCloud: cloud)
+        model.tapCatalog = TapCatalog(taps: [
+            HomebrewTap(name: "openai/tools", isTrusted: true),
+            HomebrewTap(name: "homebrew/services", isOfficial: true, isTrusted: true),
+        ])
+        model.startCloudLists()
+
+        // A source nothing is installed from is in this Mac's entry; Homebrew's own extra taps aren't.
+        let mine = try #require(cloud.lists().first { $0.id == MacIdentity.id })
+        #expect(mine.appList.taps.map(\.name) == ["openai/tools"])
+
+        // The other Mac has no apps, so it isn't on the On Other Macs page, but its sources are offered: the one
+        // this Mac doesn't have, with its own address, never Homebrew's own taps.
+        #expect(model.otherMacLists.isEmpty)
+        #expect(model.sourcesOnOtherMacs == [
+            OtherMacSource(name: "acme/apps", remote: "https://git.example.com/acme/homebrew-apps.git", macName: "MacBook Air"),
+        ])
+        #expect(model.sourcesOnOtherMacs.first?.address == "https://git.example.com/acme/homebrew-apps.git")
+
+        // Added here: no longer offered.
+        model.tapCatalog = TapCatalog(taps: model.tapCatalog.taps + [HomebrewTap(name: "acme/apps", isTrusted: true)])
+        #expect(model.sourcesOnOtherMacs.isEmpty)
     }
 
     @Test func aMacWithOnlyASourceKeepsAnEntry() {
