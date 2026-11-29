@@ -131,6 +131,34 @@ public struct UninstallHopperySheet: View {
     }
 }
 
+extension SelfUninstall {
+    /// A step failed; the button tries again from there.
+    fileprivate var hasFailedStep: Bool {
+        if case .failed = phase { return true }
+        return false
+    }
+}
+
+/// What each step removes and, while they run, whether it's done.
+private struct StepList: View {
+    let steps: [SelfUninstallStep]
+    let showsProgress: Bool
+    let state: (SelfUninstallStep) -> SelfUninstall.StepState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(steps) { step in
+                StepRow(step: step, state: state(step), showsProgress: showsProgress)
+                if step != steps.last {
+                    Divider().padding(.leading, StepRow.textInset)
+                }
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.m)
+        .cardChrome()
+    }
+}
+
 private struct StepRow: View {
     let step: SelfUninstallStep
     let state: SelfUninstall.StepState
@@ -217,6 +245,18 @@ private struct StepStatus: View {
     }
 }
 
+private struct HopperyIcon: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image(nsImage: NSApplication.shared.applicationIconImage)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 extension SelfUninstallStep {
     fileprivate var title: String {
         switch self {
@@ -263,7 +303,30 @@ extension SelfUninstall.StepState {
     }
 }
 
+/// "Uninstall Hoppery…" in the app menu: opens the uninstall sheet on the main window.
+public struct UninstallHopperyCommand: View {
+    private let model: HopperyModel
+    @Environment(\.openWindow) private var openWindow
+
+    public init(model: HopperyModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        Button("Uninstall Hoppery…") {
+            model.requestSelfUninstall()
+            openWindow(id: "main")
+        }
+    }
+}
+
 #Preview("Uninstall Hoppery") {
     UninstallHopperySheet()
         .environment(HopperyModel.preview())
+}
+
+#Preview("Uninstall Hoppery, dark") {
+    UninstallHopperySheet()
+        .environment(HopperyModel.preview())
+        .preferredColorScheme(.dark)
 }
