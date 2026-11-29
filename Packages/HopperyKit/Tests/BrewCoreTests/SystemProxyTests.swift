@@ -55,6 +55,14 @@ struct SystemProxyTests {
         #expect(SystemProxy.address(host: "p.example", port: 70_000, scheme: "http") == nil)
     }
 
+    @Test("macOS's bypass list is translated for curl's no_proxy")
+    func noProxyTranslation() {
+        let list = SystemProxy.noProxy(from: ["*.local", "169.254/16", "192.168.*", "10.0.0.0/8", "Example.com:8080",
+                                              "<local>", "fe80::1", "*.corp.example.com", "intranet", "10.1", "*",
+                                              "", "bad entry", "172.16.*.*", ".already.example"])
+        #expect(list == ".local,169.254.0.0/16,192.168.0.0/16,10.0.0.0/8,example.com,fe80::1,.corp.example.com,intranet,*,172.16.0.0/16,.already.example,localhost,127.0.0.1,::1")
+    }
+
     @Test("Variables the user set are never replaced, in either case")
     func explicitVariablesWin() {
         let proxy = ["http_proxy": "http://system:8080", "https_proxy": "http://system:8080",
@@ -86,5 +94,11 @@ struct SystemProxyTests {
         #expect(variables["https_proxy"] == "http://pac-proxy.example:8443")
         #expect(variables["no_proxy"] == ".local,localhost,127.0.0.1,::1")
         #expect(SystemProxy.variables(from: [:], autoConfigured: fromPAC).isEmpty)
+    }
+
+    @Test("Every command's environment gets the proxy only where nothing was set")
+    func shellEnvironment() {
+        let environment = ShellEnvironment.base(extra: ["https_proxy": "http://extra:1"])
+        #expect(environment["https_proxy"] == "http://extra:1")
     }
 }
