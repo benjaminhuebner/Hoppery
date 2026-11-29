@@ -250,3 +250,99 @@ private final class TerminalSession: @unchecked Sendable {
         continuation?.resume(with: result)
     }
 }
+
+/// Splits terminal output into lines.
+///
+/// A line ends at `\n`, `\r\n`, a lone `\r`, or a CSI cursor movement to the line start / up
+/// (`ESC[…G`, `ESC[…F`, `ESC[…A`). Lines ended by `\r` or a cursor movement are redraws (`isRedraw`).
+/// Remaining escape sequences are stripped; whitespace-only lines are dropped.
+struct TerminalLineSplitter {
+    private var pending: [UInt8] = []
+    /// Upper bound for a single line; longer runs without a terminator are emitted as-is.
+    static let maxLineLength = 64 * 1024
+
+    mutating func feed(_ bytes: some Sequence<UInt8>) -> [ProcessLine] {
+        pending.append(contentsOf: bytes)
+        var lines: [ProcessLine] = []
+        var segmentStart = 0
+        var i = 0
+        let count = pending.count
+
+        scan: while i < count {
+            switch pending[i] {
+            case 0x0A:
+                emit(segmentStart..<i, redraw: false, into: &lines)
+                i += 1
+                segmentStart = i
+            case 0x0D:
+                if i + 1 >= count { break scan }  // need the next byte to tell "\r\n" from a redraw
+                let isCRLF = pending[i + 1] == 0x0A
+                emit(segmentStart..<i, redraw: !isCRLF, into: &lines)
+                i += isCRLF ? 2 : 1
+                segmentStart = i
+            case 0x1B:
+                guard i + 1 < count else { break scan }
+                switch pending[i + 1] {
+                case UInt8(ascii: "["):
+                    var j = i + 2
+                    while j < count, (0x20...0x3F).contains(pending[j]) { j += 1 }
+                    guard j < count else { break scan }
+                    let final = pending[j]
+                    if final == UInt8(ascii: "G") || final == UInt8(ascii: "F") || final == UInt8(ascii: "A") {
+                        emit(segmentStart..<i, redraw: true, into: &lines)
+                        segmentStart = j + 1
+                    }
+                    i = j + 1
+                case UInt8(ascii: "]"):
+                    // OSC: ends with BEL or ESC \
+                    var j = i + 2
+                    var end: Int?
+                    while j < count {
+                        if pending[j] == 0x07 { end = j + 1; break }
+                        if pending[j] == 0x1B, j + 1 < count, pending[j + 1] == UInt8(ascii: "\\") { end = j + 2; break }
+                        j += 1
+                    }
+                    guard let end else { break scan }
+                    i = end
+                default:
+                    i += 2
+                }
+            default:
+                i += 1
+            }
+        }
+
+        pending.removeFirst(segmentStart)
+        if pending.count > Self.maxLineLength {
+            emit(0..<pending.count, redraw: false, into: &lines)
+            pending.removeAll(keepingCapacity: true)
+        }
+        return lines
+    }
+
+    mutating func flush() -> [ProcessLine] {
+        var lines: [ProcessLine] = []
+        var bytes = pending
+        if bytes.last == 0x0D { bytes.removeLast() }
+        pending.removeAll()
+        let text = Self.decode(bytes[...])
+        if !text.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append(ProcessLine(text: text, stream: .stdout, isRedraw: false))
+        }
+        return lines
+    }
+
+    private func emit(_ range: Range<Int>, redraw: Bool, into lines: inout [ProcessLine]) {
+        let text = Self.decode(pending[range])
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        lines.append(ProcessLine(text: text, stream: .stdout, isRedraw: redraw))
+    }
+
+    private static func decode(_ bytes: ArraySlice<UInt8>) -> String {
+        let raw = String(decoding: bytes, as: UTF8.self)
+        // ANSI.strip also removes backspace pairs; stray control characters (BEL, SI/SO) are dropped too.
+        return String(String.UnicodeScalarView(ANSI.strip(raw).unicodeScalars.filter { scalar in
+            scalar.value >= 0x20 || scalar == "\t"
+        }))
+    }
+}
