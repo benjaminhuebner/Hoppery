@@ -180,6 +180,18 @@ public struct InstalledView: View {
         }
     }
 
+    private func appRows(_ rows: [InstalledRow], showsSource: Bool) -> some View {
+        ForEach(rows) { row in
+            InstalledListRow(app: row.app) {
+                InstalledDetailLine(row: row, showsSource: showsSource)
+            } trailing: {
+                InstalledRowActions(row: row, uninstall: requestUninstall)
+            }
+            .typeSelectEquivalent(Text(verbatim: row.name))
+            .modifier(AppRowStyle(isLast: row.id == rows.last?.id, isSelected: selection.contains(row.id)))
+        }
+    }
+
     // MARK: Data
 
     private var cleanupState: InstalledCleanupLine.State? {
@@ -216,6 +228,25 @@ public struct InstalledView: View {
         let removable = ids.filter { model.activeOperation(for: $0) == nil }
         guard !removable.isEmpty else { return }
         uninstallRequest = UninstallRequest(appIDs: removable)
+    }
+}
+
+// MARK: - Model
+
+/// Installed's sections by kind, each headed in the mode's words.
+struct InstalledGroups {
+    struct Section {
+        let title: String
+        let rows: [InstalledRow]
+    }
+
+    let sections: [Section]
+
+    init(rows: [InstalledRow], preferences: Preferences) {
+        let byKind = Dictionary(grouping: rows, by: \.app.listedKind)
+        sections = PackageKind.allCases.compactMap { kind in
+            byKind[kind].map { Section(title: preferences.noun(for: kind).pluralTitle, rows: $0) }
+        }
     }
 }
 
