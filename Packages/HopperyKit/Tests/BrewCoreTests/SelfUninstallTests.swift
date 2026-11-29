@@ -174,6 +174,33 @@ struct SelfUninstallRunTests {
     }
 }
 
+/// A home folder of its own, with every file Uninstall Hoppery removes and some it must leave.
+private struct FakeHome {
+    let root = FileManager.default.temporaryDirectory.appending(path: "hoppery-home-\(UUID().uuidString)")
+    var home: URL { root.appending(path: "home") }
+    var trash: URL { home.appending(path: ".Trash") }
+    var files: HopperyFiles {
+        // The keychain is a file that doesn't exist: nothing here looks at, or removes from, the Mac's own.
+        HopperyFiles(home: home, passwordKeychain: root.appending(path: "Library/Keychains/System.keychain"))
+    }
+
+    func url(_ path: String) -> URL { home.appending(path: path) }
+
+    func makeFolder(_ path: String) throws {
+        try FileManager.default.createDirectory(at: url(path), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: url(path).appending(path: "content"))
+    }
+
+    func makeFile(_ path: String) throws {
+        try FileManager.default.createDirectory(at: url(path).deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: url(path))
+    }
+
+    func exists(_ path: String) -> Bool { LiveSelfUninstaller.exists(url(path)) }
+
+    func remove() { try? FileManager.default.removeItem(at: root) }
+}
+
 @Suite("Uninstall Hoppery: what is removed")
 struct SelfUninstallRemovalTests {
     @Test func filesAreExactPaths() {
@@ -226,6 +253,57 @@ struct SelfUninstallRemovalTests {
         await #expect(throws: BrewError.unsupported("Couldn’t remove the saved password.")) {
             try await stubborn.perform(.savedPassword)
         }
+    }
+
+    @Test func userFilesGoAndNothingElse() async throws {
+        let fake = FakeHome()
+        defer { fake.remove() }
+        try fake.makeFile("Library/Application Support/Hoppery/taps.json")
+        try fake.makeFile("Library/Application Support/Hoppery/sources.json")
+        try fake.makeFolder("Library/Caches/com.benjaminhuebner.Hoppery/Catalog")
+        try fake.makeFolder("Library/HTTPStorages/com.benjaminhuebner.Hoppery")
+        try fake.makeFile("Library/HTTPStorages/com.benjaminhuebner.Hoppery.binarycookies")
+        try fake.makeFolder("Library/HTTPStorages/com.benjaminhuebner.Hoppery.agent")
+        try fake.makeFolder("Library/Saved Application State/com.benjaminhuebner.Hoppery.savedState")
+        try fake.makeFile("Library/Preferences/com.benjaminhuebner.Hoppery.plist")
+        // A link in Hoppery's place goes as a link; what it points at stays.
+        try fake.makeFolder("Elsewhere/Kept")
+        try FileManager.default.createSymbolicLink(at: fake.url("Library/Caches/com.benjaminhuebner.Hoppery.agent"),
+                                                   withDestinationURL: fake.url("Elsewhere/Kept"))
+        // Names that only start like Hoppery's, and other apps' files.
+        let others = [
+            "Library/Application Support/Hoppery Backup",
+            "Library/Caches/com.benjaminhuebner.HopperyBeta",
+            "Library/Caches/Homebrew",
+            "Library/Preferences/com.benjaminhuebner.HopperyBeta.plist",
+            "Library/Logs/Homebrew",
+        ]
+        for path in others { try fake.makeFolder(path) }
+
+        let trashed = LineCollector()
+        let domains = LineCollector()
+        let trash = fake.trash
+        let uninstaller = LiveSelfUninstaller(
+            system: FakeSystem(), files: fake.files,
+            moveToTrash: { url in
+                trashed.append(url.path)
+                try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+                try FileManager.default.moveItem(at: url, to: trash.appending(path: url.lastPathComponent))
+            },
+            removePreferences: { domains.append($0) }
+        )
+        try await uninstaller.perform(.userFiles)
+
+        #expect(trashed.lines == [fake.url("Library/Application Support/Hoppery").path])
+        #expect(fake.exists(".Trash/Hoppery/sources.json"))
+        #expect(domains.lines == ["com.benjaminhuebner.Hoppery"])
+        for url in fake.files.deleted { #expect(!LiveSelfUninstaller.exists(url), "\(url.path)") }
+        #expect(fake.exists("Elsewhere/Kept/content"))
+        for path in others { #expect(fake.exists(path), "\(path)") }
+
+        // Again, with everything gone already: nothing to do, no failure.
+        try await uninstaller.perform(.userFiles)
+        #expect(trashed.lines.count == 1)
     }
 
     @Test func savedPasswordsGoThroughTheHelper() async throws {
@@ -311,6 +389,14 @@ struct SelfUninstallRemovalTests {
             hopperyAddedTouchID: { true }
         )
         await #expect(throws: BrewError.self) { try await uninstaller.perform(.touchID) }
+    }
+
+    @Test func backgroundItemsAreUnregisteredOnlyWhenRegistered() async throws {
+        let system = FakeSystem(statuses: [.updater: .requiresApproval, .helper: .notRegistered])
+        let uninstaller = LiveSelfUninstaller(system: system, files: FakeHome().files)
+        try await uninstaller.perform(.updater)
+        try await uninstaller.perform(.helper)
+        #expect(system.unregistered.lines == ["updater"])
     }
 
     @Test func thePreferencesGoOnceMoreAfterTheApp() async throws {
