@@ -83,12 +83,33 @@ extension HopperyModel {
         state.isRequested = true
     }
 
+    /// Closes the sheet (Cancel), except while the steps run. What a failed try removed stays removed.
+    public func dismissSelfUninstall() {
+        let state = selfUninstall
+        guard state.phase != .running, state.phase != .finished else { return }
+        state.isRequested = false
+        state.reset()
+    }
+
     /// Asks which steps this Mac needs, for the sheet's list.
     public func prepareSelfUninstall() async {
         let state = selfUninstall
         guard state.phase == .ready, state.steps.isEmpty else { return }
         let steps = await services.system.selfUninstaller.plan()
         if state.phase == .ready, state.steps.isEmpty { state.steps = steps }
+    }
+
+    /// Why Uninstall can't start right now (the sheet disables it meanwhile), or nil.
+    public var selfUninstallWaitReason: String? {
+        guard !activeOperations.isEmpty else { return nil }
+        return "Hoppery is still installing, updating or removing apps. You can uninstall it once they’re done."
+    }
+
+    /// Runs the uninstall's steps in order, or goes on from the one that failed. Each step's progress is in
+    /// `selfUninstall`; the first failure stops the rest. Doesn't start (and says why in `selfUninstall.refusal`)
+    /// while Hoppery or HopperyAgent is busy.
+    public func uninstallHoppery() async {
+        await uninstallHoppery(lockURL: nil)
     }
 
     /// - Parameter lockURL: the maintenance lock to take; by default the one Hoppery and HopperyAgent share
