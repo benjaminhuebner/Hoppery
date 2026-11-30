@@ -33,18 +33,8 @@ public struct ConsoleEntry: Identifiable, Sendable, Hashable {
     }
 }
 
-/// Everything Hoppery runs outside its own process, for the console in expert mode: each command line the moment
-/// it starts (`brew`, `zb`, system tools, whatever goes through `ProcessRunner` or a pseudo-terminal), the output
-/// of installs, updates and removals, and how each command ended.
-///
-/// Commands report from any thread through the static functions; entries are applied on the main actor in batches,
-/// so chatty output doesn't flood SwiftUI. The journal keeps the last `maxEntries` lines.
-///
-/// ```swift
-/// let token = CommandJournal.begin(command)          // "$ /opt/homebrew/bin/brew outdated --json=v2"
-/// let result = try await run(command)
-/// token.end(exitCode: result.exitCode, hiddenOutputBytes: result.stdout.utf8.count)
-/// ```
+/// Everything Hoppery runs outside its process, for the expert console: command lines, output and how each ended.
+/// Callable from any thread; entries reach the main actor in batches so chatty output doesn't flood SwiftUI.
 @MainActor
 @Observable
 public final class CommandJournal {

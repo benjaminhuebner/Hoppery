@@ -48,12 +48,8 @@ struct StepHeader: View {
 
 // MARK: - Balanced lines
 
-/// Breaks a wrapping text into lines of about equal length, like CSS's `text-wrap: balance`: the text is laid out at
-/// the narrowest width that still needs no more lines than the offered width does, so a paragraph never ends in one
-/// stranded word. A text that fits on one line keeps its own width.
-///
-/// Measured once per offered width (a binary search of about nine measurements). Only for short texts that aren't in
-/// a list.
+/// Balances a wrapping text's lines like CSS `text-wrap: balance`: lays it out at the narrowest width needing no more
+/// lines, so a paragraph never ends in a stranded word. Binary search per offered width; for short texts outside lists.
 struct BalancedLines: Layout {
     struct Cache {
         /// Offered width → the balanced width.
@@ -294,11 +290,8 @@ struct PreparingLabel: View {
     }
 }
 
-/// Where a permission page's button was, once the permission is in place: a quiet check and one line (13 semibold), at
-/// the action row's height.
-///
-/// `isQuiet` is the outcome under steps whose checks already say it's done (the password page): no symbol, 13 regular
-/// in the secondary color, so it reads as a status line and not as a third step title.
+/// Replaces a permission page's button once granted: a check and one line at the action row's height. `isQuiet`
+/// drops the symbol and uses secondary text, for steps whose checks already say it's done.
 struct GrantedLabel: View {
     let text: String
     var systemImage = "checkmark.circle.fill"
@@ -490,11 +483,8 @@ private struct ProgressRing: View {
 
 // MARK: - Choice cards
 
-/// One answer of a question as a card: the symbol and the answer on the first line with the radio mark at the
-/// trailing edge, what it means under it, and "Recommended" under that on the default. Two answers stand side by
-/// side, so the question reads as one decision. Only the selection uses the accent: a 1.5-point border and the filled
-/// radio. Hover lays `brewHoverFill` over an unselected card; the card stays a Button, so it takes the focus ring and
-/// Space selects it.
+/// One answer of a question as a card; two stand side by side so the question reads as one decision. It stays a
+/// Button so it takes the focus ring and Space selects it.
 struct ChoiceCard: View {
     let title: String
     let detail: String

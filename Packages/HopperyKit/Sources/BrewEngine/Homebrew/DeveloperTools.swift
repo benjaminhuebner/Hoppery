@@ -8,11 +8,9 @@
 import BrewCore
 import Foundation
 
-/// Apple's command line tools (git, clang), which Homebrew requires and `Homebrew.pkg` doesn't install.
-///
-/// Without them `brew doctor` runs `/usr/bin/git`, and macOS shows its "requires the command line developer tools"
-/// dialog. So the check asks first, without touching anything that could bring up that dialog, and installs them the
-/// way `install.sh` does: through Software Update, as root.
+/// Apple's command line tools, which Homebrew needs and `Homebrew.pkg` doesn't install. Checked without anything that
+/// could bring up macOS's "requires the command line developer tools" dialog; installed like `install.sh` does,
+/// through Software Update as root.
 enum DeveloperTools {
     /// Whether developer tools are selected and there: `xcode-select --print-path` answers without the dialog (unlike
     /// `xcrun` or `git`), and the folder it names exists.

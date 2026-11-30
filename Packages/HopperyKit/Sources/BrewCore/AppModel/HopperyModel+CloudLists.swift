@@ -7,17 +7,9 @@
 
 import Foundation
 
-/// The user's Macs in iCloud: every Mac with Hoppery keeps its list of apps and its developers' sources there
-/// (`MacAppList`, `AppListCloud`), and the others offer to install what they don't have yet. The settings the Macs
-/// share are there too, one entry for all of them (`SyncedSettings`, "Settings" below).
-///
-/// - This Mac's list is written after every refresh of the installed apps, when it changed (and at launch, when another
-///   Mac removed it). A Mac without apps from Hoppery has no list there.
-/// - The other Macs' lists are read at launch and whenever iCloud brings a change.
-/// - On a Mac that hasn't got the apps yet, the most recently changed list that has some it could install is offered
-///   once: on the onboarding's last page (`cloudListForOnboarding`), or, when iCloud brings the list only later, in
-///   the list's sheet (`cloudListToOffer`). After that Hoppery never offers one by itself again on this Mac, also
-///   not for a Mac that shows up later. My Apps → On Other Macs has every list.
+/// Each Mac's app list and the shared settings in iCloud. This Mac's list is written when it changes; the others are
+/// read at launch and on every iCloud change. A list this Mac could install from is offered once (onboarding or
+/// `cloudListToOffer`), never again after that; My Apps → On Other Macs has every list.
 extension HopperyModel {
     /// This copy of Hoppery can keep lists in iCloud (Release builds signed with the iCloud entitlement).
     public var canKeepAppListsInICloud: Bool { services.appListCloud.isAvailable }

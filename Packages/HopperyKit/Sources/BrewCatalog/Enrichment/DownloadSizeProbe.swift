@@ -8,15 +8,9 @@
 import BrewCore
 import Foundation
 
-/// How large a cask's download is, asked of the server it comes from, for casks the catalog has no size for.
-///
-/// A HEAD request with `Accept-Encoding: identity`; without a usable Content-Length, a GET for the first byte whose
-/// Content-Range names the total. Each request ends once its headers are in. https only, redirects included, never
-/// to this Mac or the local network, no cookies, at most `deadline` seconds in all. An HTML page or a size outside
-/// `plausibleSizes` counts as unknown.
-///
-/// Answers are kept per address in memory and on disk: a size for a week (cask addresses usually name the version),
-/// "unknown" for a day, a failure in memory for two minutes only.
+/// Asks a cask's download server for its size when the catalog has none: HEAD, else a one-byte ranged GET; https only,
+/// never the local network, within `deadline`. HTML or sizes outside `plausibleSizes` count as unknown. Answers are
+/// cached: a size for a week, "unknown" for a day, a failure for two minutes in memory only.
 struct DownloadSizeProbe: Sendable {
     enum Outcome: Sendable, Hashable {
         case size(Int64)

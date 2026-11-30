@@ -8,19 +8,9 @@
 import AppKit
 import SwiftUI
 
-/// The left side of the onboarding window: a glass that fills with beer as the setup goes on. `level` says how full
-/// it is; at 1 the beer reaches the top with the head running out of the frame.
-///
-/// Raising the level pours: the beer rises, the head grows and then settles back, and the bubbles rise faster while
-/// it lasts (`GlassMotion`). At rest the head keeps a light, slow motion (`GlassDrawing.activity`). Lowering the level
-/// (Back) lets the beer sink without a pour. The first glass is poured while the window opens.
-///
-/// The bubbles (`BubbleField`): chains of tiny bubbles from five fixed points at the bottom, free bubbles from 3 to 13
-/// points where larger ones rise faster, a slight sideways sway, slight growth while rising, a blurred back layer for
-/// depth and small pops under the foam.
-///
-/// The animation runs only while the panel is on screen and its window is visible, at 60 frames a second while a pour
-/// lasts and 30 at rest. With Reduce Motion the glass shows the level as one still frame.
+/// The onboarding window's left side: a glass that fills with beer to `level` (at 1 the head runs out of the frame).
+/// Raising the level pours (`GlassMotion`), lowering it sinks without one. Animates only while visible, at 60 fps
+/// during a pour and 30 at rest; Reduce Motion shows one still frame.
 struct BeerPanel: View {
     /// How full the glass is, 0…1.
     let level: Double
@@ -98,11 +88,8 @@ nonisolated struct GlassState: Sendable {
     var fizz = 0.0
 }
 
-/// One change of level as a function of time, so the pour runs the same however the view updates.
-///
-/// Upwards it is a pour: the beer rises in 1.5 s (quick at first, slowing into the level), the head builds up in
-/// the first 0.35 s, stays up while the beer rises and settles over 2.4 s from second 1 on. Downwards (Back) the
-/// beer sinks in 0.7 s and the head calms down with it.
+/// One level change as a function of time, so the pour runs the same however the view updates: up pours over 1.5 s
+/// with the head building and settling, down (Back) sinks in 0.7 s.
 nonisolated struct GlassMotion: Sendable {
     var from: GlassState
     var to: Double

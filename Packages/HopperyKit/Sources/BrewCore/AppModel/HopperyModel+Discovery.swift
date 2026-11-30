@@ -7,11 +7,8 @@
 
 import Foundation
 
-/// Read-only queries over the catalog snapshot used by the store pages.
-///
-/// Cask channel variants (`firefox@nightly`, `anytype@alpha`, `CatalogApp.isChannelVariant`) stay out of the
-/// curated lists (recommendations, Just Added, a category's top apps): they'd crowd out the apps themselves, and most
-/// have no icon. Search, the charts and a category's full list still have them.
+/// Read-only queries over the catalog snapshot used by the store pages. Cask channel variants (`firefox@nightly`)
+/// stay out of curated lists, where they'd crowd out the apps and mostly lack icons; search and full lists keep them.
 extension HopperyModel {
     // MARK: Popularity
 
@@ -64,11 +61,8 @@ extension HopperyModel {
         return base.filter(holdsVisible) + extra.sorted { $0.title < $1.title }
     }
 
-    /// What the category holds on one side of the store and is visible, most installed first.
-    /// - Parameters:
-    ///   - limit: at most this many.
-    ///   - includingVariants: also the cask channel variants, after every main app (the category's full list).
-    ///     Without it they are left out (top apps, tiles, recommendations).
+    /// The category's visible packages of one kind, most installed first.
+    /// - Parameter includingVariants: also the cask channel variants, after every main app.
     public func apps(
         in category: AppCategory, kind: PackageKind = .cask, limit: Int? = nil, includingVariants: Bool = false
     ) -> [CatalogApp] {
@@ -245,14 +239,9 @@ public struct RecommendationBasis: Hashable, Sendable {
 
 // MARK: - Spelling suggestions
 
-/// "Did you mean …?" for a search without results: the app whose name is the fewest edits away from what was typed
-/// (Damerau–Levenshtein in its optimal-string-alignment form: insert, delete or replace a letter, or swap two
-/// neighbours, so "fierfox" is one edit from "firefox").
-///
-/// The query is compared with the app's whole name and its token, spaces, hyphens, dots and underscores left out,
-/// and a one-word query also with each word of the name ("chrme" → Google Chrome). Never with a piece of a word,
-/// so "fier" doesn't find "Proxifier". The edits allowed grow with the query's length (`allowedEdits(forLength:)`).
-/// Among equally close apps the one with more installs wins; deprecated apps and cask channel variants come last.
+/// "Did you mean …?" for a search without results: the app the fewest optimal-string-alignment edits away (insert,
+/// delete, replace, swap neighbours). It compares whole names and tokens without separators, and a one-word query with
+/// each name word, never word pieces. Ties go to more installs; deprecated apps and channel variants come last.
 public struct SpellingMatcher: Sendable {
     /// The query's letters, folded, without separators.
     private let letters: [Unicode.Scalar]

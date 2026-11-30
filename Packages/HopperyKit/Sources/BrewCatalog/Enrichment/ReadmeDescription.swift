@@ -8,13 +8,8 @@
 import BrewCore
 import Foundation
 
-/// The README of a GitHub repository as an app description: what the app is and does, without what only its
-/// developers need.
-///
-/// Kept: the introduction and sections such as Features, Usage or Requirements, section titles as bold lines, list
-/// items as bullets, inline emphasis, code and web links. Left out: sections about installing, building,
-/// contributing, licensing and the like, a title that is the app's name, badges, images, HTML layout, tables, code
-/// blocks, lines of only links, and emoji short codes. The result is cut at a paragraph to `maxCharacters`.
+/// A GitHub README as an app description: introduction and user-facing sections, without install, build, contributing
+/// or license sections, badges, images, tables, code blocks and HTML; cut at a paragraph to `maxCharacters`.
 enum ReadmeDescription {
     static let maxCharacters = 6000
     /// A shorter result says no more than the repository's one-line description.

@@ -25,11 +25,6 @@ nonisolated struct CatalogStamp: Hashable, Sendable {
 
 /// Keeps one derived value for one key (a list per catalog version), so a view body builds it once instead of on
 /// every pass. Compute the key in `body` every time: reading it keeps the view subscribed to what the key reads.
-///
-/// ```swift
-/// @State private var newApps = Memo<CatalogStamp, [CatalogApp]>()
-/// let apps = newApps(CatalogStamp(model)) { model.newApps(limit: 5) }
-/// ```
 @MainActor
 final class Memo<Key: Equatable, Value> {
     private var entry: (key: Key, value: Value)?

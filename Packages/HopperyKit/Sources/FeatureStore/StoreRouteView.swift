@@ -41,18 +41,8 @@ public struct StoreRouteView: View {
 
 // MARK: - Opening a page from a menu
 
-/// Opens a list page (`StoreRoute`) in the window: the root view pushes the route onto the shown stack. A menu item
-/// can't be a `NavigationLink`, so the "Open" item of a tile's context menu (Categories) calls this instead. A struct
-/// instead of a bare closure, like `AppAction`: two actions always compare equal, so reading it never invalidates a
-/// view.
-///
-/// ```swift
-/// // RootView
-/// .environment(\.openStoreRoute, StoreRouteAction { route in navigation.path.append(route) })
-/// // A tile's menu
-/// @Environment(\.openStoreRoute) private var openRoute
-/// if let openRoute { Button("Open") { openRoute(route) } }
-/// ```
+/// Opens a list page from a menu item, which can't be a `NavigationLink`; the root view pushes the route. A struct
+/// like `AppAction`, so it always compares equal and reading it never invalidates a view.
 public struct StoreRouteAction: Equatable {
     private let run: @MainActor (StoreRoute) -> Void
 

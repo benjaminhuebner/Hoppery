@@ -9,17 +9,9 @@ import CFNetwork
 import Foundation
 import Synchronization
 
-/// The system proxy settings as the variables command line tools read.
-///
-/// `URLSession` uses the system proxy by itself, but curl, git, zerobrew and the Homebrew installer only read
-/// `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy`, which a GUI app doesn't have. `ShellEnvironment.base` adds
-/// them to every command, so installs work behind a company proxy too.
-///
-/// - Variables already in the environment, in either case, are never replaced (and Homebrew's `brew.env` files are
-///   read after the environment, so they win too).
-/// - Only host and port: proxy passwords stay in the keychain, so an address here can be shown in the console.
-/// - A PAC file is resolved once for Homebrew's hosts (`prepare()`); until then, or if it can't run, no PAC proxy is
-///   added. WPAD isn't followed.
+/// The system proxy as `http_proxy`-style variables, which curl, git, zerobrew and the Homebrew installer need but a
+/// GUI app lacks. Variables already set win; only host and port (passwords stay in the keychain); a PAC file is
+/// resolved once for Homebrew's hosts (`prepare()`), WPAD isn't followed.
 public enum SystemProxy {
     /// Hosts Homebrew downloads from: its API and the bottles. A PAC file is asked about these.
     static let homebrewHosts = [URL(string: "https://ghcr.io/")!, URL(string: "https://formulae.brew.sh/")!]

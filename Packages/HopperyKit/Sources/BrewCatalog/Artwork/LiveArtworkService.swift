@@ -11,11 +11,8 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// The production `ArtworkService`.
-///
-/// Icons: the installed app's own icon → the catalog's icon URL → CaskFlow's icon from both hosts when that
-/// failed → Mac App Store artwork by bundle id → the icon the app's own pages show (`IconFinder`). Concurrent
-/// requests for the same image share one download.
+/// The production `ArtworkService`. Icon sources in order: the installed app, the catalog URL, CaskFlow (both hosts),
+/// the Mac App Store by bundle id, the app's own pages (`IconFinder`). Concurrent requests share one download.
 public actor LiveArtworkService: ArtworkService {
     private let store: ImageStore
     private let session: URLSession

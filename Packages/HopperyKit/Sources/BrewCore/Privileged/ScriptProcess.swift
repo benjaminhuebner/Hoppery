@@ -9,18 +9,9 @@ import Darwin
 import Foundation
 import Synchronization
 
-/// Runs a script nobody vouches for (a root script in Hoppery's helper, a developer's uninstall script) in a process
-/// group of its own, and never waits on it forever.
-///
-/// - Output is read as it arrives. Each stream keeps its last `Limits.outputBytes` bytes, where the errors are.
-/// - A program the script leaves running in the background (`daemon &`) keeps the pipes open. Collecting stops
-///   `Limits.linger` after the script exited; what that program prints later is read and dropped, so it never blocks
-///   on a full pipe or dies of SIGPIPE. It keeps running: it may be the point of the script (a restarted service).
-/// - After `Limits.time`, or on `terminate()`, the script's process group gets SIGTERM and, `killDelay` later,
-///   SIGKILL, so what it started goes too (unless that left the group itself).
-///
-/// `Process` starts the script as the leader of a new process group; when it doesn't (checked after launch), only the
-/// script itself is signalled.
+/// Runs an untrusted script in its own process group and never waits on it forever: output is read as it arrives
+/// (the last `Limits.outputBytes` kept), collecting stops `Limits.linger` after it exits (background children may
+/// hold the pipes), and after `Limits.time` or `terminate()` the group gets SIGTERM, then SIGKILL after `killDelay`.
 public final class ScriptProcess: @unchecked Sendable {
     public struct Limits: Sendable, Equatable {
         /// The longest the script may run.

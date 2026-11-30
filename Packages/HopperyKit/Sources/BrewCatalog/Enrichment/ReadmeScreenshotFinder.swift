@@ -8,12 +8,9 @@
 import BrewCore
 import Foundation
 
-/// Finds app screenshots in a GitHub repository's README.
-///
-/// The README is read from GitHub's raw host; only when `README.md` doesn't exist is the API asked for the README
-/// under another name. Image references are filtered by URL first (badges, logos, icons, banners, SVG), then the
-/// first bytes of each remaining image are probed, a few at a time, and only landscape screenshots are kept.
-/// Results are cached on disk for 24 hours per repository.
+/// Finds landscape screenshots in a GitHub README (raw host; the API only when there is no `README.md`): image URLs
+/// are filtered first (badges, logos, icons, banners, SVG), then the remaining images' first bytes are probed.
+/// Cached on disk for 24 hours per repository.
 struct ReadmeScreenshotFinder: Sendable {
     enum Outcome: Sendable, Equatable {
         /// The README was read (or there is none). `complete` is false when some images couldn't be checked

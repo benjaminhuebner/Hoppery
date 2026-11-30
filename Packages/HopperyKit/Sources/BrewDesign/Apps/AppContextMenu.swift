@@ -9,14 +9,8 @@ import AppKit
 import BrewCore
 import SwiftUI
 
-/// Something done to one app from anywhere in the window, set once by the root view. A struct like `OpenURLAction`
-/// rather than a bare closure: closures can't be compared, so an environment value holding one would invalidate
-/// every view that reads it on each update. Two actions always compare equal; the root view never swaps them.
-///
-/// ```swift
-/// @Environment(\.showAppDetails) private var showDetails
-/// Button("Show Details") { showDetails(app.id) }
-/// ```
+/// An app action set once by the root view. A struct like `OpenURLAction`, not a bare closure: closures can't be
+/// compared, so an environment closure would invalidate every reader on each update. Always equal; never swapped.
 public struct AppAction: Equatable {
     private let run: @MainActor (AppID) -> Void
 
@@ -49,13 +43,7 @@ extension View {
     }
 }
 
-/// What a right-click on an app offers, the same everywhere the app appears, in groups:
-///
-/// 1. Show Details (left out on the app's own page)
-/// 2. What its button would do (Get | Update + Open | Open | Cancel), Show in Finder (installed Mac apps),
-///    Keep Up to Date with Hoppery (an app installed by hand that Homebrew could manage)
-/// 3. Open Website, Share…, Copy Link
-/// 4. Uninstall… (installed and not busy)
+/// An app's right-click menu, the same everywhere the app appears.
 public struct AppContextMenu: View {
     let app: CatalogApp
     let showsDetails: Bool

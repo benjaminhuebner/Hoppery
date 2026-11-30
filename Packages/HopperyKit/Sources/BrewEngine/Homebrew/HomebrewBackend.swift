@@ -8,11 +8,8 @@
 import BrewCore
 import Foundation
 
-/// Homebrew (https://brew.sh): Mac apps (casks) and command line tools (formulae).
-///
-/// Every call is argv-based, runs with a fixed environment (no auto-update, no ask mode, askpass for sudo) and
-/// never on the main actor. Installs, upgrades and removals run in a pseudo-terminal so Homebrew draws byte
-/// progress, which `BrewOutputParser` turns into phases and a progress fraction.
+/// Homebrew casks and formulae. Every call is argv-based with a fixed environment and runs off the main actor;
+/// installs, upgrades and removals run in a pseudo-terminal so Homebrew draws byte progress for `BrewOutputParser`.
 public struct HomebrewBackend: PackageBackend {
     public var kind: SourceKind { .homebrew }
 
@@ -55,12 +52,8 @@ public struct HomebrewBackend: PackageBackend {
         FileManager.default.firstExecutable(preferring: customPath, in: Self.defaultLocations)
     }
 
-    /// Environment for every brew call.
-    ///
-    /// Homebrew's install cleanup stays on unless the user turned it off in `brew.env` (`cleanupTurnedOff`).
-    /// Autoremove is off: `brew uninstall` and `brew cleanup` would otherwise remove every unneeded dependency, also
-    /// one used from Terminal. Hoppery removes dependencies itself (`removeOrphanedDependencies`, `removeDependencies`).
-    /// - Parameter askpass: the `SUDO_ASKPASS` program, by default `AskpassHelper.forSudo()`.
+    /// Environment for every brew call. Autoremove is off because `brew uninstall`/`cleanup` would also remove
+    /// dependencies used from Terminal; Hoppery removes dependencies itself. Install cleanup follows `brew.env`.
     static func environment(askpass: URL? = AskpassHelper.forSudo()) -> [String: String] {
         var extra = [
             "HOMEBREW_NO_ASK": "1",

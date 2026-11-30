@@ -149,11 +149,8 @@ private struct OperationIcon: View {
 
 // MARK: - Expert console
 
-/// Live output of an operation for expert mode: monospaced text on the `brewFill` stage, commands prefixed with `$`
-/// and set in semibold, standard error in secondary text. Text is selectable; "Copy Log" copies the transcript.
-///
-/// It follows new output while the operation runs, until you scroll up; scrolling back to the bottom resumes
-/// following. Size it with `.frame(height:)` or `.frame(minHeight:maxHeight:)`.
+/// An operation's live output for expert mode. It follows new output until scrolled up; scrolling back to the
+/// bottom resumes following.
 public struct ConsoleView: View {
     private let operation: BrewOperation
 

@@ -7,17 +7,8 @@
 
 import Foundation
 
-/// The words for the packages on one side of the store (`CatalogApp.listedKind`), in the forms texts need.
-///
-/// Outside expert mode they are "apps" and "command line tools"; expert mode uses Homebrew's "casks" and "formulae".
-/// Every text that names a side takes its words from here, so the two vocabularies never mix on one screen. Texts
-/// that aren't about a kind keep the everyday word in both modes ("My Apps", "Install All…").
-///
-/// ```swift
-/// let casks = model.preferences.noun(for: .cask)
-/// casks.count(1_204)            // "1,204 apps"; "1,204 casks" in expert mode
-/// "All \(casks.pluralTitle)"    // "All Apps"; "All Casks"
-/// ```
+/// The words for one side of the store: "apps" and "command line tools", or Homebrew's "casks" and "formulae" in
+/// expert mode. Every text that names a side takes its words from here, so the two vocabularies never mix.
 public struct KindNoun: Hashable, Sendable {
     /// In a sentence: "app", "cask", "command line tool", "formula".
     public let singular: String

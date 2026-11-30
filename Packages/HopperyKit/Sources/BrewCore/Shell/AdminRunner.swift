@@ -8,12 +8,8 @@
 import Foundation
 import Synchronization
 
-/// Runs shell snippets with administrator privileges: through the helper when it is chosen and running
-/// (`PrivilegedAccess`), otherwise with `sudo -A`, whose askpass program is Hoppery's own password dialog (with
-/// Touch ID enabled, sudo offers it first).
-///
-/// `osascript … with administrator privileges` is only the fallback when no askpass program is available: its dialog
-/// is titled "osascript", which looks like something else asking for the password.
+/// Runs shell snippets as root: through the helper when it's on, otherwise `sudo -A` with Hoppery's password dialog.
+/// `osascript … with administrator privileges` is only a fallback, since its dialog is titled "osascript".
 public enum AdminRunner {
     /// The environment variable with the dialog's text, read by the askpass program (`AskpassHelper`).
     public static let askpassMessageVariable = "HOPPERY_ASKPASS_MESSAGE"
@@ -30,11 +26,9 @@ public enum AdminRunner {
         askpassProvider.withLock { $0 = provider }
     }
 
-    /// - Parameters:
-    ///   - script: a POSIX shell snippet. Callers must quote every dynamic value with `ShellCommand.quote`.
-    ///   - prompt: shown in the password dialog, e.g. "Hoppery wants to install Homebrew."
-    /// - Throws: `BrewError.userCancelled` if the user dismisses the dialog; `.unsupported` in HopperyAgent when
-    ///   only a password dialog could run it.
+    /// - Parameter script: a POSIX shell snippet; quote every dynamic value with `ShellCommand.quote`.
+    /// - Throws: `.userCancelled` when the dialog is dismissed; `.unsupported` in HopperyAgent when only a dialog
+    ///   could run it.
     @discardableResult
     public static func run(_ script: String, prompt: String, reporter: OperationReporter = .discard) async throws -> String {
         reporter.command("sudo /bin/sh -c \(ShellCommand.quote(script))")
@@ -103,12 +97,8 @@ public enum AdminRunner {
                                       detail: errors.last { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
     }
 
-    /// The failure line for a root script that failed. Its standard error is already in the output, the console and
-    /// `technicalDescription`; the user reads only a sentence Hoppery wrote:
-    /// - sudo refused the password three times: `passwordNotAccepted`;
-    /// - the script's last line is one of Hoppery's own (they start with "Couldn’t": `DeveloperTools`,
-    ///   `HomebrewInstaller`, `TrashMover`, `ScriptProcess`): that line;
-    /// - anything else: `stepFailed`.
+    /// The user-facing failure line for a root script: `passwordNotAccepted` after three refused passwords, the
+    /// script's last line when it's one of Hoppery's own ("Couldn’t …"), otherwise `stepFailed`.
     static func failureMessage(errorLines: [String]) -> String {
         let lines = errorLines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if lines.contains(where: { $0.localizedCaseInsensitiveContains("incorrect password attempt") }) {

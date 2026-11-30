@@ -26,11 +26,8 @@ public enum UninstallLocations {
     public static let leftoverHomeFolders = [".config", ".cache", ".local/share", ".local/state"]
 }
 
-/// Decides whether a file name or a cask's wildcard names an app, and which names are macOS's own.
-///
-/// A name is the app's when it contains the bundle id on label boundaries or the app name as whole words (at least
-/// 4 letters and digits, so "Note" doesn't name "Evernote"). `isProtected` names are Apple's or macOS's and never an
-/// app's. A rule on names only: it never touches the file system.
+/// Decides from names alone whether a file name or cask wildcard names an app: its bundle id on label boundaries or
+/// its name as whole words (at least 4 letters and digits). `isProtected` names are Apple's and never an app's.
 public struct UninstallOwnership: Sendable, Hashable {
     public var bundleIdentifier: String?
     public var appName: String
@@ -126,11 +123,9 @@ public struct UninstallOwnership: Sendable, Hashable {
         return false
     }
 
-    /// Whether `name` spells `token` (lower-case letters and digits, as `reduced`) with whole words: the match starts
-    /// at the start of `name` or after a character that isn't a letter or digit, never inside a word ("Evernote"
-    /// doesn't name "Note", "OneNote" neither), and ends where a word ends: before such a character, at the end, or
-    /// where a new word begins ("TonearmDriver", "Tonearm2", but not "Outline" for "Out"). Spaces and punctuation
-    /// inside the match are skipped, so "Visual Studio Code" and "visual-studio-code" spell "visualstudiocode".
+    /// Whether `name` spells `token` (as `reduced`) in whole words, skipping spaces and punctuation: the match starts
+    /// after a non-alphanumeric character ("OneNote" doesn't name "Note") and ends at one, at the end or where a new
+    /// word begins ("TonearmDriver", "Tonearm2").
     static func containsWords(_ name: String, token: String) -> Bool {
         guard !token.isEmpty else { return false }
         let parts = words(of: name)

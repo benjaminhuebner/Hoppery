@@ -8,11 +8,8 @@
 import Foundation
 
 extension HopperyModel {
-    /// What someone helping with a problem needs to know, as plain text for Help → Copy Support Information:
-    /// Hoppery's and macOS's versions, the package managers, the sources, the settings that change what Hoppery
-    /// does, and the most recent failures. The user copies it themselves; nothing is sent.
-    ///
-    /// The home folder is written as `~`, so the account name doesn't travel with it.
+    /// Plain-text diagnostics for Help → Copy Support Information; nothing is sent. The home folder is written as `~`
+    /// so the account name stays out.
     public func supportInformation(now: Date = .now) -> String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? "?"

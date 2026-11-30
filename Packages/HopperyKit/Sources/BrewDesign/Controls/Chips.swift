@@ -10,11 +10,7 @@ import SwiftUI
 
 // MARK: - Chip
 
-/// A chip that pushes a list page: an SF Symbol and a label in a bordered capsule button, large by default.
-///
-/// ```swift
-/// Chip("Menu Bar", systemImage: "menubar.rectangle", route: .category(.menuBar, kind: .cask))
-/// ```
+/// A capsule chip that pushes a list page.
 public struct Chip: View {
     private let title: String
     private let systemImage: String
@@ -42,7 +38,6 @@ public struct Chip: View {
 
 /// Lays chips out in reading order at their own widths, wrapping to the next line when the width runs out. Unlike a
 /// grid, the gap between two chips is always the same, whatever their labels' lengths.
-///
 public struct ChipFlow: Layout {
     private let spacing: CGFloat = Theme.Spacing.chipGap
     private let lineSpacing: CGFloat = Theme.Spacing.chipGap
@@ -87,10 +82,6 @@ public struct ChipFlow: Layout {
 // MARK: - Chip tabs
 
 /// A segmented control over a list of options. The label isn't drawn; VoiceOver reads it ("Show, All, 1 of 3").
-///
-/// ```swift
-/// ChipTabs("Period", selection: $period, options: ChartPeriod.allCases) { $0.title }
-/// ```
 public struct ChipTabs<Value: Hashable>: View {
     private let label: String
     @Binding private var selection: Value

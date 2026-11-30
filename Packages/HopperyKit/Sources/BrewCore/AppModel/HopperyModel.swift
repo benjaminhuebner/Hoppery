@@ -8,11 +8,8 @@
 import Foundation
 import Observation
 
-/// The app's single source of truth: sources and priorities, the catalog snapshot, installed apps and updates, the
-/// operation queue (one serial lane per package manager) and automatic updates.
-///
-/// Views read it via `@EnvironmentModel` (BrewDesign), never with `@Environment(HopperyModel.self)`, which stops
-/// the app where the environment has no model.
+/// The app's single source of truth: sources, catalog, installed apps, updates and the operation queue (one serial
+/// lane per package manager). Views use `@EnvironmentModel`: `@Environment(HopperyModel.self)` traps without a model.
 @MainActor
 @Observable
 public final class HopperyModel {

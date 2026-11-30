@@ -8,16 +8,9 @@
 import AppKit
 import SwiftUI
 
-/// The style of a link that is a whole list row (`AppListRow`): like `.plain`, the label dimmed while pressed.
-///
-/// It isn't `.plain` because every new system button makes SwiftUI rebuild the window's focus state
-/// (`NSHostingView.updateFocusStore`), which doubled the cost of each row that scrolls into view. A row can't take
-/// keyboard focus anyway unless keyboard navigation is on; then the link is the system's plain button.
-///
-/// ```swift
-/// NavigationLink(value: app.id) { label }
-///     .rowLinkStyle()
-/// ```
+/// A whole-row link style like `.plain` (dimmed while pressed) without a system button, since each new one makes
+/// SwiftUI rebuild the window's focus state (`NSHostingView.updateFocusStore`), doubling a scrolled-in row's cost.
+/// With keyboard navigation on, rows can take focus, so it uses the plain system button.
 public struct RowLinkStyle: PrimitiveButtonStyle {
     public init() {}
 

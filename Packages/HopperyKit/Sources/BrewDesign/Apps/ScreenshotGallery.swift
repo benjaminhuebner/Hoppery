@@ -10,17 +10,9 @@ import BrewCore
 import SwiftUI
 import os
 
-/// The product page screenshots: a horizontal row of thumbnails (the whole screenshot on the `brewFill` stage, with a
-/// hairline edge so white screenshots don't melt into the canvas) with round glass arrows on hover. Clicking one
-/// opens the large viewer over the whole window.
-///
-/// It bleeds to the window edges: place it without horizontal padding; the row itself is inset by the page margin.
-/// Every thumbnail reserves its frame, and once the row is on screen every thumbnail loads, so scrolling the row or
-/// paging the viewer finds them ready.
-///
-/// ```swift
-/// ScreenshotGallery(urls: rest, viewerURLs: all)
-/// ```
+/// The product page's screenshot row; a click opens the large viewer over the window. Place it without horizontal
+/// padding: it bleeds to the window edges and insets the row by the page margin. Every thumbnail reserves its frame
+/// and loads once the row is on screen, so scrolling and the viewer find them ready.
 public struct ScreenshotGallery: View {
     private let urls: [URL]
     private let viewerURLs: [URL]
@@ -34,10 +26,8 @@ public struct ScreenshotGallery: View {
     @State private var viewer: ScreenshotViewerState.Request?
 
     /// - Parameters:
-    ///   - urls: the screenshots in the row (duplicates are dropped).
-    ///   - viewerURLs: every screenshot the viewer pages through, when the row leaves one out; nil: the row's.
-    ///   - placeholders: copies already loaded elsewhere on the page, so the viewer shows them at once. They win over
-    ///     the row's own thumbnails.
+    ///   - viewerURLs: what the viewer pages through when the row leaves some out; nil means the row's.
+    ///   - placeholders: copies already loaded on the page, shown by the viewer at once over the row's thumbnails.
     ///   - height: thumbnail height; the width is 16:10 of it.
     public init(
         urls: [URL], viewerURLs: [URL]? = nil, placeholders: [URL: RemoteImagePlaceholder] = [:], height: CGFloat = 292
@@ -258,11 +248,8 @@ private struct ScreenshotViewerLaunchArguments: ViewModifier {
         }
     }
 
-    /// Closes the viewer the way a user would, inside this process (nothing is posted to the screen):
-    /// - `menu`: `performClose:` along the window's responder chain, as File → Close Window sends it. It must close
-    ///   the viewer, not the window.
-    /// - `escape`: an Esc key-down sent to the window.
-    /// - `command-w`: ⌘W offered to the window as a key equivalent, then to the main menu.
+    /// Closes the viewer as a user would, in-process: `menu` sends `performClose:` along the responder chain (it must
+    /// close the viewer, not the window), `escape` an Esc key-down, `command-w` ⌘W as a key equivalent, then the menu.
     private static func close(via: String) {
         let windows = NSApp.windows.filter(\.isVisible)
         guard let window = windows.max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height })

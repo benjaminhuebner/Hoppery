@@ -9,13 +9,7 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// Every category of one side of the store, as cards (`CategoryCard`), each opening its category page.
-///
-/// - Apps (casks): the icons of the category's three most popular apps, its name and how many it holds.
-/// - Formulae (expert mode): the category's symbol, its name, how many it holds and its three most installed formulae
-///   by name; formulae have no icons.
-///
-/// Both with a "Show in Sidebar" checkbox: the sidebar has a group of pinned categories for each side.
+/// Every category of one side of the store as cards, each opening its category page.
 public struct CategoriesView: View {
     private let kind: PackageKind
 

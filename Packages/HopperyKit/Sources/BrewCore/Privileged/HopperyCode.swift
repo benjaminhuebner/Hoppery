@@ -49,12 +49,8 @@ public enum HopperyCode {
         return satisfies(code, requirement)
     }
 
-    /// Which of `identifiers` the running process `pid` is, signed by `team` (`requirement(team:identifiers:)`); nil
-    /// for anything else, ad-hoc signed copies included.
-    ///
-    /// The process is looked up by pid: XPC's C API has no public way to get a peer's audit token. `HelperServer`
-    /// therefore asks this once per connection and then pins the answer on the connection
-    /// (`xpc_connection_set_peer_code_signing_requirement`), which XPC checks against each message's sender.
+    /// Which of `identifiers` the process `pid` is, signed by `team`; nil otherwise, ad-hoc copies included. Looked up
+    /// by pid since XPC's C API has no public peer audit token, so `HelperServer` pins the answer on the connection.
     public static func signingIdentifier(ofProcess pid: pid_t, team: String, among identifiers: [String]) -> String? {
         guard let code = guestCode(pid) else { return nil }
         // The running code is checked against each requirement in turn, so the identifier can't come from a

@@ -8,17 +8,8 @@
 import BrewCore
 import Foundation
 
-/// What the helper does for each request, and for whom. The XPC layer (`HelperServer`) has already made sure the
-/// caller is Hoppery's own signed code and which part it is; this decides which part of Hoppery may ask what:
-///
-/// | Request | Who | What |
-/// |---|---|---|
-/// | status | any part | protocol version, whether a password is kept for the caller's account |
-/// | runScript | Hoppery, HopperyAgent | `/bin/sh -c` as root, with a clean environment and a time limit (`RootScript`) |
-/// | storePassword | Hoppery, hoppery-askpass | kept only after Open Directory accepted it for the caller's administrator account |
-/// | forgetPassword | Hoppery | removes the caller's password |
-/// | forgetAllPasswords | Hoppery | removes every account's password (Uninstall Hoppery) |
-/// | sudoPassword | hoppery-askpass, under a `sudo` Hoppery started (`SudoChain`) | the caller's kept password |
+/// Decides which part of Hoppery may make which request; `HelperServer` has already verified that the caller is
+/// Hoppery's own signed code.
 struct HelperRequests: Sendable {
     var vault: PasswordVault
     var chain: SudoChain
@@ -92,12 +83,7 @@ struct HelperRequests: Sendable {
     }
 }
 
-/// Runs a shell script as root: `/bin/sh -c`, a fixed PATH and nothing else from any environment, both outputs
-/// captured (`ScriptProcess`).
-///
-/// It never holds its caller forever: a program the script leaves running in the background (`something &` in an
-/// installer's script) can keep the output open, so collecting stops a few seconds after `/bin/sh` exits;
-/// and after `PrivilegedHelper.scriptTimeLimit` the script's whole process group is stopped.
+/// Runs a shell script as root: `/bin/sh -c`, a fixed PATH and no inherited environment, within `limits`.
 enum RootScript {
     static let limits = ScriptProcess.Limits(time: PrivilegedHelper.scriptTimeLimit, linger: .seconds(5))
 

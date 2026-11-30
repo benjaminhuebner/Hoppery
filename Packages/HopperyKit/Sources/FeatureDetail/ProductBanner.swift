@@ -11,14 +11,9 @@ import CoreGraphics
 import ImageIO
 import SwiftUI
 
-/// A real screenshot, used large: aspect-fill, top-aligned, nothing laid over it, with a hairline edge so a white
-/// window doesn't melt into the white canvas. The frame is reserved from the first pass; the image fades in once it's
-/// decoded and known to be a calm window picture. A click opens it in the screenshot viewer.
-///
-/// Never store art: a screenshot with a headline set into it is skipped like a portrait or tiny one, and the
-/// homepage's social image is never a candidate. Never an empty one either: when the band the frame shows is mostly
-/// blank, it's skipped too and stays in the gallery (`BannerEmptiness`). A skipped candidate is reported to the page
-/// (`onSkip`), which drops it; when none is left, the page falls back to the plain header.
+/// A real screenshot as a large banner, faded in once decoded and known to be a calm window picture. Store art (a
+/// headline set in), portrait, tiny and mostly blank (`BannerEmptiness`) candidates go to `onSkip`; with none left
+/// the page falls back to the plain header. A click opens the screenshot viewer.
 struct ProductBanner: View {
     let appName: String
     /// The candidates still in play: the first is shown (or being checked).
@@ -169,17 +164,9 @@ private struct BannerImage: View {
 
 // MARK: - Empty band
 
-/// Whether the band of a screenshot the banner shows is mostly empty: a flat area of one color with a little
-/// interface at its edge (a welcome window that is mostly white, an empty mockup). Such a picture reads as broken in
-/// the banner, so the page shows the plain header and keeps the picture in the gallery.
-///
-/// It looks at the band on a 96 px wide copy, two ways:
-/// - flat cells: the band in 6 × 6 px cells; a cell is flat when no channel varies by more than 12 in it. Empty when
-///   at least 45 % of the cells are flat.
-/// - blank lines: a pixel row is blank when 96 % of it is within 10 of its own main color. Empty when one unbroken run
-///   of blank rows covers at least 40 % of the band.
-///
-/// The share of a single dominant color isn't enough: light windows with content are mostly one color too.
+/// Whether the banner's band of a screenshot is mostly empty (one flat color with a little interface at its edge),
+/// which reads as broken: by the share of flat cells or one long run of blank rows. A dominant color's share alone
+/// isn't enough: light windows with content are mostly one color too.
 nonisolated enum BannerEmptiness {
     private static let sampleWidth = 96
     private static let cell = 6

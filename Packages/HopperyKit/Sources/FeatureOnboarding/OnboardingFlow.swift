@@ -11,13 +11,9 @@ import BrewDesign
 import Observation
 import SwiftUI
 
-/// The onboarding pages: what the app is, how much of the machinery to show, then one page per thing macOS has to
-/// allow (each says why, shows the switch to turn on and notices by itself when it's done), and last the setup, which
-/// ends in "Hoppery Is Ready". Settings such as automatic updates aren't asked: they have defaults and live in
-/// Settings. Pages whose permission is already in place are left out (`OnboardingFlow.plan`).
-///
-/// Homebrew starts installing as soon as it can do so without a password (the helper is allowed, or the user chose
-/// the password), so it's usually done by the time the user reaches the last page.
+/// The onboarding pages: welcome, mode, one page per macOS permission (left out when already granted,
+/// `OnboardingFlow.plan`), and the setup. Homebrew starts installing as soon as no password is needed, so it is
+/// usually done by the last page.
 enum OnboardingStep: Int, CaseIterable, Comparable {
     case welcome, mode, password, appManagement, appData, setup
 
@@ -138,11 +134,8 @@ final class OnboardingFlow {
         self.hasDetected = !detectsManagers
     }
 
-    /// The first run, carried on where it was left when Hoppery was quit in the middle of it (macOS offers "Quit &
-    /// Reopen" once App Management is turned on). The page and the run's pages come from the preferences; a page
-    /// whose permission was granted meanwhile says "Allowed" and moves on by itself.
-    ///
-    /// With the onboarding already done (the welcome pages shown again) it starts at Welcome and writes nothing.
+    /// Resumes an interrupted first run (macOS offers "Quit & Reopen" once App Management is on) at its saved page.
+    /// After a completed onboarding it starts at Welcome and writes nothing.
     convenience init(resuming preferences: Preferences) {
         self.init()
         guard !preferences.hasCompletedOnboarding else { return }
@@ -335,12 +328,8 @@ final class OnboardingFlow {
         return model.appDataAccess == .notAllowed
     }
 
-    /// What the footer's one accent button does on a permission page that isn't done yet: the page's own step
-    /// (open System Settings, enter the password, let macOS ask). Nil on every other page, on a page that is done and
-    /// where nothing can be done here (the helper doesn't answer): the button is Continue then.
-    ///
-    /// The way around a permission is never this button but `alternative`, a line above the footer, so someone who
-    /// always presses the button at the bottom right is led through every permission.
+    /// The footer accent button's action on an unfinished permission page; nil elsewhere, where it is Continue. Going
+    /// without a permission is `alternative`, never this button, so always pressing it leads through every permission.
     func permissionAction(_ model: HopperyModel) -> PermissionAction? {
         guard step.isPermission, !isGranted(step, model: model), !cannotConfirm(step, model: model) else { return nil }
         switch step {
@@ -542,11 +531,9 @@ final class OnboardingFlow {
     /// The window can show another Mac's list of apps (the app passes a handler; previews don't).
     @ObservationIgnored var canOfferApps = false
 
-    /// The other Mac whose apps the last page offers: once everything is ready, on a first run, when iCloud has a list
-    /// with apps this Mac could install and Hoppery hasn't offered one yet (`HopperyModel.cloudListForOnboarding`).
-    ///
-    /// It is a card with its own button, and the footer keeps "Start Using Hoppery": pressing the button at the
-    /// bottom right must never start installing dozens of apps.
+    /// The other Mac's app list the last page offers once setup is complete on a first run
+    /// (`HopperyModel.cloudListForOnboarding`). It gets its own card button, never the footer's, so pressing the
+    /// bottom-right button can't start installing dozens of apps.
     func appsOffer(_ model: HopperyModel) -> MacAppList? {
         guard canOfferApps, step == .setup, !model.preferences.hasCompletedOnboarding, isSetupComplete(model)
         else { return nil }

@@ -30,12 +30,9 @@ public enum AppManagementStatus: Sendable, Hashable {
     }
 }
 
-/// Checks the App Management permission, for which macOS has no API: it opens a file inside another developer's app
-/// for writing and closes it again, writing nothing. While the permission is missing, macOS answers "Operation not
-/// permitted" and shows a notification that lists Hoppery under App Management.
-///
-/// macOS protects an app only after its first launch, so a download that was never opened doesn't tell, and the apps
-/// used last are tried first.
+/// Checks the App Management permission, which has no API, by opening a file inside another developer's app for
+/// writing and closing it. Without the permission macOS answers "Operation not permitted". Only launched apps are
+/// protected, so the most recently used are tried first.
 public enum AppManagementProbe {
     /// The settings pane with the App Management list.
     public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles")!

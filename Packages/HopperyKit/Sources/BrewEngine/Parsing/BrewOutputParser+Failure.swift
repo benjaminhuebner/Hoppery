@@ -15,12 +15,9 @@ extension BrewOutputParser {
                      command: command, token: token, activity: activity)
     }
 
-    /// Maps tool output to a friendly `BrewError`. The message is shown next to the app it is about, so it says "it";
-    /// only a command without a package says "this app" or "this tool".
-    /// - Parameters:
-    ///   - errorLines: `Error:`/`error:` messages (prefix removed), most relevant last.
-    ///   - otherLines: other recent output, searched (up to the caveats) only when no error line matches.
-    ///   - activity: what the command did, when the caller knows (a parser's own); otherwise read from `command`.
+    /// Maps tool output to a friendly `BrewError`, worded with "it" since it shows next to its app. `errorLines` are
+    /// `Error:` messages without prefix, most relevant last; `otherLines` are searched only when none matches;
+    /// `activity` defaults to what `command` did.
     static func failure(
         errorLines: [String],
         otherLines: [String],

@@ -9,13 +9,9 @@ import BrewCore
 import Foundation
 import Security
 
-/// The kept passwords: one item per account in the Mac's System keychain (`/Library/Keychains/System.keychain`),
-/// which macOS encrypts and where only HopperyHelper may read the item (`SystemKeychain`). The item holds the password
-/// under the account's number, no name and no other data.
-///
-/// The System keychain, not the user's own: the helper is a launchd daemon running as root outside any login
-/// session, and HopperyAgent needs the password while Hoppery is closed. A daemon can only use the file-based System
-/// keychain (TN3137); the login and data protection keychains belong to a session.
+/// The kept passwords, one item per account number in the System keychain: the helper is a root daemon outside any
+/// login session and HopperyAgent needs them while Hoppery is closed, and a daemon can only use the file-based
+/// System keychain (TN3137).
 struct PasswordVault: Sendable {
     var keychain: any PasswordKeychain
 
@@ -67,14 +63,9 @@ struct KeychainFailure: Error, CustomStringConvertible {
     }
 }
 
-/// Generic password items of Hoppery's helper in a file-based keychain: the System keychain, or (tests) a keychain
-/// file of their own.
-///
-/// An item is added without an access list of its own, so macOS gives it the default one: the program that added it,
-/// HopperyHelper, identified by its code signature (the same for every later version signed by the same team), may
-/// read it without asking; any other program makes macOS ask an administrator first, and where nobody can be asked
-/// it is refused. A changed password is written as a new item (`set` removes the old one first), so its access list
-/// always names the helper that wrote it.
+/// The helper's generic password items in a file-based keychain (the System keychain, or a test file). Items get the
+/// default access list, so only the signed helper reads them without an administrator; `set` adds a new item rather
+/// than updating, so the list always names the helper that wrote it.
 struct SystemKeychain: PasswordKeychain {
     /// The items' service name. Keychain Access shows them as "Hoppery" in the System keychain.
     static let service = PrivilegedHelper.passwordService

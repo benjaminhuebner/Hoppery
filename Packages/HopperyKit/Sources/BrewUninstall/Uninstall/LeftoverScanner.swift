@@ -9,15 +9,10 @@ import AppKit
 import BrewCore
 import Foundation
 
-/// Finds and removes the support files apps leave behind.
-///
-/// Declared paths (cask `zap`) come first; their wildcards must name the app. Heuristics follow: folder and file
-/// names in Application Support, Caches, Preferences, Containers and similar folders match the bundle id or app name
-/// exactly (case-insensitive). Launch agents and daemons, helpers, ByHost preferences, group containers and
-/// Application Scripts also match child ids (`<id>.<something>`), except those of another installed app with a longer
-/// id (`com.example.app.beta` while uninstalling `com.example.app`). Keychains, iCloud Drive (`Mobile Documents`) and
-/// `~/Documents` are outside every allowed root and can't be returned; an app's container can still hold files the
-/// user created in that app.
+/// Finds and removes the support files apps leave behind: declared `zap` paths first (wildcards must name the app),
+/// then exact bundle id or name matches in the usual Library folders; launch items, helpers, ByHost preferences and
+/// group containers also match child ids not owned by another installed app. Keychains, iCloud Drive and
+/// `~/Documents` are outside every allowed root.
 public struct LeftoverScanner: LeftoverService {
     let validator: UninstallPathValidator
     let trashMover: TrashMover

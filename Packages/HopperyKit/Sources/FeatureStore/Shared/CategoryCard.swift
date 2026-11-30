@@ -9,21 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// A category as a card that opens its page.
-///
-/// - Apps (casks): the icons of its three most popular apps, the name and how many it holds.
-/// - Formulae (expert mode): formulae have no icons (three of Finder's same program icon would say nothing), so the
-///   card leads with the category's symbol and names its three most installed formulae under the count.
-///
-/// On a Categories page both end with the "Show in Sidebar" checkbox, its own control on top of the card's link, so
-/// the two never nest (`Preferences.setPinned(_:_:kind:)`). A category is shown by its apps' icons, never by one
-/// app's screenshot.
-///
-/// ```swift
-/// CategoryCard(category: .productivity)                               // the Categories page
-/// CategoryCard(category: .productivity, showsSidebarCheckbox: false)  // Discover's row
-/// CategoryCard(category: .shell, kind: .formula)                      // Formula Categories
-/// ```
+/// A category as a card that opens its page, shown by its apps' icons, never one app's screenshot; formula cards
+/// lead with the category's symbol, since formulae have no icons. The "Show in Sidebar" checkbox lies on top of the
+/// card's link, so the two never nest.
 struct CategoryCard: View {
     let category: AppCategory
     /// The side of the store the card stands for and its page lists.

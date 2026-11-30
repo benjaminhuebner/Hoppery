@@ -48,15 +48,9 @@ public struct LeftoverItem: Hashable, Sendable, Identifiable, Codable {
 }
 
 extension LeftoverItem {
-    /// Whether the package manager's own cleanup (Homebrew's zap) runs on top of the checked items when an app is
-    /// removed with its data: only when the scan found something and every item the package lists is checked.
-    ///
-    /// Nothing found means zap has nothing to do either; skipping it also avoids macOS's prompt for controlling
-    /// System Events, which zap triggers for a login item the app never added.
-    ///
-    /// Never for an app with a container: macOS refuses to move a container, and zap's fallback then runs
-    /// `chmod -R -N` through the container's links into Desktop and Downloads, stripping their "deny delete"
-    /// protection. Hoppery trashes the container's contents itself (`TrashMover.trashContents(ofContainer:)`).
+    /// Whether Homebrew's zap runs on top of the checked items: only when something was found and every declared item
+    /// is checked (an empty zap still triggers macOS's System Events prompt). Never for an app with a container: zap's
+    /// fallback runs `chmod -R -N` through the container's links into Desktop and Downloads.
     public static func usesPackageCleanup(found items: [LeftoverItem], listedByPackage declared: Set<ID>,
                                           selection: Set<ID>) -> Bool {
         guard !items.isEmpty, declared.isSubset(of: selection) else { return false }

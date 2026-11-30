@@ -9,12 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-// The pages that ask macOS for something, one each, all laid out the same way: title, a lead of at most two lines,
-// a picture of what the user will see (System Settings or macOS's question) and one line saying what to do there.
-// The page's step itself is the footer's accent button (`OnboardingFlow.permissionAction`); going without is a line
-// above the footer with a text button (`OnboardingFlow.alternative`). When the permission is in place, a quiet
-// "Allowed" line takes the caption's place, the picture shows its switch on, and the page moves on by itself.
-// Anything put off can be done later in Settings → Permissions.
+// The permission pages, laid out alike: title, a short lead, a picture of what the user will see and one line on what
+// to do. The step itself is the footer's accent button; once granted, an "Allowed" line replaces the caption and the
+// page moves on by itself.
 
 // MARK: - No password
 

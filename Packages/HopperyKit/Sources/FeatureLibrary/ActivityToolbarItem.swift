@@ -9,14 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The window's activity indicator, the toolbar's trailing-most item: progress while work runs, then a checkmark or
-/// an exclamation mark for a moment; hidden while idle. A click shows the Activity popover.
-///
-/// SwiftUI lists an overlay's toolbar items after its content's, and a pushed page shows only its own items, so every
-/// page declares this in an overlay outside its own toolbar, all sharing the window's one `ActivityIndicatorState`.
-///
-/// The model is handed in: a toolbar item's host can be measured while it has no environment, and an
-/// `@Environment(HopperyModel.self)` here crashed on macOS 26.
+/// The window's activity indicator, the toolbar's trailing-most item; a click shows the Activity popover. Every page
+/// declares it in an overlay (whose items come after the content's), since a pushed page shows only its own items.
+/// The model is passed in: an `@Environment(HopperyModel.self)` here crashed on macOS 26 (hosts measured without one).
 public struct ActivityToolbarItem: ToolbarContent {
     private let model: HopperyModel
     private let state: ActivityIndicatorState

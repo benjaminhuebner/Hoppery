@@ -8,21 +8,10 @@
 #if DEBUG
 import AppKit
 
-/// A scroll gesture into this instance's own main window without a trackpad: the events of two fingers that go
-/// down, move and lift, each handed to the view AppKit's hit test finds under the point (as `NSWindow.sendEvent`
-/// does). Unlike `-autoScroll`, which moves the clip view directly, these events have scroll phases, so SwiftUI's
-/// choice of the scroll view under the pointer, its `interacting` phase and paging react as to a real gesture.
-///
-/// A scroll event can only be made from a CoreGraphics event, which has no window or location in it: AppKit takes
-/// both from the window server. The window is set through field 51 of the CoreGraphics event, where AppKit reads it;
-/// for the location, the event's class is swapped for `LocatedScrollEvent`. Such an event doesn't come out of the
-/// app's event queue again, so it is handed to the view directly.
-///
-/// Post the distributed notification `com.benjaminhuebner.Hoppery.debugScroll` with "x,y,dx,dy[,seconds]" as its
-/// object. `x,y` is the pointer's position in window points from the top left (as for `DebugClick`); `dx,dy` is how
-/// far the content moves under the fingers (negative `dy`: towards the end of the page; negative `dx`: the next hero
-/// card) in `seconds` (0.2 by default). There is no glide after the fingers lift: a scroll view ignores momentum
-/// events handed to it directly, so SwiftUI's `decelerating` phase can't be shown this way.
+/// A two-finger scroll gesture into the main window: phased events handed to the hit-tested view, so SwiftUI reacts
+/// as to a trackpad (unlike `-autoScroll`). CoreGraphics field 51 carries the window, `LocatedScrollEvent` the
+/// location. Post `com.benjaminhuebner.Hoppery.debugScroll` with "x,y,dx,dy[,seconds]" (window points from the top
+/// left; negative `dy` scrolls towards the end). No momentum: a scroll view ignores momentum events handed to it.
 enum DebugScroll {
     private static var observer: NSObjectProtocol?
 

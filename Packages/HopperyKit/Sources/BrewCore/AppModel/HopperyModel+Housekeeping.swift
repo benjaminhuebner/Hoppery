@@ -10,26 +10,8 @@ import Observation
 
 // MARK: - Housekeeping
 //
-// People who don't know Homebrew never clean up after it, so Hoppery does, and keeps Homebrew in working order,
-// without asking and without anything in the main window. Settings → Advanced → Storage says what happened and has
-// Clean Up Now; the Updates page shows a notice only for what can't be done without the user (`HomebrewNotice`).
-// In expert mode the console shows every command.
-//
-// When it runs (all of it never while Hoppery removes itself, never for a manager that is blocked, missing or turned
-// off in Sources, and each manager's commands in that manager's lane, after what waits there):
-// - Cleanup (`brew cleanup`, `zb gc`: old versions and downloads, never an installed package): in the scheduled
-//   maintenance pass of the app and HopperyAgent when the last one is a week old, and after a round of updates
-//   (the pass's automatic updates, Update All, single updates) once no update runs any more. A person who told
-//   Homebrew not to clean up by itself (`HOMEBREW_NO_INSTALL_CLEANUP`) keeps that; Clean Up Now still cleans.
-// - Dependencies nothing needs: removed by themselves only right after Hoppery removed the package that needed them
-//   (`HomebrewBackend.removeOrphanedDependencies`). Others, perhaps left by something removed in Terminal and perhaps
-//   used there, are only listed in Settings and removed when the user chooses to (`removeUnneededDependencies`).
-// - Health check (`brew doctor`): in the maintenance pass once a day, before the update check, and by the backend
-//   itself when a command failed in a way Hoppery doesn't understand (then it runs the command once more if it
-//   repaired something). Repairs come from an allowlist (`HomebrewDoctor`); those that need administrator rights run
-//   through the helper, or wait for the user's "Repair…".
-//
-// `housekeeping.json` in Application Support keeps the dates and notices, so the app shows what HopperyAgent did.
+// Hoppery cleans up after Homebrew without asking: `brew cleanup` weekly and after updates, orphaned dependencies
+// only right after it removed what needed them, `brew doctor` daily. `housekeeping.json` keeps what HopperyAgent did.
 
 /// The state Settings → Advanced → Storage and the Updates page's notice show (`HopperyModel.housekeeping`).
 @MainActor

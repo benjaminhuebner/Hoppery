@@ -8,19 +8,10 @@
 import BrewCore
 import Foundation
 
-/// Decides whether a password request comes from a `sudo` that Hoppery started.
-///
-/// The asking process must be hoppery-askpass (checked by the caller), its parent `/usr/bin/sudo` (SIP protects
-/// that path), and some ancestor of that `sudo` must be Hoppery or HopperyAgent, validly signed by the same team
-/// and running as the same user. A program that runs `sudo -A` with Hoppery's askpass itself is turned away: no
-/// ancestor of its `sudo` is Hoppery.
-///
-/// So Hoppery never starts code nobody vouches for below itself: everything it runs is Homebrew, zerobrew or its
-/// own scripts.
-///
-/// What this can't rule out: code that runs inside a process Hoppery started, such as a Homebrew installation
-/// someone changed (its files belong to the user). That code could run `sudo` and get root, just as it could if the
-/// person typed the password for it.
+/// Whether a password request comes from a `sudo` Hoppery started: the askpass's parent must be `/usr/bin/sudo` (SIP
+/// protects it) with Hoppery or HopperyAgent (same team, same user) among its ancestors, so another program's
+/// `sudo -A` with Hoppery's askpass is refused. It can't rule out code running inside a process Hoppery started, such
+/// as a modified user-owned Homebrew.
 struct SudoChain: Sendable {
     var parent: @Sendable (pid_t) -> pid_t?
     var executablePath: @Sendable (pid_t) -> String?

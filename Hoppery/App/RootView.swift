@@ -15,11 +15,8 @@ import FeatureSettings
 import FeatureStore
 import SwiftUI
 
-/// The main window: the sidebar and a navigation stack for the selected destination.
-///
-/// Pages draw their own large titles, so the toolbar shows no title; it holds the back button, the search field in
-/// the middle, the page's own items and, always last, the activity indicator. "Uninstall…" in any app's context menu
-/// asks here (`requestUninstall`).
+/// The main window: the sidebar and a navigation stack for the selected destination. Pages draw their own large
+/// titles, so the toolbar has none.
 struct RootView: View {
     @EnvironmentModel private var model
     @Environment(AppNavigation.self) private var navigation

@@ -74,11 +74,8 @@ struct ZerobrewInstaller: Sendable {
         reporter.progress(1)
     }
 
-    /// Creates `/opt/zerobrew/{store,db,cache,locks,bin,Cellar}` owned by the user. Asks for the administrator
-    /// password once, only when `/opt/zerobrew` doesn't exist yet or isn't writable.
-    ///
-    /// Folders owned by root or the user are repaired; a zerobrew that another account set up is never taken over
-    /// (`chown -R` would lock that account out of its own packages).
+    /// Creates `/opt/zerobrew/…` owned by the user, asking for the password only when it is missing or unwritable.
+    /// A zerobrew another account set up is never taken over (`chown -R` would lock that account out).
     func prepareDirectories(reporter: OperationReporter) async throws {
         let fm = FileManager.default
         for dir in requiredDirectories where fm.fileExists(atPath: dir) {

@@ -9,11 +9,9 @@ import AppKit
 import SwiftUI
 
 extension Theme {
-    /// Motion tokens. UI springs have no visible overshoot; only the liquid settles gently.
-    ///
-    /// With Reduce Motion on, movement becomes a short crossfade (never nothing): use `brewAnimation(_:value:)`,
-    /// `withBrewAnimation(_:_:)` or `Theme.Motion.resolve(_:reduceMotion:)`. Page content does not animate in on
-    /// navigation; images and late data crossfade into reserved space.
+    /// Motion tokens; UI springs don't overshoot. With Reduce Motion, movement becomes a short crossfade (never
+    /// nothing) via `brewAnimation(_:value:)`, `withBrewAnimation(_:_:)` or `resolve(_:reduceMotion:)`.
+    /// Page content never animates in on navigation; late content crossfades into reserved space.
     public enum Motion {
         /// Quick UI feedback and selection slides (spring 0.25 s, no bounce).
         public static let snappy: Animation = .spring(duration: 0.25, bounce: 0)
@@ -88,14 +86,7 @@ private struct BrewAnimationModifier<V: Equatable>: ViewModifier {
     }
 }
 
-/// Applies what finished loading: at once when the wait since `start` was short (`Theme.Motion.quickArrival`), with
-/// the fade when it was long enough to have been seen.
-///
-/// ```swift
-/// let start = ContinuousClock.now
-/// let image = await load()
-/// withArrival(since: start) { loaded = image }
-/// ```
+/// Applies what finished loading: at once after a short wait (`Theme.Motion.quickArrival`), else with the fade.
 public func withArrival(since start: ContinuousClock.Instant, _ body: () -> Void) {
     if ContinuousClock.now - start < Theme.Motion.quickArrival {
         body()

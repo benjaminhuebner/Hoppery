@@ -9,16 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The top chart of one side of the store from Homebrew's public install statistics: the three periods side by side,
-/// Past 30 Days | Past 90 Days | Past Year, each its own ranked column of the top ten. "See All" opens the full chart.
-/// The three columns stay down to the window's minimum width: narrow windows get compact rows instead of losing a
-/// column.
-///
-/// Outside expert mode there is one such page, "Charts", for the apps; expert mode has "Cask Charts" and "Formula
-/// Charts".
-///
-/// A column shows its own period or says it couldn't be loaded, never another period's ranking under its heading.
-/// When no period has anything to rank, the page shows one empty state instead of three.
+/// One side's top chart from Homebrew's install statistics, one ranked column per period, kept down to the minimum
+/// window width with compact rows. A column shows only its own period or says it failed, never another period's
+/// ranking; with nothing to rank at all, the page shows one empty state.
 public struct ChartsView: View {
     private let kind: PackageKind
 

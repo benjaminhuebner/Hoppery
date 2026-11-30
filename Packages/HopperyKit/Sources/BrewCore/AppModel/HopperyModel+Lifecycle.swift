@@ -96,15 +96,10 @@ extension HopperyModel {
         }
     }
 
-    /// Updates package managers (daily), refreshes the catalog and the installed apps, checks for updates and
-    /// installs them when automatic updates are on. One pass at a time: a call while a pass runs waits for it, and
-    /// none starts while HopperyAgent runs one (`MaintenanceLock`).
-    /// - Parameters:
-    ///   - refreshingInstalled: false when the caller refreshed the installed apps just before.
-    ///   - lockURL: the maintenance lock to take; by default the one Hoppery and HopperyAgent share. Previews and
-    ///     tests (models that keep nothing in Application Support) share none by default.
-    /// - Returns: false when no pass ran: before onboarding, while Hoppery removes itself, or while the other process
-    ///   holds the lock. The schedule stays due then, so the scheduler tries again on its next tick.
+    /// Updates package managers (daily), refreshes the catalog and installed apps, checks for updates and installs them
+    /// when automatic updates are on. One pass at a time, never alongside HopperyAgent's (`MaintenanceLock`).
+    /// - Parameter lockURL: nil takes the shared lock, or none for a model without persistence (previews, tests).
+    /// - Returns: false when no pass ran; the schedule then stays due.
     @discardableResult
     func performScheduledMaintenance(refreshingInstalled: Bool = true, lockURL: URL? = nil) async -> Bool {
         guard preferences.hasCompletedOnboarding, !isUninstallingHoppery else { return false }

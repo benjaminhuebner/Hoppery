@@ -10,18 +10,10 @@ import AppKit
 import BrewDesign
 import os
 
-/// `-autoScroll YES`, for profiling: after `-scrollDelay` seconds (4 by default) the page in the main window scrolls
-/// down and up at about 840 pt/s for 20 seconds. With `-autoScrollGesture YES` it does so by scroll gestures
-/// (`runGestures`).
-///
-/// It moves the page's own `NSScrollView` the way a trackpad does (`NSClipView.scroll(to:)` plus
-/// `reflectScrolledClipView`), with no SwiftUI state changes per frame and no posted events. The scroll view is the
-/// largest one in the largest visible window, looked up again when the page changes; a page shorter than the window
-/// isn't moved.
-///
-/// The run is an `os_signpost` interval ("Auto Scroll", category "Performance") and holds a latency-critical
-/// `ProcessInfo` activity. `-autoScrollSnapshot /private/tmp/name.png` also writes a `DebugSnapshot` before the first
-/// movement (`name-top.png`) and at the end of the page (`name-bottom.png`), pausing 0.6 s for each.
+/// `-autoScroll YES`, for profiling: after `-scrollDelay` seconds the main page scrolls down and up for 20 s (by
+/// scroll gestures with `-autoScrollGesture YES`). It moves the largest scroll view's clip view as a trackpad does,
+/// without per-frame SwiftUI state or posted events, inside an "Auto Scroll" signpost interval.
+/// `-autoScrollSnapshot <path>.png` also writes `DebugSnapshot`s at the top and the bottom.
 enum DebugAutoScroll {
     /// Points per second, about a brisk two-finger swipe.
     private static let speed: CGFloat = 840

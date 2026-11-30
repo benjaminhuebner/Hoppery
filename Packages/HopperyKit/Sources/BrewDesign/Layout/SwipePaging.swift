@@ -7,21 +7,9 @@
 
 import SwiftUI
 
-/// Sideways rows that page by a light swipe: a swipe that moves the row more than a few points goes on to the next
-/// item (or back to the previous one), however gently it was made.
-///
-/// SwiftUI's `.paging` and `.viewAligned` snap to the item nearest to where the swipe would end, and on the Mac a
-/// gentle swipe ends close to where it started, so the row springs back (under about 240 pt). This keeps the system's
-/// snapping and only moves the end of such a swipe past the middle of the next item. A long swipe goes as far as it
-/// goes.
-///
-/// A target behavior is told only where the scroll would end, so `swipePaging(_:)` records where it began from the
-/// scroll phase.
-///
-/// ```swift
-/// ScrollView(.horizontal) { LazyHStack { … }.scrollTargetLayout() }
-///     .swipePaging(SwipePaging.viewAligned(step: 479))
-/// ```
+/// Sideways rows that page on a light swipe. On the Mac a gentle swipe ends near its start, so `.paging` and
+/// `.viewAligned` spring back (under ~240 pt); this keeps their snapping but moves such a swipe's end past the next
+/// item's middle. A target behavior only learns where the scroll would end, so `swipePaging(_:)` records the start.
 public struct SwipePaging<Base: ScrollTargetBehavior>: ScrollTargetBehavior {
     let base: Base
     /// The distance from one item to the next (width and spacing); nil: the scroll view's width.

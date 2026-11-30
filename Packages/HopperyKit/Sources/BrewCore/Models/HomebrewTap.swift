@@ -124,11 +124,8 @@ public struct TapReference: Hashable, Sendable {
     /// Hosts whose repository addresses are `https://host/user/repository`.
     private static let gitHosts: Set<String> = ["github.com", "gitlab.com", "codeberg.org", "bitbucket.org"]
 
-    /// The tap `text` names, or nil when it isn't one:
-    /// - `user/repository` or `user/homebrew-repository` (a GitHub user name has no dots, so a web address such as
-    ///   "example.com/apps" isn't taken for one);
-    /// - `https://github.com/user/homebrew-repository` (or GitLab, Codeberg, Bitbucket), with or without ".git";
-    /// - any `https://` or `ssh://` address that ends in ".git", or `git@host:user/repository.git`.
+    /// The tap `text` names, or nil: `user/repository` (a user name has no dots, so "example.com/apps" isn't one), a
+    /// GitHub, GitLab, Codeberg or Bitbucket URL, or any `https://`, `ssh://` or `git@` address ending in ".git".
     public static func parse(_ text: String) -> TapReference? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.contains(where: \.isWhitespace) else { return nil }

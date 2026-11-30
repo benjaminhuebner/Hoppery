@@ -8,13 +8,8 @@
 import BrewCore
 import SwiftUI
 
-/// A section title with an optional count ("Apps 2", never a badge), an optional one-line subtitle and trailing
-/// content on the title's first baseline, usually a "See All" link. The content follows `titleGap` below.
-///
-/// ```swift
-/// SectionHeader("Mac Essentials", seeAll: .collection("essentials"))
-/// SectionHeader("Available Updates", count: 3) { Button("Update All") { … }.pillButton(.primary) }
-/// ```
+/// A section title with an optional count (plain text, never a badge) and subtitle, and trailing content on the
+/// title's first baseline, usually a "See All" link.
 public struct SectionHeader<Trailing: View>: View {
     private let title: String
     private let count: Int?
@@ -123,15 +118,8 @@ public struct SectionDivider: View {
     }
 }
 
-/// Sections with a `SectionDivider` between every two. A section that renders nothing takes no line. The result is
-/// a flat list of views: put it in the page's `VStack` or `LazyVStack` with spacing 0.
-///
-/// ```swift
-/// DividedSections(inset: Theme.Spacing.pageMargin) {
-///     section.padding(.horizontal, Theme.Spacing.pageMargin)
-///     shelf            // edge to edge
-/// }
-/// ```
+/// Sections with a `SectionDivider` between every two; one that renders nothing takes no line. The result is a flat
+/// list of views: put it in the page's stack with spacing 0.
 public struct DividedSections<Content: View>: View {
     private let inset: CGFloat
     private let content: Content

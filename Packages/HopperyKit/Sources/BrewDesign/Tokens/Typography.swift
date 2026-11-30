@@ -10,13 +10,8 @@ import SwiftUI
 // MARK: - Fonts
 
 extension Theme {
-    /// The type scale: SF Pro only, at its normal width; no serif, no italic, no display cuts.
-    ///
-    /// Rules: nothing below 11 pt (onboarding: nothing below 12). No capitals made by code (no uppercase text case)
-    /// and no letter spacing. Tertiary is never information text (it is below 4.5 : 1).
-    ///
-    /// Prefer the matching view modifiers (`.pageTitle()`, `.cardTitle()` …): they also set the color, line
-    /// spacing and heading traits.
+    /// The type scale: SF Pro only, nothing below 11 pt (12 in onboarding), no code-made capitals or letter spacing;
+    /// tertiary is never information text (below 4.5 : 1). Prefer the view modifiers, which also set color and traits.
     public enum Typography {
         public static let pageTitle = Font.system(size: 34, weight: .semibold)
         /// Hero card title, white on the image scrim.

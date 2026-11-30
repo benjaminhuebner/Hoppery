@@ -13,14 +13,6 @@ import FeatureSettings
 import SwiftUI
 
 /// The app's menu commands. Items that never apply in the current mode are left out rather than disabled.
-///
-/// - **Hoppery**: Uninstall Hoppery… after Settings…, and Hoppery's own Quit item (`AppDelegate.quit`).
-/// - **File**: Open App List… and Export App List…, to move apps to a Mac without the same iCloud account.
-/// - **View**: in expert mode Show/Hide Console (⇧⌘Y), and the Expert Mode toggle (⌥⌘E).
-/// - **Store**: the sidebar's destinations (⌘1…), Search, Back, Forward, Reload Page, Check for App Updates,
-///   Update All, and in expert mode Update Package Managers.
-/// - **Window**: Welcome to Hoppery and Activity Log (⌥⌘L).
-/// - **Help**: Copy Support Information.
 struct HopperyCommands: Commands {
     let model: HopperyModel
     let navigation: AppNavigation

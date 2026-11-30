@@ -9,11 +9,8 @@ import Foundation
 import Security
 import Synchronization
 
-/// Each Mac's list of apps and taps (`MacAppList`, one entry per Mac) and the shared settings (`SyncedSettings`) in
-/// the user's iCloud.
-///
-/// Backed by iCloud's key-value store rather than CloudKit: a list is a few kilobytes, the store holds 1 MB, and it
-/// needs no container, schema or server setup.
+/// Each Mac's app list (`MacAppList`) and the shared settings (`SyncedSettings`) in iCloud's key-value store, which
+/// fits a few kilobytes and needs no CloudKit container or schema.
 public protocol AppListCloud: Sendable {
     /// The running copy is signed with the iCloud key-value storage entitlement (Debug builds aren't).
     var isAvailable: Bool { get }

@@ -136,11 +136,9 @@ enum CategoryMapper {
     private static let toolMatcher = KeywordMatcher(toolRules)
 }
 
-/// Keyword rules compiled into hash lookups over the words of a text, so guessing categories for ~13,000
-/// packages stays in the tens of milliseconds.
-///
-/// Keyword syntax: words separated by spaces; every word but the last must match a whole word, the last
-/// matches a word prefix unless the keyword ends with a space ("ai " matches "ai" but not "air").
+/// Keyword rules compiled into hash lookups over a text's words, so categorizing ~13,000 packages takes tens of
+/// milliseconds. Every word of a keyword but the last must match whole; the last matches a prefix unless the keyword
+/// ends with a space ("ai " matches "ai" but not "air").
 struct KeywordMatcher: Sendable {
     /// Keywords that point to `category`; each one found adds `weight` to the category's score.
     struct Rule: Sendable {

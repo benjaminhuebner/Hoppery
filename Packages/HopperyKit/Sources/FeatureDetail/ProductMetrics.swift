@@ -9,12 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The facts row under the header: Downloads (this month), Version and Size for everyone; Requires only when the app
-/// needs a newer macOS than this Mac has; Chart, License, Requires and Kind in expert mode (`MetricTile`).
-///
-/// Only facts with a value are shown, sharing the width equally. Every fact reserves its caption line, so captions
-/// arriving later never move the row. Size alone may hold its place ("—") while the enrichment, then the download
-/// size, may still bring it (`reservesSize`).
+/// The facts row under the header; only facts with a value show, sharing the width equally. Every fact reserves its
+/// caption line so late captions never move the row; Size alone may hold "—" while it may still arrive.
 struct ProductMetrics: View {
     let app: CatalogApp
     let chartRank: Int?

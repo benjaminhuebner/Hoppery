@@ -8,13 +8,9 @@
 import BrewCore
 import Foundation
 
-/// Homebrew's "another Homebrew process is busy" errors, where it refuses instead of waiting:
-/// - "Another `brew update` process is already running.": the shell lock of `brew update` and `brew vendor-install`
-///   (two brew commands that both install Portable Ruby collide here).
-/// - "A `brew upgrade jq` process has already locked /opt/homebrew/Cellar/jq.": formula installs, upgrades and links.
-/// - "Cannot lock <file> for download!": while another process replaces the API data.
-///
-/// Each stops the command before it changed anything, so running it again once the other process is done is safe.
+/// Homebrew's "another Homebrew process is busy" errors (the `brew update` shell lock, formula keg locks, the API
+/// download lock), where it refuses instead of waiting. Each stops the command before it changed anything, so running
+/// it again once the other process is done is safe.
 enum HomebrewLock {
     /// The phase shown while waiting for another Homebrew process. Without an ellipsis, like every phase: the views
     /// add one.
@@ -89,11 +85,9 @@ extension HomebrewBackend {
         }
     }
 
-    /// Runs a streamed command (an install, upgrade, removal or `brew update`), and runs it again after a pause while
-    /// Homebrew stops it with a lock error, for up to `lockWait.limit`.
-    /// - Parameter repairsOnFailure: after an unrecognized failure, let `brew doctor` repair what it safely can
-    ///   (`repairAfterFailure`) and run the command once more if something was repaired.
-    /// - Returns: the successful run. A failure throws the parser's friendly error, as `StreamedCommand` does.
+    /// Runs a streamed command, again after a pause while Homebrew refuses with a lock error, up to `lockWait.limit`.
+    /// - Parameter repairsOnFailure: after an unrecognized failure, run `repairAfterFailure` and retry once if it
+    ///   repaired something.
     @discardableResult
     func runWaitingForLock(
         _ command: ShellCommand,

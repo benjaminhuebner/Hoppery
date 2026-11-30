@@ -11,24 +11,10 @@ import SwiftUI
 
 // MARK: - Row blocks
 
-/// A long list of app rows as plain rows with hairlines between them, in columns when there's room: the same list
-/// look as the charts, with no grey container around it.
-///
-/// - `.ranked`: two columns at most. The list reads down the left column, then the right one (1–10, 11–20), then the
-///   next pair; the rank numbers make that order plain. Pairs are built lazily.
-/// - `.reading`: for lists without ranks, as many columns as fit. Items run left to right, row by row, so the order
-///   is never in doubt.
-///
-/// With `inPageStack` a `.reading` list is a flat list of rows, each a row of cells: put it directly into the page's
-/// lazy stack (`PageScroll`), never into a `VStack`, where every row would be built at once. The page's stack then
-/// builds the rows as they come near. A lazy grid inside the page's stack is placed again for every row it makes
-/// and measured on every frame, which is costly while scrolling.
-///
-/// ```swift
-/// RowBlocks(entries, order: .ranked, separatorInset: AppListRow.textInset(ranked: true)) { entry in
-///     AppListRow(app: entry.app, rank: entry.rank)
-/// }
-/// ```
+/// App rows with hairlines, in columns when there's room. `.ranked` reads down at most two columns (1–10, 11–20) in
+/// lazily built pairs; `.reading` runs left to right across as many columns as fit. With `inPageStack` a `.reading`
+/// list emits flat rows for the page's lazy stack (`PageScroll`), where a nested lazy grid would be placed again for
+/// every row and measured every frame; never put it in a `VStack`, which builds every row at once.
 struct RowBlocks<Item: Identifiable, Row: View>: View {
     enum Order {
         case ranked
@@ -49,12 +35,8 @@ struct RowBlocks<Item: Identifiable, Row: View>: View {
     private static var blockSize: Int { 10 }
 
     /// - Parameters:
-    ///   - items: rows in reading order.
     ///   - minColumnWidth: two columns side by side need at least this width each.
-    ///   - order: `.ranked` (down the columns) or `.reading` (across the rows).
-    ///   - inPageStack: a `.reading` list as rows for the page's lazy stack (see above).
     ///   - separatorInset: where the hairlines start, usually the row's text (`AppListRow.textInset`).
-    ///   - row: builds a row (usually an `AppListRow`).
     init(
         _ items: [Item], minColumnWidth: CGFloat = 380, order: Order = .reading, inPageStack: Bool = false,
         separatorInset: CGFloat, @ViewBuilder row: @escaping (Item) -> Row
@@ -180,9 +162,7 @@ struct AppRows: View {
     private let detail: (CatalogApp) -> String?
 
     /// - Parameters:
-    ///   - apps: the apps in reading order.
-    ///   - inPageStack: the rows are direct children of the page's lazy stack (`RowBlocks`): only where this view
-    ///     itself is one, never inside a `VStack`.
+    ///   - inPageStack: only where this view is itself a direct child of the page's lazy stack (`RowBlocks`).
     ///   - detail: the line under an app's name; nil keeps the app's subtitle.
     init(_ apps: [CatalogApp], inPageStack: Bool = false, detail: @escaping (CatalogApp) -> String? = { _ in nil }) {
         self.apps = apps

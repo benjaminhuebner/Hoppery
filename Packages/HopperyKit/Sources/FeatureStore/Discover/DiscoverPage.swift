@@ -9,23 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The Discover page: the title, the featured apps, then the sections, divided by hairlines (`DividedSections`).
-/// Every section has a title only, except Recommended for You, whose one line says why.
-///
-/// - Featured (`FeaturedHero`): one card per app with its real window; arrows, swipe and page dots.
-/// - **Trending**: cards with each app's window and its icon, in a sideways row (`TrendingSection`).
-/// - **Collections** (cards with their apps' icons) and **Recommended for You** (lockups), in sideways shelves.
-/// - **Browse by Category**: cards with three app icons, the biggest category first, in a sideways shelf.
-/// - **Top Apps** (the first eight of the 30-day chart as rows in two columns, without rank numbers) and **Just
-///   Added** (lockups).
-///
-/// Collections and categories show icons and text only; picture sections and app lists take turns. A section with
-/// fewer than three items is left out together with its hairline. No app appears twice in the first sections:
-/// Trending leaves out the featured apps and Top Apps' eight, Recommended leaves out all of them.
-///
-/// Every list is derived once per catalog version (`Memo` keyed by `CatalogStamp`). Recommended, Just Added and
-/// Trending's fallback lockups share one column count (3, or 2 when the page's column is under 860 pt), so their
-/// lockups line up.
+/// The Discover page: the featured hero, then sections divided by hairlines. A section with fewer than three items is
+/// left out with its hairline, and no app repeats across the first sections. Lists are derived once per catalog
+/// version (`Memo` keyed by `CatalogStamp`); the lockup sections share one column count so their lockups line up.
 struct DiscoverPage: View {
     @EnvironmentModel private var model
     /// Lockup columns of Trending, Recommended and Just Added.
@@ -44,13 +30,9 @@ struct DiscoverPage: View {
         PageScroll(title: "Discover") {
             PageHeader(title: "Discover")
                 .padding(.bottom, Theme.Spacing.headerGap)
-            // The sections are one child of the page's lazy stack, in a plain stack, so they stay alive while Discover
-            // is open: as direct children of the lazy stack each was rebuilt whenever it scrolled back into view, a
-            // visible hitch per shelf. There are seven at most, and each shelf's own lazy row builds only the tiles
-            // in view.
-            //
-            // The shelves and the hero run to the window's edges (their content margins keep the first item on the
-            // page margin), so the sections undo the page's margin and the rows put it back.
+            // One plain stack keeps the sections alive while Discover is open; as direct lazy-stack children each would
+            // rebuild (a visible hitch) on scrolling back in. Each shelf's own lazy row builds only the visible tiles.
+            // Shelves and hero run edge to edge, so the sections undo the page margin and the rows put it back.
             VStack(alignment: .leading, spacing: 0) {
                 DividedSections(inset: Theme.Spacing.pageMargin) {
                     // Without candidates there is no hero and no line under it.
@@ -126,12 +108,8 @@ struct DiscoverPicks {
 
 // MARK: - Trending
 
-/// Apps more people are getting right now, as cards in one row that scrolls sideways: each trending app that has a
-/// real window to show (`TrendingCard`), in the chart's order. See All opens the Trending chart.
-///
-/// The pictures are looked up like the featured ones (`HeroLoader`), after the hero's and at a low priority, so that
-/// work gives way to scrolling; placeholders hold the row meanwhile. With fewer than three such apps Trending shows
-/// lockups instead: two rows of `columns`.
+/// Trending apps that have a real window to show, as cards in a sideways row. Pictures are looked up after the hero's
+/// at low priority (`HeroLoader`) so the work yields to scrolling; with fewer than three, it shows lockups instead.
 struct TrendingSection: View {
     /// The trending apps a card is looked up for, most wanted first.
     let candidates: [CatalogApp]

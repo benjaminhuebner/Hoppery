@@ -7,15 +7,9 @@
 
 import Foundation
 
-/// A list of apps to take to another Mac: kept in iCloud per Mac (`MacAppList`), or exported as a `.hoppery` file.
-///
-/// The file uses Homebrew's Brewfile syntax (`tap "user/repo"`, `brew "name"`, `cask "name"`), so
-/// `brew bundle --file <file>` installs the same packages. Its document type conforms to plain text, so Quick Look
-/// and text editors still show it.
-///
-/// Reading is lenient: a byte order mark, comments, both Ruby quote styles, `brew("x")`, options after the name and
-/// unsupported lines (`mas`, `vscode`, …) are accepted, the unknown ones skipped. Names are validated like Homebrew
-/// does, so nothing that could read as a command line option or a path gets through.
+/// A list of apps to take to another Mac, kept in iCloud per Mac (`MacAppList`) or exported as a `.hoppery` file in
+/// Brewfile syntax, so `brew bundle` reads it too. Parsing is lenient and skips unsupported lines, but names are
+/// validated like Homebrew's so none can pass as an option or a path.
 public struct AppList: Hashable, Sendable {
     /// A third-party tap the list's packages come from.
     public struct Tap: Hashable, Sendable {

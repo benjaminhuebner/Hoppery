@@ -15,11 +15,8 @@ import SwiftUI
 
 // MARK: - System Settings
 
-/// A small System Settings window showing the pane where Hoppery has to be turned on: the pane's title with the
-/// back chevron, an optional section label (`backgroundSection`) and Hoppery's row with its switch, in a list
-/// with the + and − buttons under it where the pane has them (the privacy lists, where "click +" adds Hoppery). Once
-/// per appearance the pointer moves onto the switch, presses it and the switch turns on. With Reduce Motion it shows
-/// the last frame; once the permission is in place the switch stays on and the pointer fades away.
+/// A small System Settings window showing the pane where Hoppery must be turned on; once per appearance a pointer
+/// presses its switch. Reduce Motion shows the last frame; once granted, the switch stays on and the pointer fades.
 struct SystemSettingsPicture: View {
     /// The pane's title as System Settings shows it: "Login Items & Extensions", "App Management", "Full Disk Access".
     let pane: String

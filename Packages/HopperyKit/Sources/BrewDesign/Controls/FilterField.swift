@@ -8,13 +8,7 @@
 import AppKit
 import SwiftUI
 
-/// An `NSSearchField` that filters a list on the page (the store search is in the toolbar). It sits at the trailing
-/// end of the page's `ControlRow`.
-///
-/// ```swift
-/// FilterField("Filter", text: $filter)
-///     .frame(width: 200)
-/// ```
+/// An `NSSearchField` that filters a list on the page, at the trailing end of its `ControlRow`.
 public struct FilterField: NSViewRepresentable {
     private let prompt: String
     @Binding private var text: String

@@ -63,11 +63,9 @@ public struct AppCard: View {
 
 // MARK: - App card grid
 
-/// Every app of a list as app cards, built lazily (collection, developer and category pages, related apps).
-///
-/// With `inPageStack` it is a flat list of rows of cards: put it directly into the page's lazy stack (`PageScroll`),
-/// never into a `VStack`, where every row would be built at once. A lazy grid inside the page's lazy stack is laid
-/// out again several times for every row it makes.
+/// A list's apps as lazily built app cards.
+/// With `inPageStack` it emits flat rows for the page's lazy stack (`PageScroll`), where a nested lazy grid would be
+/// laid out again for every row; never put it in a `VStack`, which builds every row at once.
 public struct AppCardGrid: View {
     /// The narrowest an app card's column may get.
     public static let minColumnWidth: CGFloat = 280

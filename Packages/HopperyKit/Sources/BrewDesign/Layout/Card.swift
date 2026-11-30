@@ -10,18 +10,8 @@ import SwiftUI
 // MARK: - Card chrome
 
 extension View {
-    /// Makes this view a surface card: `brewSurface` background, a 1 pt hairline border and content clipped to the
-    /// shape. No shadow.
-    ///
-    /// With `hoverable`, `brewHoverFill` is laid over the surface on hover and the card publishes `isCardHovered` so
-    /// images inside can `.hoverZoom()`. The hover state lives in this modifier, so the content doesn't re-render on
-    /// hover. Never hoverable on rows of a scrolling list.
-    ///
-    /// ```swift
-    /// VStack { … }
-    ///     .padding(Theme.Spacing.cardPadding)
-    ///     .cardChrome()
-    /// ```
+    /// Makes this view a surface card. With `hoverable` it highlights on hover and publishes `isCardHovered` for
+    /// `.hoverZoom()`; the hover state lives here so the content doesn't re-render. Never hoverable in scrolling lists.
     public func cardChrome(radius: CGFloat = Theme.Radius.card, hoverable: Bool = false) -> some View {
         modifier(CardChromeModifier(radius: radius, hoverable: hoverable))
     }
@@ -70,19 +60,8 @@ private struct HoverTracking: ViewModifier {
     }
 }
 
-/// A surface card with `cardPadding` around its content.
-///
-/// Only for groups of settings-like rows and for notices: lists of apps sit directly on the canvas, separated by
-/// hairlines. Never a card inside a card, never a shadow.
-///
-/// ```swift
-/// Card {
-///     VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-///         Text("Information").panelTitle()
-///         …
-///     }
-/// }
-/// ```
+/// A padded surface card, only for groups of settings-like rows and for notices (app lists sit on the canvas).
+/// Never nested.
 public struct Card<Content: View>: View {
     private let content: Content
 
@@ -99,14 +78,8 @@ public struct Card<Content: View>: View {
 
 // MARK: - Card button style
 
-/// A button or `NavigationLink` whose whole label is a card: surface, hover highlight, press scale 0.985.
-/// For cards that hold their own controls (a Get pill), use `.cardChrome(hoverable: true)` on a container
-/// and keep the link and the control side by side instead of nesting buttons.
-///
-/// ```swift
-/// NavigationLink(value: StoreRoute.collection(collection.id)) { tile }
-/// .buttonStyle(.brewCard)
-/// ```
+/// A button or `NavigationLink` whose whole label is a card. For cards holding their own controls (a Get pill), use
+/// `.cardChrome(hoverable: true)` on a container and keep link and control side by side instead of nesting buttons.
 public struct CardButtonStyle: ButtonStyle {
     public init() {}
 

@@ -9,11 +9,9 @@ import BrewCore
 import Foundation
 import Synchronization
 
-/// The production `CatalogService`: Homebrew JSON API and analytics, the curated catalog (the bundled seed as
-/// fallback), CaskFlow categories, icons and dates, and the third-party taps on this Mac, merged into one snapshot.
-///
-/// Every download is cached on disk in normalized form with its ETag / Last-Modified, so `.cachedOnly` launches
-/// read a few compact files instead of re-parsing 20+ MB of JSON, and refreshes are cheap 304s.
+/// The production `CatalogService`: Homebrew API and analytics, the curated catalog (bundled seed as fallback),
+/// CaskFlow data and local third-party taps, merged into one snapshot. Downloads are cached normalized with their
+/// ETag/Last-Modified, so `.cachedOnly` launches skip re-parsing 20+ MB of JSON and refreshes are cheap 304s.
 public final class LiveCatalogService: CatalogService, DownloadSizeService {
     /// Freshness windows for `.preferCache`.
     private enum MaxAge {

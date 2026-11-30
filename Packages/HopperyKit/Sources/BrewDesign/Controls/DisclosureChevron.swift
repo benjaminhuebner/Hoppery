@@ -7,17 +7,7 @@
 
 import SwiftUI
 
-/// The small chevron of a "Show …" / "Hide …" control: it points right and turns down while the content is open.
-/// It takes the foreground style around it.
-///
-/// ```swift
-/// Button { isExpanded.toggle() } label: {
-///     HStack(spacing: 4) {
-///         Text(isExpanded ? "Hide Items" : "Show Items")
-///         DisclosureChevron(isExpanded: isExpanded)
-///     }
-/// }
-/// ```
+/// The small chevron of a "Show …" / "Hide …" control, turned down while open; takes the surrounding foreground style.
 public struct DisclosureChevron: View {
     private let isExpanded: Bool
 

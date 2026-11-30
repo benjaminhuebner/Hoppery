@@ -8,11 +8,8 @@
 import BrewCore
 import Foundation
 
-/// Reads the packages of third-party taps from what `brew info --json=v2` printed (`TapCatalog.details`).
-///
-/// That is the JSON of Homebrew's API, so a package is normalized like one from formulae.brew.sh. Only the name
-/// differs: a tap package is known by its full name, `user/repository/token`, never by its short token, which may
-/// be Homebrew's own package.
+/// Reads third-party tap packages from `brew info --json=v2` output (`TapCatalog.details`), normalized like API
+/// packages but named `user/repository/token`, since the short token may be one of Homebrew's own packages.
 enum TapPackages {
     /// A tap package with the full name it is installed by. `package.token` stays the short token, which the
     /// normalizer's rules (fonts, developer runtimes) look at.

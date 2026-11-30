@@ -8,13 +8,9 @@
 import BrewCore
 import Foundation
 
-/// Finds screenshots on an app's homepage: images on the page named or described as screenshots
-/// (`<img src="screenshot-1.png">`, `alt="The main window"`), else its wide social image (`og:image` /
-/// `twitter:image`).
-///
-/// Page images count when they pass the README screenshot rules (`ScreenshotHeuristics`). Social images are often
-/// logos or phone shots, so one only counts when it is at least 1000 px wide, landscape (1.3–2.2), not the page's
-/// icon and not named like a logo, icon, avatar or badge.
+/// Finds screenshots on an app's homepage: images named or described as screenshots (`ScreenshotHeuristics`), else
+/// its social image (`og:image`/`twitter:image`), which counts only when wide, landscape and not named like a logo,
+/// since social images are often logos or phone shots.
 struct HomepageImageFinder: Sendable {
     enum Finding: Sendable, Equatable {
         /// Images on the page named or described as screenshots.

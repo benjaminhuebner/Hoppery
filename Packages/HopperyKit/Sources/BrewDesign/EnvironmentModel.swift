@@ -8,11 +8,9 @@
 import BrewCore
 import SwiftUI
 
-/// The app's model for a view: `@EnvironmentModel private var model`.
-///
-/// The model in the view's environment, else the running app's one model. Don't use
-/// `@Environment(HopperyModel.self)`: it traps when the environment has no model, and on macOS 26 views SwiftUI
-/// hosts on their own (a toolbar item, a table cell) are briefly without the window's environment.
+/// The app's model for a view: the environment's, else the running app's. Not `@Environment(HopperyModel.self)`,
+/// which traps without a model, and on macOS 26 views hosted on their own (toolbar items, table cells) briefly lack
+/// the window's environment.
 @propertyWrapper
 public struct EnvironmentModel: DynamicProperty {
     @Environment(HopperyModel.self) private var inEnvironment: HopperyModel?

@@ -9,11 +9,8 @@ import Foundation
 import Synchronization
 import XPC
 
-/// The messages between Hoppery and its root helper (HopperyHelper, a launchd daemon), and the client side.
-///
-/// Transport: the helper's Mach service in the system domain. A message is an XPC dictionary with one JSON
-/// `request`; the answer carries one JSON `reply`. Each side checks the other's code signature: the client accepts
-/// only the helper signed by its own team, the helper only Hoppery's own signed parts (`HopperyCode`).
+/// The messages between Hoppery and its root helper (a launchd daemon on a Mach service), and the client side: one
+/// JSON `request` and `reply` per XPC message, each side checking the other's code signature (`HopperyCode`).
 public enum PrivilegedHelper {
     public static let machServiceName = "com.benjaminhuebner.Hoppery.helper"
     /// The launchd plist in `Hoppery.app/Contents/Library/LaunchDaemons`.
@@ -71,13 +68,9 @@ public enum PrivilegedHelper {
         return .seconds(60)
     }
 
-    /// Sends one request and waits for the answer.
-    ///
-    /// Cancelling the task stops waiting at once (`CancellationError`); a script the helper already started runs on
-    /// until it ends or reaches `scriptTimeLimit`.
-    /// - Throws: `BrewError.unsupported` when this copy isn't signed by a team; `.notFound` only when nothing reached
-    ///   the helper (not allowed or not registered); `.commandFailed` when it refused, or stopped before answering
-    ///   (it may have run part of a script); `.timedOut` when it didn't answer in time.
+    /// Sends one request and waits for the answer. Cancelling stops waiting at once; a started script runs on.
+    /// - Throws: `.unsupported` without a team signature; `.notFound` only when nothing reached the helper;
+    ///   `.commandFailed` when it refused or stopped mid-script; `.timedOut` when it didn't answer in time.
     public static func send(_ request: Request) async throws -> Reply {
         do {
             return try await sendOnce(request)

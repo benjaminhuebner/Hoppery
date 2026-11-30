@@ -7,13 +7,8 @@
 
 import Foundation
 
-/// Version comparison compatible with Sparkle's `SUStandardVersionComparator`:
-/// - numbers compare numerically (`1.10 > 1.9`)
-/// - a trailing string part makes a version older (`1.0 > 1.0b1`)
-/// - missing numeric components are padded (`1.0 == 1.0.0`)
-/// - parsing stops at the first `-` (`1.0-beta == 1.0`), like Sparkle
-///
-/// Homebrew cask versions such as `"5.2.1,1234"` should be passed through `VersionComparator.marketing(_:)` first.
+/// Sparkle-compatible version comparison (`SUStandardVersionComparator`): `1.10 > 1.9`, `1.0 > 1.0b1`,
+/// `1.0 == 1.0.0`, and parsing stops at the first `-`. Pass cask versions like "5.2.1,1234" through `marketing(_:)`.
 public enum VersionComparator {
     public static func compare(_ lhs: String, _ rhs: String) -> ComparisonResult {
         var a = parts(of: lhs)

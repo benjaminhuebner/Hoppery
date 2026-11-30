@@ -74,11 +74,9 @@ public struct SettingsView: View {
     }
 }
 
-/// Sizes the pane to its form's content height, within `SettingsMetrics`: a grouped `Form` scrolls and has no height
-/// of its own.
-///
-/// Only the content's height counts, never something that follows the pane's own frame (such as the scroll view's
-/// top inset): that fed back into the layout and hung at 100 % CPU when a pane got shorter under a sheet.
+/// Sizes the pane to its form's content height within `SettingsMetrics`, since a grouped `Form` has none of its own.
+/// Only the content height counts: values that follow the pane's own frame (such as the scroll view's top inset)
+/// feed back into the layout and loop.
 private struct SettingsPaneSize: ViewModifier {
     private struct ScrollMetrics: Equatable {
         var content: CGFloat

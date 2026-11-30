@@ -8,11 +8,8 @@
 import BrewCore
 import Foundation
 
-/// Installs Homebrew itself.
-///
-/// - Apple silicon: the official, signed `Homebrew.pkg` from the latest GitHub release, verified against the
-///   SHA-256 digest GitHub publishes, installed with one administrator prompt. (The pkg supports Apple silicon only.)
-/// - Intel: the official `install.sh` with `NONINTERACTIVE=1`; sudo asks through Hoppery's askpass dialog.
+/// Installs Homebrew: on Apple silicon the signed `Homebrew.pkg` from the latest GitHub release, checked against its
+/// published SHA-256 (the pkg is Apple silicon only); on Intel `install.sh` with `NONINTERACTIVE=1` and askpass.
 struct HomebrewInstaller: Sendable {
     let executor: any CommandExecuting
 

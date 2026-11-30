@@ -8,14 +8,9 @@
 import BrewCore
 import Foundation
 
-/// Product page extras: the Mac App Store listing (by bundle id), GitHub stars and releases, the README as
-/// description, and screenshots from the README, the repository or the homepage. Results are cached on disk and in
-/// memory; partial results are retried sooner. Concurrent requests for one app share one lookup.
-///
-/// - `enrichment(for:hints:)`: the current result, looked up again when the kept one is older than a day.
-/// - `keptEnrichment(for:)`: an earlier result up to a month old, without a request, for showing a page at once.
-/// - `screenshots(for:hints:)`: for pages showing one picture per app; avoids GitHub's API (60 requests an hour)
-///   and waits in its own line, so product pages never wait behind it.
+/// Product page extras: Mac App Store listing, GitHub stars and releases, README description and screenshots. Cached
+/// on disk and in memory (partial results retry sooner); concurrent requests for one app share one lookup.
+/// `enrichment(for:hints:)` looks up again after a day; `screenshots(for:hints:)` queues separately from it.
 struct EnrichmentService: Sendable {
     let session: URLSession
     let appStore: AppStoreLookup

@@ -9,12 +9,8 @@ import Foundation
 
 // MARK: - Third-party taps
 //
-// Homebrew taps other than homebrew/core and homebrew/cask (`HomebrewTap`): how a developer publishes Mac apps for
-// Hoppery. Outside expert mode they are "sources" and the word tap never appears. What the taps on this Mac offer
-// shows up in search and Installed ("Homebrew (user/tap)" as the source), and on each tap's own page (Show Apps in
-// Settings → Sources, `requestTapApps`), never on Discover, in Charts or in categories. Settings → Sources lists each
-// tap under Homebrew, and Add Source… adds one (`brew tap`, then `brew trust` in the same confirmation). Taps nobody
-// trusted yet are asked about when the user gets one of their apps (HopperyModel+Blockers).
+// Taps other than homebrew/core and homebrew/cask ("sources" outside expert mode). Their apps appear in search,
+// Installed and the tap's own page, never on Discover, in Charts or in categories.
 
 extension HopperyModel {
     /// How long the tap catalog counts as fresh for a catalog refresh that may use cached data (`.preferCache`).

@@ -9,20 +9,10 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The featured apps at the top of Discover: one card per app, in two parts. Leading, the app's real window, whole
-/// and sharp, in a field of a screenshot's shape (16:10 at the card's height). Trailing, a field for the text: the
-/// icon, the name, one sentence, two lines of facts (downloads this month; download size and who makes it), and Get
-/// and Details. That field is macOS's material over the same picture out of focus, so it takes the picture's color.
-/// Round arrows sit on the card's edges, half over the page margin; page dots under the card jump to a page. No
-/// autoplay.
-///
-/// The shown card stands between the page margins, as wide as the rows under it, and 28 pt of the previous and the
-/// next card look in from the margins under a veil of the window's ground; a click on one pages to it.
-///
-/// The pages scroll sideways and snap one at a time, so a swipe pages too. Arrows, dots, the previews, the arrow keys
-/// and swipes all move the same scroll position with the same animation. The pages are laid out several times over
-/// (`CarouselSlot`), so the carousel goes round endlessly in both directions. While the screenshots are looked up, a
-/// placeholder holds the space; without any, the first candidate is an icon card of the same size.
+/// Discover's featured carousel, no autoplay: each card pairs an app's real window with its text on a material over
+/// the same picture out of focus, and the neighbors peek in from the margins. Arrows, dots, previews, arrow keys and
+/// swipes move one scroll position with one animation; slots repeat (`CarouselSlot`) so it loops endlessly. Without
+/// screenshots, the first candidate is an icon card of the same size.
 struct FeaturedHero: View {
     @EnvironmentModel private var model
 
@@ -142,12 +132,9 @@ private struct FeaturedCarousel: View {
         let index = shown.page
         VStack(spacing: 0) {
             ScrollView(.horizontal) {
-                // Not lazy: every slot has its place, so the scroll view's offsets never depend on what is built.
-                // A slot holds a card only where one can come into view: within two of the card the carousel rests
-                // on (`anchor`), next to the shown one (a turn that started before the last one came to rest, a dot
-                // two pages on), and around the card the carousel moves back to (`settle`), so that move shows the
-                // same pixels. Every other slot is empty: building a card for every slot hitched each time the page
-                // scrolled back to the hero.
+                // Not lazy: every slot has its place, so the scroll offsets never depend on what is built. Only slots
+                // that can come into view hold a card (near `anchor`, beside the shown one, around `settle`); a card in
+                // every slot hitched each time the page scrolled back to the hero.
                 HStack(spacing: HeroGeometry.cardGap) {
                     ForEach(slots) { slot in
                         let isShown = slot.id == shown.id

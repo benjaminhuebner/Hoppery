@@ -8,14 +8,9 @@
 import BrewCore
 import Foundation
 
-/// Turns live Homebrew / zerobrew terminal output into phases, overall progress and a readable log.
-///
-/// - Progress: downloads fill `0…downloadShare` (byte-accurate when the tool draws progress bars),
-///   install steps fill the rest. Progress never moves backwards and stays below 1 until the caller
-///   confirms success.
-/// - Log: progress-bar frames update progress but are not logged frame by frame; each download is logged
-///   once with its final state (`✔︎ Cask firefox (160.0)  Verified 140.0MB/140.0MB`).
-/// - Errors: `Error:` / `error:` lines are collected and mapped to friendly `BrewError`s by `failure(…)`.
+/// Turns live Homebrew/zerobrew terminal output into phases, progress and a readable log. Downloads fill
+/// `0…downloadShare` and install steps the rest; progress never goes back and stays below 1 until the caller confirms
+/// success. Progress-bar frames aren't logged; each download is logged once with its final state.
 struct BrewOutputParser: Sendable {
     enum Tool: String, Sendable, Hashable {
         case homebrew, zerobrew
@@ -78,11 +73,9 @@ struct BrewOutputParser: Sendable {
         self.init(tool: tool, activity: activity)
     }
 
-    /// The command is past its point of no return: interrupting it could leave the package removed or
-    /// half-installed, so a cancel must let it finish. Homebrew doesn't roll back on an interrupt, zerobrew never does.
-    /// - Uninstalls: always.
-    /// - Homebrew: from the install steps on, which all raise the progress floor to 0.86 or more.
-    /// - zerobrew: once a package is being unpacked.
+    /// Past the point of no return a cancel must let the command finish: an interrupt could leave the package removed
+    /// or half-installed (Homebrew doesn't roll back on interrupts, zerobrew never does). Uninstalls always are;
+    /// Homebrew from the install steps (floor ≥ 0.86); zerobrew once it unpacks.
     var isCommitted: Bool {
         if activity == .uninstall { return true }
         if floor >= 0.86 { return true }

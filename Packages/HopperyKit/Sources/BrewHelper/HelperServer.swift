@@ -11,13 +11,9 @@ import os
 import Synchronization
 import XPC
 
-/// HopperyHelper's main loop: listens on the helper's Mach service and answers requests (`HelperRequests`).
-///
-/// Every connection must come from Hoppery's own code, signed by the helper's own team, with one of Hoppery's
-/// identifiers (app, agent, askpass). Which one is looked up once, when the connection arrives, and then pinned on
-/// the connection as its code signing requirement: XPC checks each message's sender against it (by audit token, not
-/// pid) and drops anything else before it arrives here. The caller's process and account come from the connection,
-/// never from the message.
+/// HopperyHelper's main loop on its Mach service. A connection must come from one of Hoppery's parts signed by the
+/// helper's team; that is checked once and pinned as the connection's code signing requirement, so XPC checks every
+/// message's sender by audit token. The caller's process and account come from the connection, never the message.
 public enum HelperServer {
     private static let log = Logger(subsystem: HopperyCode.helperIdentifier, category: "server")
 

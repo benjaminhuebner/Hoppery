@@ -10,12 +10,8 @@ import SwiftUI
 
 // MARK: - Color tokens
 
-/// Hoppery's color tokens. Every token resolves per appearance (light / dark).
-///
-/// Text and the accent are the system's (label colors, the app's accent color), so the app follows increased
-/// contrast and the accent the user chose. The one action color (`brewAction`), surfaces and the install liquid are
-/// Hoppery's own, taken from the app icon's leaves. There is no success color: finished and healthy states show
-/// `checkmark.circle.fill` in `brewTextSecondary`.
+/// Hoppery's color tokens, each resolved per appearance. Text and accent are the system's, so increased contrast and
+/// the user's accent apply. No success color: finished states show `checkmark.circle.fill` in `brewTextSecondary`.
 nonisolated extension Color {
     /// Window content background.
     public static let brewCanvas = Color(nsColor: BrewPalette.canvas)

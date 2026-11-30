@@ -18,11 +18,8 @@ enum StreamedCommand {
 
     static let finishingNotice = "It can’t stop safely at this point, so it finishes first."
 
-    /// Cancelling the calling task stops the command only until it is past its point of no return
-    /// (`BrewOutputParser.isCommitted`): an interrupted app move, bottle pour or keg link can't be rolled back.
-    /// After that the command finishes and its real outcome is reported, even if the task was cancelled.
-    ///
-    /// - Parameter throwOnFailure: when true, a non-zero exit throws the parser's mapped `BrewError`.
+    /// Cancelling the task stops the command only until `BrewOutputParser.isCommitted`; after that it finishes and its
+    /// real outcome is reported. `throwOnFailure` makes a non-zero exit throw the mapped `BrewError`.
     @discardableResult
     static func run(
         _ command: ShellCommand,

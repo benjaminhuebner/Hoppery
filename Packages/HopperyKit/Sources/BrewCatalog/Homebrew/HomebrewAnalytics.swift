@@ -93,11 +93,8 @@ enum HomebrewAnalytics {
         return AnalyticsTable(rows: rows, totalCount: max(document.totalCount ?? 0, sum))
     }
 
-    /// Apps whose share of installs over the last 30 days grew the most compared to the last year;
-    /// `growth` = (30d share) ÷ (365d share).
-    ///
-    /// Ranked by `ln(growth) × √installs30d`: growth alone ties every brand-new app at ≈12× (the year window only
-    /// covers its first month), so volume decides between them.
+    /// Apps whose 30-day install share grew most against the year's (`growth` = 30d share ÷ 365d share), ranked by
+    /// `ln(growth) × √installs30d` because growth alone ties every brand-new app at ≈12×.
     static func trending(recent: AnalyticsTable, year: AnalyticsTable, include: (String) -> Bool) -> [AnalyticsEntry] {
         let minimumInstalls = 300
         let limit = 100

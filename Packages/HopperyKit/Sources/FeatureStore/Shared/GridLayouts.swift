@@ -9,17 +9,8 @@ import SwiftUI
 
 // MARK: - Columns
 
-/// Equal-width columns filling the offered width: as many `minColumnWidth` columns as fit, up to `maxColumns`. The
-/// count is decided in the same layout pass, so a page never lays out at width 0 and jumps. Each row is as tall as its
-/// tallest item, and every item is offered that height, so flexible cards in a row end on the same line.
-///
-/// ```swift
-/// ColumnsLayout(minColumnWidth: 380, maxColumns: 2, spacing: Theme.Spacing.columnGap, rowSpacing: 0) {
-///     ForEach(blocks) { block in
-///         RankedBlock(block)
-///     }
-/// }
-/// ```
+/// Equal-width columns, as many as fit up to `maxColumns`, decided in the same layout pass so a page never lays out
+/// at width 0 and jumps. Every item is offered its row's tallest height, so flexible cards in a row end level.
 struct ColumnsLayout: Layout {
     /// The narrowest a column may get. Also the column width of the layout's ideal size.
     var minColumnWidth: CGFloat

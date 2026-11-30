@@ -8,23 +8,10 @@
 import BrewCore
 import Foundation
 
-/// `brew doctor --json` and what Hoppery does about its findings.
-///
-/// The JSON is `{"tier": 1, "findings": [{"text", "tier", "affects", "links", "remediation": {"commands", "text"}}]}`.
-/// Homebrew calls it "not a contract", so it is decoded leniently, and anything that doesn't decode means "nothing to
-/// do". Findings carry no check name, so they are told apart by the first words of their text.
-///
-/// What Hoppery does with a finding (`remedy(for:context:)`):
-/// - Runs a repair only from a short allowlist, as argv, never a command line from the finding: `brew cleanup
-///   --prune-prefix` for broken symlinks, `brew install --as-dependency` for missing homebrew/core dependencies (a
-///   tap's full name would trust that tap's package on the way, which is the user's decision).
-/// - Runs administrator repairs it writes itself, with quoted paths checked to be Homebrew's own (`administratorFix`):
-///   `chown`/`chmod` of unwritable folders, `mkdir` of missing ones, `chown` of the Caskroom, the sticky bit on
-///   `/private/tmp`.
-/// - Turns what matters and can't be repaired here into a `HomebrewNotice`: missing or outdated command line tools,
-///   outdated Xcode, an unsupported macOS or Mac.
-/// - Only logs everything else, on purpose also `brew link` (a keg may be unlinked on purpose), anything that
-///   deletes, changes git or runs `sudo`, `brew trust`, and Xcode's license (`BackendBlocker.xcodeLicense`).
+/// `brew doctor --json` and what Hoppery does about its findings (`remedy(for:context:)`). The JSON is "not a
+/// contract", so it decodes leniently (undecodable means nothing to do); findings are told apart by their first words.
+/// Repairs come only from an allowlist, as argv, never from the finding's text (dependencies only from homebrew/core:
+/// a tap name would trust that tap); what matters but can't be repaired becomes a `HomebrewNotice`, the rest is logged.
 struct DoctorReport: Decodable, Sendable, Equatable {
     struct Finding: Decodable, Sendable, Equatable {
         var text: String

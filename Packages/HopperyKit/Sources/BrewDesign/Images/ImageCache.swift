@@ -52,11 +52,8 @@ public final class ImageCache {
         return false
     }
 
-    /// Returns the cached image or loads it once: `load` fetches the bytes; decoding and downsampling to
-    /// `maxPixelSize` (longest side, in pixels) happen off the main actor. Returns nil when there is no image.
-    ///
-    /// Concurrent callers with the same key share one load. Cancelling the calling task doesn't cancel the shared
-    /// load, so the result still lands in the cache.
+    /// The cached image, or one load of it, decoded and downsampled to `maxPixelSize` off the main actor. Callers
+    /// with the same key share the load; cancelling one doesn't cancel it, so the result still lands in the cache.
     public func image(
         forKey key: String,
         maxPixelSize: CGFloat? = nil,
@@ -165,11 +162,8 @@ public final class ImageCache {
         return Decoded(image: image, pointSize: NSSize(width: CGFloat(image.width) / 2, height: CGFloat(image.height) / 2))
     }
 
-    /// Puts edge-to-edge artwork on the macOS icon grid (see `icon(forKey:maxPixelSize:load:)`).
-    ///
-    /// macOS icons leave about 10 % of the frame empty on every side. Artwork that is opaque at the middle of all
-    /// four edges ignores that margin: a square (opaque corners too) is scaled to the grid's 80.5 % and clipped to
-    /// the icon squircle; any other edge-to-edge shape (a circle, an already rounded square) is only scaled.
+    /// Puts artwork opaque at all four edge midpoints on the macOS icon grid, which leaves ~10 % margin: a square
+    /// (opaque corners too) is scaled to 80.5 % and clipped to the squircle; other full-bleed shapes are only scaled.
     @concurrent
     private nonisolated static func fittedToIconGrid(_ decoded: Decoded) async -> Decoded {
         let image = decoded.image

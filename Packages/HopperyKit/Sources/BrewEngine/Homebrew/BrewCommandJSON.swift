@@ -149,11 +149,9 @@ struct HomebrewInfoResponse: Decodable, Sendable {
     }
 }
 
-/// One entry of a cask's `artifacts` (or a receipt's `uninstall_artifacts`). `app` artifacts locate the app:
-/// `{"app": ["Firefox.app"], "target": "/Applications/Firefox.app"}` or
-/// `{"app": ["Creator.app", {"target": "Sikarugir Creator.app"}]}`. Installers and uninstall steps tell whether
-/// Homebrew needs `sudo` for the cask: `{"pkg": ["zoomusInstallerFull.pkg"]}`,
-/// `{"uninstall": [{"launchctl": "us.zoom.ZoomDaemon", "pkgutil": "us.zoom.pkg.videomeeting"}]}`.
+/// One entry of a cask's `artifacts` (or a receipt's `uninstall_artifacts`). `app` entries locate the app, with the
+/// target as a key or inside the array (`{"app": ["Creator.app", {"target": "Sikarugir Creator.app"}]}`);
+/// installers and uninstall steps tell whether Homebrew needs `sudo` for the cask.
 struct CaskArtifact: Decodable, Sendable, Hashable {
     let appSources: [String]
     /// Explicit target from the artifact options (relative to the app folder, or absolute).

@@ -7,11 +7,8 @@
 
 import Foundation
 
-/// Sorts the found items a package lists for removal into the app's own (checked from the start) and the unclear ones.
-///
-/// Homebrew vouches for its casks' `zap` paths. A folder that contains another declared path is a vendor folder
-/// shared with other apps (Homebrew's `rmdir ~/Library/Application Support/Google` for Chrome), so it is never counted
-/// as the app's own.
+/// Sorts found items a package lists for removal into the app's own and the unclear ones. A declared folder that
+/// contains another declared path is a shared vendor folder (Chrome's `…/Application Support/Google`), never the app's.
 public struct DeclaredLeftovers: Sendable {
     /// Cask `zap` paths, `~` unexpanded.
     public let caskPaths: [String]

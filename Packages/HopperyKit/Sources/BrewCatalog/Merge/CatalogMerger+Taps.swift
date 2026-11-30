@@ -9,17 +9,10 @@ import BrewCore
 import Foundation
 
 extension CatalogMerger {
-    /// The packages of third-party taps (`CatalogBuildInput.tapCatalog`), by their full names (`cask:user/tap/token`),
-    /// so a tap's `firefox` is never Homebrew's own.
-    ///
-    /// - Only Homebrew offers them, as "Homebrew (user/tap)": zerobrew installs from homebrew/core only.
-    /// - They have no category, analytics, curated text or catalog icon (those are keyed by Homebrew's own tokens),
-    ///   so only search and Installed show them; `IconFinder` looks for an icon on their own pages.
-    /// - Packages Homebrew doesn't describe (an untrusted tap, or `brew info` failed) are listed by name only.
-    /// - Formulae only with command line tools on, like Homebrew's own.
-    ///
-    /// - Returns: the apps, and the download address of each described package. Like Homebrew's own, it is how the
-    ///   product page finds the GitHub repository of an app whose homepage is elsewhere.
+    /// Third-party tap packages (`CatalogBuildInput.tapCatalog`) by full name (`cask:user/tap/token`), so a tap's
+    /// `firefox` is never Homebrew's. Offered by Homebrew only; with no category, analytics or curated data they show
+    /// only in search and Installed. Packages Homebrew doesn't describe are listed by name only.
+    /// - Returns: the apps, and each described package's download URL (used to find its GitHub repository).
     func tapApps() -> (apps: [AppID: CatalogApp], downloadURLs: [AppID: URL]) {
         let catalog = input.tapCatalog
         guard !catalog.taps.isEmpty else { return ([:], [:]) }

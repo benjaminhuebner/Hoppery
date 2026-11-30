@@ -34,19 +34,8 @@ struct ProductTitleInfo: Equatable {
 
 // MARK: - Header
 
-/// The product page header: the icon, beside it the name, what it does and who makes it, and the actions at the
-/// trailing edge with the status line under them. With a usable screenshot the header starts with it as a banner;
-/// nothing is laid over the image. In a narrow window the actions move under the name. Uninstall is always a visible
-/// button next to the main action. An app that is in the Mac App Store too says so on the developer's line, with a
-/// link that opens it there.
-///
-/// ```
-/// ╭──────────────────────── screenshot (300) ────────────────────────╮
-/// ╰──────────────────────────────────────────────────────────────────╯
-///  ╭──────╮  Name                              [ ↗ Open ] [Uninstall…] (⋯)
-///  │ icon │  What it does                                  Downloading…
-///  ╰──────╯  Developer · Also on the App Store ↗
-/// ```
+/// The product page header, starting with a banner when there's a usable screenshot. In a narrow window the actions
+/// move under the name; Uninstall is always a visible button next to the main action.
 struct ProductHeader: View {
     let app: CatalogApp
     let style: ProductHeaderStyle

@@ -228,11 +228,9 @@ extension View {
 
 // MARK: - Columns
 
-/// The chart's columns, decided from the offered width in the same layout pass (no measuring, no state):
-/// rank, name, category, number, action. Name and category share the flexible width 2.6 : 1.4; when the category would get narrower than `minimumCategoryWidth`, its column collapses and the name takes the
-/// space. Without a number (`showsMetric` false: Trending outside expert mode) its column is 0 wide and drops its
-/// spacing like a collapsed category, and name and category share its room. Expects exactly five subviews; the
-/// category cell must clip (`frame(minWidth: 0, …)` + `clipped()`), so a collapsed column draws nothing.
+/// The chart's five columns (rank, name, category, number, action), decided from the offered width in one pass. A
+/// category under `minimumCategoryWidth` collapses, and so does the number without `showsMetric`. The category cell
+/// must clip (`frame(minWidth: 0, …)` + `clipped()`) so a collapsed column draws nothing.
 private struct ChartColumnsLayout: Layout {
     var showsMetric = true
     static let rankWidth: CGFloat = 28

@@ -8,15 +8,9 @@
 import Observation
 import SwiftUI
 
-/// Whether a page is being scrolled right now.
-///
-/// While a page scrolls under a resting pointer, SwiftUI reports every card and row that passes as hovered, and
-/// their hover effects cost a lot of drawing. So nothing shows as hovered while this is true, and a Get pill that
-/// comes into view meanwhile is a picture of the button until the page rests (`PillStandIn`). `PageScroll` sets it
-/// from the scroll view's phase.
-///
-/// Don't take the content out of hit-testing while scrolling instead: SwiftUI then redraws every new row's text
-/// far more often, and a sideways swipe over the hero stops early.
+/// Whether a page is scrolling. SwiftUI reports every row passing a resting pointer as hovered, which costs a lot of
+/// drawing, so hover and new Get pills (`PillStandIn`) wait for rest. Don't drop hit-testing while scrolling instead:
+/// SwiftUI then redraws new rows' text far more often, and a sideways swipe over the hero stops early.
 @MainActor
 @Observable
 public final class ScrollActivity {
@@ -50,12 +44,8 @@ public final class ScrollActivity {
     private init() {}
 }
 
-/// Calls `action` when the page isn't scrolling: at once when it rests already, else when it comes to rest. Put it
-/// in a `background` that exists only while the view waits, so it is the view's only observer of `ScrollActivity`.
-///
-/// ```swift
-/// .background { if !isLive { PageRestObserver { isLive = true } } }
-/// ```
+/// Calls `action` once the page isn't scrolling. Put it in a `background` that exists only while the view waits, so
+/// it is the view's only observer of `ScrollActivity`.
 struct PageRestObserver: View {
     let action: () -> Void
 

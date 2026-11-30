@@ -12,12 +12,8 @@ import BrewUninstall
 import BrewEngine
 import Foundation
 
-// HopperyAgent: launchd starts it at login and every hour while automatic updates are on
-// (`BackgroundItem.updater`). When Hoppery isn't open and the update schedule is due, it runs Hoppery's scheduled
-// maintenance (package managers, update check, automatic updates) and exits.
-//
-//   HopperyAgent           what launchd runs
-//   HopperyAgent --check   lists what a pass would update and changes nothing (for trying it out)
+// Started by launchd at login and hourly while automatic updates are on: runs the scheduled maintenance when it's
+// due and Hoppery isn't open. `--check` lists what a pass would update and changes nothing.
 
 let appIsOpen = !NSRunningApplication.runningApplications(withBundleIdentifier: HopperyCode.appIdentifier).isEmpty
 let checkOnly = CommandLine.arguments.contains("--check")

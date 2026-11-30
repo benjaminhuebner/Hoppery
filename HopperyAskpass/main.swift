@@ -9,13 +9,9 @@ import BrewCore
 import BrewEngine
 import Foundation
 
-// hoppery-askpass: what Homebrew's `sudo -A` runs when Hoppery's helper is on ("Don't ask"). It prints the
-// password on standard output and exits 0, or exits 1 when there is none (sudo then gives up).
-//
-// 1. The helper's kept password, unless it already failed for this sudo (sudo asks again after a wrong one).
-// 2. Otherwise Hoppery's password dialog (AskpassHelper's script), unless Hoppery is closed (under
-//    HopperyAgent nothing may ask). The helper keeps what was typed if the account accepts it, so a changed
-//    password is asked for once.
+// `sudo -A`'s askpass while the helper is on: prints the password and exits 0, or exits 1 when there is none.
+// Tries the helper's kept password (unless it already failed for this sudo), then Hoppery's password dialog
+// (never under HopperyAgent); the helper keeps a typed password once the account accepts it.
 
 let sudoProcess = getppid()
 let temporary = URL(fileURLWithPath: NSTemporaryDirectory())

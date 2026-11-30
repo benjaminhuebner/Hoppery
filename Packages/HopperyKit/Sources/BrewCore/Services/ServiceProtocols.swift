@@ -34,13 +34,9 @@ public protocol PackageBackend: Sendable {
 
     func install(token: String, kind: PackageKind, reporter: OperationReporter) async throws
     func upgrade(token: String, kind: PackageKind, reporter: OperationReporter) async throws
-    /// Upgrades several packages that were started together, each reporting to its own operation.
-    ///
-    /// Homebrew runs them as one `brew upgrade` per package kind, which downloads all of them in parallel and then
-    /// installs them one after another. Other managers upgrade them one by one (the default implementation).
-    /// Never throws: every item gets its own outcome, and items missing from the result count as `.interrupted`.
-    /// - Parameter control: cancels single items while the run goes on (`UpgradeControl.cancel(_:)`), and tells the
-    ///   caller as soon as an item is done, before the whole run is (`UpgradeControl.reportUpgraded(_:)`).
+    /// Upgrades packages started together, each reporting to its own operation (Homebrew: one `brew upgrade` per kind;
+    /// others one by one). Never throws: items missing from the result count as `.interrupted`.
+    /// - Parameter control: cancels single items and reports each finished item before the run ends.
     func upgrade(_ items: [UpgradeItem], control: UpgradeControl) async -> [String: UpgradeOutcome]
     /// `removeData`: also remove the app's support files (Homebrew `--zap`).
     func uninstall(token: String, kind: PackageKind, removeData: Bool, reporter: OperationReporter) async throws
@@ -82,10 +78,8 @@ public protocol PackageBackend: Sendable {
 
     // Housekeeping. Managers without it do nothing.
 
-    /// Removes what the manager keeps but no longer needs: old versions and downloads (`brew cleanup`, `zb gc`).
-    /// Never removes a package, and never a dependency on its own (`removeDependencies`).
-    /// - Parameter automatic: not started by the user; a manager configured not to clean up by itself
-    ///   (Homebrew's `HOMEBREW_NO_INSTALL_CLEANUP`) is left alone then.
+    /// Removes old versions and downloads (`brew cleanup`, `zb gc`), never a package or a dependency. When `automatic`,
+    /// a manager configured not to clean up by itself (`HOMEBREW_NO_INSTALL_CLEANUP`) is left alone.
     /// - Returns: what it freed, or nil when it didn't run.
     func cleanUp(automatic: Bool, reporter: OperationReporter) async throws -> CleanupResult?
     /// How many bytes `cleanUp` would free now (`brew cleanup --dry-run`), or nil when that can't be told. Read-only.
@@ -300,18 +294,10 @@ public struct CatalogBuildInput: Sendable, Hashable {
 }
 
 public protocol CatalogService: Sendable {
-    /// Fetches (or loads from cache) Homebrew casks/formulae, analytics, the curated Hoppery catalog and
-    /// CaskFlow categories, then merges everything into a de-duplicated snapshot.
-    ///
-    /// Merge rules:
-    /// - One `CatalogApp` per `AppID`; a renamed package's old id is an alias of the new one.
-    /// - `offers` contains one offer per *enabled* source able to install the package, sorted by source order.
-    ///   zerobrew offers formulae and the casks that are only command line binaries (it can't install app casks).
-    /// - Metadata precedence: curated catalog > Homebrew.
-    /// - Disabled/font casks are excluded. Deprecated ones are kept but flagged.
-    /// - Packages of third-party taps (`CatalogBuildInput.tapCatalog`) are named by their full token
-    ///   (`cask:user/repository/token`), offered by Homebrew only and belong to no category, so they show up in search
-    ///   and Installed but not on Discover, in Charts or in categories.
+    /// Fetches (or loads cached) Homebrew data, analytics, the curated catalog and CaskFlow categories and merges them:
+    /// one `CatalogApp` per `AppID` (renames become aliases), one offer per enabled source that can install it
+    /// (zerobrew can't install app casks), curated metadata first, disabled and font casks dropped. Third-party tap
+    /// packages keep their full token and belong to no category.
     func loadSnapshot(_ input: CatalogBuildInput, policy: CachePolicy) async throws -> CatalogSnapshot
 
     /// Lazily fetched extras for the detail page (App Store match by bundle id, GitHub repo, homepage og:image).

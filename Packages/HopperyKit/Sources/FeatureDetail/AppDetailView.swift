@@ -9,22 +9,7 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The product page for one app:
-///
-/// 1. Header: a real screenshot as a banner when there's a usable one, then the icon, name, subtitle and developer
-///    beside the actions (Get pill, "Uninstall…", "⋯") and a fixed-height status line. Share is in the toolbar.
-/// 2. One row of facts: Downloads, Version, Size (Chart, License, Kind in expert mode).
-/// 3. Screenshot gallery: every screenshot, the banner's too, as in the viewer (none when the banner shows the
-///    only one).
-/// 4. About and What's New (What's New first while an update waits), Also Installs, Setup Notes (and Commands in
-///    expert mode) beside the Details column, which holds every other fact once.
-/// 5. "Similar Apps" and "More from <developer>", six each.
-///
-/// Push it for an `AppID` on the detail `NavigationStack` (the app target registers the destination):
-///
-/// ```swift
-/// .navigationDestination(for: AppID.self) { AppDetailView(appID: $0) }
-/// ```
+/// The product page for one app, pushed for an `AppID` on the detail `NavigationStack`.
 public struct AppDetailView: View {
     private let appID: AppID
 
@@ -113,11 +98,8 @@ private struct ProductPage: View {
     /// show); not observed, so resizing the window doesn't re-render the page.
     @State private var pageWidth = BannerWidth()
 
-    /// How long the page waits for the app's extras before showing without them; opening an app has to feel instant.
-    /// What an earlier visit found is kept for a month and lands within a frame or two
-    /// (`HopperyModel.keptEnrichment(for:)`), so a page visited before appears in its final shape at once. On the
-    /// first visit the page shows with everything the catalog knows, and a gallery found afterwards opens under the
-    /// header.
+    /// How long the page waits for the app's extras before showing without them; opening an app must feel instant.
+    /// Extras from an earlier visit are kept for a month (`HopperyModel.keptEnrichment(for:)`) and land within a frame.
     private static let revealDeadline: Duration = .milliseconds(150)
     /// How much longer the page waits when the extras are here and only the banner's picture is still being loaded
     /// and checked: a banner stage that appears and goes away again reads as a fault. After this, the page shows with

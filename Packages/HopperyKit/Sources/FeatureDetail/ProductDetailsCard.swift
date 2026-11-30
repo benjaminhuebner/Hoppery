@@ -16,12 +16,8 @@ struct ProductDeveloper: Equatable {
     var linksDeveloper: Bool
 }
 
-/// The column beside the main column, as rows (label on the left, value on the right) divided by hairlines in one
-/// box under the title, the way System Settings groups rows.
-///
-/// Everyone sees what helps them choose: Developer, Category, Website, Mac App Store. Expert mode adds the technical
-/// facts: Source Code, License, Package, Added to Homebrew. Where the app comes from shows for everyone only when it
-/// matters (a developer's source, or more than one source offers it); expert mode always shows it.
+/// The Details column: label/value rows in one hairline-divided box. Expert mode adds the technical facts; where the
+/// app comes from shows for everyone only when it matters (a developer's source, or several sources offer it).
 struct ProductDetailsCard: View {
     let app: CatalogApp
     let developer: ProductDeveloper

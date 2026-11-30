@@ -10,15 +10,9 @@ import Darwin
 import Foundation
 import Synchronization
 
-/// Runs a command attached to a pseudo-terminal (200×50) so Homebrew and zerobrew draw live progress bars.
-///
-/// Besides giving the child a terminal:
-/// - Lines also end at cursor-movement escapes (`ESC[nG`, `ESC[nF`, `ESC[nA`). Homebrew redraws its download
-///   frames with `ESC[K ESC[0G` and never prints `\r`, so a plain `\n`/`\r` splitter would see one giant line
-///   only when the download finishes.
-/// - stdin is `/dev/null` and the child gets no controlling terminal, so nothing can block on a prompt
-///   (`sudo` without askpass fails fast, zerobrew's "Initialize now? [Y/n]" is skipped).
-/// - Only the last 512 KB of output are kept for the returned `ProcessResult`.
+/// Runs a command in a 200×50 pseudo-terminal so Homebrew and zerobrew draw live progress. Lines also end at cursor
+/// escapes since Homebrew redraws download frames without `\r`; stdin is `/dev/null` with no controlling terminal so
+/// prompts fail fast; only the last 512 KB of output are kept.
 enum TerminalProcess {
     static let columns: UInt16 = 200
     static let rows: UInt16 = 50
@@ -107,12 +101,8 @@ private final class TerminalSession: @unchecked Sendable {
         if shouldSignal { signal() }
     }
 
-    /// Stops the child the way Ctrl-C in a terminal does, escalating only if it doesn't exit.
-    ///
-    /// Foundation's `Process` makes the child the leader of its own process group, so the whole group gets the
-    /// signal: Ruby ignores SIGINT while a `Kernel.system` child runs, and `brew update` expects its jobs to see
-    /// it too. Homebrew only cleans up on SIGINT (download cancel, keg restore/relink; `Utils::Interrupts.ignore`
-    /// defers it in critical sections), so SIGTERM and SIGKILL follow only after a long grace period.
+    /// Stops the child like Ctrl-C: SIGINT to its whole process group (Ruby ignores it while a `Kernel.system` child
+    /// runs). Homebrew only cleans up on SIGINT, so SIGTERM and SIGKILL follow only after a long grace period.
     private func signal() {
         guard process.isRunning else { return }
         let pid = process.processIdentifier
@@ -251,11 +241,8 @@ private final class TerminalSession: @unchecked Sendable {
     }
 }
 
-/// Splits terminal output into lines.
-///
-/// A line ends at `\n`, `\r\n`, a lone `\r`, or a CSI cursor movement to the line start / up
-/// (`ESC[…G`, `ESC[…F`, `ESC[…A`). Lines ended by `\r` or a cursor movement are redraws (`isRedraw`).
-/// Remaining escape sequences are stripped; whitespace-only lines are dropped.
+/// Splits terminal output into lines ending at `\n`, `\r\n`, `\r` or a CSI cursor move (`ESC[…G`/`F`/`A`); the
+/// latter two are redraws (`isRedraw`). Other escapes are stripped, whitespace-only lines dropped.
 struct TerminalLineSplitter {
     private var pending: [UInt8] = []
     /// Upper bound for a single line; longer runs without a terminator are emitted as-is.

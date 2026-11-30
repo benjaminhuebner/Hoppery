@@ -8,13 +8,8 @@
 import AppKit
 import SwiftUI
 
-/// Tells when the sidebar row that is already selected is clicked again: `List(selection:)` reports a click only when
-/// it changes the selection, so a click on the selected row wouldn't lead back to the destination's start page.
-///
-/// A local event monitor sees the mouse go down, checks whether that is on the selected row of the sidebar's list and,
-/// if so, calls `action` after the list handled the click. It changes no event and ignores clicks elsewhere, with
-/// Control held (the context menu) or on another row. It acts on mouse-down because the list's own tracking takes the
-/// mouse-up, which never reaches a monitor. If the list isn't found, nothing happens.
+/// Reports a click on the already selected sidebar row, which `List(selection:)` doesn't. A local event monitor
+/// acts on mouse-down (the list's tracking takes the mouse-up), passes every event on and ignores Control-clicks.
 struct SidebarReselect: NSViewRepresentable {
     /// Called on the main actor after a click on the selected row.
     let action: () -> Void

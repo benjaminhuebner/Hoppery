@@ -16,40 +16,33 @@ import SwiftUI
 /// Development launch arguments (DEBUG builds only), read from the argument domain of `UserDefaults`:
 ///
 ///     -page discover|charts|categories|formulacharts|formulacategories|updates|installed|othermacs|homebrew|
-///           activity|category:<id>     (the formulae's pages and homebrew need expert mode)
-///     -route trending|top|new|sources|collection:<id>|developer:<name>|tap:<user/repo>   pushes that page
+///           activity|category:<id>     (formula pages and homebrew need expert mode)
+///     -route trending|top|new|sources|collection:<id>|developer:<name>|tap:<user/repo>
 ///     -open cask:firefox          pushes that product page
-///     -search text                starts with that query in the search field
-///     -debugOpenSettings YES      opens the Settings window at launch
-///     -scrollY 900                scrolls the main page down by that many points after `-scrollDelay` seconds (4)
-///     -debugAppearance light|dark forces that appearance
-///     -onboardingStep 0…5         shows the onboarding at that step, without resetting the preferences
-///     -safeMode YES               read-only backends (see `SafeMode`)
-///     -safeModeOutcome success    a simulated install ends like a finished one (still installs nothing)
-///     -debugXcodeLicense YES      Homebrew reports Xcode's license as not accepted until Agree is pressed
-///     -debugHomebrewNotice permissions|tools|toolsOutdated|xcode|macos|intel
-///                                 safe mode: Homebrew's health check reports that notice until its button ran
-///     -debugAppManagement allowed|notAllowed|cannotTell
-///                                 safe mode: what the App Management check reports
-///     -debugSidebarNeverSettles YES   the sidebar never reaches its width, as on macOS 26.4.1 (`SidebarWidthPin`)
-///     -importApps /path/List.hoppery   opens that app list as if it was double-clicked
-///     -debugCloudLists YES        two other Macs' lists in iCloud, kept in memory
-///     -debugBanner done|info|problem   shows a sample toast after `-debugBannerDelay` seconds (3)
-///     -debugInstall cask:firefox  safe mode: plays an install of that app once the catalog is loaded (refused at
-///                                 the end, or finished with `-safeModeOutcome success`)
-///     -debugPreparing 6           safe mode: a played install stays in "Preparing" that many seconds instead of 1.4
-///     -debugRequestUninstall cask:firefox   asks to uninstall that app as its context menu's "Uninstall…" does
-///     -debugLooksActive YES       the windows draw as the active app's key window (`DebugLooksActive`)
-///     -debugLightRows 10          pages count as scrolling for that many seconds (`DebugLightRows`)
-///     -autoScroll YES             the page scrolls down and up, for profiling (`DebugAutoScroll`)
+///     -search text                starts with that query
+///     -debugOpenSettings YES
+///     -scrollY 900                scrolls the main page down after `-scrollDelay` seconds
+///     -debugAppearance light|dark
+///     -onboardingStep 0…5         shows the onboarding at that step without resetting preferences
+///     -safeMode YES               read-only backends (`SafeMode`)
+///     -safeModeOutcome success    a simulated install finishes instead of being refused
+///     -debugXcodeLicense YES      Xcode's license counts as not accepted until Agree
+///     -debugHomebrewNotice permissions|tools|toolsOutdated|xcode|macos|intel   (safe mode)
+///     -debugAppManagement allowed|notAllowed|cannotTell                        (safe mode)
+///     -importApps /path/List.hoppery   opens that app list
+///     -debugCloudLists YES        two other Macs' lists, in memory
+///     -debugBanner done|info|problem   a sample toast after `-debugBannerDelay` seconds
+///     -debugInstall cask:firefox  safe mode: plays an install once the catalog is loaded
+///     -debugPreparing 6           seconds a played install stays in "Preparing"
+///     -debugRequestUninstall cask:firefox
+///     -debugSidebarNeverSettles YES   (`SidebarWidthPin`)
+///     -debugLooksActive YES       (`DebugLooksActive`)
+///     -debugLightRows 10          (`DebugLightRows`)
+///     -autoScroll YES             (`DebugAutoScroll`)
 ///
-/// Read in the package: `-onboardingAutoAdvance 4`, `-onboardingScreenHeight 560`, `-Hoppery.settingsTab
-/// general|updates|permissions|sources|advanced`, `-debugOpenViewer <n>` and `-debugCloseViewer <seconds>`
-/// (`ScreenshotGallery`), `-debugHideHeroArrows YES`, `-debugMarkPillPictures YES` (`PillStandIn`). Preferences can
-/// be set the same way, e.g. `-Hoppery.expertMode YES`, `-Hoppery.showsConsole YES`.
-///
-/// A running Debug instance also answers distributed notifications: `DebugSnapshot` writes pictures of its windows,
-/// `DebugClick` clicks into its main window and `DebugScroll` scrolls there.
+/// Read in the package: `-onboardingAutoAdvance`, `-onboardingScreenHeight`, `-Hoppery.settingsTab`,
+/// `-debugOpenViewer`, `-debugCloseViewer`, `-debugHideHeroArrows`, `-debugMarkPillPictures`. Preferences work the
+/// same way (`-Hoppery.expertMode YES`). A Debug instance also answers `DebugSnapshot`, `DebugClick`, `DebugScroll`.
 enum LaunchOptions {
     nonisolated private static var defaults: UserDefaults { .standard }
 
@@ -199,12 +192,9 @@ struct DebugRequestUninstall: ViewModifier {
     }
 }
 
-/// `-debugLooksActive YES`: the windows draw as the active app's key window although the app stays in the
-/// background, so a picture of a background window shows the accent colors (an inactive window draws prominent
-/// buttons gray). The windows don't move or take keyboard input.
-///
-/// Swizzles `isKeyWindow`, `isMainWindow`, `NSApplication.isActive` and AppKit's key-appearance getters to return
-/// true, then posts the notifications AppKit and SwiftUI listen for.
+/// `-debugLooksActive YES`: the windows draw as the key window of the active app while the app stays in the
+/// background, so pictures show accent colors. Swizzles the key, main and active getters to return true and posts
+/// the notifications AppKit and SwiftUI listen for.
 enum DebugLooksActive {
     private static let isOn = UserDefaults.standard.bool(forKey: "debugLooksActive")
 
@@ -247,12 +237,9 @@ enum DebugLooksActive {
     }
 }
 
-/// Pictures of the app's own windows, drawn by the app instead of captured from the screen, so they come out the
-/// same when the window is covered, on another Space or behind the lock screen. System materials draw flat this way,
-/// and without vibrancy some text colors differ (the toolbar search field's query draws white).
-///
-/// Post the distributed notification `com.benjaminhuebner.Hoppery.debugSnapshot` with a PNG path under
-/// `/private/tmp/` as its object. The largest visible window goes to that path, further ones to `…-1.png`, `…-2.png`.
+/// Pictures of the app's own windows, drawn by the app so covered or off-screen windows come out too (system
+/// materials draw flat, some vibrant text colors differ). Post `com.benjaminhuebner.Hoppery.debugSnapshot` with a
+/// PNG path under `/private/tmp/`; further windows go to `…-1.png`, `…-2.png`.
 enum DebugSnapshot {
     private static var observer: NSObjectProtocol?
 
@@ -278,14 +265,10 @@ enum DebugSnapshot {
     }
 }
 
-/// A real click into this instance's own main window without moving the pointer: mouse-down and mouse-up go into
-/// this app's event queue (`NSApplication.postEvent`), so they take the path of a click from the screen (event
-/// monitors, the window's hit test with its title bar and toolbar on top, the control's tracking) without leaving
-/// this process. Pressing through accessibility doesn't show what a click reaches, e.g. under the title bar.
-///
-/// Post the distributed notification `com.benjaminhuebner.Hoppery.debugClick` with "x,y" as its object, in points
-/// from the top-left corner of the largest visible window ("x,y,x2,y2" presses at the first point and releases at
-/// the second). Use it with `-debugLooksActive YES`: a window that isn't key takes the first click only to become key.
+/// A real click into the main window without moving the pointer: events posted to the app's own queue take the full
+/// hit-test path, which accessibility presses skip. Post `com.benjaminhuebner.Hoppery.debugClick` with "x,y" (or
+/// "x,y,x2,y2" to drag) in points from the window's top left. Use with `-debugLooksActive YES`, or the first click
+/// only makes the window key.
 enum DebugClick {
     private static var observer: NSObjectProtocol?
 

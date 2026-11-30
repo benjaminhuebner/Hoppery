@@ -78,15 +78,9 @@ struct TrashMover: Sendable {
         return entries.allSatisfy { $0 == containerMetadataName }
     }
 
-    /// Moves what is in a container to the Trash, into a folder with the container's name, and leaves the container
-    /// itself with the container manager's file.
-    ///
-    /// macOS never lets another app move a container itself, short of Full Disk Access and not even as root
-    /// (`trashItem` fails and leaves an empty folder of that name in the Trash); what is in it can be moved once
-    /// "data from other apps" is allowed.
-    ///
-    /// Each child is moved as it is (a rename on the same volume): the links a container has to the user's
-    /// Desktop, Documents and Downloads are moved as links and never followed.
+    /// Moves a container's contents into a Trash folder of its name and leaves the container: macOS never lets another
+    /// app move a container, even as root. Children are renamed as they are, so links into Desktop, Documents and
+    /// Downloads move as links and are never followed.
     func trashContents(ofContainer container: URL) throws {
         let fm = FileManager.default
         let children = try fm.contentsOfDirectory(atPath: container.path).filter { $0 != Self.containerMetadataName }
@@ -108,18 +102,10 @@ struct TrashMover: Sendable {
         }
     }
 
-    /// Shell lines that move `urls` into the user's Trash as root.
-    ///
-    /// Items keep their owner, as when Finder trashes system files: Finder asks for authentication when the Trash is
-    /// emptied. Handing them back with a root `chown -R` would not be safe, because anything running as the user can
-    /// swap the item in the user-writable Trash for a link to a root-owned file between the move and the chown.
-    ///
-    /// The names are chosen now, and the script may run only after a password dialog that stays open for a while, in
-    /// folders the user can write to. So the script checks again, right before each move, and refuses with a message
-    /// when anything changed: the item's folder must still be the same real folder (no symlink put in its place), the
-    /// Trash must still be the real Trash folder and not a link, and nothing may be at the destination. `mv -h -n`
-    /// then neither follows a link at the destination nor replaces anything there.
-    /// Each line records failure in `$status` instead of aborting, so one stubborn item doesn't block the rest.
+    /// Shell lines that move `urls` into the user's Trash as root, keeping their owner (a root `chown` in the
+    /// user-writable Trash could be redirected through a swapped link). Right before each move they recheck that the
+    /// folder and the Trash are still real folders and the destination is free (`mv -h -n`); a failure sets `$status`
+    /// instead of aborting the rest.
     private func adminScriptLines(for urls: [URL]) -> [String] {
         guard !urls.isEmpty else { return [] }
         let plainTrash = homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory).path

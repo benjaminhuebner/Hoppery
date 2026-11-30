@@ -9,13 +9,8 @@ import Foundation
 
 // MARK: - Background items (updater, helper) and administrator rights
 //
-// Two parts of Hoppery run without the app:
-// - HopperyAgent (`BackgroundItem.updater`): registered while automatic updates are on. It wakes every hour and runs
-//   the scheduled maintenance when it's due and Hoppery isn't open (`runBackgroundPass`).
-// - HopperyHelper (`BackgroundItem.helper`): registered while the user chose "Don't ask" for administrator
-//   rights. macOS asks them to allow it once in System Settings; Hoppery then asks for their password once and the
-//   helper keeps it for Homebrew's `sudo`.
-// Nothing is registered before onboarding is done, except the helper when the user sets it up there.
+// HopperyAgent is registered while automatic updates are on, HopperyHelper while administrator rights are "Don't
+// ask". Nothing is registered before onboarding is done, except a helper set up there.
 
 extension HopperyModel {
     /// Brings macOS's registrations in line with the settings, then reads their state.
@@ -62,11 +57,9 @@ extension HopperyModel {
         refreshPrivilegedAccess()
     }
 
-    /// Switches how Hoppery gets administrator rights.
-    /// - Touch ID: Hoppery adds its `pam_tid.so` line to `/etc/pam.d/sudo_local` (macOS asks for the password once).
-    /// - Any other choice removes that line again (a line the user added stays): with it, `sudo` would show the
-    ///   Touch ID prompt before Hoppery's helper could answer.
-    /// - Leaving "Don't ask": the helper forgets the password, then it's unregistered.
+    /// Switches how Hoppery gets administrator rights. Touch ID adds Hoppery's `pam_tid.so` line to
+    /// `/etc/pam.d/sudo_local`; any other choice removes it, as it would prompt before the helper could answer. Leaving
+    /// "Don't ask" makes the helper forget the password before it's unregistered.
     public func setAdminAccess(_ mode: AdminAccess) async throws {
         let previous = preferences.adminAccess
         guard mode != previous else { return }

@@ -10,16 +10,8 @@ import Observation
 
 // MARK: - Uninstall Hoppery
 //
-// Settings → Advanced → "Uninstall Hoppery…" (and the same item in the app menu) removes Hoppery from the Mac:
-// the background updater, the password its helper kept, the Touch ID line it added, the helper, its files and the app
-// itself, in that order (`SelfUninstallStep` says why). Apps installed with Hoppery stay, and so do Homebrew and
-// zerobrew.
-//
-// It doesn't start while Hoppery works on apps or runs its scheduled pass, nor while HopperyAgent runs one: it
-// takes the maintenance lock the agent runs under and keeps it. While the steps run nothing starts on its own: the
-// scheduler stops, and waking or activation don't start a pass (`resumeIfDue` waits for `hasFinishedStartup`). A
-// failed step stops the rest and brings the scheduler back; Try Again goes on from that step. When every step is
-// done the sheet quits Hoppery.
+// Removes Hoppery and what it set up (`SelfUninstallStep`); installed apps, Homebrew and zerobrew stay. It holds the
+// maintenance lock throughout so no pass runs; a failed step stops the rest and Try Again resumes from it.
 
 /// What the uninstall sheet shows: the steps for this Mac and how far they got (`HopperyModel.selfUninstall`).
 @MainActor

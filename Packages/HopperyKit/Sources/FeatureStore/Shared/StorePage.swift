@@ -9,19 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The scaffold of every store page, built on `PageScroll`: the header (a `PageHeader` with the title and subtitle),
-/// an optional `ControlRow`, then the content, `headerGap` apart.
-///
-/// The content's children are direct children of the page's lazy stack (spacing 0), so each one is built only when
-/// it scrolls near the window. A page with more than one section wraps them in `DividedSections`.
-///
-/// ```swift
-/// StorePage(title: "Top Apps", controls: {
-///     ControlRow { ChipTabs("Period", selection: $period, options: ChartPeriod.allCases) { $0.title } }
-/// }) {
-///     DividedSections { … }
-/// }
-/// ```
+/// The scaffold of every store page on `PageScroll`: header, optional `ControlRow`, then the content, whose children
+/// are direct children of the page's lazy stack, each built only when it scrolls near the window.
 struct StorePage<Header: View, Controls: View, Content: View>: View {
     private let windowTitle: String
     private let header: Header

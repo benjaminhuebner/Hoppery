@@ -24,14 +24,8 @@ enum CategorySort: String, CaseIterable, Identifiable {
     }
 }
 
-/// A category page: what the category holds on one side of the store.
-/// - Apps (casks): a hero of popular apps with real screenshots beside the category's Top Apps, a hairline, then
-///   every app of the category in one grid with the "Sort by" menu on the section title's line. Hero and Top Apps
-///   leave out cask channel variants (`firefox@nightly`); the grid lists them after the apps.
-/// - Formulae (expert mode; no screenshots or icons): every formula as rows, with the same sort control.
-///
-/// The words follow the mode (`KindNoun`): "All Apps" and "1,204 apps", in expert mode "All Casks" and "All
-/// Formulae".
+/// A category page for one side of the store. Hero and Top Apps leave out cask channel variants (`firefox@nightly`);
+/// the full grid lists them after the apps. Its words follow the mode (`KindNoun`).
 struct CategoryDetailView: View {
     private let category: AppCategory
     private let kind: PackageKind

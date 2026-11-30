@@ -44,12 +44,9 @@ struct HopperyApp: App {
         .defaultLaunchBehavior(.presented)
         .commands { HopperyCommands(model: model, navigation: navigation, appLists: appLists) }
 
-        // Every operation's phases, commands and output. At 560 pt the list column (at least 220 pt) leaves the
-        // detail room for its buttons.
-        //
-        // No `.keyboardShortcut` and no menu item of the scene's own; ⌥⌘L is a command (`HopperyCommands`). On
-        // macOS 26 a scene shortcut made SwiftUI's scene-graph updates recurse until the main thread's stack
-        // overflowed while the window was restored at login.
+        // Every operation's phases, commands and output; the 560 pt minimum leaves the detail room beside the list.
+        // No scene `.keyboardShortcut` (⌥⌘L is in `HopperyCommands`): on macOS 26 it made scene-graph updates recurse
+        // until the main thread's stack overflowed when the window was restored at login.
         Window("Activity Log", id: AppWindow.activityLog) {
             ActivityLogView()
                 .environment(model)

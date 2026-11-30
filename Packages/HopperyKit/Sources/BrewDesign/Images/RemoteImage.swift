@@ -23,12 +23,6 @@ public enum RemoteImagePhase {
 
 /// An image from the web (screenshots, artwork) loaded through `ArtworkService.imageData(at:)` and cached in
 /// `ImageCache`. Most screens want `ArtworkView`, which adds the placeholder stage, crossfade and clipping.
-///
-/// ```swift
-/// RemoteImage(url: url, maxPixelSize: 1200) { phase in
-///     if let image = phase.image { Image(nsImage: image).resizable().scaledToFit() }
-/// }
-/// ```
 public struct RemoteImage<Content: View>: View {
     private let url: URL?
     private let maxPixelSize: CGFloat
@@ -40,9 +34,7 @@ public struct RemoteImage<Content: View>: View {
 
     /// - Parameters:
     ///   - url: nil renders the `.failure` phase.
-    ///   - maxPixelSize: downsample so the longest side is at most this many pixels.
-    ///   - placeholder: a smaller copy that may be in the cache already (the thumbnail of a screenshot opened large),
-    ///     shown instead of the loading phase until the image itself is ready.
+    ///   - placeholder: a smaller copy that may be cached already, shown instead of the loading phase.
     public init(url: URL?, maxPixelSize: CGFloat, placeholder: RemoteImagePlaceholder? = nil,
                 @ViewBuilder content: @escaping (RemoteImagePhase) -> Content) {
         self.url = url

@@ -7,11 +7,8 @@
 
 import Foundation
 
-/// One part of removing Hoppery from the Mac (Settings → Advanced → Uninstall Hoppery…), in the order they run.
-///
-/// What can fail and needs the helper or administrator rights comes first; what can't be undone comes last. The
-/// helper is still there while the steps that need it run (the saved password, the Touch ID line), and it goes only
-/// after them. A failed step stops the uninstall, so nothing after it is removed.
+/// One step of removing Hoppery, in run order: what can fail or needs the helper first, what can't be undone last.
+/// A failed step stops the uninstall.
 public enum SelfUninstallStep: String, CaseIterable, Sendable, Hashable, Identifiable {
     /// HopperyAgent, the launch agent that updates while Hoppery is closed: unregistered.
     case updater

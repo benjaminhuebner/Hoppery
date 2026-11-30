@@ -217,13 +217,9 @@ public struct HeroCard: View {
     }
 }
 
-/// The ground under a hero card's text: the card's own screenshot blurred and darkened, cut to the height of the text
-/// block, with a thin light line on its top edge. Until the blur arrives the band is the sharp screenshot darkened,
-/// so the text is readable from the first frame.
-///
-/// The darkening follows the screenshot's brightness (`opacity(forLuminance:)`), so white text stays readable over
-/// a white window. The blurred copy lies exactly over the sharp one and zooms with it on hover, inside the band's
-/// fixed outline, so the two stay in register.
+/// The hero text's ground: the screenshot blurred and darkened by its brightness (`opacity(forLuminance:)`) so white
+/// text stays readable, the sharp one darkened until the blur arrives. The blurred copy lies over the sharp one and
+/// zooms with it on hover inside the fixed outline, so the two stay in register.
 private struct FrostedBand: View {
     let url: URL
     let height: CGFloat

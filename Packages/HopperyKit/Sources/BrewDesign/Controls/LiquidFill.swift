@@ -9,12 +9,8 @@ import SwiftUI
 
 // MARK: - LiquidFill (shared renderer)
 
-/// The golden liquid that fills the Get pill and progress bars: a gradient body, a scalloped foam head and, while
-/// flowing, a gently moving surface with a few rising bubbles.
-///
-/// It draws into its whole frame; clip it with the vessel shape. `level` animates with the caller's animation. The
-/// `TimelineView` that moves the surface runs only while `isFlowing` is true, Reduce Motion is off and the window is
-/// active; otherwise the liquid is a still drawing.
+/// The golden liquid of the Get pill and progress bars; it draws into its whole frame, so clip it with the vessel.
+/// Its `TimelineView` runs only while `isFlowing`, Reduce Motion is off and the window is active.
 struct LiquidFill: View {
     private let level: Double
     private let axis: Axis

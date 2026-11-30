@@ -8,14 +8,8 @@
 import BrewCore
 import SwiftUI
 
-/// The picture of a developer's source (a Homebrew tap): the GitHub owner's picture when the source lives on GitHub,
-/// over a `shippingbox` glyph that shows while it loads, when it fails and for sources elsewhere. The shape is the
-/// app-icon squircle, so it lines up with app icons in a list.
-///
-/// ```swift
-/// SourceAvatar(tap: tap, size: 22)
-/// SourceAvatar(webURL: URL(string: "https://github.com/openai/homebrew-tools"), size: 72)
-/// ```
+/// A Homebrew tap's picture: the GitHub owner's avatar over a `shippingbox` glyph (shown while loading, on failure and
+/// off GitHub), in the app-icon squircle so it lines up with app icons in a list.
 public struct SourceAvatar: View {
     private let webURL: URL?
     private let size: CGFloat

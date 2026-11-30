@@ -24,21 +24,9 @@ nonisolated enum ProductLayout {
 
 // MARK: - Two columns
 
-/// The main column and the Details card side by side; under `ProductLayout.columnsBreakpoint` the card goes below,
-/// after a section hairline (48 pt above, 28 below, like every other section of the page), so Details doesn't hang
-/// under About or Also Installs on a bare gap. Decides in one layout pass from the proposed width, so nothing lays out
-/// narrow first and jumps, and both columns keep their identity (and state) when the window crosses the breakpoint.
-///
-/// Its subviews, in this order: the main column, the Details card, and `ProductColumnsLayout.StackedHairline()`,
-/// which is drawn only while the card is stacked under the main column.
-///
-/// ```swift
-/// ProductColumnsLayout {
-///     ProductMainColumn(…)
-///     ProductDetailsCard(…)
-///     ProductColumnsLayout.StackedHairline()
-/// }
-/// ```
+/// The main column and the Details card side by side; under `ProductLayout.columnsBreakpoint` the card goes below a
+/// section hairline. Decided in one layout pass from the proposed width, so nothing jumps and both columns keep their
+/// state across the breakpoint. Subviews in order: main column, Details card, `StackedHairline()`.
 struct ProductColumnsLayout: Layout {
     private let sideWidth = ProductLayout.sideWidth
     private let spacing = Theme.Spacing.xxl

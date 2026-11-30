@@ -9,15 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// Search results for the window's search field: 'Results for "x"' with the count, in expert mode the scope control
-/// (All | Casks | Formulae) in the control row under it, matching categories as chips after a "Categories" label,
-/// then the apps as plain rows, best match first, side by side when there's room. Typing is debounced, and the search
-/// runs off the main actor on a `SearchIndex`.
-///
-/// When nothing at all matches, the page is only the system's no-results view (no header, no scope control, the
-/// query said once) with one way on: the app it probably meant, expert mode (which has the command line tools), or
-/// Clear Search. When only the chosen scope has nothing, the header and the scope control stay and "Search All"
-/// widens it.
+/// Search results for the window's search field, debounced and run off the main actor on a `SearchIndex`. With no
+/// match at all, the page is only the system's no-results view with one way on; an empty scope offers "Search All".
 public struct SearchResultsView: View {
     private let query: String
     private let clearSearch: (() -> Void)?

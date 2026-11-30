@@ -9,11 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The last page: "Setting Up Hoppery", then "Hoppery Is Ready". What's left to do by itself, as rows in one card:
-/// the turned-on package managers (Homebrew, and zerobrew in expert mode when it's on), which usually started
-/// installing pages ago, and the apps. A row that failed or was cancelled offers Try Again or Install. The lead says
-/// why Homebrew is there while it installs. If a permission was put off, one line says where to give it later. Expert
-/// mode can show the Terminal output.
+/// The last page ("Setting Up Hoppery", then "Hoppery Is Ready"): one card with a row per enabled package manager
+/// and the apps; a failed or cancelled row offers a retry. A permission put off gets one line on where to give it.
 struct SetupStep: View {
     let flow: OnboardingFlow
     /// The user wants to choose from the apps of their other Mac (the card under the rows).

@@ -9,14 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// Confirms removing an app: icon, "Uninstall <name>?", one line about what happens, then an option to also move
-/// the app's settings and caches to the Trash (with the found size). A disclosure lists the found items by kind;
-/// only items the package lists start checked (`DeclaredLeftovers`). At most one note under it. Command line tools
-/// get a plain confirmation. The red Uninstall is never the default button.
-///
-/// ```swift
-/// .sheet(isPresented: $showsUninstall) { UninstallSheet(appID: app.id) }
-/// ```
+/// Confirms removing an app, optionally moving its settings and caches to the Trash; only items the package lists
+/// start checked (`DeclaredLeftovers`). The red Uninstall is never the default button.
 struct UninstallSheet: View {
     /// The installed (or manually installed) app to remove.
     let appID: AppID

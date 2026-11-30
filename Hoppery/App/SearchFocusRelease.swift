@@ -8,11 +8,8 @@
 import AppKit
 import SwiftUI
 
-/// A click anywhere outside the toolbar's search field ends typing in it. AppKit keeps a field focused when the click
-/// lands on something that can't take focus (the page, a picture, the sidebar's background), so this watches the
-/// window's clicks and gives up the field editor; the query and its results stay.
-///
-/// A local event monitor only sees this app's events, returns every event unchanged and is removed with the view.
+/// Ends typing in the toolbar search field on a click elsewhere: AppKit keeps the field focused when the click lands
+/// on something that can't take focus. The local event monitor passes every event on and goes with the view.
 struct SearchFocusRelease: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView(frame: .zero)

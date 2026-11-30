@@ -12,13 +12,10 @@ import Synchronization
 // MARK: - Updates started together
 
 extension HomebrewBackend {
-    /// One `brew upgrade --cask a b c` (and one `brew upgrade --formula …`) for all of them: Homebrew downloads in
-    /// parallel and installs one after another; `UpgradeOutputRouter` gives each package its own output and progress.
-    ///
-    /// Which packages were upgraded is read from `brew outdated --json=v2` afterwards, never from the output.
-    /// - A package that hit a lock error runs again once the other Homebrew process is done.
-    /// - A cask Homebrew can't upgrade in place is reinstalled after the run (`HomebrewReinstall`).
-    /// - A cancel drops its package; packages that lost their turn because of it come back as `.interrupted`.
+    /// One `brew upgrade --cask` (and one `--formula`) run for all items, so downloads run in parallel;
+    /// `UpgradeOutputRouter` splits the output per package. Success is read from `brew outdated --json=v2` afterwards.
+    /// Lock errors are retried, casks that can't upgrade in place are reinstalled, and packages that lost their turn to
+    /// a cancel come back as `.interrupted`.
     public func upgrade(_ items: [UpgradeItem], control: UpgradeControl) async -> [String: UpgradeOutcome] {
         let session = UpgradeSession()
         control.setHandler { token in session.cancel(token) }

@@ -9,21 +9,10 @@ import BrewCore
 import Foundation
 import Synchronization
 
-/// Splits the output of one `brew upgrade` for several packages into one stream per package, and decides when a
-/// cancel may stop it.
-///
-/// Homebrew first downloads everything in parallel (one progress frame per download, named after its package), then
-/// installs the packages one after another, each under "==> Upgrading <token>". A failing package prints
-/// "Error: <token>: …" and the run goes on. So a line belongs to the package its frame or error names, else to the
-/// package whose section is open, and outside any section to all of them. Each package has its own `BrewOutputParser`;
-/// every logged line is recorded once in the console, and the operations only echo it.
-///
-/// Finishing early: a package is reported done (`UpgradeControl.reportUpgraded`) at its success line, or when its
-/// section ends without an error for it. The JSON check after the run still decides.
-///
-/// Cancelling: during the downloads a cancel stops the process at once. Once a package installs, an interrupt could
-/// leave it half replaced (Homebrew rolls back on errors, not on interrupts), so a cancel waits for the next
-/// "==> Upgrading" heading; the packages still waiting then run again in a new batch.
+/// Splits one multi-package `brew upgrade` into a stream and parser per package: a line belongs to the package its
+/// progress frame or "Error: <token>:" names, else to the open "==> Upgrading <token>" section, else to all.
+/// A cancel stops the parallel downloads at once, but during installs waits for the next "==> Upgrading" heading:
+/// Homebrew rolls back on errors, not on interrupts, so an interrupt could leave a package half replaced.
 final class UpgradeOutputRouter: Sendable {
     enum Stage: Sendable {
         /// Downloading, or downloaded and waiting for its turn.

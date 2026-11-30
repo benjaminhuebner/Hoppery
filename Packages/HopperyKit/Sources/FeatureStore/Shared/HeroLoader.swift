@@ -10,16 +10,10 @@ import BrewDesign
 import Foundation
 import Observation
 
-/// Builds hero pages from candidate apps: in candidate order, every app with a clean landscape screenshot (no
-/// headline set into it), up to `limit` pages. Pages are only appended, so the page being looked at never changes
-/// under the pointer; the first one appears with its screenshot already decoded.
-///
-/// When no candidate has a landscape screenshot, or none is found within a few seconds, the state is the first
-/// candidate as an icon card; a screenshot found later still replaces it. Without candidates the state is `.empty`.
-/// One loader per page lives for the session (`HeroLoader.named`), so returning to a page shows its hero at once.
-///
-/// A failed download isn't taken as "no screenshot": while that left fewer than `limit` pages, the loader looks
-/// again a few times with growing pauses, and again when the page asks for the same candidates later.
+/// Builds up to `limit` hero pages from the candidates with a clean landscape screenshot, only ever appending so the
+/// shown page never changes under the pointer. With none found within a few seconds, the first candidate shows as an
+/// icon card until one turns up. A failed download isn't "no screenshot": the loader retries with growing pauses.
+/// One loader per page lives for the session (`HeroLoader.named`).
 @MainActor
 @Observable
 final class HeroLoader {
@@ -72,12 +66,10 @@ final class HeroLoader {
 
     private static var loaders: [String: HeroLoader] = [:]
 
-    /// The loader for one page ("discover", "discover-trending", "category:<id>"), created on first use.
+    /// The loader for one page ("discover", "category:<id>"), created on first use.
     /// - Parameters:
-    ///   - maxPixelSize: the size the page decodes its hero screenshots at, so the first one is decoded ahead at
-    ///     exactly that size (default: BrewDesign's `HeroCard`).
-    ///   - priority: the priority of the lookups (downloads, reading the pictures); nil is the caller's. A row
-    ///     further down the page looks its pictures up at `.utility`, so that work gives way to scrolling.
+    ///   - maxPixelSize: the page's hero decode size, so the first screenshot is decoded ahead at exactly that size.
+    ///   - priority: nil is the caller's; rows further down use `.utility` so their lookups yield to scrolling.
     static func named(
         _ name: String, limit: Int, maxPixelSize: CGFloat = HeroCard.screenshotPixelSize, priority: TaskPriority? = nil
     ) -> HeroLoader {

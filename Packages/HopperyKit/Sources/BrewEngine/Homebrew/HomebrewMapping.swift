@@ -50,13 +50,9 @@ enum HomebrewMapping {
         return nil
     }
 
-    /// Outdated entries as `PendingUpdate`s.
-    ///
-    /// Casks whose real app updated itself to (or past) Homebrew's version are dropped: self-updating apps leave
-    /// the Caskroom version behind. Casks with `auto_updates true` are always flagged `isSelfUpdating`, so
-    /// automatic updates skip them even if Homebrew listed them without `--greedy-auto-updates`. Casks whose upgrade
-    /// runs `sudo` (installer packages, uninstall steps as root) are flagged `needsAdministrator`.
-    /// `casks` maps the short cask token to its installed info.
+    /// Outdated entries as `PendingUpdate`s. Drops casks whose app updated itself to Homebrew's version or past it;
+    /// flags `auto_updates` casks `isSelfUpdating` (even when listed without `--greedy-auto-updates`) and casks whose
+    /// upgrade runs `sudo` `needsAdministrator`. `casks` is keyed by short token.
     static func pendingUpdates(
         _ response: HomebrewOutdatedResponse,
         casks: [String: InstalledCaskInfo]

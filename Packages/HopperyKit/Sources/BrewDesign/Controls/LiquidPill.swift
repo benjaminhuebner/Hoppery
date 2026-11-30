@@ -9,15 +9,7 @@ import SwiftUI
 
 // MARK: - LiquidPill
 
-/// A capsule "glass" (neutral gray, like a resting button) filled with liquid to `level`, with an optional label
-/// drawn in two tones so it reads at every level. Used by the Get pill while installing and for "Update All".
-///
-/// ```swift
-/// LiquidPill(level: Double(done) / Double(total), axis: .horizontal, size: .large) {
-///     Text(Formatters.progressCount(done, of: total))
-///         .contentTransition(.numericText(value: Double(done)))
-/// }
-/// ```
+/// A neutral capsule filled with liquid to `level`, its label drawn in two tones so it reads at every level.
 public struct LiquidPill<Label: View>: View {
     private let level: Double
     private let axis: Axis
@@ -28,12 +20,8 @@ public struct LiquidPill<Label: View>: View {
     private let label: Label
 
     /// - Parameters:
-    ///   - level: fill level 0…1 (animate it with `Theme.Motion.liquid`).
-    ///   - axis: `.vertical` fills like a glass (the Get pill); `.horizontal` fills leading → trailing (labeled
-    ///     progress such as "2 of 6", so the label stays readable).
-    ///   - isFlowing: moving surface and bubbles while work is running.
-    ///   - foamSwell: 0…1 foam swell (completion).
-    ///   - stream: 0…1 pour stream (start).
+    ///   - level: 0…1, animated with `Theme.Motion.liquid`; `foamSwell` (completion) and `stream` (start) are 0…1 too.
+    ///   - axis: `.vertical` fills like a glass; `.horizontal` fills leading to trailing so a label stays readable.
     public init(
         level: Double, axis: Axis = .vertical, isFlowing: Bool = true, size: PillSize = .small,
         foamSwell: Double = 0, stream: Double = 0, @ViewBuilder label: () -> Label

@@ -9,10 +9,8 @@ import BrewCore
 import Foundation
 
 // MARK: - Third-party taps
-//
-// Homebrew's JSON API covers only homebrew/core and homebrew/cask, so other taps are read from the local Homebrew:
-// `brew tap-info` lists the taps and their packages, `brew info` describes them. Homebrew 7 loads a tap's packages
-// only once the tap is trusted, and Hoppery never turns that check off, so untrusted packages are listed by name only.
+// The JSON API covers only homebrew/core and homebrew/cask, so other taps come from `brew tap-info` and `brew info`.
+// Homebrew loads a tap's packages only once it is trusted (never bypassed here), else they are listed by name only.
 
 extension HomebrewBackend {
     /// `brew info` queries for tap packages that run at the same time.

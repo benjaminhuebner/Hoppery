@@ -7,13 +7,9 @@
 
 import SwiftUI
 
-/// The native Get, Open or Update pill of a list as a picture of itself, for a row that comes into view while the
-/// page scrolls. It takes the click like the button; when the page rests, `GetButton` puts the button in its place.
-///
-/// Every new system button makes SwiftUI rebuild the window's focus state (see `RowLinkStyle`); a picture doesn't.
-/// The picture is the button itself drawn by `ImageRenderer` (`PillPictures`), so nothing changes on screen when the
-/// button takes over. With increased contrast (which can't be passed to the renderer), and until the picture
-/// exists, this is the button.
+/// A list pill as a rendered picture of itself (`PillPictures`) for rows scrolling into view, since every new system
+/// button rebuilds the window's focus state (see `RowLinkStyle`). It takes clicks like the button, which `GetButton`
+/// swaps in once the page rests. With increased contrast (the renderer lacks it) or no picture yet, it's the button.
 struct PillStandIn: View {
     let face: GetFace
     let size: PillSize

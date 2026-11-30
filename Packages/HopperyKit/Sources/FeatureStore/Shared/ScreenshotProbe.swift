@@ -9,12 +9,9 @@ import BrewCore
 import BrewDesign
 import Foundation
 
-/// Finds out whether an app has a real landscape screenshot, from the catalog's screenshots, else its enrichment's
-/// (App Store listing, README, homepage).
-///
-/// Only definitive answers are kept for the session. A failed download answers `.unavailable` and is tried again
-/// the next time it's asked (the artwork service spaces those retries). Lookups keep running when the view that
-/// asked goes away.
+/// Finds out whether an app has a real landscape screenshot (the catalog's first, then its enrichment's). Only
+/// definitive answers are kept for the session; a failed download answers `.unavailable` and is retried next time.
+/// Lookups outlive the view that asked.
 @MainActor
 final class ScreenshotProbe {
     static let shared = ScreenshotProbe()

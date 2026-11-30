@@ -9,11 +9,7 @@ import Foundation
 
 // MARK: - Moving to a new Mac
 //
-// The user saves a list of their apps on the old Mac (`appListFile`) and opens it with Hoppery on the new one,
-// which shows every entry with what it can do about it (`appListPlan`) and installs the chosen ones in one go
-// (`installFromList`). The file is a Brewfile (`AppList`). Installing goes through `install(_:)`, so the questions
-// about a blocked package manager and an untrusted tap, administrator rights, the lanes and safe mode work as for any
-// Get.
+// Installing from a list goes through `install(_:)`, so blockers, untrusted taps and safe mode work as for any Get.
 
 /// One entry of a list being installed, as this Mac sees it.
 public struct AppListPlanItem: Hashable, Sendable, Identifiable {
@@ -81,12 +77,9 @@ public struct AppListInstallResult: Hashable, Sendable {
 extension HopperyModel {
     // MARK: Export
 
-    /// What the list of this Mac's apps holds: every cask a source installed, the formulae the user installed on
-    /// purpose (never the dependencies Homebrew pulled in), and the third-party taps they come from. Only what
-    /// Installed lists, so apps from the App Store or a download stay out; command line tools go in whether or not
-    /// they are shown.
-    /// - Parameter withEverySource: also the developers' sources nothing is installed from (iCloud's list; a saved
-    ///   file names only the sources its apps need). Homebrew's own extra taps never count.
+    /// The list of this Mac's apps: casks from a source, formulae installed on purpose (no dependencies) and their
+    /// third-party taps; only what Installed lists.
+    /// - Parameter withEverySource: also taps nothing is installed from (iCloud); Homebrew's own taps never count.
     public func exportedAppList(withEverySource: Bool = false) -> AppList {
         var entries: [AppList.Entry] = []
         var tapNames: Set<String> = withEverySource

@@ -58,11 +58,8 @@ public enum HoverPaging {
 }
 
 extension View {
-    /// Round glass previous/next buttons over a row that scrolls sideways, shown while the pointer is over it and
-    /// hidden at the ends. With a mouse these are the way through the row.
-    /// - Parameters:
-    ///   - inset: how far the buttons sit inside the row's edges.
-    ///   - go: called with -1 or 1.
+    /// Round glass previous/next buttons over a sideways-scrolling row, shown on hover and hidden at the ends.
+    /// - Parameter go: called with -1 or 1.
     public func hoverPaging(
         canGoBack: Bool, canGoForward: Bool, inset: CGFloat = 12, go: @escaping (Int) -> Void
     ) -> some View {

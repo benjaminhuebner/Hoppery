@@ -65,14 +65,8 @@ public struct HopperyFiles: Sendable, Equatable {
     }
 }
 
-/// Removes Hoppery from this Mac for real (Release builds). `SelfUninstallStep` has the order and why.
-///
-/// - The saved passwords: the helper removes them (`PrivilegedHelper.Request.forgetAllPasswords`); when it can't,
-///   `HopperyFiles.removePasswordScript` runs through `AdminRunner`.
-/// - The Touch ID line is removed while the helper is still there, so no dialog appears with "Don't ask".
-/// - The app goes to the Trash with `NSWorkspace.recycle`, which asks for authentication itself when needed.
-///
-/// Each part is a closure, so tests run the steps against fakes and a home folder of their own.
+/// Removes Hoppery from this Mac for real (Release builds); `SelfUninstallStep` has the order. Each part is a
+/// closure, so tests run the steps against fakes.
 public struct LiveSelfUninstaller: SelfUninstalling {
     var system: any SystemIntegrating
     var files: HopperyFiles

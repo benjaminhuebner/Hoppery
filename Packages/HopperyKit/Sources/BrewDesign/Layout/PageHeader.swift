@@ -24,19 +24,8 @@ extension VerticalAlignment {
 
 // MARK: - Page header
 
-/// The head of every page: the title, an optional one-line subtitle (nil or empty leaves it out), an optional 72 pt
-/// icon before the text, and at most two trailing controls (secondary first, primary last) centered on the title's
-/// line. The subtitle runs under the controls too, so they never shorten it.
-///
-/// Page controls (a segmented `ChipTabs`, a `FilterField`) go in the `ControlRow` under the header.
-///
-/// ```swift
-/// PageHeader(title: "Updates", subtitle: "Last checked 5 min ago") {
-///     Button("Check for Updates") { … }.pillButton(.neutral)
-///     Button("Update All") { … }.pillButton(.primary)
-/// }
-/// PageHeader(title: "Homebrew", icon: { SourceIcon(kind: .homebrew, size: 72) }) { EmptyView() }
-/// ```
+/// The head of every page, with at most two trailing controls (primary last) centered on the title's line. The
+/// subtitle runs under the controls, so they never shorten it; page controls go in the `ControlRow` below.
 public struct PageHeader<Icon: View, Trailing: View>: View {
     private let title: String
     private let subtitle: String?
@@ -97,16 +86,7 @@ extension PageHeader where Icon == EmptyView, Trailing == EmptyView {
 
 // MARK: - Control row
 
-/// The row under a page header for the page's own controls: a segmented control at the leading end, a `FilterField`
-/// at the trailing end, `Theme.Spacing.headerGap` under the header and above the content.
-///
-/// ```swift
-/// ControlRow {
-///     ChipTabs("Show", selection: $scope, options: Scope.allCases) { $0.title }
-/// } trailing: {
-///     FilterField("Filter", text: $filter).frame(width: 200)
-/// }
-/// ```
+/// The row under a page header for the page's own controls: a segmented control leading, a `FilterField` trailing.
 public struct ControlRow<Leading: View, Trailing: View>: View {
     private let leading: Leading
     private let trailing: Trailing
@@ -134,22 +114,9 @@ extension ControlRow where Trailing == EmptyView {
 
 // MARK: - Page scroll
 
-/// The scroll container of every page: a lazy stack with the page margins, the soft scroll edge under the toolbar,
-/// and the page's title in the toolbar once its large title has scrolled away. The window is named after the page.
-///
-/// The children of `content` are the lazy stack's direct children, so each is built only when it scrolls near the
-/// window: put `PageHeader`, an optional `ControlRow`, then the sections (in `DividedSections` when there are
-/// several), `Theme.Spacing.headerGap` apart.
-///
-/// Keep the stack lazy even when a long list on the page has a lazy container of its own: a `VStack` here makes
-/// every frame of Discover several times as expensive to commit.
-///
-/// ```swift
-/// PageScroll(title: "Charts") {
-///     PageHeader(title: "Charts").padding(.bottom, Theme.Spacing.headerGap)
-///     DividedSections { … }
-/// }
-/// ```
+/// Every page's scroll container: a lazy stack with the page margins; the title moves into the toolbar once scrolled
+/// away. `content`'s children are the stack's direct children, each built only near the window. Keep it lazy even
+/// around lazy lists: a `VStack` here makes every Discover frame several times as expensive to commit.
 public struct PageScroll<Content: View>: View {
     private let title: String
     private let content: Content

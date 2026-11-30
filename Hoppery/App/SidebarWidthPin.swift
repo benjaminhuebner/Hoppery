@@ -9,26 +9,10 @@ import AppKit
 import OSLog
 import SwiftUI
 
-/// Pins the main window's sidebar to exactly 220 pt on screen and tunes the AppKit views SwiftUI builds for it.
-///
-/// `NavigationSplitView` alone doesn't hold the width: SwiftUI's `NSSplitViewController` lays the sidebar out at
-/// 230 pt on launch and autosaves that, whatever `navigationSplitViewColumnWidth` says. This zero-size view finds the
-/// enclosing `NSSplitViewController` and does four jobs there:
-///
-/// - Width (`apply`): sets the sidebar item's thickness limits, turns off autosaving and collapsing, and moves the
-///   divider back when the split view drifts by more than 0.5 pt. On macOS 26 the split view gives the sidebar 228 pt
-///   for that, which counts as pinned.
-/// - Selection (`keepSelectionNeutral`): the sidebar list never takes keyboard focus, so its selection stays the
-///   system's neutral highlight.
-/// - Launch focus: undoes SwiftUI's automatic focus of the toolbar's search field while the window opens
-///   (`LaunchSearchFocus`).
-/// - Width report (`onWidthChange`): the sidebar's real width, for what lines up with the detail column (the console).
-///
-/// ```swift
-/// Sidebar()
-///     .navigationSplitViewColumnWidth(min: 220, ideal: 220, max: 220)
-///     .background { SidebarWidthPin(launchFocus: launchFocus) { sidebarWidth = $0 } }
-/// ```
+/// Pins the main window's sidebar to 220 pt: SwiftUI's `NSSplitViewController` lays it out at 230 pt and autosaves
+/// that, whatever `navigationSplitViewColumnWidth` says (on macOS 26 it allows 228 pt, which counts as pinned). It
+/// also keeps the sidebar list from taking keyboard focus (neutral selection), undoes the launch focus of the
+/// search field (`LaunchSearchFocus`) and reports the sidebar's real width.
 struct SidebarWidthPin: NSViewRepresentable {
     /// The on-screen sidebar width. The split item's frame and the sidebar's visible edge coincide, so this is also
     /// the item's thickness.
@@ -164,12 +148,9 @@ struct SidebarWidthPin: NSViewRepresentable {
         /// One look a moment later is waiting to run (`retrySoon`).
         private var hasPendingRetry = false
 
-        /// Sets the thickness limits and moves the divider to the pinned width.
-        ///
-        /// It never runs inside itself and is rate-limited (`correctionsPerSecond`, `maximumCorrections`): on macOS
-        /// 26.4.1 the sidebar doesn't take the pinned width, and every correction is answered with another resize
-        /// notification. On macOS 26 the early resizes at launch come before the divider can move, so a correction
-        /// that changed nothing is tried again a moment later instead of using up a fixed budget.
+        /// Sets the thickness limits and moves the divider to the pinned width. Never reentrant and rate-limited: on
+        /// macOS 26.4.1 every correction triggers another resize. On macOS 26 a correction that changed nothing at
+        /// launch is retried a moment later.
         func apply(onlyIfDrifted: Bool = false) {
             guard !isApplying else { return }
             guard let splitView, let item, !item.isCollapsed, let sidebar = splitView.arrangedSubviews.first else { return }
@@ -248,12 +229,8 @@ struct SidebarWidthPin: NSViewRepresentable {
     }
 }
 
-/// The main window opens without the cursor in the toolbar's search field. SwiftUI focuses the field by itself a
-/// moment after the window appears; `SidebarWidthPin` undoes that focus, but only during the window's first second
-/// (`period`) and only until the user clicks or presses a key. A focus the user gives the field is never taken
-/// away.
-///
-/// One per main window, started when it appears. Bounded: the event monitor is removed when the period ends.
+/// Undoes SwiftUI's automatic focus of the toolbar search field as the main window opens, only within `period` and
+/// until the user clicks or types. The event monitor is removed when the period ends.
 final class LaunchSearchFocus {
     /// How long after the window appears a focus counts as automatic.
     private static let period: TimeInterval = 1.1

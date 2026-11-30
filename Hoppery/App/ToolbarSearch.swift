@@ -8,16 +8,10 @@
 import AppKit
 import SwiftUI
 
-/// The store window's search field, in the middle of the toolbar.
-///
-/// It is AppKit's own `NSSearchField` in a principal toolbar item, whose frame is the capsule it draws, so a click
-/// anywhere in the capsule puts the cursor in it. SwiftUI's `.searchable(placement: .toolbarPrincipal)` shows no
-/// field at all on macOS 26, and on macOS 27 takes clicks only in a strip in the middle of its capsule.
-///
-/// The field stands outside the navigation stack, so typing goes on while pages change under it. SwiftUI's focus
-/// state doesn't reach into a toolbar item's view host, so the cursor is put in and taken out through the window's
-/// first responder: `ToolbarSearchFocus` for ⌘F, `SearchFocusRelease` for a click elsewhere and a pushed page,
-/// `SidebarWidthPin` for the launch (the window opens without the cursor in it).
+/// The main window's search field: AppKit's `NSSearchField` in a principal toolbar item, so the whole capsule takes
+/// clicks (`.searchable(placement: .toolbarPrincipal)` shows no field on macOS 26 and a narrow strip on macOS 27).
+/// SwiftUI focus state doesn't reach into a toolbar item, so focus goes through the first responder
+/// (`ToolbarSearchFocus`, `SearchFocusRelease`, `SidebarWidthPin`).
 struct ToolbarSearch: ViewModifier {
     @Binding var text: String
 

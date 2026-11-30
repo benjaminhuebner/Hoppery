@@ -7,14 +7,8 @@
 
 import SwiftUI
 
-/// A notice: something the user loses until they act, and the fix, with the action as a neutral pill or, without
-/// one, a small "Hide" button. With `embedded` it is a plain row for a group that already has its box.
-///
-/// ```swift
-/// NoticeCard(symbol: "exclamationmark.triangle.fill", title: "Some apps may not install or update",
-///            message: "Homebrew’s folders need a repair. Hoppery can do it with your password.",
-///            action: (title: "Repair…", run: repair))
-/// ```
+/// A notice of something the user loses until they act, and the fix. With `embedded` it is a plain row for a group
+/// that already has its box.
 public struct NoticeCard: View {
     private let symbol: String
     private let title: String
@@ -26,11 +20,9 @@ public struct NoticeCard: View {
     private let dismiss: (() -> Void)?
 
     /// - Parameters:
-    ///   - title: what the user loses ("Some apps can’t be installed yet").
-    ///   - message: the fix, one or two short sentences.
+    ///   - title: what the user loses; `message` is the fix in one or two short sentences.
     ///   - failure: why the last attempt failed, one line (the full text is its tooltip).
-    ///   - isWorking: the fix runs: a small spinner, the action disabled.
-    ///   - dismiss: without an action, a small "Hide" button that calls this.
+    ///   - dismiss: without an action, called by a small "Hide" button.
     public init(symbol: String, title: String, message: String, failure: String? = nil, isWorking: Bool = false,
                 embedded: Bool = false, action: (title: String, run: () -> Void)? = nil,
                 dismiss: (() -> Void)? = nil) {

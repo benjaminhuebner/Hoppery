@@ -9,17 +9,10 @@ import BrewCore
 import Foundation
 import Synchronization
 
-/// The `SUDO_ASKPASS` program for Homebrew and the Homebrew installer.
-///
-/// `sudo -A` runs it whenever a step needs administrator rights (pkg casks, uninstalling packages). Which one
-/// (`forSudo()`):
-/// - With Hoppery's helper ("Don't ask"): `hoppery-askpass` from the app bundle. It gets the password from the
-///   helper, and runs this script's dialog only when the helper has none (or the kept one stopped working).
-/// - Otherwise this script: a JavaScript-for-Automation program that shows a native password dialog and prints the
-///   answer on stdout; it exits 1 when the user cancels, which makes sudo give up instead of retrying. The password
-///   goes straight from the dialog to sudo and never passes through Hoppery.
-/// - In HopperyAgent without the helper: `/usr/bin/false`, so nothing asks while Hoppery is closed; the step
-///   fails and waits for the app.
+/// The `SUDO_ASKPASS` program `sudo -A` runs when a step needs administrator rights (`forSudo()`):
+/// - With the helper: `hoppery-askpass` from the app bundle, falling back to this script's dialog.
+/// - Otherwise this JXA script, a native password dialog printing to stdout; exit 1 on cancel makes sudo give up.
+/// - In HopperyAgent without the helper: `/usr/bin/false`, so nothing asks while Hoppery is closed.
 public enum AskpassHelper {
     static let appBundleIdentifier = "com.benjaminhuebner.Hoppery"
     static let dialogTitle = "Hoppery"
@@ -109,13 +102,9 @@ public enum AskpassHelper {
         return path.hasSuffix(".app") ? path : nil
     }
 
-    /// The helper script. sudo strips the environment, so the script locates Hoppery's icon itself: the copy
-    /// beside the script (`installIcon`), and only without one the app bundle (Launch Services by bundle id, then the
-    /// path known when the script was written, then /Applications).
-    ///
-    /// After a wrong password sudo runs the helper again (up to 3 times) and only tells the terminal. A marker
-    /// file per sudo process (named after the parent PID, touched after each OK) lets the helper say so instead
-    /// of showing the same dialog again. Markers older than 2 minutes are ignored in case a PID is reused.
+    /// The helper script. sudo strips the environment, so it finds the icon itself (the `installIcon` copy, else the
+    /// app bundle). sudo reruns it silently after a wrong password; a marker file per sudo PID (ignored after 2 minutes
+    /// in case of PID reuse) lets it say so.
     static func scriptSource(appBundlePath: String?, iconCopyPath: String? = nil) -> String {
         let candidates = [appBundlePath, "/Applications/Hoppery.app"].compactMap { $0 }
         return """

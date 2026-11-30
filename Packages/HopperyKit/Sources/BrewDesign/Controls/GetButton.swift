@@ -8,18 +8,9 @@
 import BrewCore
 import SwiftUI
 
-/// The action button for an app, following `model.installState(for:)`: Get and Update in the action color, Open
-/// bordered, "Installed" for a command line tool, a "Waiting" outline while queued, and while working a pill that
-/// fills with liquid to the real progress (a click cancels). `.large` adds a glyph beside the word.
-///
-/// When an install or update succeeds, the liquid reaches the top, the foam swells once, a few bubbles rise and it
-/// morphs to the installed face; a cancel or failure drains the liquid. With Reduce Motion these are crossfades.
-/// Idle buttons are plain views: no timeline, no canvas. The row or tile around it carries `AppContextMenu`.
-///
-/// ```swift
-/// GetButton(app: app)                   // rows and cards
-/// GetButton(app: app, size: .large)     // product page
-/// ```
+/// An app's action button, following `model.installState(for:)`. While working it fills with liquid to the real
+/// progress (a click cancels); success foams up, a cancel or failure drains (crossfades with Reduce Motion).
+/// Idle buttons are plain views with no timeline or canvas.
 public struct GetButton: View {
     /// What plays once the work ends: the glass fills and foams, or the liquid drains.
     private enum Finale: Hashable {

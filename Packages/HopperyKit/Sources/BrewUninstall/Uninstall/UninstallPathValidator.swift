@@ -43,18 +43,10 @@ enum UninstallPathError: Error, LocalizedError, Sendable, Equatable {
     }
 }
 
-/// Validates the paths a cask lists for removal (`zap`) and the leftovers found by name before anything is removed.
-///
-/// Rules:
-/// - Paths start with `/` or `~/`; no control characters, no `..`/`.` components, no `//`.
-/// - The parent's symlinks are resolved (`realpath`) and the result must lie strictly below an allowlisted
-///   root; a root itself is never a target. The last component is never followed, so a symlink there is
-///   removed as a link.
-/// - An item that is Apple's or macOS's own (`UninstallOwnership.isProtected`) is rejected, and a wildcard skips such
-///   matches. Below such a folder, an item has to name the `owner`.
-/// - Wildcards (`*`, `?`) only in the last component, with at least 4 literal characters in a row (a trailing
-///   extension such as `.plist` doesn't count), and at most `maximumGlobMatches` matches. Bracket expressions and
-///   escapes are rejected.
+/// Validates `zap` paths and name-matched leftovers before removal: `/` or `~/` paths without control characters,
+/// `.`, `..` or `//`, whose resolved parent lies strictly below an allowlisted root (the last component isn't
+/// followed). Apple's own items are rejected, and below their folders an item must name the `owner`. Wildcards only
+/// in the last component (`isSpecificPattern`), with at most `maximumGlobMatches` matches.
 struct UninstallPathValidator: Sendable {
     struct ResolvedPath: Sendable, Hashable {
         /// The item to remove (parent resolved, last component as found on disk).

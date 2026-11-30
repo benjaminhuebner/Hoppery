@@ -9,14 +9,9 @@ import BrewCore
 import Foundation
 import UniformTypeIdentifiers
 
-/// Finds the icon a Mac app shows on its own pages (`ArtworkRequest.iconPages`), for tap packages the catalog has
-/// no icon for.
-///
-/// - A GitHub repository: the images its `README.md` shows as the icon or logo, read from the raw host, which
-///   doesn't count against the API limit.
-/// - Any other page: its `apple-touch-icon`. Never the favicon (too small) or the social image (a share card).
-///
-/// It names addresses only; `LiveArtworkService` downloads them and takes the first square picture (`isIcon`).
+/// Finds icon addresses on a tap package's own pages (`ArtworkRequest.iconPages`): a GitHub README's icon or logo
+/// images (read from the raw host, outside the API limit), else the page's `apple-touch-icon` (favicons are too small,
+/// social images are share cards). `LiveArtworkService` downloads them and keeps the first square one.
 struct IconFinder: Sendable {
     let session: URLSession
 

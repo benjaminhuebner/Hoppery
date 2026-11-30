@@ -36,10 +36,8 @@ extension HopperyModel {
 
     // MARK: - Blocked managers
     //
-    // A manager can be installed and still refuse every command: Homebrew does while Xcode's license agreement
-    // isn't accepted (`BackendBlocker`). Hoppery then can't list, install or update anything from it. Instead of
-    // showing Homebrew's Terminal instruction, it asks the user once (`blockerRequest`, a sheet), resolves the
-    // blocker with their agreement and carries on with what they had started.
+    // A manager can be installed yet refuse every command (Homebrew before Xcode's license is accepted). Hoppery asks
+    // once (`blockerRequest`), resolves the blocker with the user's agreement and resumes what was started.
 
     /// What keeps an installed manager from running, if anything.
     func blocker(for kind: SourceKind) -> BackendBlocker? { managerStatus[kind]?.blocker }
@@ -103,11 +101,8 @@ extension HopperyModel {
 
     // MARK: - Taps nobody reviewed
     //
-    // Homebrew 7 won't use a third-party tap until it is trusted (`brew trust`), and Hoppery asks before Homebrew
-    // installs from one, which Homebrew itself wouldn't (`HomebrewBackend.requireTrust`). Such an operation fails with
-    // `TapTrust.refusal`. Instead of Homebrew's Terminal instruction, the user is asked (`trustRequest`, a sheet):
-    // "<App> comes from <tap>, a source nobody reviewed. Trust it?" Trust runs `brew trust <tap>` and starts again what
-    // they had started; Cancel leaves the failure, and Try Again asks once more. Automatic passes never ask.
+    // Homebrew won't use an untrusted third-party tap. An operation refused for that (`TapTrust.refusal`) becomes one
+    // question (`trustRequest`) whose Trust runs `brew trust` and starts it again. Automatic passes never ask.
 
     /// Turns operations that failed because Homebrew doesn't trust their tap into one question, for one tap at a
     /// time, and keeps what to start again once it is trusted. Runs whenever operations end (`refreshInstalled`). An
@@ -161,10 +156,8 @@ extension HopperyModel {
         }
     }
 
-    /// Asks before Get (or Manage with Homebrew) starts anything for an app of a tap the tap list says isn't trusted,
-    /// so no operation fails first and leaves "Couldn't install" behind the question. What was asked for starts once
-    /// the tap is trusted; Cancel leaves everything as it was. The refusal from Homebrew (`askAboutUntrustedTaps`)
-    /// stays the fallback for a tap list that isn't current.
+    /// Asks before starting anything for an app of a tap the tap list says isn't trusted, so nothing fails first; the
+    /// action runs once the tap is trusted. Homebrew's refusal (`askAboutUntrustedTaps`) stays the fallback.
     /// - Returns: true when the user is asked first and nothing was started.
     func askFirstIfUntrusted(_ id: AppID, appName: String, then action: @escaping @MainActor () -> Void) -> Bool {
         guard let tap = id.tap, let known = tapCatalog.taps.first(where: { $0.name == tap }),

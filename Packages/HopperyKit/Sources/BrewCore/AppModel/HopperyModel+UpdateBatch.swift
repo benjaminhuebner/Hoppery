@@ -9,19 +9,8 @@ import Foundation
 
 // MARK: - Homebrew updates started together
 //
-// Homebrew updates that wait in the Homebrew lane together run as one `brew upgrade --cask a b c` (and one
-// `brew upgrade --formula …`): Homebrew downloads them all in parallel, then installs them one after another
-// (`PackageBackend.upgrade(_:control:)`). Each app keeps its own `BrewOperation` with its own phase, progress, log
-// and result.
-//
-// An app's operation finishes as soon as the backend reports it done (`UpgradeControl.reportUpgraded`), so its row
-// moves on while the others still install. The outcomes the backend returns after the run, read from Homebrew's JSON,
-// have the last word: an app that finished early but is still outdated then ends failed after all, and its update is
-// listed again.
-//
-// An update joins the batch of its kind that hasn't started yet, else it opens a new one at the end of the lane. So
-// Update All, the menu command, the automatic pass and several Update clicks in a row run together, and a single
-// Update click is a batch of one. A batch is closed once its turn comes; what's started later waits for the next one.
+// Updates waiting in the Homebrew lane run as one `brew upgrade` per kind, each app keeping its own `BrewOperation`.
+// An update joins its kind's batch that hasn't started yet; Homebrew's final outcomes override early reports.
 
 /// Homebrew updates of one package kind that run as one `brew upgrade`.
 @MainActor

@@ -10,14 +10,8 @@ import SwiftUI
 
 // MARK: - ArtworkView
 
-/// A screenshot, used large: aspect-fill and top-aligned (so the window's title bar stays visible), on a `brewFill`
-/// stage while loading. The frame is reserved from the first layout pass and the image crossfades in. Clip it with
-/// the container's shape.
-///
-/// ```swift
-/// ArtworkView(url: screenshotURL, aspect: 16.0 / 10)   // sizes itself to the proposed width
-/// ArtworkView(url: screenshotURL)                       // fills whatever frame it gets
-/// ```
+/// A large screenshot, aspect-fill and top-aligned so its title bar stays visible. The frame is reserved from the
+/// first layout pass and the image crossfades in; clip it with the container's shape.
 public struct ArtworkView: View {
     private let url: URL?
     private let aspect: CGFloat?
@@ -27,11 +21,9 @@ public struct ArtworkView: View {
     private let zoomsOnHover: Bool
 
     /// - Parameters:
-    ///   - url: nil shows the stage with a photo symbol.
     ///   - aspect: width / height of the frame; nil fills the proposed frame.
     ///   - maxPixelSize: decode size for the longest side.
     ///   - placeholder: a smaller copy shown while this size loads.
-    ///   - zoomsOnHover: zoom while the enclosing card is hovered.
     public init(
         url: URL?, aspect: CGFloat? = nil, contentMode: ContentMode = .fill, maxPixelSize: CGFloat = 1600,
         placeholder: RemoteImagePlaceholder? = nil, zoomsOnHover: Bool = true

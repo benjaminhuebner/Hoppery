@@ -9,16 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The status line under the product page's action row. It has a fixed height, so starting, finishing or failing an
-/// operation never moves the page:
-///
-/// - working: the phase ("Downloading…", "Waiting…"); the percent is in the pill, whose liquid shows the level.
-/// - failed (within the last hour): what failed ("Couldn’t install": the page's title already names the app),
-///   "Try Again", "Details" and, always last, a small × to dismiss it.
-/// - idle: "Installed outside Hoppery", "Needs macOS 27 or later.", or which package manager is missing.
-///
-/// After a failure, "Details" shows the message and the log below the line. In expert mode the console at the bottom
-/// of the window has every command and its output, so there's no second copy here.
+/// The fixed-height status line under the product page's actions, so starting, finishing or failing never moves the
+/// page. "Details" shows the log below it, except in expert mode, whose console already has it.
 struct ProductStatusArea: View {
     let app: CatalogApp
     /// Retrying a failed removal needs the uninstall options again, so it reopens the sheet.

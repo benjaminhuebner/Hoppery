@@ -8,12 +8,8 @@
 import BrewCore
 import Foundation
 
-/// Display formatting for counts, dates, sizes and versions, consistent with the English UI.
-///
-/// Everything formats with `Formatters.locale`: English with US number and date conventions, so a German system
-/// still reads "11.9K", "1,234", "1.4 GB" and "Jun 12, 2025" (an `en_DE` locale would give "11,9K" and
-/// "12. Jun 2025" inside English sentences). The user's clock (12/24 h) and first weekday are kept.
-/// Pure functions, safe from any context.
+/// Display formatting, always with `Formatters.locale` (US conventions) so an `en_DE` system doesn't put "11,9K"
+/// into English sentences; the user's clock and first weekday are kept. Pure functions, safe from any context.
 nonisolated public enum Formatters {
     /// The display locale: English, US number/date patterns, the user's hour cycle and first weekday.
     public static let locale: Locale = {

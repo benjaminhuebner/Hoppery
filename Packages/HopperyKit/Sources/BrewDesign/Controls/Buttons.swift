@@ -103,14 +103,8 @@ public enum PillKind: Sendable, Hashable {
 }
 
 extension View {
-    /// Styles a button as a capsule built on the macOS controls (`.borderedProminent` / `.bordered`), so it draws
-    /// its bezel, pressed and disabled states like every other Mac button. Labels are title case ("Update All"),
-    /// never capitals.
-    ///
-    /// ```swift
-    /// Button("Update All") { … }.pillButton(.primary)
-    /// Button("Check for Updates") { … }.pillButton(.neutral, size: .large)
-    /// ```
+    /// A capsule on the system bordered styles, so bezel, pressed and disabled states match every Mac button.
+    /// Labels are title case, never capitals.
     public func pillButton(_ kind: PillKind = .primary, size: PillSize = .small) -> some View {
         modifier(PillButtonModifier(kind: kind, size: size))
     }
@@ -167,13 +161,8 @@ private struct ActionProminentButton: View {
 
 // MARK: - Text button style
 
-/// A plain text button: "See All", a link, a quiet action next to a pill. No background and no hover change; it dims
-/// only while pressed, and turns tertiary when disabled.
-///
-/// ```swift
-/// Button("See All") { … }.buttonStyle(.brewText)
-/// Button("Uninstall…") { … }.buttonStyle(.brewText(.secondary))
-/// ```
+/// A plain text button ("See All", links, quiet actions next to a pill): no background or hover change, dimmed while
+/// pressed, tertiary when disabled.
 public struct TextButtonStyle: ButtonStyle {
     public enum Tone: Sendable, Hashable {
         /// `brewGoldText`: links and "See All".

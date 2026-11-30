@@ -10,17 +10,9 @@ import BrewCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// An app's icon at a given size.
-///
-/// Real icons are shown unmasked: macOS icons ship their own shape, padding and shadow. Only artwork that fills its
-/// whole frame is put on the macOS icon grid (`ImageCache.icon`). An icon that loads within
-/// `Theme.Motion.quickArrival` is simply there; a slower one gets a `brewFill` squircle and crossfades in over it.
-/// Without an icon, macOS's generic application or Unix executable icon. Decorative for accessibility: the
-/// surrounding row or card names the app.
-///
-/// ```swift
-/// AppIconView(app: app, size: Theme.IconSize.card)
-/// ```
+/// An app's icon, unmasked since macOS icons ship their own shape; only full-bleed artwork goes on the icon grid
+/// (`ImageCache.icon`). One slower than `Theme.Motion.quickArrival` crossfades in over a `brewFill` squircle.
+/// Decorative for accessibility: the surrounding row or card names the app.
 public struct AppIconView: View {
     private enum Subject {
         case app(CatalogApp)

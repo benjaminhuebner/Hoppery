@@ -9,14 +9,9 @@ import BrewCore
 import Observation
 import SwiftUI
 
-/// Window navigation state: the sidebar selection, the detail stack of the shown destination and the search query.
-///
-/// A click in the sidebar always shows that destination's start page; Back and Forward move within the shown
-/// destination. The search has a stack of its own, so typing a query and clearing it again shows the destination's
-/// page as it was.
-///
-/// `isSearching` is stored and changes only when the query becomes empty or non-empty, so views that only need to
-/// know *whether* a search is running don't re-render on every keystroke.
+/// Window navigation state: the sidebar selection, the shown destination's detail stack and the search query. The
+/// search keeps its own stack, so clearing the query restores the page. `isSearching` is stored so views that only
+/// need to know whether a search runs don't re-render on every keystroke.
 @Observable
 final class AppNavigation {
     private(set) var selection: SidebarItem = .discover {

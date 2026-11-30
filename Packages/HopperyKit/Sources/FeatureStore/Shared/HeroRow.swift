@@ -14,11 +14,8 @@ import SwiftUI
 
 // MARK: - Layout
 
-/// The top of a store page: the hero (about two thirds of the width) beside a panel that ends level with the hero
-/// block, at the page-dot line. Below `sideBySideWidth` the panel moves under the hero.
-///
-/// The first subview is the hero, the optional second the panel. The panel is offered the hero's whole height (card
-/// plus page-dot footer), so a panel built with `ViewThatFits(in: .vertical)` can choose how many rows fit.
+/// The top of a store page: the hero, then an optional panel beside it, offered the hero's whole height so a
+/// `ViewThatFits` panel can choose how many rows fit. Below `sideBySideWidth` the panel moves under the hero.
 struct HeroRowLayout: Layout {
     /// Width over height of the hero card: the carousel's pages, the icon card and their placeholder.
     static let aspectRatio: CGFloat = 16.0 / 7

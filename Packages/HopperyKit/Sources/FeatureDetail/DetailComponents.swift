@@ -11,12 +11,8 @@ import SwiftUI
 
 // MARK: - Expandable text
 
-/// Running text cut to a few lines with a gold "More" link, like App Store descriptions. The link only appears when
-/// the text is actually cut; once open, "Less" folds a long text again. Bullet lines ("• …") hang: a wrapped line
-/// continues under the text, not under the bullet.
-///
-/// With `isBoxed`, the text sits on the fill stage (radius 12, padding 16) across the column, and More / Less sit
-/// under the box (Setup Notes).
+/// Running text cut to a few lines with a "More" link that appears only when the text is cut; long open text offers
+/// "Less". Bullet lines ("• …") hang. With `isBoxed` it sits on the fill stage, with More / Less under the box.
 struct ExpandableText: View {
     private let paragraphs: [Paragraph]
     private let collapsedLineLimit: Int
@@ -30,11 +26,7 @@ struct ExpandableText: View {
     /// Opened text taller than this offers "Less".
     private static let lessThreshold: CGFloat = 320
 
-    /// - Parameters:
-    ///   - text: the text; a line starting with "• " is a bullet.
-    ///   - collapsedLineLimit: lines shown until More (6).
-    ///   - font: the text's font (body; `Theme.Typography.code` for Setup Notes).
-    ///   - isBoxed: the text sits on the fill stage, across the column.
+    /// - Parameter text: a line starting with "• " is a bullet.
     init(_ text: AttributedString, collapsedLineLimit: Int = 6, font: Font = Theme.Typography.body,
          isBoxed: Bool = false) {
         self.paragraphs = Paragraph.split(text)

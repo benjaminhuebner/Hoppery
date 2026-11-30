@@ -10,15 +10,8 @@ import SwiftUI
 
 // MARK: - Empty
 
-/// The native empty state (`ContentUnavailableView`): a symbol, a title in title case, one short message line and at
-/// most one action, centered in the visible area. No illustrations, no card around it.
-///
-/// ```swift
-/// EmptyStateView("Everything Is Up to Date", systemImage: "checkmark.circle",
-///                message: "Last checked 5 min ago.") {
-///     Button("Check for Updates") { … }.pillButton(.neutral)
-/// }
-/// ```
+/// The native empty state (`ContentUnavailableView`) with a title-case title, one short message line and at most one
+/// action.
 public struct EmptyStateView<Actions: View>: View {
     private let title: String
     private let systemImage: String
@@ -65,12 +58,7 @@ private struct StateLayout<Actions: View>: View {
 
 // MARK: - Expert mode
 
-/// Command line tools reached outside expert mode (a source that offers nothing else, a page that was open when
-/// expert mode was turned off): says so and offers to turn it on.
-///
-/// ```swift
-/// ExpertModeRequiredState("This source offers command line tools, which are part of expert mode.")
-/// ```
+/// Shown where command line tools are reached outside expert mode; offers to turn it on.
 public struct ExpertModeRequiredState: View {
     private let message: String
 
@@ -90,14 +78,7 @@ public struct ExpertModeRequiredState: View {
 
 // MARK: - Error
 
-/// The native error state (`ContentUnavailableView` with a warning triangle): what happened, what to do, and an
-/// optional "Try Again" pill that shows a small spinner and "Trying Again…" while the retry runs.
-///
-/// ```swift
-/// ErrorStateView(message: "You're offline. Connect to the internet and try again.") {
-///     await model.refreshCatalog(policy: .reload)
-/// }
-/// ```
+/// The native error state: what happened, what to do, and an optional "Try Again" pill.
 public struct ErrorStateView: View {
     private let title: String
     private let message: String
@@ -138,11 +119,7 @@ public struct ErrorStateView: View {
 // MARK: - Loading
 
 /// Loading that reserves the final layout: nothing for the first 300 ms (a fast load never flashes a skeleton), then
-/// still placeholder shapes fade in. Pick the layout that matches what will appear.
-///
-/// ```swift
-/// if items.isEmpty, isLoading { LoadingStateView(layout: .list(rows: 8)) }
-/// ```
+/// still placeholder shapes fade in.
 public struct LoadingStateView: View {
     public enum Layout: Sendable, Hashable {
         /// Rows like `AppListRow`: an icon, two text lines and a pill.

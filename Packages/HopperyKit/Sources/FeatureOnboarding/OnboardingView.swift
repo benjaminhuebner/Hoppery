@@ -9,20 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// First-launch onboarding: a 900 × 620 sheet (lower on a screen that is too low for it) with the beer and its rising
-/// bubbles on the left (the glass fills as the user goes along and is full when the setup is done) and one page on
-/// the right (`OnboardingStep`).
-///
-/// Step dots sit in the middle of the footer, Back on the left and the page's one accent button on the right:
-/// Continue, or on a permission page that isn't done yet the page's own step (`OnboardingFlow.permissionAction`).
-/// Going without the permission is a line above the footer (`OnboardingFlow.alternative`). Return presses the accent
-/// button, ⌘[ goes back, Esc does nothing. "Start Using Hoppery" completes the onboarding and calls `onFinish`.
-///
-/// ```swift
-/// .sheet(isPresented: $showsOnboarding) {
-///     OnboardingView(resuming: model.preferences) { showsOnboarding = false }
-/// }
-/// ```
+/// First-launch onboarding sheet: the beer glass on the left fills as the user goes along, one `OnboardingStep` page
+/// on the right. Return presses the accent button, ⌘[ goes back, Esc does nothing; "Start Using Hoppery" completes
+/// the onboarding and calls `onFinish`.
 public struct OnboardingView: View {
     private let onFinish: () -> Void
     private let onChooseApps: ((MacAppList) -> Void)?
@@ -34,10 +23,9 @@ public struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
-    ///   - preferences: the app's preferences; an interrupted first run carries on at the page it was on.
-    ///   - onChooseApps: shows another Mac's list of apps to choose from, right after the onboarding. With it, the
-    ///     last page offers the apps of the user's other Mac when iCloud has them (`OnboardingFlow.appsOffer`).
-    ///   - onFinish: called after onboarding was completed; dismiss the sheet here.
+    ///   - preferences: an interrupted first run resumes at its saved page.
+    ///   - onChooseApps: shows another Mac's app list after onboarding; with it, the last page offers that list.
+    ///   - onFinish: called once onboarding is completed; dismiss the sheet here.
     public init(resuming preferences: Preferences, onChooseApps: ((MacAppList) -> Void)? = nil,
                 onFinish: @escaping () -> Void) {
         self.onFinish = onFinish

@@ -53,11 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Set by the store window while its onboarding is up: takes the sheet down, so Hoppery can quit.
     nonisolated(unsafe) static var hideOnboardingForQuit: (@MainActor () -> Void)?
 
-    /// Quits Hoppery: the app menu's Quit and every quit Apple event (Dock, logout, System Settings' "Quit & Reopen").
-    ///
-    /// AppKit drops a quit request while a sheet is attached, before `applicationShouldTerminate` is asked, and the
-    /// onboarding is a sheet. So the onboarding is taken down first and Hoppery quits once it is gone; the next launch
-    /// resumes it (`OnboardingFlow.init(resuming:)`). Any other sheet must be answered first, as in AppKit.
+    /// Handles Quit and every quit Apple event. AppKit drops a quit request while a sheet is attached, so the
+    /// onboarding sheet is taken down first (the next launch resumes it); other sheets must be answered first.
     @MainActor
     static func quit(replyingTo reply: NSAppleEventDescriptor? = nil) {
         guard let hideOnboarding = hideOnboardingForQuit else {

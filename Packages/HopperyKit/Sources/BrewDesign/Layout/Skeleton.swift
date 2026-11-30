@@ -7,15 +7,7 @@
 
 import SwiftUI
 
-/// A static `brewFill` rounded placeholder for loading layouts, sized like the content that will replace it. No
-/// shimmer or pulse: the content fades in over it.
-///
-/// ```swift
-/// VStack(alignment: .leading) {
-///     SkeletonShape(width: 160, height: 12)
-///     SkeletonShape(width: 220, height: 10)
-/// }
-/// ```
+/// A still placeholder sized like the content that replaces it; no shimmer, the content fades in over it.
 public struct SkeletonShape: View {
     private let width: CGFloat?
     private let height: CGFloat?

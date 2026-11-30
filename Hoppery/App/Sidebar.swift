@@ -9,20 +9,9 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// The main window's sidebar: the native source list with 13 pt labels and 38 pt rows. What it offers is
-/// `SidebarContents`; a click on a row always shows that destination's start page (`AppNavigation.show`, and
-/// `SidebarReselect` for the row that is already selected).
-///
-/// 1. Discover and Charts (in expert mode Cask Charts and Formula Charts).
-/// 2. **Categories**: the pinned categories (drag to reorder, "Remove from Sidebar" in the context menu), then All
-///    Categories. Expert mode has two such groups, **Cask Categories** and **Formula Categories**, each with its own
-///    pinned categories.
-/// 3. **My Apps**: Updates (with a count badge), Installed and, while another Mac's list with apps is in iCloud, On
-///    Other Macs.
-///
-/// In expert mode **Homebrew** sits at the bottom, under every row. The selection is the system's neutral highlight,
-/// never the accent color over the whole row (`SidebarWidthPin` keeps the list from taking keyboard focus, which is
-/// what would tint it). The sidebar can't be hidden.
+/// The main window's sidebar, a native source list of `SidebarContents`. A click on a row always shows that
+/// destination's start page (`SidebarReselect` for the selected row). The selection keeps the neutral highlight
+/// because `SidebarWidthPin` keeps the list from taking keyboard focus.
 struct Sidebar: View {
     @EnvironmentModel private var model
     @Environment(AppNavigation.self) private var navigation
@@ -140,11 +129,8 @@ private struct SidebarLabel: View {
     }
 }
 
-/// A row's symbol, 15 pt regular (at the list's default weight thin symbols read as disabled) in a 22 × 20 box, so
-/// rows are equally tall whatever the symbol's height. In expert mode the formulae's rows carry a Terminal badge at the
-/// symbol's lower trailing corner, cut into it with a thin gap like Apple's badged symbols (`folder.badge.gearshape`):
-/// the symbol says what the row is, the badge which side. SF Symbols has no Terminal badge, so it is
-/// `apple.terminal.fill`, drawn small.
+/// A row's symbol, 15 pt regular (thinner reads as disabled) in a fixed box so rows are equally tall. Formula rows
+/// in expert mode carry a small `apple.terminal.fill` cut into its corner, since SF Symbols has no Terminal badge.
 private struct SidebarSymbol: View {
     let systemImage: String
     let size: CGFloat

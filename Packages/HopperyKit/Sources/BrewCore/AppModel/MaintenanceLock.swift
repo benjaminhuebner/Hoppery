@@ -9,15 +9,9 @@ import Darwin
 import Foundation
 import Synchronization
 
-/// `~/Library/Application Support/Hoppery/maintenance.lock`: held by whoever runs a scheduled maintenance pass,
-/// Hoppery (`HopperyModel.performScheduledMaintenance`) or HopperyAgent (its whole run), so the two never run one
-/// at the same time. Two passes would trip over Homebrew's locks and update the same apps at once. Whoever finds it
-/// held skips its pass; Hoppery tries again on its next schedule tick. What the user starts in Hoppery doesn't
-/// take it (Homebrew's own locks keep those in order).
-///
-/// An advisory `flock`, taken without waiting. The system lets go of it when the process ends, also when it crashes,
-/// so a file left behind never blocks a pass. Within one process it's shared: HopperyAgent holds it for its run,
-/// and the model's pass inside that run takes it again.
+/// An advisory `flock`, taken without waiting, so Hoppery and HopperyAgent never run a scheduled pass at once (they'd
+/// trip over Homebrew's locks); whoever finds it held skips its pass. The system releases it when the process ends,
+/// even by a crash; within one process it's shared, so the agent's run and the model's pass inside it both hold it.
 public final class MaintenanceLock: Sendable {
     public static var defaultURL: URL {
         ShellEnvironment.applicationSupportDirectory.appending(path: "maintenance.lock", directoryHint: .notDirectory)
