@@ -145,7 +145,40 @@ final class OnboardingFlow {
         let savedPlan = preferences.onboardingResumePlan.compactMap(OnboardingStep.init(rawValue:))
         plan = Self.isPlan(savedPlan, with: saved) ? savedPlan : OnboardingStep.allCases
         step = saved
+        allowedPages = Set(preferences.onboardingResumeAllowed.compactMap(OnboardingStep.init(rawValue:)))
         if saved.isPermission { openedSettings.insert(saved) }
+    }
+
+    /// The permission pages of this run that were allowed, kept across "Quit & Reopen" (`permissionProgress`).
+    private(set) var allowedPages: Set<OnboardingStep> = []
+
+    /// A permission page saw its permission in place. True the first time in this run.
+    @discardableResult
+    func noteAllowed(_ page: OnboardingStep) -> Bool {
+        guard page.isPermission, allowedPages.insert(page).inserted else { return false }
+        saveProgress()
+        return true
+    }
+
+    /// How long a page shows that its permission is in place before the next page opens.
+    var successPause: Duration = .seconds(2)
+
+    /// A permission page saw its permission in place: the first time in this run, the page shows it for
+    /// `successPause`, then the next one opens (Continue goes sooner). A page gone back to stays.
+    func permissionAllowed(_ page: OnboardingStep, model: HopperyModel) {
+        guard noteAllowed(page) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: successPause)
+            guard self.step == page else { return }
+            self.goForward(model)
+        }
+    }
+
+    /// What follows `page` in this run, for its success state: the next permission page's name, or the setup.
+    func nextAfter(_ page: OnboardingStep, model: HopperyModel) -> String? {
+        guard let index = steps.firstIndex(of: page), index + 1 < steps.count else { return nil }
+        let next = steps[index + 1]
+        return next.isPermission ? progressTitle(next, model: model) : "Finishing setup"
     }
 
     /// The user was sent to System Settings for this page's permission.
@@ -171,6 +204,7 @@ final class OnboardingFlow {
         guard let progress, !progress.hasCompletedOnboarding else { return }
         progress.onboardingResumeStep = step.rawValue
         progress.onboardingResumePlan = (plan ?? []).map(\.rawValue)
+        progress.onboardingResumeAllowed = allowedPages.map(\.rawValue).sorted()
     }
 
     /// Seeds view state from the saved preferences once.
@@ -225,6 +259,7 @@ final class OnboardingFlow {
         case .appManagement:
             return model.appManagement == .allowed
         case .appData:
+            if model.appDataNeedsFullDiskAccess { return model.appDataAccess == .allowed }
             // Asked, and macOS can't be asked here (no other app's data to look at yet): nothing to do now.
             return model.appDataAccess == .allowed
                 || ((model.preferences.hasAskedForAppData || hadNothingToAskAbout) && model.appDataAccess == .cannotTell)
@@ -250,15 +285,6 @@ final class OnboardingFlow {
     func goBack() {
         guard let index = steps.firstIndex(of: step), index > 0 else { return }
         move(to: steps[index - 1])
-    }
-
-    /// A permission was granted while its page shows: the page says so for a moment, then the next page opens.
-    func advanceAfterGrant(from page: OnboardingStep, model: HopperyModel) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(1100))
-            guard self.step == page else { return }
-            self.goForward(model)
-        }
     }
 
     private func move(to newStep: OnboardingStep) {
@@ -320,12 +346,37 @@ final class OnboardingFlow {
         }
     }
 
-    /// macOS was told "Don't Allow" for other apps' data before: only Full Disk Access gives it now.
-    func isAppDataRefused(_ model: HopperyModel) -> Bool {
+    /// Only Full Disk Access gives other apps' data: on macOS 27, and after a "Don't Allow" on macOS 26.
+    func usesFullDiskAccess(_ model: HopperyModel) -> Bool {
         #if DEBUG
         if OnboardingDebug.appDataRefused { return true }
         #endif
-        return model.appDataAccess == .notAllowed
+        return model.appDataNeedsFullDiskAccess || model.appDataAccess == .notAllowed
+    }
+
+    /// This run's permission pages for `PermissionProgress`, while one of them shows; empty with only one, which
+    /// needs no progress.
+    func permissionProgress(_ model: HopperyModel) -> [PermissionProgress.Item] {
+        let pages = steps.filter(\.isPermission)
+        guard step.isPermission, pages.count > 1 else { return [] }
+        return pages.map { page in
+            let state: PermissionProgress.State =
+                if isGranted(page, model: model) || allowedPages.contains(page) { .done }
+                else if page == step { .current }
+                else if page < step { .skipped }
+                else { .upcoming }
+            return PermissionProgress.Item(step: page, title: progressTitle(page, model: model), state: state)
+        }
+    }
+
+    /// A permission page's short name: what System Settings calls the place, or what the page asks for.
+    private func progressTitle(_ page: OnboardingStep, model: HopperyModel) -> String {
+        switch page {
+        case .password: "Password"
+        case .appManagement: "App Management"
+        case .appData: usesFullDiskAccess(model) ? "Full Disk Access" : "App Data"
+        case .welcome, .mode, .setup: ""
+        }
     }
 
     /// The footer accent button's action on an unfinished permission page; nil elsewhere, where it is Continue. Going
@@ -343,7 +394,7 @@ final class OnboardingFlow {
         case .appManagement:
             return PermissionAction(title: "Open System Settings")
         case .appData:
-            if isAppDataRefused(model) { return PermissionAction(title: "Open System Settings") }
+            if usesFullDiskAccess(model) { return PermissionAction(title: "Open System Settings") }
             return PermissionAction(title: "Allow Access…", isEnabled: !isAskingForAppData)
         case .welcome, .mode, .setup:
             return nil
@@ -364,7 +415,7 @@ final class OnboardingFlow {
             markOpenedSettings(.appManagement)
             model.openAppManagementSettings()
         case .appData:
-            if isAppDataRefused(model) {
+            if usesFullDiskAccess(model) {
                 markOpenedSettings(.appData)
                 model.openFullDiskAccessSettings()
             } else {

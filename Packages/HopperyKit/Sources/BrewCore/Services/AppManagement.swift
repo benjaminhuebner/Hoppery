@@ -143,28 +143,44 @@ public enum AppManagementProbe {
 
 // MARK: - Other apps' data
 
-/// Whether Hoppery may read and move other apps' containers, which a clean removal trashes with the app. macOS asks
-/// once; after "Don't Allow" only Full Disk Access grants it.
+/// Whether Hoppery may read and move other apps' containers, which a clean removal trashes with the app. macOS 26 asks
+/// once for all apps; after "Don't Allow" only Full Disk Access grants it. macOS 27 never asks: only Full Disk Access
+/// grants it (`AppDataAccessProbe.needsFullDiskAccess`).
 public enum AppDataAccessStatus: Sendable, Hashable {
     case unknown
     case allowed
     case notAllowed
-    /// No other app keeps data in a container yet (as on a new Mac).
+    /// Nothing on this Mac to look at (macOS 26: no other app keeps data in a container yet, as on a new Mac).
     case cannotTell
 }
 
-/// Reads another app's container folder, changing nothing. The first time, macOS asks and the call waits for the
-/// answer.
+/// Looks at other apps' data, changing nothing. On macOS 26 it opens another app's container folder; the first time,
+/// macOS asks and the call waits for the answer. On macOS 27 it looks for Full Disk Access, which never asks.
 public enum AppDataAccessProbe {
     /// System Settings → Privacy & Security → Full Disk Access.
     public static let fullDiskAccessURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
 
+    /// macOS 27 never asks about other apps' data: it refuses, and lets the person allow it per app in Files &
+    /// Folders, which no longer counts once the app is deleted. Full Disk Access is the one way that lasts.
+    public static var needsFullDiskAccess: Bool {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
+    }
+
+    /// Places only Full Disk Access opens. A refused look also puts Hoppery into Full Disk Access's list, switched
+    /// off, so the person only turns it on there.
+    static let fullDiskAccessPaths = ["~/Library/Safari", "/Library/Application Support/com.apple.TCC/TCC.db"]
+
     public static func status() -> AppDataAccessStatus {
+        if needsFullDiskAccess { return fullDiskAccessStatus() }
         let containers = ShellEnvironment.homeDirectory.appending(path: "Library/Containers")
-        let entries = (try? FileManager.default.contentsOfDirectory(atPath: containers.path)) ?? []
-        for name in entries.sorted() where !name.hasPrefix("com.apple.") && !name.hasPrefix("com.benjaminhuebner.")
-            && !name.hasPrefix(".") {
-            let data = containers.appending(path: name).appending(path: "Data")
+        let status = status(of: dataFolders(in: containers) { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil })
+        // After "Don't Allow" Full Disk Access is the way on: looking for it lists Hoppery there.
+        if status == .notAllowed { _ = fullDiskAccessStatus() }
+        return status
+    }
+
+    static func status(of dataFolders: [URL]) -> AppDataAccessStatus {
+        for data in dataFolders {
             if let directory = opendir(data.path) {
                 closedir(directory)
                 return .allowed
@@ -174,6 +190,53 @@ public enum AppDataAccessProbe {
         return .cannotTell
     }
 
+    /// Whether Full Disk Access is on, by the first of `paths` that exists.
+    static func fullDiskAccessStatus(paths: [String] = fullDiskAccessPaths) -> AppDataAccessStatus {
+        let home = ShellEnvironment.homeDirectory.path
+        for path in paths.map({ $0.hasPrefix("~/") ? home + $0.dropFirst() : $0 }) {
+            var isFolder: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) else { continue }
+            if isFolder.boolValue, let directory = opendir(path) {
+                closedir(directory)
+                return .allowed
+            }
+            if !isFolder.boolValue {
+                let descriptor = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+                if descriptor >= 0 {
+                    close(descriptor)
+                    return .allowed
+                }
+            }
+            if errno == EPERM || errno == EACCES { return .notAllowed }
+        }
+        return .cannotTell
+    }
+
+    /// The `Data` folders of other developers' apps that are on this Mac. macOS refuses a container whose app is
+    /// gone without asking, which would read as a "Don't Allow".
+    /// - Parameter isInstalled: whether an app with that bundle identifier is on this Mac.
+    static func dataFolders(in containers: URL, isInstalled: (String) -> Bool) -> [URL] {
+        let entries = (try? FileManager.default.contentsOfDirectory(atPath: containers.path)) ?? []
+        return entries.sorted().compactMap { name -> URL? in
+            let container = containers.appending(path: name)
+            // Newer containers are named by a UUID; the container manager's file names the app.
+            let owner = UUID(uuidString: name) == nil ? name : containerOwner(container)
+            guard let owner, !owner.hasPrefix("com.apple."), !owner.hasPrefix("com.benjaminhuebner."),
+                  !name.hasPrefix("."), isInstalled(owner) else { return nil }
+            return container.appending(path: "Data")
+        }
+    }
+
+    /// The bundle identifier in the container manager's file (`MCMMetadataIdentifier`).
+    static func containerOwner(_ container: URL) -> String? {
+        let metadata = container.appending(path: ".com.apple.containermanagerd.metadata.plist")
+        guard let data = try? Data(contentsOf: metadata),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return nil }
+        return plist["MCMMetadataIdentifier"] as? String
+    }
+
+    /// Opens System Settings at Full Disk Access.
     @MainActor
     public static func openSettings() {
         NSWorkspace.shared.open(fullDiskAccessURL)

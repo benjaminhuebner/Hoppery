@@ -134,3 +134,55 @@ import Testing
         #expect(!AppManagementProbe.isUnapprovedQuarantine("garbage"))
     }
 }
+
+@Suite struct AppDataAccessProbeTests {
+    /// A container whose app is gone makes macOS refuse without asking, which would read as "Don't Allow": only
+    /// containers of other developers' apps that are on this Mac are looked at.
+    @Test func looksOnlyAtContainersOfInstalledApps() throws {
+        let containers = FileManager.default.temporaryDirectory.appending(path: "containers-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: containers) }
+        let installedOwner = UUID().uuidString, goneOwner = UUID().uuidString, noMetadata = UUID().uuidString
+        let owners: [String: String?] = [
+            "com.example.installed": nil, "com.example.gone": nil, "com.apple.Notes": nil,
+            "com.benjaminhuebner.Hoppery": nil, installedOwner: "com.example.other", goneOwner: "com.example.removed",
+            noMetadata: nil,
+        ]
+        for (name, owner) in owners {
+            let container = containers.appending(path: name)
+            try FileManager.default.createDirectory(at: container.appending(path: "Data"), withIntermediateDirectories: true)
+            if let owner {
+                let plist = try PropertyListSerialization.data(fromPropertyList: ["MCMMetadataIdentifier": owner],
+                                                               format: .binary, options: 0)
+                try plist.write(to: container.appending(path: ".com.apple.containermanagerd.metadata.plist"))
+            }
+        }
+        let installed: Set = ["com.example.installed", "com.example.other", "com.apple.Notes", "com.benjaminhuebner.Hoppery"]
+
+        let folders = AppDataAccessProbe.dataFolders(in: containers) { installed.contains($0) }
+
+        #expect(Set(folders.map { $0.deletingLastPathComponent().lastPathComponent }) == ["com.example.installed", installedOwner])
+        #expect(folders.allSatisfy { $0.lastPathComponent == "Data" })
+        #expect(AppDataAccessProbe.status(of: folders) == .allowed)
+        #expect(AppDataAccessProbe.status(of: []) == .cannotTell)
+    }
+
+    /// The first place that exists tells; a refused one is "not allowed".
+    @Test func fullDiskAccessIsReadFromTheFirstPlaceThatExists() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "fda-\(UUID().uuidString)")
+        let open = root.appending(path: "open"), closed = root.appending(path: "closed"), file = root.appending(path: "file.db")
+        try FileManager.default.createDirectory(at: open, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: closed, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: file)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: closed.path)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: closed.path)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let missing = root.appending(path: "missing").path
+
+        #expect(AppDataAccessProbe.fullDiskAccessStatus(paths: [missing, open.path]) == .allowed)
+        #expect(AppDataAccessProbe.fullDiskAccessStatus(paths: [missing, file.path]) == .allowed)
+        #expect(AppDataAccessProbe.fullDiskAccessStatus(paths: [closed.path, open.path]) == .notAllowed)
+        #expect(AppDataAccessProbe.fullDiskAccessStatus(paths: [missing]) == .cannotTell)
+    }
+}

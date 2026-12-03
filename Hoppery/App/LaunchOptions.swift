@@ -29,6 +29,8 @@ import SwiftUI
 ///     -debugXcodeLicense YES      Xcode's license counts as not accepted until Agree
 ///     -debugHomebrewNotice permissions|tools|toolsOutdated|xcode|macos|intel   (safe mode)
 ///     -debugAppManagement allowed|notAllowed|cannotTell                        (safe mode)
+///     -debugAppDataFullDiskAccess YES|NO   only Full Disk Access gives other apps' data (default: macOS 27)
+///     -debugAppData allowed|notAllowed|cannotTell                            (safe mode)
 ///     -importApps /path/List.hoppery   opens that app list
 ///     -debugCloudLists YES        two other Macs' lists, in memory
 ///     -debugBanner done|info|problem   a sample toast after `-debugBannerDelay` seconds
@@ -84,6 +86,13 @@ enum LaunchOptions {
     nonisolated static var homebrewNotice: String? { defaults.string(forKey: "debugHomebrewNotice") }
     /// Without it, safe mode's App Management check reports "can't tell"; nothing is opened for the check.
     nonisolated static var appManagement: String? { defaults.string(forKey: "debugAppManagement") }
+    /// Whether safe mode plays macOS 27, where only Full Disk Access gives other apps' data; without it, as the
+    /// running macOS does.
+    /// Without it, safe mode's check of other apps' data reports "can't tell"; nothing is looked at.
+    nonisolated static var appData: String? { defaults.string(forKey: "debugAppData") }
+    nonisolated static var appDataNeedsFullDiskAccess: Bool? {
+        defaults.object(forKey: "debugAppDataFullDiskAccess") == nil ? nil : defaults.bool(forKey: "debugAppDataFullDiskAccess")
+    }
     nonisolated static var debugCloudLists: Bool { defaults.bool(forKey: "debugCloudLists") }
 
     /// Set once the launch actions ran, so reopening the main window doesn't run them again.

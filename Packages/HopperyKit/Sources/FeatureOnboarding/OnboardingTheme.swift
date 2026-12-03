@@ -41,6 +41,12 @@ enum OnboardingMetrics {
     static let panelWidth: CGFloat = 300
     /// Every step starts `contentTop` below the window's top edge, so the title stays put from step to step.
     static let contentTop: CGFloat = 64
+    /// The permission pages' progress (`PermissionProgress`) above their title: where it sits, its bars, its height
+    /// with the names, and where the title starts under it (the same on each of those pages).
+    static let progressTop: CGFloat = 28
+    static let progressBar: CGFloat = 6
+    static let progressHeight: CGFloat = 32
+    static let contentTopUnderProgress: CGFloat = progressTop + progressHeight + Theme.Spacing.xxl
     static let contentBottom: CGFloat = Theme.Spacing.xl
     /// Under a permission page: room for the line above the footer (`PermissionAlternativeLine`), 16 above it.
     static let alternativeRoom: CGFloat = 48
@@ -76,8 +82,8 @@ nonisolated enum OnboardingColor {
     static let glass = Color.brewSurface
     /// Label on the action fill (`brewAction`).
     static let onAccent = Color.brewOnAction
-    /// Done: a quiet check in the secondary label color, not green.
-    static let success = Color.brewTextSecondary
+    /// Done: the system's green, so a granted permission reads as success at a glance.
+    static let success = Color.green
 
     // Terminal: the same in both appearances.
     static let terminal = Color.srgb(0x161514)

@@ -20,6 +20,12 @@ rm -rf "$ROOT/Build/Local"
 mkdir -p "$ROOT/Build/Local"
 ditto "$ROOT/Build/DerivedData/Build/Products/Release/Hoppery.app" "$ROOT/Build/Local/Hoppery.app"
 zsh "$ROOT/Scripts/sign-app.sh" "$ROOT/Build/Local/Hoppery.app"
+# macOS opens an app by its bundle identifier ("Quit & Reopen", login items) and finds the unsigned build product
+# again after an unregister, so it goes; the next build makes it anew.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+"$LSREGISTER" -u "$ROOT/Build/DerivedData/Build/Products/Release/Hoppery.app" 2>/dev/null || true
+rm -rf "$ROOT/Build/DerivedData/Build/Products/Release/Hoppery.app"
+"$LSREGISTER" -f "$ROOT/Build/Local/Hoppery.app"
 # ditto keeps the old modification date, which would keep the Dock showing a stale icon.
 touch "$ROOT/Build/Local/Hoppery.app"
 echo "API in the app: $(/usr/libexec/PlistBuddy -c 'Print :HopperyAPIBaseURL' "$ROOT/Build/Local/Hoppery.app/Contents/Info.plist")"

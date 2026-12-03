@@ -312,6 +312,19 @@ nonisolated private struct SafeModeSystem: SystemIntegrating {
     }
 
     func openAppManagementSettings() async { await base.openAppManagementSettings() }
+
+    /// Played (`-debugAppData`): the check reads other apps' data, which a safe-mode run doesn't.
+    func appDataAccessStatus() async -> AppDataAccessStatus {
+        switch LaunchOptions.appData {
+        case "allowed": .allowed
+        case "notAllowed": .notAllowed
+        default: .cannotTell
+        }
+    }
+
+    var appDataNeedsFullDiskAccess: Bool {
+        LaunchOptions.appDataNeedsFullDiskAccess ?? AppDataAccessProbe.needsFullDiskAccess
+    }
 }
 
 /// Plays Uninstall Hoppery without touching anything: every step is listed and takes a moment, and the last one

@@ -161,6 +161,7 @@ extension HopperyModel {
         preferences.hasCompletedOnboarding = true
         preferences.onboardingResumeStep = nil
         preferences.onboardingResumePlan = []
+        preferences.onboardingResumeAllowed = []
         // Count the first check from now: the user just chose their update settings.
         preferences.lastUpdateCheck = .now
         rebuildSnapshot()

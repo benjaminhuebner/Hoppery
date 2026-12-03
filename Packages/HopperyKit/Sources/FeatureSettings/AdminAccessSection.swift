@@ -41,7 +41,7 @@ struct AdminAccessSection: View {
                 InlineNotice(failure, style: .error)
             }
         }
-        .sheet(isPresented: $asksForPassword) { AdminPasswordSheet() }
+        .adminPasswordPrompt(isPresented: $asksForPassword)
         .task { await model.refreshBackgroundItems() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // The helper may have just been allowed in System Settings.

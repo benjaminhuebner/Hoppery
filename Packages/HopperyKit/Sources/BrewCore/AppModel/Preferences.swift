@@ -42,6 +42,9 @@ public final class Preferences {
     public var onboardingResumeStep: Int? { didSet { save(onboardingResumeStep, .onboardingResumeStep) } }
     /// The pages of that run, in order (a permission that was in place when it began has no page).
     public var onboardingResumePlan: [Int] { didSet { save(onboardingResumePlan, .onboardingResumePlan) } }
+    /// The permission pages of that run that were allowed: after a relaunch some can't be looked at again without
+    /// macOS posting a notification when they were set up later instead.
+    public var onboardingResumeAllowed: [Int] { didSet { save(onboardingResumeAllowed, .onboardingResumeAllowed) } }
     /// The store has command line tools (formulae, and casks without an app) exactly in expert mode; there is no
     /// switch of its own.
     public var showCommandLineTools: Bool { expertMode }
@@ -147,7 +150,7 @@ public final class Preferences {
              lastUpdateCheck, pinnedCategories, adminAccess, keepsAppListInICloud, hasOfferedCloudList,
              hasAskedForAppData, autoUpdateHomebrew, autoUpdateZerobrew, autoCleanup, dailyHealthCheck,
              lastHomebrewUpdate, lastZerobrewUpdate, onboardingResumeStep, onboardingResumePlan,
-             keepsSettingsInICloud, sharedSettingDates, pinnedFormulaCategories, hasAddedHopperyTap
+             onboardingResumeAllowed, keepsSettingsInICloud, sharedSettingDates, pinnedFormulaCategories, hasAddedHopperyTap
         var name: String { "Hoppery.\(rawValue)" }
     }
 
@@ -174,6 +177,7 @@ public final class Preferences {
         hasCompletedOnboarding = bool(.hasCompletedOnboarding, false)
         onboardingResumeStep = defaults.object(forKey: Key.onboardingResumeStep.name) as? Int
         onboardingResumePlan = (defaults.object(forKey: Key.onboardingResumePlan.name) as? [Int]) ?? []
+        onboardingResumeAllowed = (defaults.object(forKey: Key.onboardingResumeAllowed.name) as? [Int]) ?? []
         expertMode = bool(.expertMode, Default.expertMode)
         autoUpdateApps = bool(.autoUpdateApps, Default.autoUpdateApps)
         autoUpdateHomebrew = bool(.autoUpdateHomebrew, Default.autoUpdateManagers)

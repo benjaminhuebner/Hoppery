@@ -51,6 +51,8 @@ public protocol SystemIntegrating: Sendable {
     func openAppManagementSettings() async
     /// Whether Hoppery may read other apps' data (`AppDataAccessProbe`); the first time, macOS asks.
     func appDataAccessStatus() async -> AppDataAccessStatus
+    /// Only Full Disk Access gives other apps' data; macOS never asks (`AppDataAccessProbe.needsFullDiskAccess`).
+    var appDataNeedsFullDiskAccess: Bool { get }
     /// Opens System Settings → Privacy & Security → Full Disk Access.
     func openFullDiskAccessSettings() async
 }
@@ -60,6 +62,7 @@ extension SystemIntegrating {
     public func appManagementStatus(trying apps: [URL]) async -> AppManagementStatus { .cannotTell }
     public func openAppManagementSettings() async {}
     public func appDataAccessStatus() async -> AppDataAccessStatus { .cannotTell }
+    public var appDataNeedsFullDiskAccess: Bool { false }
     public func openFullDiskAccessSettings() async {}
 }
 
@@ -123,6 +126,8 @@ public struct LiveSystemIntegration: SystemIntegrating {
         // Off the main actor: the first time, the read waits until the user answers macOS's prompt.
         await Task.detached(priority: .userInitiated) { AppDataAccessProbe.status() }.value
     }
+
+    public var appDataNeedsFullDiskAccess: Bool { AppDataAccessProbe.needsFullDiskAccess }
 
     public func openFullDiskAccessSettings() async {
         await AppDataAccessProbe.openSettings()

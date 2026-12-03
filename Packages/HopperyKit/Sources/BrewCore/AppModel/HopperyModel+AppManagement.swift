@@ -34,17 +34,24 @@ extension HopperyModel {
         appManagement == .notAllowed
     }
 
+    /// Only Full Disk Access gives other apps' data, and macOS never asks (macOS 27).
+    public var appDataNeedsFullDiskAccess: Bool {
+        services.system.appDataNeedsFullDiskAccess
+    }
+
     /// Asks macOS whether Hoppery may read other apps' data. The first call makes macOS ask the user
-    /// (`askIfNeeded`); later ones only look, unless nobody was asked yet.
+    /// (`askIfNeeded`); later ones only look, unless nobody was asked yet. Where only Full Disk Access gives it,
+    /// nothing asks, so it always looks.
     /// - Parameter askIfNeeded: false to look without making macOS ask (Settings before the user pressed Allow).
     public func refreshAppDataAccess(askIfNeeded: Bool) async {
-        guard askIfNeeded || preferences.hasAskedForAppData else { return }
+        guard askIfNeeded || preferences.hasAskedForAppData || appDataNeedsFullDiskAccess else { return }
         let status = await services.system.appDataAccessStatus()
         if status != .cannotTell { preferences.hasAskedForAppData = true }
         appDataAccess = status
     }
 
-    /// Opens System Settings → Privacy & Security → Full Disk Access (after a "Don't Allow", the only way).
+    /// Opens System Settings → Privacy & Security → Full Disk Access (after a "Don't Allow", and on macOS 27, the
+    /// only way).
     public func openFullDiskAccessSettings() {
         Task { await services.system.openFullDiskAccessSettings() }
     }

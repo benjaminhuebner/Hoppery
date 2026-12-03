@@ -62,16 +62,18 @@ public struct OnboardingView: View {
 
     public var body: some View {
         let alternative = flow.alternative(model)
+        let progress = flow.permissionProgress(model)
         HStack(spacing: 0) {
             BeerPanel(level: flow.glassLevel(model))
 
             VStack(spacing: 0) {
-                ZStack(alignment: .topLeading) {
+                ZStack(alignment: .top) {
                     ScrollView {
                         // Every step starts at the same height, so Continue doesn't make the title jump. A step
                         // taller than the room scrolls.
                         stepContent
-                            .padding(.top, OnboardingMetrics.contentTop)
+                            .padding(.top, progress.isEmpty
+                                ? OnboardingMetrics.contentTop : OnboardingMetrics.contentTopUnderProgress)
                             .padding(.horizontal, OnboardingMetrics.contentMargin)
                             // A permission page keeps the line above the footer free.
                             .padding(.bottom, alternative == nil
@@ -97,6 +99,17 @@ public struct OnboardingView: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .id(flow.step)
                     .transition(StepTransition(motion: flow.motion, reduceMotion: reduceMotion))
+
+                    // Outside the page, so it stays while the permission pages change under it.
+                    if !progress.isEmpty {
+                        PermissionProgress(items: progress)
+                            .padding(.top, OnboardingMetrics.progressTop)
+                            .padding(.horizontal, OnboardingMetrics.contentMargin)
+                            .padding(.bottom, Theme.Spacing.s)
+                            .background(OnboardingColor.window)
+                            .brewAnimation(.smooth(duration: 0.5), value: progress)
+                            .transition(.opacity)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
@@ -113,6 +126,8 @@ public struct OnboardingView: View {
             flow.prepare(model)
             // No permission is checked here: the app data check can bring up macOS's question, and a refused App
             // Management check posts a notification. Each page checks its own permission, where it explains it.
+            // Full Disk Access is the exception: nothing asks, and once it is on the page is left out.
+            if model.appDataNeedsFullDiskAccess { await model.refreshAppDataAccess(askIfNeeded: false) }
             await flow.detectIfNeeded(model)
             // A run carried on after a relaunch is already past the password page: what the quit interrupted
             // (Homebrew being installed) starts again here, not only at the next page.

@@ -185,6 +185,150 @@ struct OnboardingPermissionActionTests {
     }
 }
 
+/// macOS 27 never asks about other apps' data: only Full Disk Access gives it, and checking for it asks nothing.
+@MainActor
+@Suite("Onboarding: app data through Full Disk Access")
+struct OnboardingFullDiskAccessTests {
+    /// Only Full Disk Access; a check answers `answer`.
+    private struct FullDiskAccessSystem: SystemIntegrating {
+        let answer: AppDataAccessStatus
+        func status(of item: BackgroundItem) -> BackgroundItemStatus { .unavailable }
+        func register(_ item: BackgroundItem) throws {}
+        func unregister(_ item: BackgroundItem) async throws {}
+        func openLoginItemsSettings() {}
+        var selfUninstaller: any SelfUninstalling { UnavailableSelfUninstaller() }
+        func appDataAccessStatus() async -> AppDataAccessStatus { answer }
+        var appDataNeedsFullDiskAccess: Bool { true }
+    }
+
+    private static func firstLaunch(_ answer: AppDataAccessStatus) -> HopperyModel {
+        var services = BrewServices.preview
+        services.system = FullDiskAccessSystem(answer: answer)
+        let model = HopperyModel(services: services, preferences: .inMemory(), persistsSources: false)
+        model.managerStatus = [.homebrew: .notInstalled, .zerobrew: .notInstalled]
+        return model
+    }
+
+    @Test func thePageSendsThePersonToFullDiskAccess() async {
+        let model = Self.firstLaunch(.notAllowed)
+        // Nothing asks, so the check runs before anybody pressed anything.
+        await model.refreshAppDataAccess(askIfNeeded: false)
+        #expect(model.appDataAccess == .notAllowed)
+
+        let flow = OnboardingFlow(resuming: model.preferences)
+        while flow.step != .appData { flow.goForward(model) }
+        #expect(flow.usesFullDiskAccess(model))
+        #expect(flow.permissionAction(model) == PermissionAction(title: "Open System Settings"))
+        #expect(flow.alternative(model)?.button == "Set Up Later")
+
+        flow.performPermissionAction(model)
+        #expect(flow.openedSettings.contains(.appData))
+        #expect(!flow.isAskingForAppData, "nothing to ask: only System Settings")
+    }
+
+    @Test func fullDiskAccessThatIsOnLeavesThePageOut() async {
+        let model = Self.firstLaunch(.allowed)
+        await model.refreshAppDataAccess(askIfNeeded: false)
+        let flow = OnboardingFlow(resuming: model.preferences)
+        flow.goForward(model)
+        #expect(!flow.steps.contains(.appData))
+    }
+
+    /// Without other apps' data to look at, Full Disk Access is still what it takes: the page stays.
+    @Test func cantTellIsNotAllowed() async {
+        let model = Self.firstLaunch(.cannotTell)
+        model.preferences.hasAskedForAppData = true
+        await model.refreshAppDataAccess(askIfNeeded: false)
+        let flow = OnboardingFlow(resuming: model.preferences)
+        #expect(!flow.isGranted(.appData, model: model))
+    }
+}
+
+/// The bars above the permission pages that say what was allowed and which page this is.
+@MainActor
+@Suite("Onboarding: permission progress")
+struct OnboardingPermissionProgressTests {
+    private static func states(_ flow: OnboardingFlow, _ model: HopperyModel) -> [OnboardingStep: PermissionProgress.State] {
+        Dictionary(uniqueKeysWithValues: flow.permissionProgress(model).map { ($0.step, $0.state) })
+    }
+
+    @Test func itMarksWhatWasAllowedAndThisPage() {
+        let model = HopperyModel.previewFirstLaunch()
+        let preferences = Preferences.inMemory()
+        preferences.onboardingResumeStep = OnboardingStep.appManagement.rawValue
+        preferences.onboardingResumePlan = [0, 1, 2, 3, 4, 5]
+        let flow = OnboardingFlow(resuming: preferences)
+        #expect(flow.permissionProgress(model).map(\.title) == ["Password", "App Management", "App Data"])
+
+        model.preferences.adminAccess = .password
+        #expect(Self.states(flow, model) == [.password: .done, .appManagement: .current, .appData: .upcoming])
+
+        // Allowed on its page: the page's own entry gets its check at once.
+        model.appManagement = .allowed
+        #expect(Self.states(flow, model)[.appManagement] == .done)
+    }
+
+    /// After "Quit & Reopen" App Management is unknown again in the new process; looking would post a notification
+    /// when it was set up later. The run remembers it was allowed.
+    @Test func whatWasAllowedSurvivesARelaunch() {
+        let preferences = Preferences.inMemory()
+        preferences.onboardingResumeStep = OnboardingStep.appManagement.rawValue
+        preferences.onboardingResumePlan = [0, 1, 3, 4, 5]
+        let model = HopperyModel.previewFirstLaunch()
+        let before = OnboardingFlow(resuming: preferences)
+        before.noteAllowed(.appManagement)
+        #expect(preferences.onboardingResumeAllowed == [OnboardingStep.appManagement.rawValue])
+
+        preferences.onboardingResumeStep = OnboardingStep.appData.rawValue
+        let after = OnboardingFlow(resuming: preferences)
+        #expect(model.appManagement == .unknown)
+        #expect(Self.states(after, model) == [.appManagement: .done, .appData: .current])
+    }
+
+    /// A page passed with "Set Up Later" isn't still to come; the progress shows only on the permission pages.
+    @Test func aPagePassedLaterIsSkipped() {
+        let model = HopperyModel.previewFirstLaunch()
+        let preferences = Preferences.inMemory()
+        preferences.onboardingResumeStep = OnboardingStep.appData.rawValue
+        preferences.onboardingResumePlan = [0, 1, 3, 4, 5]
+        let flow = OnboardingFlow(resuming: preferences)
+        #expect(Self.states(flow, model) == [.appManagement: .skipped, .appData: .current])
+
+        flow.goForward(model)
+        #expect(flow.step == .setup)
+        #expect(flow.permissionProgress(model).isEmpty)
+    }
+
+    @Test func onePermissionPageNeedsNoProgress() {
+        let preferences = Preferences.inMemory()
+        preferences.onboardingResumeStep = OnboardingStep.appData.rawValue
+        preferences.onboardingResumePlan = [0, 1, 4, 5]
+        #expect(OnboardingFlow(resuming: preferences).permissionProgress(HopperyModel.previewFirstLaunch()).isEmpty)
+    }
+
+    /// A permission allowed while its page shows is shown as done for a moment, then the next page opens; a page gone
+    /// back to stays where it is.
+    @Test func anAllowedPageShowsItThenMovesOn() async throws {
+        let model = HopperyModel.previewFirstLaunch()
+        let flow = OnboardingFlow(resuming: model.preferences)
+        flow.successPause = .milliseconds(20)
+        while flow.step != .appManagement { flow.goForward(model) }
+        model.appManagement = .allowed
+        #expect(flow.permissionAction(model) == nil, "Continue goes on at once")
+        #expect(flow.nextAfter(.appManagement, model: model) == "App Data")
+
+        flow.permissionAllowed(.appManagement, model: model)
+        #expect(flow.step == .appManagement, "it shows first")
+        for _ in 0..<100 where flow.step == .appManagement { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(flow.step == .appData)
+
+        flow.goBack()
+        flow.permissionAllowed(.appManagement, model: model)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(flow.step == .appManagement)
+    }
+}
+
 /// The last page offers the apps of the user's other Mac, once.
 @MainActor
 @Suite("Onboarding: apps of another Mac")

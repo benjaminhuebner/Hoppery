@@ -9,8 +9,8 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-/// Whether macOS lets Hoppery change other apps (App Management) and remove their data (Full Disk Access), with a
-/// way to System Settings while it doesn't. Checked again when the window becomes active after System Settings.
+/// Whether macOS lets Hoppery change other apps (App Management) and remove their data, with a way to System
+/// Settings while it doesn't. Checked again when the window becomes active after System Settings.
 struct AppManagementSection: View {
     @EnvironmentModel private var model
     @Environment(\.appearsActive) private var appearsActive
@@ -73,7 +73,7 @@ private struct AllowedLabel: View {
 }
 
 /// Whether Hoppery may read other apps' data for a clean removal (`AppDataAccessProbe`): "Allow…" until macOS was
-/// asked, then the way to System Settings while it isn't allowed.
+/// asked, then the way to Full Disk Access while it isn't allowed. On macOS 27 nothing asks: only Full Disk Access.
 private struct AppDataRow: View {
     @EnvironmentModel private var model
     @Environment(\.appearsActive) private var appearsActive
@@ -89,7 +89,7 @@ private struct AppDataRow: View {
             case .notAllowed:
                 openSettingsButton
             case .unknown, .cannotTell:
-                if model.preferences.hasAskedForAppData {
+                if model.preferences.hasAskedForAppData || model.appDataNeedsFullDiskAccess {
                     openSettingsButton
                 } else {
                     Button("Allow…") {
@@ -125,10 +125,10 @@ private struct AppDataRow: View {
         case .allowed:
             nil
         case .notAllowed:
-            "Turn on Hoppery in Privacy & Security → Full Disk Access."
+            Self.fullDiskAccessStep
         case .unknown, .cannotTell:
-            if model.preferences.hasAskedForAppData {
-                "Turn on Hoppery in Privacy & Security → Full Disk Access."
+            if model.preferences.hasAskedForAppData || model.appDataNeedsFullDiskAccess {
+                Self.fullDiskAccessStep
             } else if hadNothingToAskAbout {
                 "No other app keeps data on this Mac yet. macOS will ask the first time you remove an app."
             } else {
@@ -136,4 +136,7 @@ private struct AppDataRow: View {
             }
         }
     }
+
+    /// Full Disk Access lists Hoppery once it has looked for it (`AppDataAccessProbe`), else it is added with +.
+    private static let fullDiskAccessStep = "Turn on Hoppery in Privacy & Security → Full Disk Access, or add it with +."
 }

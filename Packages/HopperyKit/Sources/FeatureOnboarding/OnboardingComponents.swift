@@ -314,6 +314,51 @@ struct GrantedLabel: View {
     }
 }
 
+/// A permission page once its permission is in place: a large green check where the System Settings picture was,
+/// what is on now, and the page that comes next. Its own moment, so someone clicking through quickly sees it worked
+/// before the next page asks for something again.
+struct PermissionSuccess: View {
+    let title: String
+    let detail: String
+    let next: String?
+
+    @State private var isShown = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 56))
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, OnboardingColor.success)
+                .symbolEffect(.bounce, value: isShown)
+                .scaleEffect(isShown ? 1 : 0.6)
+                .opacity(isShown ? 1 : 0)
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                Text(title)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(OnboardingColor.text)
+                Text(detail)
+                    .font(OnboardingFont.lead)
+                    .foregroundStyle(OnboardingColor.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let next {
+                HStack(spacing: Theme.Spacing.xs) {
+                    Text("Next: \(next)")
+                    Image(systemName: "arrow.right")
+                }
+                .font(OnboardingFont.stepTitle)
+                .foregroundStyle(OnboardingColor.text2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .onAppear {
+            withBrewAnimation(.spring(duration: 0.45, bounce: 0.35)) { isShown = true }
+        }
+    }
+}
+
 /// Where a numbered step stands.
 enum PermissionStepState: Equatable {
     case current, done, upcoming
@@ -378,6 +423,86 @@ struct PermissionStepRow<Content: View>: View {
         case .done: "Step \(number), done: \(title)"
         case .upcoming: "Step \(number), next: \(title)"
         }
+    }
+}
+
+/// Where this run's permission pages stand, above them: one bar per page across the column with the page's name under
+/// it. Green with a check once allowed, the accent color for the page that shows, gray for what is still to come. It
+/// stays in place while the pages change under it, so the next trip to System Settings reads as the next step and not
+/// as the last one again.
+struct PermissionProgress: View {
+    enum State: Equatable {
+        case done, current, upcoming
+        /// Passed with "Set Up Later".
+        case skipped
+    }
+
+    struct Item: Equatable {
+        let step: OnboardingStep
+        let title: String
+        let state: State
+    }
+
+    let items: [Item]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.s) {
+            ForEach(items, id: \.step) { item in
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    bar(item.state)
+                    label(item)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .frame(height: OnboardingMetrics.progressHeight, alignment: .top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    /// A gray track that fills from the left when its page comes up, so moving on shows as the bar moving on.
+    private func bar(_ state: State) -> some View {
+        Capsule()
+            .fill(OnboardingColor.track)
+            .overlay {
+                Rectangle()
+                    .fill(fill(state))
+                    .scaleEffect(x: state == .upcoming ? 0 : 1, anchor: .leading)
+            }
+            .clipShape(Capsule())
+            .frame(height: OnboardingMetrics.progressBar)
+    }
+
+    private func fill(_ state: State) -> Color {
+        switch state {
+        case .done: OnboardingColor.success
+        case .current: Color.accentColor
+        case .skipped: Color.brewTextTertiary
+        case .upcoming: OnboardingColor.track
+        }
+    }
+
+    private func label(_ item: Item) -> some View {
+        HStack(spacing: Theme.Spacing.xs) {
+            if item.state == .done {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(OnboardingColor.success)
+                    .transition(.scale.combined(with: .opacity))
+            }
+            Text(item.title)
+                .font(item.state == .current ? OnboardingFont.stepTitle : OnboardingFont.lead)
+                .foregroundStyle(item.state == .current ? OnboardingColor.text
+                    : item.state == .upcoming ? Color.brewTextTertiary : OnboardingColor.text2)
+                .lineLimit(1)
+        }
+        .font(OnboardingFont.lead)
+    }
+
+    private var accessibilityText: String {
+        let position = (items.firstIndex { $0.state == .current } ?? 0) + 1
+        let done = items.filter { $0.state == .done }.map(\.title)
+        let current = items.first { $0.state == .current }.map { "Step \(position) of \(items.count): \($0.title)." } ?? ""
+        return done.isEmpty ? current : current + " Done: " + done.joined(separator: ", ") + "."
     }
 }
 
