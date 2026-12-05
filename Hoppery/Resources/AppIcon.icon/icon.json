@@ -1,5 +1,20 @@
 {
-  "fill" : "system-light",
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.47843,0.31765,0.16863,1.00000",
+      "srgb:0.20000,0.12549,0.05490,1.00000"
+    ],
+    "orientation" : {
+      "start" : {
+        "x" : 0.5,
+        "y" : 1
+      },
+      "stop" : {
+        "x" : 0.5,
+        "y" : 0
+      }
+    }
+  },
   "groups" : [
     {
       "blend-mode" : "normal",
@@ -157,45 +172,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.93817,0.62852,1.00000",
-                  "srgb:1.00000,0.94033,0.75294,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7597,
-                    "y" : 0.5417
-                  },
-                  "stop" : {
-                    "x" : 0.2597,
-                    "y" : 0.3792
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.93817,0.62852,1.00000",
-                  "srgb:1.00000,0.94033,0.75294,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7597,
-                    "y" : 0.5417
-                  },
-                  "stop" : {
-                    "x" : 0.2597,
-                    "y" : 0.3792
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.93817,0.62852,1.00000",
+              "srgb:1.00000,0.94033,0.75294,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7597,
+                "y" : 0.5417
+              },
+              "stop" : {
+                "x" : 0.2597,
+                "y" : 0.3792
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-7.svg",
           "name" : "Top Leaf Left · Edge 7",
@@ -210,45 +202,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.94626,0.65768,1.00000",
-                  "srgb:1.00000,0.94803,0.78099,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7595,
-                    "y" : 0.5385
-                  },
-                  "stop" : {
-                    "x" : 0.2598,
-                    "y" : 0.3769
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.94626,0.65768,1.00000",
-                  "srgb:1.00000,0.94803,0.78099,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7595,
-                    "y" : 0.5385
-                  },
-                  "stop" : {
-                    "x" : 0.2598,
-                    "y" : 0.3769
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.94626,0.65768,1.00000",
+              "srgb:1.00000,0.94803,0.78099,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7595,
+                "y" : 0.5385
+              },
+              "stop" : {
+                "x" : 0.2598,
+                "y" : 0.3769
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-6.svg",
           "name" : "Top Leaf Left · Edge 6",
@@ -263,45 +232,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.95435,0.68681,1.00000",
-                  "srgb:1.00000,0.95573,0.80901,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7593,
-                    "y" : 0.5355
-                  },
-                  "stop" : {
-                    "x" : 0.2597,
-                    "y" : 0.3748
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.95435,0.68681,1.00000",
-                  "srgb:1.00000,0.95573,0.80901,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7593,
-                    "y" : 0.5355
-                  },
-                  "stop" : {
-                    "x" : 0.2597,
-                    "y" : 0.3748
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.95435,0.68681,1.00000",
+              "srgb:1.00000,0.95573,0.80901,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7593,
+                "y" : 0.5355
+              },
+              "stop" : {
+                "x" : 0.2597,
+                "y" : 0.3748
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-5.svg",
           "name" : "Top Leaf Left · Edge 5",
@@ -316,45 +262,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.96243,0.71593,1.00000",
-                  "srgb:1.00000,0.96342,0.83702,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.759,
-                    "y" : 0.5329
-                  },
-                  "stop" : {
-                    "x" : 0.2597,
-                    "y" : 0.373
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.96243,0.71593,1.00000",
-                  "srgb:1.00000,0.96342,0.83702,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.759,
-                    "y" : 0.5329
-                  },
-                  "stop" : {
-                    "x" : 0.2597,
-                    "y" : 0.373
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.96243,0.71593,1.00000",
+              "srgb:1.00000,0.96342,0.83702,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.759,
+                "y" : 0.5329
+              },
+              "stop" : {
+                "x" : 0.2597,
+                "y" : 0.373
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-4.svg",
           "name" : "Top Leaf Left · Edge 4",
@@ -369,45 +292,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.97051,0.74505,1.00000",
-                  "srgb:1.00000,0.97110,0.86502,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.759,
-                    "y" : 0.5304
-                  },
-                  "stop" : {
-                    "x" : 0.2596,
-                    "y" : 0.3713
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.97051,0.74505,1.00000",
-                  "srgb:1.00000,0.97110,0.86502,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.759,
-                    "y" : 0.5304
-                  },
-                  "stop" : {
-                    "x" : 0.2596,
-                    "y" : 0.3713
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.97051,0.74505,1.00000",
+              "srgb:1.00000,0.97110,0.86502,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.759,
+                "y" : 0.5304
+              },
+              "stop" : {
+                "x" : 0.2596,
+                "y" : 0.3713
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-3.svg",
           "name" : "Top Leaf Left · Edge 3",
@@ -422,45 +322,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.97859,0.77415,1.00000",
-                  "srgb:1.00000,0.97879,0.89302,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7587,
-                    "y" : 0.5281
-                  },
-                  "stop" : {
-                    "x" : 0.2596,
-                    "y" : 0.3697
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.97859,0.77415,1.00000",
-                  "srgb:1.00000,0.97879,0.89302,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7587,
-                    "y" : 0.5281
-                  },
-                  "stop" : {
-                    "x" : 0.2596,
-                    "y" : 0.3697
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.97859,0.77415,1.00000",
+              "srgb:1.00000,0.97879,0.89302,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7587,
+                "y" : 0.5281
+              },
+              "stop" : {
+                "x" : 0.2596,
+                "y" : 0.3697
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-2.svg",
           "name" : "Top Leaf Left · Edge 2",
@@ -475,45 +352,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.98667,0.80326,1.00000",
-                  "srgb:1.00000,0.98647,0.92101,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7584,
-                    "y" : 0.5259
-                  },
-                  "stop" : {
-                    "x" : 0.2595,
-                    "y" : 0.3681
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.98667,0.80326,1.00000",
-                  "srgb:1.00000,0.98647,0.92101,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7584,
-                    "y" : 0.5259
-                  },
-                  "stop" : {
-                    "x" : 0.2595,
-                    "y" : 0.3681
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.98667,0.80326,1.00000",
+              "srgb:1.00000,0.98647,0.92101,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7584,
+                "y" : 0.5259
+              },
+              "stop" : {
+                "x" : 0.2595,
+                "y" : 0.3681
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "09-top-leaf-left-edge-1.svg",
           "name" : "Top Leaf Left · Edge 1",
@@ -528,45 +382,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.99474,0.83236,1.00000",
-                  "srgb:1.00000,0.99416,0.94900,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7584,
-                    "y" : 0.5253
-                  },
-                  "stop" : {
-                    "x" : 0.2596,
-                    "y" : 0.3686
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.99474,0.83236,1.00000",
-                  "srgb:1.00000,0.99416,0.94900,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.7584,
-                    "y" : 0.5253
-                  },
-                  "stop" : {
-                    "x" : 0.2596,
-                    "y" : 0.3686
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.99474,0.83236,1.00000",
+              "srgb:1.00000,0.99416,0.94900,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7584,
+                "y" : 0.5253
+              },
+              "stop" : {
+                "x" : 0.2596,
+                "y" : 0.3686
               }
             }
-          ],
+          },
           "glass" : true,
           "image-name" : "09-top-leaf-left.svg",
           "name" : "Top Leaf Left · Body",
@@ -582,7 +413,7 @@
       ],
       "lighting" : "individual",
       "name" : "Top Leaf Left",
-      "opacity" : 0.88,
+      "opacity" : 1,
       "position" : {
         "scale" : 1,
         "translation-in-points" : [
@@ -590,21 +421,10 @@
           4
         ]
       },
-      "shadow-specializations" : [
-        {
-          "value" : {
-            "kind" : "layer-color",
-            "opacity" : 1
-          }
-        },
-        {
-          "appearance" : "dark",
-          "value" : {
-            "kind" : "neutral",
-            "opacity" : 0.5
-          }
-        }
-      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
       "specular" : false,
       "translucency" : {
         "enabled" : false,
@@ -917,45 +737,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.92802,0.41739,1.00000",
-                  "srgb:1.00000,0.96856,0.75217,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.1931,
-                    "y" : 0.3226
-                  },
-                  "stop" : {
-                    "x" : 0.7572,
-                    "y" : 0.5672
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.92802,0.41739,1.00000",
-                  "srgb:1.00000,0.96856,0.75217,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.1931,
-                    "y" : 0.3226
-                  },
-                  "stop" : {
-                    "x" : 0.7572,
-                    "y" : 0.5672
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.92802,0.41739,1.00000",
+              "srgb:1.00000,0.96856,0.75217,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.1931,
+                "y" : 0.3226
+              },
+              "stop" : {
+                "x" : 0.7572,
+                "y" : 0.5672
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "08-top-leaf-right-edge-2.svg",
           "name" : "Top Leaf Right · Edge 2",
@@ -970,45 +767,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.94110,0.44113,1.00000",
-                  "srgb:1.00000,0.98096,0.77564,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.1937,
-                    "y" : 0.3212
-                  },
-                  "stop" : {
-                    "x" : 0.7574,
-                    "y" : 0.5648
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.94110,0.44113,1.00000",
-                  "srgb:1.00000,0.98096,0.77564,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.1937,
-                    "y" : 0.3212
-                  },
-                  "stop" : {
-                    "x" : 0.7574,
-                    "y" : 0.5648
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.94110,0.44113,1.00000",
+              "srgb:1.00000,0.98096,0.77564,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.1937,
+                "y" : 0.3212
+              },
+              "stop" : {
+                "x" : 0.7574,
+                "y" : 0.5648
               }
             }
-          ],
+          },
           "glass" : false,
           "image-name" : "08-top-leaf-right-edge-1.svg",
           "name" : "Top Leaf Right · Edge 1",
@@ -1023,45 +797,22 @@
         },
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.95418,0.46487,1.00000",
-                  "srgb:1.00000,0.99335,0.79912,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.1942,
-                    "y" : 0.3221
-                  },
-                  "stop" : {
-                    "x" : 0.7571,
-                    "y" : 0.5639
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.95418,0.46487,1.00000",
-                  "srgb:1.00000,0.99335,0.79912,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.1942,
-                    "y" : 0.3221
-                  },
-                  "stop" : {
-                    "x" : 0.7571,
-                    "y" : 0.5639
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:1.00000,0.95418,0.46487,1.00000",
+              "srgb:1.00000,0.99335,0.79912,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.1942,
+                "y" : 0.3221
+              },
+              "stop" : {
+                "x" : 0.7571,
+                "y" : 0.5639
               }
             }
-          ],
+          },
           "glass" : true,
           "image-name" : "08-top-leaf-right.svg",
           "name" : "Top Leaf Right · Body",
@@ -1475,21 +1226,10 @@
           0
         ]
       },
-      "shadow-specializations" : [
-        {
-          "value" : {
-            "kind" : "layer-color",
-            "opacity" : 1
-          }
-        },
-        {
-          "appearance" : "dark",
-          "value" : {
-            "kind" : "neutral",
-            "opacity" : 0.5
-          }
-        }
-      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
       "specular" : false,
       "translucency" : {
         "enabled" : false,
@@ -2291,21 +2031,10 @@
           0
         ]
       },
-      "shadow-specializations" : [
-        {
-          "value" : {
-            "kind" : "layer-color",
-            "opacity" : 1
-          }
-        },
-        {
-          "appearance" : "dark",
-          "value" : {
-            "kind" : "neutral",
-            "opacity" : 0.5
-          }
-        }
-      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
       "specular" : false,
       "translucency" : {
         "enabled" : false,
@@ -3887,21 +3616,10 @@
           0
         ]
       },
-      "shadow-specializations" : [
-        {
-          "value" : {
-            "kind" : "layer-color",
-            "opacity" : 1
-          }
-        },
-        {
-          "appearance" : "dark",
-          "value" : {
-            "kind" : "neutral",
-            "opacity" : 0.5
-          }
-        }
-      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
       "specular" : false,
       "translucency" : {
         "enabled" : false,

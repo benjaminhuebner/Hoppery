@@ -78,8 +78,10 @@ nonisolated enum OnboardingColor {
     static let separator = Color.brewHairline
     /// Empty progress tracks: the gray of an empty glass.
     static let track = Color.brewVessel
-    /// The empty part of the glass on the left: neutral, so the beer is the only color in the panel.
-    static let glass = Color.brewSurface
+    /// The empty part of the glass on the left: the app icon's tile, so the beer stands on the icon's brown.
+    static var glass: LinearGradient {
+        LinearGradient(gradient: Color.brewTileGradient, startPoint: .top, endPoint: .bottom)
+    }
     /// Label on the action fill (`brewAction`).
     static let onAccent = Color.brewOnAction
     /// Done: the system's green, so a granted permission reads as success at a glance.

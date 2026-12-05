@@ -43,6 +43,10 @@ nonisolated extension Color {
     public static let brewLightbox = Color(nsColor: BrewPalette.lightbox)
     /// Accent text on canvas or surface: links, "See All".
     public static let brewGoldText = Color(nsColor: BrewPalette.goldText)
+    /// Top of the app icon's tile.
+    public static let brewTileTop = Color.srgb(0x7A512B)
+    /// Bottom of the app icon's tile.
+    public static let brewTileBottom = Color.srgb(0x33200E)
     /// Top of the install liquid.
     public static let brewLiquidTop = Color(nsColor: BrewPalette.liquidTop)
     /// Bottom of the install liquid.
@@ -58,6 +62,8 @@ nonisolated extension Color {
 
     /// The liquid gradient (top → bottom), shared by the Get pill and progress bars.
     static let brewLiquidGradient = Gradient(colors: [.brewLiquidTop, .brewLiquidBottom])
+    /// The app icon's tile (top → bottom): the onboarding's beer panel.
+    public static let brewTileGradient = Gradient(colors: [.brewTileTop, .brewTileBottom])
 }
 
 nonisolated extension Color {
@@ -83,6 +89,8 @@ nonisolated extension ShapeStyle where Self == Color {
     public static var brewWarning: Color { Color.brewWarning }
     public static var brewLightbox: Color { Color.brewLightbox }
     public static var brewGoldText: Color { Color.brewGoldText }
+    public static var brewTileTop: Color { Color.brewTileTop }
+    public static var brewTileBottom: Color { Color.brewTileBottom }
     public static var brewLiquidTop: Color { Color.brewLiquidTop }
     public static var brewLiquidBottom: Color { Color.brewLiquidBottom }
     public static var brewFoam: Color { Color.brewFoam }
