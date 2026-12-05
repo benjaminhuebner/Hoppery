@@ -106,16 +106,18 @@ public struct HomebrewBackend: PackageBackend {
         do {
             let result = try await executor.run(command(["--version"], at: path), timeout: Self.versionTimeout)
             guard result.succeeded, let version = Self.parseVersion(result.stdout) else {
-                let reason = result.lastErrorLine ?? "exit code \(result.exitCode)"
+                let reason = result.lastErrorLine ?? String(localized: "exit code \(result.exitCode)", bundle: #bundle)
                 return BackendStatus(isInstalled: false, executablePath: path,
-                                     note: "Homebrew was found but doesn’t work: \(reason)")
+                                     note: String(localized: "Homebrew was found but doesn’t work: \(reason)",
+                                                  bundle: #bundle))
             }
             return BackendStatus(isInstalled: true, version: version, executablePath: path,
                                  lastUpdated: Self.lastUpdated(brewPath: path), supportedKinds: [.cask, .formula],
                                  blocker: await blocker())
         } catch {
             return BackendStatus(isInstalled: false, executablePath: path,
-                                 note: "Homebrew was found but doesn’t work: \(error.brewMessage)")
+                                 note: String(localized: "Homebrew was found but doesn’t work: \(error.brewMessage)",
+                                              bundle: #bundle))
         }
     }
 
@@ -140,7 +142,8 @@ public struct HomebrewBackend: PackageBackend {
         switch blocker {
         case .xcodeLicense:
             try await AdminRunner.run("/usr/bin/xcodebuild -license accept",
-                                      prompt: "Hoppery wants to accept the Xcode license agreement.",
+                                      prompt: String(localized: "Hoppery wants to accept the Xcode license agreement.",
+                                                     bundle: #bundle),
                                       reporter: reporter)
         }
     }
@@ -245,7 +248,8 @@ public struct HomebrewBackend: PackageBackend {
         let errors = lines.compactMap { BrewOutputParser.dropPrefix($0, "Error:") }
         if result.succeeded, errors.isEmpty {
             return .commandFailed(command: command, exitCode: result.exitCode,
-                                  message: "Homebrew returned data Hoppery couldn’t read.")
+                                  message: String(localized: "Homebrew returned data Hoppery couldn’t read.",
+                                                  bundle: #bundle))
         }
         return BrewOutputParser.failure(errorLines: errors, otherLines: lines, tool: .homebrew,
                                         exitCode: result.exitCode, command: command, token: nil)
@@ -297,12 +301,13 @@ public struct HomebrewBackend: PackageBackend {
                          reporter: OperationReporter) async throws {
         let token = try PackageToken.validated(token)
         guard let planned = Self.arguments(for: action, token: token, kind: kind) else {
-            throw BrewError.unsupported("Homebrew can only adopt Mac apps, not command line tools.")
+            throw BrewError.unsupported(String(localized: "Homebrew can only adopt Mac apps, not command line tools.",
+                                               bundle: #bundle))
         }
         let path = try requirePath()
         let arguments = Self.installArguments(planned, action: action, token: token, kind: kind, brewPath: path)
         let removes = action == .uninstall || action == .uninstallRemovingData
-        reporter.phase(removes ? "Removing" : "Preparing")
+        reporter.phase(removes ? BrewOutputParser.Phase.removing : BrewOutputParser.Phase.preparing)
         if action == .install || action == .adopt {
             try await requireTrust(for: token, kind: kind)
         }
@@ -321,7 +326,7 @@ public struct HomebrewBackend: PackageBackend {
 
     public func updateManager(reporter: OperationReporter) async throws {
         let path = try requirePath()
-        reporter.phase("Updating Homebrew")
+        reporter.phase(String(localized: "Updating Homebrew", bundle: #bundle))
         try await runWaitingForLock(command(["update"], at: path),
                                     parser: { BrewOutputParser(tool: .homebrew, activity: .maintenance) },
                                     token: nil, reporter: reporter)
@@ -334,7 +339,7 @@ public struct HomebrewBackend: PackageBackend {
     /// Otherwise the next brew commands, run together, would each try to install it and all but one fail on its lock.
     /// Best effort: if it fails, the next command fails with Homebrew's own message.
     func setUpRuby(at path: String, reporter: OperationReporter) async {
-        reporter.phase("Setting up Homebrew")
+        reporter.phase(String(localized: "Setting up Homebrew", bundle: #bundle))
         _ = try? await runQuery(command(["setup-ruby"], at: path))
     }
 
@@ -348,7 +353,7 @@ public struct HomebrewBackend: PackageBackend {
 
     public func installManager(reporter: OperationReporter) async throws {
         if let path = executablePath, let current = await version(at: path) {
-            reporter.info("Homebrew \(current) is already installed at \(path).")
+            reporter.info(String(localized: "Homebrew \(current) is already installed at \(path).", bundle: #bundle))
             await setUpRuby(at: path, reporter: reporter)
             reporter.progress(1)
             return

@@ -2,6 +2,16 @@
   "id": "formula:fzf",
   "subtitle": "Fuzzy finder for the shell",
   "description": "fzf is an interactive fuzzy finder for the command line. Pipe any list into it, such as files, command history, processes or Git branches, type a few letters and pick the result.\n\nIts shell integration adds Ctrl-R history search, Ctrl-T file search and fuzzy completion for bash, zsh and fish. It is a single binary written in Go.",
+  "localizations": {
+    "de": {
+      "subtitle": "Fuzzy-Finder für die Shell",
+      "description": "fzf ist ein interaktiver Fuzzy-Finder für die Befehlszeile. Gib ihm per Pipe eine beliebige Liste, etwa Dateien, den Befehlsverlauf, Prozesse oder Git-Branches, tippe ein paar Buchstaben und wähle das Ergebnis aus.\n\nDie Shell-Integration ergänzt die Verlaufssuche mit Ctrl-R, die Dateisuche mit Ctrl-T und eine Fuzzy-Vervollständigung für bash, zsh und fish. fzf ist eine einzelne, in Go geschriebene Binärdatei."
+    },
+    "fr": {
+      "subtitle": "Recherche floue pour le shell",
+      "description": "fzf est un outil interactif de recherche floue pour la ligne de commande. Envoyez-lui n’importe quelle liste par un pipe, par exemple des fichiers, l’historique des commandes, des processus ou des branches Git, saisissez quelques lettres et choisissez le résultat.\n\nSon intégration au shell ajoute la recherche dans l’historique avec Ctrl-R, la recherche de fichiers avec Ctrl-T et la complétion floue pour bash, zsh et fish. C’est un binaire unique écrit en Go."
+    }
+  },
   "categories": [
     "shell"
   ],

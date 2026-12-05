@@ -2,6 +2,16 @@
   "id": "cask:rustdesk",
   "subtitle": "Remote desktop app",
   "description": "RustDesk connects to and controls other computers remotely, similar to TeamViewer or AnyDesk. It works across macOS, Windows, Linux, iOS and Android and supports file transfer, chat and multiple monitors.\n\nYou can run your own relay and ID server so connections don’t depend on anyone else. Public servers are available for quick setup.",
+  "localizations": {
+    "de": {
+      "subtitle": "Fernzugriff auf Computer",
+      "description": "RustDesk verbindet sich mit anderen Computern und steuert sie aus der Ferne, ähnlich wie TeamViewer oder AnyDesk. Die App läuft unter macOS, Windows, Linux, iOS und Android und unterstützt Dateiübertragung, Chat und mehrere Monitore.\n\nDu kannst einen eigenen Relay- und ID-Server betreiben, damit Verbindungen von niemandem sonst abhängen. Für einen schnellen Einstieg gibt es öffentliche Server."
+    },
+    "fr": {
+      "subtitle": "App de bureau à distance",
+      "description": "RustDesk se connecte à d’autres ordinateurs et les contrôle à distance, comme TeamViewer ou AnyDesk. Il fonctionne sous macOS, Windows, Linux, iOS et Android, et prend en charge le transfert de fichiers, le chat et plusieurs écrans.\n\nVous pouvez héberger vos propres serveurs relais et d’ID, pour que les connexions ne dépendent de personne d’autre. Des serveurs publics permettent une configuration rapide."
+    }
+  },
   "categories": [
     "utilities",
     "networking"

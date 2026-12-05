@@ -1,7 +1,17 @@
 {
   "id": "cask:kicad",
   "subtitle": "Electronics design suite",
-  "description": "KiCad is an electronics design suite for drawing schematics and laying out printed circuit boards. It includes a schematic editor, a PCB editor with interactive routing, a 3D viewer, symbol and footprint libraries and Gerber export for manufacturing.\n\nIt is used by hobbyists and professional hardware teams.",
+  "description": "KiCad is an electronics design suite for drawing schematics and laying out printed circuit boards. It includes a schematic editor, a PCB editor with interactive routing, a 3D viewer, symbol and footprint libraries and Gerber export for manufacturing.",
+  "localizations": {
+    "de": {
+      "subtitle": "Suite für Elektronikdesign",
+      "description": "KiCad ist eine Suite für Elektronikdesign, mit der du Schaltpläne zeichnest und das Layout von Leiterplatten erstellst. Dazu gehören ein Schaltplaneditor, ein Leiterplatteneditor mit interaktivem Routing, eine 3D-Ansicht, Bibliotheken für Symbole und Footprints sowie der Gerber-Export für die Fertigung."
+    },
+    "fr": {
+      "subtitle": "Suite de CAO électronique",
+      "description": "KiCad est une suite de conception électronique pour dessiner des schémas et concevoir des circuits imprimés. Elle comprend un éditeur de schémas, un éditeur de circuits imprimés avec routage interactif, une visionneuse 3D, des bibliothèques de symboles et d’empreintes, et l’export Gerber pour la fabrication."
+    }
+  },
   "categories": [
     "design",
     "developer-tools"

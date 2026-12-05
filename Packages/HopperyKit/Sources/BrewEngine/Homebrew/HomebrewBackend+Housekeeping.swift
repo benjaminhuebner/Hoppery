@@ -18,10 +18,10 @@ extension HomebrewBackend {
         let path = try requirePath()
         if automatic, Self.cleanupTurnedOff(prefix: HomebrewFilesystem.prefix(forBrewAt: path).path,
                                             home: ShellEnvironment.homeDirectory.path) {
-            reporter.info("Homebrew is set not to clean up by itself (HOMEBREW_NO_INSTALL_CLEANUP), so Hoppery doesn’t either.")
+            reporter.info(String(localized: "Homebrew is set not to clean up by itself (HOMEBREW_NO_INSTALL_CLEANUP), so Hoppery doesn’t either.", bundle: #bundle))
             return nil
         }
-        reporter.phase("Cleaning up")
+        reporter.phase(BrewOutputParser.Phase.cleaningUp)
         let result = try await runCollectingWaitingForLock(command(["cleanup"], at: path), reporter: reporter)
         let summary = HousekeepingOutput.homebrewCleanup(result.stdout + "\n" + result.stderr)
         // "Could not cleanup old kegs! Fix your permissions on: …" fails the command after the rest was removed:
@@ -97,13 +97,13 @@ extension HomebrewBackend {
         guard !Task.isCancelled, let candidates = try? await unneededDependencies() else { return }
         let orphaned = candidates.filter { dependencies.contains($0) || dependencies.contains(TapName.shortName($0)) }
         guard !orphaned.isEmpty, !Task.isCancelled else { return }
-        reporter.phase("Removing what it needed")
-        reporter.info("Also removing what only \(TapName.shortName(token)) needed: \(orphaned.englishList).")
+        reporter.phase(String(localized: "Removing what it needed", bundle: #bundle))
+        reporter.info(String(localized: "Also removing what only \(TapName.shortName(token)) needed: \(orphaned.sentenceList).", bundle: #bundle))
         do {
             _ = try await uninstallFormulae(orphaned, reporter: reporter)
         } catch {
             // Homebrew's own lines, with the reason, are in the output above.
-            reporter.info("Couldn’t remove them, so they stay installed.")
+            reporter.info(String(localized: "Couldn’t remove them, so they stay installed.", bundle: #bundle))
         }
     }
 

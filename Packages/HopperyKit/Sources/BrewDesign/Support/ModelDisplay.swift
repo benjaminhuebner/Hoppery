@@ -6,6 +6,7 @@
 //
 
 import BrewCore
+import Foundation
 
 // How BrewCore's models read on screen.
 
@@ -32,9 +33,9 @@ extension OperationKind {
     /// Outcome word for a finished operation: "Installed", "Updated", "Removed".
     var pastTense: String {
         switch self {
-        case .install, .bootstrap: "Installed"
-        case .update, .maintenance: "Updated"
-        case .uninstall: "Removed"
+        case .install, .bootstrap: String(localized: "Installed", bundle: #bundle)
+        case .update, .maintenance: String(localized: "Updated", bundle: #bundle)
+        case .uninstall: String(localized: "Removed", bundle: #bundle)
         }
     }
 }

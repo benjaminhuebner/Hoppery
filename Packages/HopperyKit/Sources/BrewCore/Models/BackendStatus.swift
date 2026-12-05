@@ -50,5 +50,6 @@ public struct BackendStatus: Hashable, Sendable, Codable {
     public var isUsable: Bool { isInstalled && blocker == nil }
 
     public static let notInstalled = BackendStatus(isInstalled: false)
-    public static let unknown = BackendStatus(isInstalled: false, note: "Checking…")
+    public static let unknown = BackendStatus(isInstalled: false,
+                                              note: String(localized: "Checking…", bundle: #bundle))
 }

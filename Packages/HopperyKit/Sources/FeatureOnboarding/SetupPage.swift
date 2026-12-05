@@ -24,7 +24,10 @@ struct SetupStep: View {
         let putOff = OnboardingStep.allCases.filter { $0.isPermission && flow.steps.contains($0) && !flow.isGranted($0, model: model) }
 
         VStack(alignment: .leading, spacing: 0) {
-            StepHeader(isComplete ? "Hoppery Is Ready" : "Setting Up Hoppery", lead: lead(isComplete: isComplete))
+            StepHeader(isComplete
+                           ? String(localized: "Hoppery Is Ready", bundle: #bundle)
+                           : String(localized: "Setting Up Hoppery", bundle: #bundle),
+                       lead: lead(isComplete: isComplete))
 
             OnboardingGroup {
                 ForEach(flow.setupManagers(model), id: \.self) { kind in
@@ -42,7 +45,9 @@ struct SetupStep: View {
             }
 
             if !putOff.isEmpty {
-                NoteLine(text: "You can allow what you skipped in Settings → Permissions.", systemImage: "info.circle")
+                NoteLine(text: String(localized: "You can allow what you skipped in Settings → Permissions.",
+                                      bundle: #bundle),
+                         systemImage: "info.circle")
                     .padding(.top, Theme.Spacing.m)
             }
 
@@ -75,10 +80,12 @@ struct SetupStep: View {
     /// Ready: what to do next. While Homebrew installs: what it is, since its row names it. Otherwise only a moment
     /// is left.
     private func lead(isComplete: Bool) -> String {
-        if isComplete { return "Everything is set up. Find your first app." }
-        let installing =
-            "Hoppery is installing Homebrew, the tool it uses to install your apps. This takes a few minutes."
-        let needed = "Hoppery needs Homebrew, the tool it uses to install your apps."
+        if isComplete { return String(localized: "Everything is set up. Find your first app.", bundle: #bundle) }
+        let installing = String(
+            localized: "Hoppery is installing Homebrew, the tool it uses to install your apps. This takes a few minutes.",
+            bundle: #bundle
+        )
+        let needed = String(localized: "Hoppery needs Homebrew, the tool it uses to install your apps.", bundle: #bundle)
         switch flow.rowState(for: .homebrew, model: model) {
         case .waiting, .working:
             return installing
@@ -88,7 +95,7 @@ struct SetupStep: View {
         case .failed:
             return needed
         case .checking, .installed, .blocked:
-            return "Almost done. This only takes a moment."
+            return String(localized: "Almost done. This only takes a moment.", bundle: #bundle)
         }
     }
 }
@@ -110,20 +117,20 @@ private struct OtherMacAppsCard: View {
                 // column it stands in, it looks their size.
                 MacDeviceIconView(name: mac.name, size: 30)
                     .frame(width: 20, height: 20)
-                RowLabel(title: "Apps from \(mac.name)", detail: detail)
+                RowLabel(title: String(localized: "Apps from \(mac.name)", bundle: #bundle), detail: detail)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
-                Button("Choose Apps…", action: choose)
+                Button(localized("Choose Apps…"), action: choose)
                     .capsuleButton(large: false)
-                    .help("Choose which of them to install on this Mac")
+                    .help(localized("Choose which of them to install on this Mac"))
             }
             .onboardingRow()
         }
     }
 
     private var detail: String {
-        count == 1 ? "1 app isn’t on this Mac yet." : "\(Formatters.count(count)) apps aren’t on this Mac yet."
+        String(localized: "\(count) apps aren’t on this Mac yet.", bundle: #bundle)
     }
 }
 
@@ -150,7 +157,7 @@ private struct ManagerSetupRow: View {
                     LiquidProgressBar(value: operation.state == .queued ? 0 : operation.progress)
                         .frame(maxWidth: 360)
                         .padding(.top, Theme.Spacing.s)
-                        .accessibilityLabel("Installing \(kind.displayName)")
+                        .accessibilityLabel(localized("Installing \(kind.displayName)"))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,22 +183,29 @@ private struct ManagerSetupRow: View {
     private func detail(for state: ManagerRowState) -> Text? {
         switch state {
         case .checking:
-            return Text(verbatim: "Checking…")
+            return Text("Checking…", bundle: #bundle)
         case .installed(let status):
             if model.preferences.expertMode {
-                return .path(flow.didInstall(kind) ? "Installed at" : "Found at", kind.location(for: status))
+                let path = Text(verbatim: kind.location(for: status)).font(OnboardingFont.terminal)
+                return flow.didInstall(kind)
+                    ? Text("Installed at \(path)", bundle: #bundle)
+                    : Text("Found at \(path)", bundle: #bundle)
             }
             // "Ready" while other rows still work; once all are, "Hoppery Is Ready" and the checks say it.
-            return isComplete ? nil : Text(verbatim: "Ready")
+            return isComplete ? nil : Text("Ready", bundle: #bundle)
         case .blocked(.xcodeLicense):
-            return Text(verbatim: "Waiting for you to accept Xcode’s license")
+            return Text("Waiting for you to accept Xcode’s license", bundle: #bundle)
         case .missing:
-            return Text(verbatim: flow.waitsForHelper(model) ? "Starts once the helper is allowed." : "Not installed")
+            return flow.waitsForHelper(model)
+                ? Text("Starts once the helper is allowed.", bundle: #bundle)
+                : Text("Not installed", bundle: #bundle)
         case .waiting:
-            return Text(verbatim: "Waiting…")
+            return Text("Waiting…", bundle: #bundle)
         case .working(let operation):
-            if operation.state == .queued { return Text(verbatim: "Waiting…") }
-            let action = operation.reportedPhase.map { $0.hasSuffix("…") ? $0 : "\($0)…" } ?? "Installing…"
+            if operation.state == .queued { return Text("Waiting…", bundle: #bundle) }
+            let action = operation.reportedPhase.map {
+                $0.hasSuffix("…") ? $0 : String(localized: "\($0)…", bundle: #bundle, comment: "A step in progress.")
+            } ?? String(localized: "Installing…", bundle: #bundle)
             guard let progress = operation.progress, operation.isRunning else { return Text(verbatim: action) }
             return Text(verbatim: "\(action) \(Formatters.percent(progress))")
         case .failed(_, let message):
@@ -203,15 +217,16 @@ private struct ManagerSetupRow: View {
     private func trailing(for state: ManagerRowState) -> some View {
         switch state {
         case .missing:
-            Button("Install") { flow.install(kind, model: model) }
+            Button(localized("Install")) { flow.install(kind, model: model) }
                 .capsuleButton(large: false)
-                .help(flow.waitsForHelper(model) ? "Install now with your password" : "Install \(kind.displayName)")
+                .help(flow.waitsForHelper(model)
+                    ? localized("Install now with your password") : localized("Install \(kind.displayName)"))
         case .failed(let operation, _):
-            Button("Try Again") { flow.install(kind, model: model) }
+            Button(localized("Try Again")) { flow.install(kind, model: model) }
                 .capsuleButton(large: false)
                 .disabled(operation == nil)
         case .blocked:
-            Button("Review…") { model.requestBlockerResolution(kind) }
+            Button(localized("Review…")) { model.requestBlockerResolution(kind) }
                 .capsuleButton(large: false)
         case .waiting:
             CancelButton { flow.cancelWaiting(kind) }
@@ -243,22 +258,23 @@ private struct CatalogSetupRow: View {
                 case .failed: .failed
                 }
             }())
-            RowLabel(title: "Apps", detail: { () -> String? in
+            RowLabel(title: String(localized: "Apps", bundle: #bundle), detail: { () -> String? in
                 switch state {
-                case .waiting: "Waiting…"
-                case .loading: "Loading…"
-                case .loaded: isComplete ? nil : "Ready"
+                case .waiting: String(localized: "Waiting…", bundle: #bundle)
+                case .loading: String(localized: "Loading…", bundle: #bundle)
+                case .loaded: isComplete ? nil : String(localized: "Ready", bundle: #bundle)
                 case .failed(let message):
                     // The technical reason only in expert mode; it is already one whole "Couldn’t …" sentence.
                     model.preferences.expertMode
                         ? message
-                        : "Couldn’t load the apps. Check your internet connection and try again."
+                        : String(localized: "Couldn’t load the apps. Check your internet connection and try again.",
+                                 bundle: #bundle)
                 }
             }())
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             if case .failed = state {
-                Button("Try Again") { Task { await model.refreshCatalog(policy: .preferCache) } }
+                Button(localized("Try Again")) { Task { await model.refreshCatalog(policy: .preferCache) } }
                     .capsuleButton(large: false)
             }
         }
@@ -278,8 +294,8 @@ private struct CancelButton: View {
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
-        .help("Cancel")
-        .accessibilityLabel("Cancel")
+        .help(localized("Cancel"))
+        .accessibilityLabel(localized("Cancel"))
     }
 }
 
@@ -312,7 +328,7 @@ private struct DetailsToggle: View {
         } label: {
             HStack(spacing: Theme.Spacing.xs) {
                 DisclosureChevron(isExpanded: isExpanded)
-                Text(isExpanded ? "Hide Details" : "Show Details")
+                (isExpanded ? Text("Hide Details", bundle: #bundle) : Text("Show Details", bundle: #bundle))
                     .font(OnboardingFont.small.weight(.medium))
             }
             .foregroundStyle(OnboardingColor.text)
@@ -320,8 +336,8 @@ private struct DetailsToggle: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .help("Show the exact commands Hoppery runs and their output")
-        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+        .help(localized("Show the exact commands Hoppery runs and their output"))
+        .accessibilityValue(isExpanded ? localized("Expanded") : localized("Collapsed"))
     }
 }
 
@@ -334,7 +350,9 @@ private struct SetupTerminal: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if operation.log.isEmpty {
-                    Text(operation.isFinished ? "No output." : "Waiting for output…")
+                    (operation.isFinished
+                        ? Text("No output.", bundle: #bundle)
+                        : Text("Waiting for output…", bundle: #bundle))
                         .foregroundStyle(OnboardingColor.terminalQuiet)
                 }
                 ForEach(operation.log) { line in
@@ -356,7 +374,7 @@ private struct SetupTerminal: View {
         // The setup group's radius above it (`Theme.Radius.card`).
         .background(OnboardingColor.terminal, in: .rect(cornerRadius: Theme.Radius.card, style: .continuous))
         .environment(\.colorScheme, .dark)
-        .accessibilityLabel("Setup output")
+        .accessibilityLabel(localized("Setup output"))
     }
 
     private func text(of line: LogLine) -> String {
@@ -371,13 +389,6 @@ private struct SetupTerminal: View {
         case .stderr: OnboardingColor.terminalError
         case .stdout: OnboardingColor.terminalText
         }
-    }
-}
-
-extension Text {
-    /// "Found at /opt/homebrew" with the path in the terminal font.
-    fileprivate static func path(_ lead: String, _ path: String) -> Text {
-        Text("\(lead) \(Text(verbatim: path).font(OnboardingFont.terminal))")
     }
 }
 

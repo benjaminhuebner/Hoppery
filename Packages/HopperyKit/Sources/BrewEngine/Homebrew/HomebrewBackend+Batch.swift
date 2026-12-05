@@ -48,7 +48,7 @@ extension HomebrewBackend {
             if (try? PackageToken.validated(item.token)) == item.token {
                 valid.append(item)
             } else {
-                outcomes[item.token] = .failed(BrewError.unsupported("Couldn’t use “\(item.token)” because it isn’t a valid name."))
+                outcomes[item.token] = .failed(BrewError.unsupported(String(localized: "Couldn’t use “\(item.token)” because it isn’t a valid name.", bundle: #bundle)))
             }
         }
         let path: String
@@ -58,15 +58,15 @@ extension HomebrewBackend {
             for item in valid { outcomes[item.token] = .failed(error) }
             return outcomes
         }
-        for item in valid { item.reporter.phase("Preparing") }
+        for item in valid { item.reporter.phase(BrewOutputParser.Phase.preparing) }
 
         // Casks whose caveats say to reinstall instead (e.g. libreoffice-language-pack) skip `brew upgrade`.
         var reinstalls: [String: [String]] = [:]
         if kind == .cask {
             reinstalls = await reinstallOnlyCasks(valid.map(\.token), path: path)
             for item in valid where reinstalls[item.token] != nil {
-                item.reporter.info("Homebrew can’t update \(TapName.shortName(item.token)) in place, so Hoppery installs it again.")
-                item.reporter.phase("Waiting to install")
+                item.reporter.info(String(localized: "Homebrew can’t update \(TapName.shortName(item.token)) in place, so Hoppery installs it again.", bundle: #bundle))
+                item.reporter.phase(BrewOutputParser.Phase.waitingToInstall)
             }
         }
 
@@ -99,7 +99,7 @@ extension HomebrewBackend {
                 } else if kind == .cask,
                           let arguments = HomebrewReinstall.suggestion(in: lane.parser.recentLines + lane.parser.errorLines,
                                                                        token: item.token) {
-                    item.reporter.info("Homebrew couldn’t update \(lane.name) in place, so Hoppery installs it again.")
+                    item.reporter.info(String(localized: "Homebrew couldn’t update \(lane.name) in place, so Hoppery installs it again.", bundle: #bundle))
                     reinstalls[item.token] = arguments
                 } else if HomebrewLock.isLockError(lines: run.result.errorLines(of: lane)) {
                     waitForLock.append(item)
@@ -107,7 +107,7 @@ extension HomebrewBackend {
                     // Its operation already finished as updated; this turns it into a failure.
                     outcomes[item.token] = .failed(BrewError.commandFailed(
                         command: run.commandLine, exitCode: run.exitCode ?? 0,
-                        message: "Couldn’t finish updating it. Try again."))
+                        message: String(localized: "Couldn’t finish updating it. Try again.", bundle: #bundle)))
                 } else {
                     outcomes[item.token] = .failed(run.result.failure(of: lane, exitCode: run.exitCode ?? 1,
                                                                       command: run.commandLine))

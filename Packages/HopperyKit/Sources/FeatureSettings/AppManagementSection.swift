@@ -18,7 +18,7 @@ struct AppManagementSection: View {
 
     var body: some View {
         let status = model.appManagement
-        Section("Access to Other Apps") {
+        Section(localized("Access to Other Apps")) {
             LabeledContent {
                 switch status {
                 case .unknown:
@@ -27,13 +27,13 @@ struct AppManagementSection: View {
                 case .allowed:
                     AllowedLabel()
                 case .notAllowed, .cannotTell:
-                    Button("Open System Settings") {
+                    Button(localized("Open System Settings")) {
                         openedSettings = true
                         model.openAppManagementSettings()
                     }
                 }
             } label: {
-                Text("Update and remove apps")
+                Text("Update and remove apps", bundle: #bundle)
                 if let detail = detail(status) {
                     Text(detail)
                 }
@@ -56,9 +56,9 @@ struct AppManagementSection: View {
         case .unknown, .allowed:
             nil
         case .notAllowed:
-            "Turn on Hoppery in Privacy & Security → App Management."
+            String(localized: "Turn on Hoppery in Privacy & Security → App Management.", bundle: #bundle)
         case .cannotTell:
-            "Turn on Hoppery in App Management, or add it with +."
+            String(localized: "Turn on Hoppery in App Management, or add it with +.", bundle: #bundle)
         }
     }
 }
@@ -66,7 +66,7 @@ struct AppManagementSection: View {
 /// A state, not an action: secondary, not tinted.
 private struct AllowedLabel: View {
     var body: some View {
-        Label("Allowed", systemImage: "checkmark.circle.fill")
+        Label(localized("Allowed"), systemImage: "checkmark.circle.fill")
             .labelStyle(.titleAndIcon)
             .foregroundStyle(.brewTextSecondary)
     }
@@ -92,7 +92,7 @@ private struct AppDataRow: View {
                 if model.preferences.hasAskedForAppData || model.appDataNeedsFullDiskAccess {
                     openSettingsButton
                 } else {
-                    Button("Allow…") {
+                    Button(localized("Allow…")) {
                         Task {
                             await model.refreshAppDataAccess(askIfNeeded: true)
                             hadNothingToAskAbout = model.appDataAccess == .cannotTell
@@ -101,7 +101,7 @@ private struct AppDataRow: View {
                 }
             }
         } label: {
-            Text("Remove app data")
+            Text("Remove app data", bundle: #bundle)
             if let detail {
                 Text(detail)
             }
@@ -114,7 +114,7 @@ private struct AppDataRow: View {
     }
 
     private var openSettingsButton: some View {
-        Button("Open System Settings") {
+        Button(localized("Open System Settings")) {
             openedSettings = true
             model.openFullDiskAccessSettings()
         }
@@ -130,13 +130,17 @@ private struct AppDataRow: View {
             if model.preferences.hasAskedForAppData || model.appDataNeedsFullDiskAccess {
                 Self.fullDiskAccessStep
             } else if hadNothingToAskAbout {
-                "No other app keeps data on this Mac yet. macOS will ask the first time you remove an app."
+                String(localized: "No other app keeps data on this Mac yet. macOS will ask the first time you remove an app.",
+                       bundle: #bundle)
             } else {
-                "So an app’s settings and caches can go to the Trash with it."
+                String(localized: "So an app’s settings and caches can go to the Trash with it.", bundle: #bundle)
             }
         }
     }
 
     /// Full Disk Access lists Hoppery once it has looked for it (`AppDataAccessProbe`), else it is added with +.
-    private static let fullDiskAccessStep = "Turn on Hoppery in Privacy & Security → Full Disk Access, or add it with +."
+    private static var fullDiskAccessStep: String {
+        String(localized: "Turn on Hoppery in Privacy & Security → Full Disk Access, or add it with +.",
+               bundle: #bundle)
+    }
 }

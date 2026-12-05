@@ -2,6 +2,16 @@
   "id": "formula:yt-dlp",
   "subtitle": "Download video and audio",
   "description": "yt-dlp downloads video and audio from YouTube and thousands of other sites. You can choose formats and quality, extract audio, download subtitles and whole playlists, and embed metadata and thumbnails.\n\nIt is a fork of youtube-dl with more features and frequent updates. Install ffmpeg as well so it can merge and convert formats.",
+  "localizations": {
+    "de": {
+      "subtitle": "Video und Audio laden",
+      "description": "yt-dlp lädt Video und Audio von YouTube und Tausenden anderer Websites. Du kannst Format und Qualität wählen, Audio extrahieren, Untertitel und ganze Playlists laden und Metadaten und Vorschaubilder einbetten.\n\nyt-dlp ist ein Fork von youtube-dl mit mehr Funktionen und häufigen Updates. Installiere zusätzlich ffmpeg, damit Formate zusammengeführt und konvertiert werden können."
+    },
+    "fr": {
+      "subtitle": "Télécharger vidéo et audio",
+      "description": "yt-dlp télécharge des vidéos et de l’audio depuis YouTube et des milliers d’autres sites. Vous pouvez choisir le format et la qualité, extraire l’audio, télécharger les sous-titres et des playlists entières, et intégrer les métadonnées et les vignettes.\n\nC’est un fork de youtube-dl, avec plus de fonctions et des mises à jour fréquentes. Installez aussi ffmpeg pour que yt-dlp puisse fusionner et convertir les formats."
+    }
+  },
   "categories": [
     "media"
   ],

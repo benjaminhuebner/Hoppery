@@ -2,6 +2,16 @@
   "id": "formula:xcodegen",
   "subtitle": "Generate Xcode projects",
   "description": "XcodeGen creates Xcode projects from a YAML or JSON spec and your folder structure. Because the .xcodeproj is generated, you can keep it out of version control and avoid merge conflicts in project files.\n\nThe spec covers targets, build settings, schemes and dependencies, including Swift packages.",
+  "localizations": {
+    "de": {
+      "subtitle": "Xcode-Projekte erzeugen",
+      "description": "XcodeGen erstellt Xcode-Projekte aus einer YAML- oder JSON-Spezifikation und deiner Ordnerstruktur. Weil das .xcodeproj generiert wird, kannst du es aus der Versionskontrolle heraushalten und Merge-Konflikte in Projektdateien vermeiden.\n\nDie Spezifikation umfasst Targets, Build-Einstellungen, Schemes und Abhängigkeiten, auch Swift-Pakete."
+    },
+    "fr": {
+      "subtitle": "Générer des projets Xcode",
+      "description": "XcodeGen crée des projets Xcode à partir d’une spécification YAML ou JSON et de l’arborescence de vos dossiers. Comme le .xcodeproj est généré, vous pouvez le laisser hors du contrôle de version et éviter les conflits de fusion dans les fichiers de projet.\n\nLa spécification décrit les cibles, les réglages de build, les schemes et les dépendances, y compris les paquets Swift."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

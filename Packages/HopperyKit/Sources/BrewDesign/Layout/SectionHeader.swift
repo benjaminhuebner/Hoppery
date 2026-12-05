@@ -147,14 +147,18 @@ public struct SeeAllLink: View {
     private let action: (() -> Void)?
     private let title: String
 
+    @usableFromInline nonisolated static var seeAll: String {
+        String(localized: "See All", bundle: #bundle)
+    }
+
     /// A nil `route` renders nothing.
-    public init(_ title: String = "See All", route: StoreRoute?) {
+    public init(_ title: String = SeeAllLink.seeAll, route: StoreRoute?) {
         self.title = title
         self.route = route
         self.action = nil
     }
 
-    public init(_ title: String = "See All", action: @escaping () -> Void) {
+    public init(_ title: String = SeeAllLink.seeAll, action: @escaping () -> Void) {
         self.title = title
         self.route = nil
         self.action = action

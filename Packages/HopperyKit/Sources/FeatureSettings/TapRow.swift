@@ -42,40 +42,41 @@ struct TapRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(tap.name), \(subtitle)\(failure.map { ", \($0)" } ?? "")")
+            .accessibilityLabel(Text(verbatim: "\(tap.name), \(subtitle)\(failure.map { ", \($0)" } ?? "")"))
             Spacer(minLength: Theme.Spacing.s)
             if isWorking {
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("Working on \(tap.name)")
+                    .accessibilityLabel(localized("Working on \(tap.name)"))
             }
             if hasContents {
-                Button("Show Apps", action: showApps)
+                Button(localized("Show Apps"), action: showApps)
                     .controlSize(.small)
-                    .help("Shows what \(tap.name) offers in the Hoppery window")
-                    .accessibilityLabel("Show apps from \(tap.name)")
+                    .help(localized("Shows what \(tap.name) offers in the Hoppery window"))
+                    .accessibilityLabel(localized("Show apps from \(tap.name)"))
             }
             moreMenu
         }
         .padding(.vertical, Theme.Spacing.xxs)
         .contextMenu { menuItems }
-        .confirmationDialog("Remove “\(tap.name)”?", isPresented: $isConfirmingRemoval) {
-            Button("Remove", role: .destructive) { run { try await model.removeTap(tap.name) } }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(Text("Remove “\(tap.name)”?", bundle: #bundle), isPresented: $isConfirmingRemoval) {
+            Button(localized("Remove"), role: .destructive) { run { try await model.removeTap(tap.name) } }
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
-            Text("Its apps disappear from Hoppery.")
+            Text("Its apps disappear from Hoppery.", bundle: #bundle)
         }
-        .confirmationDialog("Trust “\(tap.name)”?", isPresented: $isConfirmingTrust) {
-            Button("Trust") { run { try await model.trustTap(tap.name) } }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(Text("Trust “\(tap.name)”?", bundle: #bundle), isPresented: $isConfirmingTrust) {
+            Button(localized("Trust")) { run { try await model.trustTap(tap.name) } }
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
-            Text("Nobody reviewed it. Its apps could do anything on your Mac. Trust it only if you know who publishes it.")
+            Text("Nobody reviewed it. Its apps could do anything on your Mac. Trust it only if you know who publishes it.",
+                 bundle: #bundle)
         }
-        .alert("“\(tap.name)” Can’t Be Removed Yet", isPresented: Binding(
+        .alert(Text("“\(tap.name)” Can’t Be Removed Yet", bundle: #bundle), isPresented: Binding(
             get: { removalBlocker != nil },
             set: { if !$0 { removalBlocker = nil } }
         )) {
-            Button("OK", role: .cancel) {}
+            Button(localized("OK"), role: .cancel) {}
         } message: {
             Text(removalBlocker ?? "")
         }
@@ -93,12 +94,12 @@ struct TapRow: View {
         if !tap.caskTokens.isEmpty {
             summary = PackageKind.cask.noun(expert: false).count(tap.caskTokens.count)
         } else if !tap.formulaNames.isEmpty {
-            summary = "Command line tools only"
+            summary = String(localized: "Command line tools only", bundle: #bundle)
         } else {
-            summary = "No apps"
+            summary = String(localized: "No apps", bundle: #bundle)
         }
         var parts = [summary]
-        if !tap.isTrusted { parts.append("Not trusted") }
+        if !tap.isTrusted { parts.append(String(localized: "Not trusted", bundle: #bundle)) }
         return parts.joined(separator: " · ")
     }
 
@@ -108,7 +109,7 @@ struct TapRow: View {
         Menu {
             menuItems
         } label: {
-            Label("More", systemImage: "ellipsis.circle")
+            Label(localized("More"), systemImage: "ellipsis.circle")
                 .labelStyle(.iconOnly)
         }
         .menuStyle(.button)
@@ -116,26 +117,27 @@ struct TapRow: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .foregroundStyle(.brewTextSecondary)
-        .help("More")
-        .accessibilityLabel("More options for \(tap.name)")
+        .help(localized("More"))
+        .accessibilityLabel(localized("More options for \(tap.name)"))
         .disabled(isWorking)
     }
 
     @ViewBuilder
     private var menuItems: some View {
+        let isExpert = model.preferences.expertMode
         if hasContents {
-            Button("Show Apps", action: showApps)
+            Button(localized("Show Apps"), action: showApps)
         }
         // Only web addresses (`HomebrewTap.webURL`): a remote could also be an ssh: or file: address.
         if let page = tap.webURL {
-            Button(model.preferences.expertMode ? "Open Repository" : "Open Website") { NSWorkspace.shared.open(page) }
+            Button(isExpert ? localized("Open Repository") : localized("Open Website")) { NSWorkspace.shared.open(page) }
         }
-        Button(model.preferences.expertMode ? "Copy Tap Name" : "Copy Name") { Clipboard.copy(tap.name) }
+        Button(isExpert ? localized("Copy Tap Name") : localized("Copy Name")) { Clipboard.copy(tap.name) }
         Divider()
         if !tap.isTrusted {
-            Button("Trust…") { isConfirmingTrust = true }
+            Button(localized("Trust…")) { isConfirmingTrust = true }
         }
-        Button("Remove…", role: .destructive) { askToRemove() }
+        Button(localized("Remove…"), role: .destructive) { askToRemove() }
     }
 
     /// The Settings window can't push the tap's page itself, so the main window shows it.

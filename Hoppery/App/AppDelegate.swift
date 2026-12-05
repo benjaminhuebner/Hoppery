@@ -120,10 +120,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return cancelThenQuit(model.activeOperations)
         }
         let alert = NSAlert()
-        alert.messageText = "Hoppery Is Still Working"
+        alert.messageText = String(localized: "Hoppery Is Still Working")
         alert.informativeText = Self.quitWarning(for: model.activeOperations)
-        alert.addButton(withTitle: "Keep Running")
-        alert.addButton(withTitle: "Quit Anyway")
+        alert.addButton(withTitle: String(localized: "Keep Running"))
+        alert.addButton(withTitle: String(localized: "Quit Anyway"))
         alert.buttons[1].hasDestructiveAction = true
         guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
         return cancelThenQuit(model.activeOperations)
@@ -149,11 +149,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static func quitWarning(for operations: [BrewOperation]) -> String {
         let leavesHalfInstalled: (BrewOperation) -> Bool = { $0.kind == .install || $0.kind == .update }
         if operations.count == 1, let operation = operations.first, !operation.title.isEmpty {
-            let stops = "Quitting now stops \(operation.kind.verb.lowercased()) \(operation.title)."
-            return leavesHalfInstalled(operation) ? stops + " It may be left half installed." : stops
+            let title = operation.title
+            return switch operation.kind {
+            case .install: String(localized: "Quitting now stops installing \(title). It may be left half installed.")
+            case .update: String(localized: "Quitting now stops updating \(title). It may be left half installed.")
+            case .bootstrap: String(localized: "Quitting now stops installing \(title).")
+            case .maintenance: String(localized: "Quitting now stops updating \(title).")
+            case .uninstall: String(localized: "Quitting now stops removing \(title).")
+            }
         }
-        let stops = "Quitting now stops everything in progress."
-        return operations.contains(where: leavesHalfInstalled) ? stops + " An app may be left half installed." : stops
+        return operations.contains(where: leavesHalfInstalled)
+            ? String(localized: "Quitting now stops everything in progress. An app may be left half installed.")
+            : String(localized: "Quitting now stops everything in progress.")
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {

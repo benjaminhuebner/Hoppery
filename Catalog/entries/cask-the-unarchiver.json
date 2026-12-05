@@ -2,6 +2,16 @@
   "id": "cask:the-unarchiver",
   "subtitle": "Open almost any archive",
   "description": "The Unarchiver extracts archives in dozens of formats, including ZIP, RAR, 7z, TAR and GZIP as well as older formats such as StuffIt and LHA. It handles file names in foreign character encodings correctly and can be set as the default app for archives.",
+  "localizations": {
+    "de": {
+      "subtitle": "Fast jedes Archiv öffnen",
+      "description": "The Unarchiver entpackt Archive in Dutzenden Formaten, darunter ZIP, RAR, 7z, TAR und GZIP sowie ältere Formate wie StuffIt und LHA. Die App liest Dateinamen in fremden Zeichenkodierungen korrekt und lässt sich als Standard-App für Archive festlegen."
+    },
+    "fr": {
+      "subtitle": "Ouvrir presque toute archive",
+      "description": "The Unarchiver extrait des archives dans des dizaines de formats, dont ZIP, RAR, 7z, TAR et GZIP, ainsi que des formats plus anciens comme StuffIt et LHA. Il gère correctement les noms de fichiers dans des encodages de caractères étrangers et peut être défini comme app par défaut pour les archives."
+    }
+  },
   "categories": [
     "utilities"
   ],

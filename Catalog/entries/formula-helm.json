@@ -2,6 +2,16 @@
   "id": "formula:helm",
   "subtitle": "Kubernetes package manager",
   "description": "Helm installs and manages applications on Kubernetes using charts, packages that bundle templated manifests with default values. You install, upgrade and roll back releases with one command and override settings with values files.\n\nIt is a graduated CNCF project and the usual way software is distributed for Kubernetes clusters.",
+  "localizations": {
+    "de": {
+      "subtitle": "Paketmanager für Kubernetes",
+      "description": "Helm installiert und verwaltet Anwendungen auf Kubernetes mit Charts, also Paketen, die Manifest-Vorlagen mit Standardwerten bündeln. Releases installierst, aktualisierst und rollst du mit einem Befehl zurück, und Einstellungen überschreibst du mit Values-Dateien.\n\nHelm ist ein CNCF-Projekt mit dem Status „Graduated“ und der übliche Weg, Software für Kubernetes-Cluster zu verteilen."
+    },
+    "fr": {
+      "subtitle": "Gestionnaire de paquets Kubernetes",
+      "description": "Helm installe et gère des applications sur Kubernetes à l’aide de charts, des paquets qui réunissent des manifestes sous forme de modèles et des valeurs par défaut. Une commande suffit pour installer une release, la mettre à niveau ou revenir en arrière, et des fichiers de valeurs remplacent les paramètres.\n\nC’est un projet diplômé de la CNCF et le moyen habituel de distribuer des logiciels pour les clusters Kubernetes."
+    }
+  },
   "categories": [
     "developer-tools",
     "networking"

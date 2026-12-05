@@ -111,7 +111,9 @@ extension HopperyModel {
             throw BrewError.managerNotInstalled(.homebrew)
         }
         guard !TapName.isCoreOrCask(reference.name) else {
-            throw BrewError.unsupported("Couldn’t add it because Homebrew’s own apps and tools are already in Hoppery.")
+            throw BrewError.unsupported(String(
+                localized: "Couldn’t add it because Homebrew’s own apps and tools are already in Hoppery.",
+                bundle: #bundle, comment: "“it” is a source the person tried to add."))
         }
         let isTapped = tapCatalog.tap(named: reference.name) != nil
         if !isTapped {
@@ -132,9 +134,12 @@ extension HopperyModel {
     public func removeTap(_ name: String) async throws {
         let installedFromTap = installedPackages(fromTap: name)
         guard installedFromTap.isEmpty else {
-            let names = installedFromTap.map(displayName(of:))
-            let verb = names.count == 1 ? "comes" : "come"
-            throw BrewError.unsupported("Couldn’t remove \(name) because \(names.englishList) \(verb) from it. Remove \(names.count == 1 ? "it" : "them") first.")
+            let names = installedFromTap.map(displayName(of:)).sentenceList
+            throw BrewError.unsupported(installedFromTap.count == 1
+                ? String(localized: "Couldn’t remove \(name) because \(names) comes from it. Remove that first.",
+                         bundle: #bundle, comment: "1: a source (user/repository), 2: an installed app or tool.")
+                : String(localized: "Couldn’t remove \(name) because \(names) come from it. Remove them first.",
+                         bundle: #bundle, comment: "1: a source (user/repository), 2: a list of installed apps and tools."))
         }
         guard let backend = services.backends[.homebrew], managerStatus[.homebrew]?.isUsable == true else {
             throw BrewError.managerNotInstalled(.homebrew)

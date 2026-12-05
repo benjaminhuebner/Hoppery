@@ -2,6 +2,16 @@
   "id": "cask:cursor",
   "subtitle": "Code editor built around AI",
   "description": "Cursor is a code editor based on Visual Studio Code with AI built into the editing flow: tab completion that predicts multi-line edits, a chat that understands your codebase, and an agent that can change several files and run commands.\n\nIt imports VS Code extensions, themes and settings. AI usage limits depend on your Cursor account.",
+  "localizations": {
+    "de": {
+      "subtitle": "Auf KI ausgelegter Code-Editor",
+      "description": "Cursor ist ein Code-Editor auf Basis von Visual Studio Code, der KI direkt in die Arbeit am Code einbindet: eine Tab-Vervollständigung, die mehrzeilige Änderungen vorhersagt, ein Chat, der deine Codebasis versteht, und ein Agent, der mehrere Dateien ändern und Befehle ausführen kann.\n\nCursor übernimmt Erweiterungen, Themes und Einstellungen aus VS Code. Die KI-Nutzungslimits hängen von deinem Cursor-Konto ab."
+    },
+    "fr": {
+      "subtitle": "Éditeur de code pensé pour l’IA",
+      "description": "Cursor est un éditeur de code dérivé de Visual Studio Code, avec l’IA intégrée à l’écriture du code : une complétion par la touche Tab qui prédit des modifications sur plusieurs lignes, une discussion qui comprend votre base de code et un agent capable de modifier plusieurs fichiers et d’exécuter des commandes.\n\nIl importe les extensions, les thèmes et les réglages de VS Code. Les limites d’utilisation de l’IA dépendent de votre compte Cursor."
+    }
+  },
   "categories": [
     "developer-tools",
     "ai"

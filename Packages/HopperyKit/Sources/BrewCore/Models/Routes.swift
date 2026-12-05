@@ -64,12 +64,25 @@ public enum SidebarItem: Hashable, Sendable, Identifiable {
     /// The name in the sidebar and the Store menu: "Charts" outside expert mode, "Cask Charts" in it.
     public func title(expert: Bool) -> String {
         switch self {
-        case .discover: "Discover"
-        case .charts(let kind): expert ? "\(kind.noun(expert: true).title) Charts" : "Charts"
-        case .categories(let kind): expert ? "\(kind.noun(expert: true).title) Categories" : "Categories"
-        case .updates: "Updates"
-        case .installed: "Installed"
-        case .otherMacs: "On Other Macs"
+        case .discover: String(localized: "Discover", bundle: #bundle, comment: "Sidebar row.")
+        case .charts(let kind):
+            switch (expert, kind) {
+            case (false, _): String(localized: "Charts", bundle: #bundle, comment: "Sidebar row.")
+            case (true, .cask): String(localized: "Cask Charts", bundle: #bundle, comment: "Sidebar row, expert mode.")
+            case (true, .formula):
+                String(localized: "Formula Charts", bundle: #bundle, comment: "Sidebar row, expert mode.")
+            }
+        case .categories(let kind):
+            switch (expert, kind) {
+            case (false, _): String(localized: "Categories", bundle: #bundle, comment: "Sidebar row.")
+            case (true, .cask):
+                String(localized: "Cask Categories", bundle: #bundle, comment: "Sidebar heading, expert mode.")
+            case (true, .formula):
+                String(localized: "Formula Categories", bundle: #bundle, comment: "Sidebar heading, expert mode.")
+            }
+        case .updates: String(localized: "Updates", bundle: #bundle, comment: "Sidebar row: the Updates page.")
+        case .installed: String(localized: "Installed", bundle: #bundle, comment: "Sidebar row: the installed apps.")
+        case .otherMacs: String(localized: "On Other Macs", bundle: #bundle, comment: "Sidebar row.")
         case .category(let category, _): category.title
         case .homebrew: "Homebrew"
         }
@@ -130,7 +143,7 @@ public enum SearchScope: Hashable, Sendable, CaseIterable, Identifiable {
     /// "All", "Casks", "Formulae".
     public var title: String {
         switch self {
-        case .all: "All"
+        case .all: String(localized: "All", bundle: #bundle, comment: "Search scope: casks and formulae.")
         case .kind(let kind): kind.noun(expert: true).pluralTitle
         }
     }

@@ -2,6 +2,16 @@
   "id": "cask:steam",
   "subtitle": "PC game store and library",
   "description": "Steam is Valve’s store and launcher for PC games. It keeps your library, downloads and updates games, syncs saves through Steam Cloud and includes friends, chat and Remote Play.\n\nThe store shows which games support macOS. A Steam account is required.",
+  "localizations": {
+    "de": {
+      "subtitle": "Spiele-Store und -Bibliothek",
+      "description": "Steam ist der Store und Launcher von Valve für PC-Spiele. Die App verwaltet deine Bibliothek, lädt und aktualisiert Spiele, synchronisiert Spielstände über Steam Cloud und bietet Freundeslisten, Chat und Remote Play.\n\nIm Store siehst du, welche Spiele macOS unterstützen. Ein Steam-Konto ist erforderlich."
+    },
+    "fr": {
+      "subtitle": "Boutique et bibliothèque de jeux",
+      "description": "Steam est la boutique et le lanceur de jeux PC de Valve. Il conserve votre bibliothèque, télécharge et met à jour les jeux, synchronise les sauvegardes avec Steam Cloud et comprend une liste d’amis, des discussions et Remote Play.\n\nLa boutique indique quels jeux fonctionnent sous macOS. Un compte Steam est nécessaire."
+    }
+  },
   "categories": [
     "games",
     "entertainment"

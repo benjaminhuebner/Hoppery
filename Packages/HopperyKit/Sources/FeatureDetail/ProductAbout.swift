@@ -25,11 +25,11 @@ struct ProductAbout: View {
 
     var body: some View {
         if editorsNote != nil || description != nil {
-            PageSection("About") {
+            PageSection(String(localized: "About", bundle: #bundle)) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                     if let editorsNote {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Editor’s Note").groupLabel()
+                            Text("Editor’s Note", bundle: #bundle).groupLabel()
                             Text(editorsNote)
                                 .bodyText()
                                 .textSelection(.enabled)
@@ -71,9 +71,9 @@ struct ProductWhatsNew: View {
     @State private var showsHistory = false
 
     var body: some View {
-        PageSection("What’s New") {
+        PageSection(String(localized: "What’s New", bundle: #bundle)) {
             if history != nil {
-                SeeAllLink("Version History") { showsHistory = true }
+                SeeAllLink(String(localized: "Version History", bundle: #bundle)) { showsHistory = true }
             }
         } content: {
             // The title and "Version History" span the column like every section's; the entry (its date too) keeps
@@ -82,7 +82,7 @@ struct ProductWhatsNew: View {
                 version: content.version,
                 date: content.date,
                 notes: content.notes,
-                note: content.isPendingUpdate ? "Update available" : nil
+                note: content.isPendingUpdate ? String(localized: "Update available", bundle: #bundle) : nil
             )
             .frame(maxWidth: ProductLayout.textWidth, alignment: .leading)
         }
@@ -101,7 +101,8 @@ struct ProductCaveats: View {
     let expertMode: Bool
 
     var body: some View {
-        PageSection("Setup Notes", subtitle: expertMode ? "From Homebrew" : nil) {
+        PageSection(String(localized: "Setup Notes", bundle: #bundle),
+                    subtitle: expertMode ? String(localized: "From Homebrew", bundle: #bundle) : nil) {
             ExpandableText(AttributedString(caveats), font: Theme.Typography.code, isBoxed: true)
         }
     }

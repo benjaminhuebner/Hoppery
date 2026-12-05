@@ -13,7 +13,7 @@ extension ZerobrewBackend {
     /// there's no estimate. zerobrew's `doctor --repair` isn't run: what it changes isn't documented.
     public func cleanUp(automatic: Bool, reporter: OperationReporter) async throws -> CleanupResult? {
         guard let path = executablePath, isInitialized else { return nil }
-        reporter.phase("Cleaning up")
+        reporter.phase(BrewOutputParser.Phase.cleaningUp)
         let result = try await executor.stream(command(["gc"], at: path)) { line in
             reporter.output(line.text, stream: line.stream == .stderr ? .stderr : .stdout)
         }

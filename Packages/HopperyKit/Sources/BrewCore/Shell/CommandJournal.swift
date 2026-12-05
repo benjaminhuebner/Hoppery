@@ -88,13 +88,16 @@ public final class CommandJournal {
             if let failure { parts.append(failure) } else if let exitCode { parts.append("exit \(exitCode)") }
             parts.append(Self.duration(seconds))
             if hiddenOutputBytes > 0 {
-                parts.append("\(ByteCountFormatter.string(fromByteCount: Int64(hiddenOutputBytes), countStyle: .file)) of output read by Hoppery")
+                let size = ByteCountFormatter.string(fromByteCount: Int64(hiddenOutputBytes), countStyle: .file)
+                parts.append(String(localized: "\(size) of output read by Hoppery", bundle: #bundle,
+                                    comment: "Part of a console status line: “exit 0 · 0.4 s · 12 KB of output …”."))
             }
             CommandJournal.push(.end(token: id, text: parts.joined(separator: " · ")))
         }
 
         private static func duration(_ seconds: Double) -> String {
-            seconds < 10 ? String(format: "%.1f s", seconds) : "\(Int(seconds.rounded())) s"
+            seconds < 10 ? "\(seconds.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.display))) s"
+                : "\(Int(seconds.rounded())) s"
         }
     }
 

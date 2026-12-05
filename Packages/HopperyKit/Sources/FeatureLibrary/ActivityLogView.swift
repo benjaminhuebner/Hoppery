@@ -28,8 +28,12 @@ public struct ActivityLogView: View {
 
         Group {
             if all.isEmpty {
-                EmptyStateView("No Activity Yet", systemImage: "clock",
-                               message: "Installs, updates and removals appear here while Hoppery is open.")
+                EmptyStateView(
+                    String(localized: "No Activity Yet", bundle: #bundle),
+                    systemImage: "clock",
+                    message: String(localized: "Installs, updates and removals appear here while Hoppery is open.",
+                                    bundle: #bundle)
+                )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.brewCanvas)
             } else {
@@ -48,7 +52,7 @@ public struct ActivityLogView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Clear Finished") {
+                        Button(localized("Clear Finished")) {
                             withBrewAnimation(Theme.Motion.smooth) {
                                 model.clearFinishedOperations()
                             }
@@ -91,10 +95,10 @@ private struct ActivityGroup: Identifiable {
             }
         }
         return [
-            ActivityGroup(title: "In Progress", operations: running),
-            ActivityGroup(title: "Today", operations: today),
-            ActivityGroup(title: "Yesterday", operations: yesterday),
-            ActivityGroup(title: "Earlier", operations: earlier),
+            ActivityGroup(title: String(localized: "In Progress", bundle: #bundle), operations: running),
+            ActivityGroup(title: String(localized: "Today", bundle: #bundle), operations: today),
+            ActivityGroup(title: String(localized: "Yesterday", bundle: #bundle), operations: yesterday),
+            ActivityGroup(title: String(localized: "Earlier", bundle: #bundle), operations: earlier),
         ].filter { !$0.operations.isEmpty }
     }
 }
@@ -116,14 +120,14 @@ private struct ActivityList: View {
                         ActivityRow(operation: operation)
                             .tag(operation.id)
                             .contextMenu {
-                                Button("Copy Log") { Clipboard.copy(operation.transcript) }
+                                Button(localized("Copy Log")) { Clipboard.copy(operation.transcript) }
                                     .disabled(operation.log.isEmpty)
                                 if operation.isFinished, OperationRetry.canRetry(operation) {
                                     RetryButton(operation: operation, model: model, uninstallAgain: uninstallAgain)
                                 }
                                 if !operation.isFinished {
                                     Divider()
-                                    Button("Cancel") { model.cancel(operation) }
+                                    Button(localized("Cancel")) { model.cancel(operation) }
                                 }
                             }
                     }
@@ -162,26 +166,27 @@ private struct ActivityStatus: View {
     var body: some View {
         switch operation.state {
         case .queued:
-            Text("Waiting")
+            Text("Waiting", bundle: #bundle)
         case .running:
             let phase = operation.reportedPhase ?? operation.kind.verb
             if let progress = operation.progress {
-                Text("\(phase) · \(Formatters.percent(progress))")
+                Text(verbatim: "\(phase) · \(Formatters.percent(progress))")
                     .monospacedDigit()
                     .contentTransition(.numericText(value: progress))
             } else {
                 Text(phase)
             }
         case .succeeded:
-            Text("\(operation.kind.finishedWord) · \(time)")
+            Text(verbatim: "\(operation.kind.finishedWord) · \(time)")
         case .cancelled:
-            Text(includesDate ? "Cancelled · \(time)" : "Cancelled")
+            let cancelled = String(localized: "Cancelled", bundle: #bundle)
+            Text(verbatim: includesDate ? "\(cancelled) · \(time)" : cancelled)
         case .failed:
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.brewWarning)
-                    .accessibilityLabel("Failed")
-                Text(includesDate ? "\(operation.kind.failedWord) · \(time)" : operation.kind.failedWord)
+                    .accessibilityLabel(localized("Failed"))
+                Text(verbatim: includesDate ? "\(operation.kind.failedWord) · \(time)" : operation.kind.failedWord)
             }
         }
     }
@@ -193,11 +198,11 @@ private struct ActivityStatus: View {
         let clock = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Formatters.locale))
         guard includesDate else { return clock }
         let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "Today at \(clock)" }
-        if calendar.isDateInYesterday(date) { return "Yesterday at \(clock)" }
+        if calendar.isDateInToday(date) { return String(localized: "Today at \(clock)", bundle: #bundle) }
+        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday at \(clock)", bundle: #bundle) }
         guard calendar.isDate(date, equalTo: .now, toGranularity: .year) else { return Formatters.dateTime(date) }
         let day = date.formatted(Date.FormatStyle(locale: Formatters.locale).month(.abbreviated).day())
-        return "\(day) at \(clock)"
+        return String(localized: "\(day) at \(clock)", bundle: #bundle)
     }
 }
 
@@ -225,7 +230,7 @@ private struct ActivityDetail: View {
                 }
                 Spacer(minLength: Theme.Spacing.m)
                 if !operation.isFinished {
-                    Button("Cancel") { model.cancel(operation) }
+                    Button(localized("Cancel")) { model.cancel(operation) }
                         .pillButton(.neutral)
                 } else if OperationRetry.canRetry(operation) {
                     RetryButton(operation: operation, model: model, uninstallAgain: uninstallAgain)
@@ -255,12 +260,13 @@ private struct ActivityDetail: View {
                     withBrewAnimation(Theme.Motion.smooth) { showsOutput.toggle() }
                 } label: {
                     HStack(spacing: Theme.Spacing.xs) {
-                        Text(showsOutput ? "Hide Output" : "Show Output")
+                        Text(showsOutput ? "Hide Output" : "Show Output", bundle: #bundle)
                         DisclosureChevron(isExpanded: showsOutput)
                     }
                 }
                 .buttonStyle(.brewText(.secondary))
-                .accessibilityLabel(showsOutput ? "Hide output of \(operation.title)" : "Show output of \(operation.title)")
+                .accessibilityLabel(showsOutput ? localized("Hide output of \(operation.title)")
+                                                : localized("Show output of \(operation.title)"))
                 if showsOutput {
                     ConsoleView(operation: operation)
                         .frame(minHeight: 200, maxHeight: .infinity)
@@ -297,17 +303,19 @@ private struct ActivityIcon: View {
 private extension OperationKind {
     var finishedWord: String {
         switch self {
-        case .install, .bootstrap: "Installed"
-        case .update, .maintenance: "Updated"
-        case .uninstall: "Removed"
+        case .install, .bootstrap:
+            String(localized: "Installed (outcome)", defaultValue: "Installed", bundle: #bundle,
+                   comment: "What happened to one app or tool; not the Installed page.")
+        case .update, .maintenance: String(localized: "Updated", bundle: #bundle)
+        case .uninstall: String(localized: "Removed", bundle: #bundle)
         }
     }
 
     var failedWord: String {
         switch self {
-        case .install, .bootstrap: "Couldn’t install"
-        case .update, .maintenance: "Couldn’t update"
-        case .uninstall: "Couldn’t uninstall"
+        case .install, .bootstrap: String(localized: "Couldn’t install", bundle: #bundle)
+        case .update, .maintenance: String(localized: "Couldn’t update", bundle: #bundle)
+        case .uninstall: String(localized: "Couldn’t uninstall", bundle: #bundle)
         }
     }
 }

@@ -64,11 +64,11 @@ extension HopperyModel {
         let previous = preferences.adminAccess
         guard mode != previous else { return }
         if mode == .touchID, !TouchIDSudo.isEnabled {
-            try await AdminRunner.run(TouchIDSudo.enableScript,
-                                      prompt: "Hoppery wants to let you use Touch ID for administrator rights.")
+            try await AdminRunner.run(TouchIDSudo.enableScript, prompt: String(
+                localized: "Hoppery wants to let you use Touch ID for administrator rights.", bundle: #bundle))
         } else if mode != .touchID, TouchIDSudo.isEnabledByHoppery {
-            try await AdminRunner.run(TouchIDSudo.disableScript,
-                                      prompt: "Hoppery wants to turn off Touch ID for administrator rights.")
+            try await AdminRunner.run(TouchIDSudo.disableScript, prompt: String(
+                localized: "Hoppery wants to turn off Touch ID for administrator rights.", bundle: #bundle))
         }
         if previous == .helper, helperHasPassword != nil {
             _ = try? await PrivilegedHelper.send(.forgetPassword)
@@ -92,8 +92,11 @@ extension HopperyModel {
             } catch {
                 // `.requiresApproval` comes back as an error on some systems; the status below tells the truth.
                 if system.status(of: item) == .notRegistered {
-                    let what = item == .helper ? "the helper" : "automatic updates"
-                    showBanner("Couldn’t set up \(what). \(error.localizedDescription)", kind: .problem)
+                    let reason = error.localizedDescription
+                    showBanner(item == .helper
+                               ? String(localized: "Couldn’t set up Hoppery’s helper. \(reason)", bundle: #bundle)
+                               : String(localized: "Couldn’t set up automatic updates. \(reason)", bundle: #bundle),
+                               kind: .problem)
                 }
             }
         case (_, false):
@@ -137,7 +140,7 @@ extension HopperyModel {
         var lines = [
             "Onboarding done: \(preferences.hasCompletedOnboarding)",
             "Automatic updates: apps \(preferences.autoUpdateApps), Homebrew \(preferences.updatesAutomatically(.homebrew)), zerobrew \(preferences.updatesAutomatically(.zerobrew))",
-            "Due: \(isMaintenanceDue) (last check \(preferences.lastUpdateCheck.map { "\($0)" } ?? "never"), schedule \(preferences.updateFrequency.title))",
+            "Due: \(isMaintenanceDue) (last check \(preferences.lastUpdateCheck.map { "\($0)" } ?? "never"), schedule \(preferences.updateFrequency.rawValue))",
         ]
         await refreshBackgroundItems()
         lines.append("Signed by a team: \(HopperyCode.teamIdentifier != nil), main bundle: \(Bundle.main.bundlePath)")

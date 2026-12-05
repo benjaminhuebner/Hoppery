@@ -55,12 +55,13 @@ public struct UninstallHopperySheet: View {
 
             HStack(spacing: Theme.Spacing.m) {
                 Spacer()
-                Button("Cancel", role: .cancel) { model.dismissSelfUninstall() }
+                Button(localized("Cancel"), role: .cancel) { model.dismissSelfUninstall() }
                     .pillButton(.neutral, size: .large)
                     .keyboardShortcut(.cancelAction)
                     .disabled(isWorking)
                 // Not the default button: Return never starts removing Hoppery.
-                Button(uninstall.hasFailedStep ? "Try Again" : "Uninstall", role: .destructive, action: start)
+                Button(uninstall.hasFailedStep ? localized("Try Again") : localized("Uninstall"), role: .destructive,
+                       action: start)
                     .pillButton(.destructive, size: .large)
                     .disabled(isWorking || uninstall.steps.isEmpty || model.selfUninstallWaitReason != nil)
             }
@@ -86,18 +87,18 @@ public struct UninstallHopperySheet: View {
 
     private func title(_ phase: SelfUninstall.Phase) -> String {
         switch phase {
-        case .ready: "Uninstall Hoppery?"
-        case .running: "Uninstalling Hoppery…"
-        case .failed: "Hoppery Couldn’t Finish Uninstalling"
-        case .finished: "Hoppery Is Uninstalled"
+        case .ready: String(localized: "Uninstall Hoppery?", bundle: #bundle)
+        case .running: String(localized: "Uninstalling Hoppery…", bundle: #bundle)
+        case .failed: String(localized: "Hoppery Couldn’t Finish Uninstalling", bundle: #bundle)
+        case .finished: String(localized: "Hoppery Is Uninstalled", bundle: #bundle)
         }
     }
 
     private func explanation(_ phase: SelfUninstall.Phase) -> String {
         switch phase {
-        case .ready, .running: "This removes Hoppery and what it added:"
-        case .failed: "One step didn’t work. Nothing after it was removed."
-        case .finished: "Hoppery is in the Trash and quits now."
+        case .ready, .running: String(localized: "This removes Hoppery and what it added:", bundle: #bundle)
+        case .failed: String(localized: "One step failed, so the steps after it didn’t run.", bundle: #bundle)
+        case .finished: String(localized: "Hoppery is in the Trash and quits now.", bundle: #bundle)
         }
     }
 
@@ -108,11 +109,12 @@ public struct UninstallHopperySheet: View {
             .filter { $0 != .zerobrew || namesZerobrew }
             .filter { model.managerStatus[$0]?.isInstalled == true }
             .map(\.displayName)
-        let apps = "Your apps stay and keep working"
         switch managers.count {
-        case 0: return apps + "."
-        case 1: return apps + ", and so does \(managers[0])."
-        default: return apps + ", and so do \(managers.englishList)."
+        case 0: return String(localized: "Your apps stay and keep working.", bundle: #bundle)
+        case 1: return String(localized: "Your apps stay and keep working, and so does \(managers[0]).", bundle: #bundle)
+        default:
+            return String(localized: "Your apps stay and keep working, and so do \(managers.sentenceList).",
+                          bundle: #bundle)
         }
     }
 
@@ -260,23 +262,24 @@ private struct HopperyIcon: View {
 extension SelfUninstallStep {
     fileprivate var title: String {
         switch self {
-        case .updater: "Background updater"
-        case .savedPassword: "Saved password"
-        case .touchID: "Touch ID for your password"
-        case .helper: "Hoppery’s helper"
-        case .userFiles: "Settings and data"
+        case .updater: String(localized: "Background updater", bundle: #bundle)
+        case .savedPassword: String(localized: "Saved password", bundle: #bundle)
+        case .touchID: String(localized: "Touch ID for your password", bundle: #bundle)
+        case .helper: String(localized: "Hoppery’s helper", bundle: #bundle)
+        case .userFiles: String(localized: "Settings and data", bundle: #bundle)
         case .application: "Hoppery"
         }
     }
 
     fileprivate var detail: String {
         switch self {
-        case .updater: "Updates your apps while Hoppery is closed."
-        case .savedPassword: "The password Hoppery’s helper kept."
-        case .touchID: "Only Hoppery’s setting. Unlocking your Mac with Touch ID stays."
-        case .helper: "Does the steps that need your password."
-        case .userFiles: "Sources go to the Trash. Settings and caches are deleted."
-        case .application: "Goes to the Trash, then Hoppery quits."
+        case .updater: String(localized: "Updates your apps while Hoppery is closed.", bundle: #bundle)
+        case .savedPassword: String(localized: "The password Hoppery’s helper kept.", bundle: #bundle)
+        case .touchID:
+            String(localized: "Only Hoppery’s setting. Unlocking your Mac with Touch ID stays.", bundle: #bundle)
+        case .helper: String(localized: "Runs the steps that need your password.", bundle: #bundle)
+        case .userFiles: String(localized: "Sources go to the Trash. Settings and caches are deleted.", bundle: #bundle)
+        case .application: String(localized: "Goes to the Trash, then Hoppery quits.", bundle: #bundle)
         }
     }
 
@@ -295,10 +298,10 @@ extension SelfUninstallStep {
 extension SelfUninstall.StepState {
     fileprivate var accessibilityValue: String {
         switch self {
-        case .waiting: "Waiting"
-        case .running: "Removing"
-        case .done: "Removed"
-        case .failed(let message): "Failed: \(message)"
+        case .waiting: String(localized: "Waiting", bundle: #bundle)
+        case .running: String(localized: "Removing", bundle: #bundle)
+        case .done: String(localized: "Removed", bundle: #bundle)
+        case .failed(let message): String(localized: "Failed: \(message)", bundle: #bundle)
         }
     }
 }
@@ -313,7 +316,7 @@ public struct UninstallHopperyCommand: View {
     }
 
     public var body: some View {
-        Button("Uninstall Hoppery…") {
+        Button(localized("Uninstall Hoppery…")) {
             model.requestSelfUninstall()
             openWindow(id: "main")
         }

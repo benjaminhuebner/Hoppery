@@ -27,8 +27,10 @@ struct DeveloperAppsView: View {
                 DeveloperHeader(developer: developer, apps: apps)
             } content: {
                 if apps.isEmpty {
-                    EmptyStateView("No Apps from \(developer)", systemImage: "person.crop.square",
-                                   message: "There are no apps from this developer right now.")
+                    EmptyStateView(String(localized: "No Apps from \(developer)", bundle: #bundle),
+                                   systemImage: "person.crop.square",
+                                   message: String(localized: "There are no apps from this developer right now.",
+                                                   bundle: #bundle))
                 } else {
                     AppList(apps, inPageStack: true)
                 }

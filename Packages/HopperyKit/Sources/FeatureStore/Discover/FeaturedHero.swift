@@ -69,7 +69,7 @@ struct FeaturedHero: View {
             }
             .transition(.opacity)
             .accessibilityElement()
-            .accessibilityLabel("Loading featured apps")
+            .accessibilityLabel(localized("Loading featured apps"))
         }
     }
 
@@ -230,8 +230,8 @@ private struct FeaturedCarousel: View {
                 return .handled
             }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Featured Apps")
-            .accessibilityValue("\(items[index].app.name), \(index + 1) of \(items.count)")
+            .accessibilityLabel(localized("Featured Apps"))
+            .accessibilityValue(localized("\(items[index].app.name), \(index + 1) of \(items.count)"))
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: step(1, in: slots, from: shown)
@@ -258,11 +258,11 @@ private struct FeaturedCarousel: View {
     private func pageButton(next: Bool, action: @escaping () -> Void) -> some View {
         GlassCircleButton(
             systemImage: next ? "chevron.right" : "chevron.left",
-            label: next ? "Next" : "Previous",
+            label: next ? String(localized: "Next", bundle: #bundle) : String(localized: "Previous", bundle: #bundle),
             diameter: HeroGeometry.arrowSize, symbolSize: 15, tint: Color.brewAction.opacity(HeroGeometry.arrowTint),
             action: action
         )
-        .accessibilityLabel(next ? "Next featured app" : "Previous featured app")
+        .accessibilityLabel(next ? localized("Next featured app") : localized("Previous featured app"))
     }
 
     /// One card on, or back. The copies of the pages make that endless in both directions.
@@ -563,24 +563,29 @@ private struct FeaturedLockup: View {
 
     private var detailsButton: some View {
         NavigationLink(value: app.id) {
-            Text("Details")
+            Text("Details", bundle: #bundle)
                 .font(.system(size: 13, weight: .semibold))
                 .padding(.horizontal, Theme.Spacing.xs)
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-        .accessibilityHint("Shows details")
+        .accessibilityHint(localized("Shows details"))
     }
 
     /// "14,300 downloads this month".
     private var downloads: String? {
-        app.installs30d.map { "\(Formatters.count($0)) downloads this month" }
+        app.installs30d.map {
+            String(localized: "\($0) downloads this month", bundle: #bundle, locale: Formatters.locale)
+        }
     }
 
     /// The second line of facts, longest first: "305 MB · by Turing Software", then "305 MB" (or the maker alone).
     private var sizeAndMaker: [String] {
-        let parts = [size.map { Formatters.byteSize($0) }, FeaturedFacts.maker(of: app).map { "by \($0)" }].compactMap { $0 }
+        let maker = FeaturedFacts.maker(of: app).map {
+            String(localized: "by \($0)", bundle: #bundle, comment: "Who makes an app: a developer or a website.")
+        }
+        let parts = [size.map { Formatters.byteSize($0) }, maker].compactMap { $0 }
         guard !parts.isEmpty else { return [] }
         return parts.count == 2 ? [parts.joined(separator: " · "), parts[0]] : parts
     }
@@ -636,7 +641,7 @@ private struct HeroDot: View {
         .onHover { isHovered = $0 }
         .brewAnimation(Theme.Motion.hover, value: isHovered)
         .help(name)
-        .accessibilityLabel("Show \(name)")
+        .accessibilityLabel(localized("Show \(name)"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

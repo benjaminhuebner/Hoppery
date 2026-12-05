@@ -1,0 +1,91 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "No copy is saved on this Mac yet." : {
+      "comment" : "Reason after a “Couldn’t load …” line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac ist noch keine Kopie gespeichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune copie n’est encore enregistrée sur ce Mac."
+          }
+        }
+      }
+    },
+    "The copy saved on this Mac couldn’t be read." : {
+      "comment" : "Reason after a “Couldn’t load …” line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die auf diesem Mac gespeicherte Kopie konnte nicht gelesen werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire la copie enregistrée sur ce Mac."
+          }
+        }
+      }
+    },
+    "The server isn’t answering right now. Try again later." : {
+      "comment" : "Reason after a “Couldn’t load …” line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server antwortet gerade nicht. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur ne répond pas pour le moment. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "The server sent an answer Hoppery can’t read." : {
+      "comment" : "Reason after a “Couldn’t load …” line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat eine Antwort gesendet, die Hoppery nicht lesen kann."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a envoyé une réponse que Hoppery ne peut pas lire."
+          }
+        }
+      }
+    },
+    "The server sent more data than expected." : {
+      "comment" : "Reason after a “Couldn’t load …” line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat mehr Daten gesendet als erwartet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a envoyé plus de données que prévu."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

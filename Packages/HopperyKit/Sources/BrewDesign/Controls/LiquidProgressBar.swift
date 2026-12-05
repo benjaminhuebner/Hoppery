@@ -5,6 +5,7 @@
 //  Created by Benjamin Hübner on 05.09.26.
 //
 
+import BrewCore
 import SwiftUI
 
 /// A thin progress bar that fills with the golden liquid. Indeterminate progress (`value == nil`) shows a slow sheen
@@ -35,8 +36,8 @@ public struct LiquidProgressBar: View {
         .clipShape(.capsule)
         .brewAnimation(Theme.Motion.liquid, value: value)
         .accessibilityElement()
-        .accessibilityLabel("Progress")
-        .accessibilityValue(value.map(Formatters.percent) ?? "In progress")
+        .accessibilityLabel(localized("Progress"))
+        .accessibilityValue(value.map(Formatters.percent) ?? String(localized: "In progress", bundle: #bundle))
     }
 }
 

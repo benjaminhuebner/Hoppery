@@ -2,6 +2,16 @@
   "id": "cask:google-gemini",
   "subtitle": "AI assistant",
   "description": "Gemini for Mac is a desktop app for Google’s AI assistant. A global keyboard shortcut brings it up over any app for research, writing and summarizing files, and you can also talk to it by voice.\n\nIt can open Google Antigravity for coding tasks. A Google account is required.",
+  "localizations": {
+    "de": {
+      "subtitle": "KI-Assistent",
+      "description": "Gemini für Mac ist eine Desktop-App für den KI-Assistenten von Google. Ein systemweiter Tastaturkurzbefehl ruft ihn über jeder App auf. Du nutzt ihn zum Recherchieren, Schreiben und Zusammenfassen von Dateien und kannst auch per Sprache mit ihm reden.\n\nFür Programmieraufgaben kann Gemini Google Antigravity öffnen. Ein Google-Konto ist erforderlich."
+    },
+    "fr": {
+      "subtitle": "Assistant IA",
+      "description": "Gemini pour Mac est une app de bureau pour l’assistant IA de Google. Un raccourci clavier global l’affiche par-dessus n’importe quelle app pour des recherches, de la rédaction ou des résumés de fichiers, et vous pouvez aussi lui parler à voix haute.\n\nElle peut ouvrir Google Antigravity pour les tâches de codage. Un compte Google est nécessaire."
+    }
+  },
   "categories": [
     "ai",
     "productivity"

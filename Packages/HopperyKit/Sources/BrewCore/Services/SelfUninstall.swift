@@ -44,6 +44,7 @@ public struct UnavailableSelfUninstaller: SelfUninstalling {
     public init() {}
     public func plan() async -> [SelfUninstallStep] { SelfUninstallStep.allCases }
     public func perform(_ step: SelfUninstallStep) async throws {
-        throw BrewError.unsupported("This test copy of Hoppery doesn’t remove anything.")
+        throw BrewError.unsupported(String(localized: "This test copy of Hoppery doesn’t remove anything.",
+                                           bundle: #bundle))
     }
 }

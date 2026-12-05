@@ -1,7 +1,17 @@
 {
   "id": "cask:amethyst",
-  "subtitle": "Automatic tiling windows",
-  "description": "Amethyst arranges your windows automatically in tiling layouts, similar to xmonad on Linux. New windows find their place without dragging, and keyboard shortcuts switch layouts, move focus and swap windows.\n\nIt works with multiple displays and per-Space layouts.",
+  "subtitle": "Tiling window manager",
+  "description": "Amethyst arranges your windows automatically in tiling layouts, similar to xmonad on Linux. It adds new windows to the layout without any dragging, and keyboard shortcuts switch layouts, move focus and swap windows.\n\nIt works with multiple displays and per-Space layouts.",
+  "localizations": {
+    "de": {
+      "subtitle": "Fenster automatisch kacheln",
+      "description": "Amethyst ordnet deine Fenster automatisch in Kachellayouts an, ähnlich wie xmonad unter Linux. Neue Fenster fügt es ohne Ziehen in das Layout ein, und mit Tastaturkurzbefehlen wechselst du das Layout, verschiebst den Fokus und tauschst Fenster.\n\nAmethyst funktioniert mit mehreren Monitoren und einem eigenen Layout für jeden Space."
+    },
+    "fr": {
+      "subtitle": "Fenêtres en mosaïque",
+      "description": "Amethyst dispose automatiquement vos fenêtres en mosaïque, à la manière de xmonad sous Linux. Les nouvelles fenêtres prennent place dans la disposition sans que vous ayez à les faire glisser, et des raccourcis clavier changent de disposition, activent une autre fenêtre ou intervertissent les fenêtres.\n\nIl prend en charge plusieurs écrans et une disposition propre à chaque Space."
+    }
+  },
   "categories": [
     "utilities",
     "productivity"

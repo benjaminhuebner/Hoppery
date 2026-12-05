@@ -112,8 +112,8 @@ private struct HeaderRow: View {
                 // One line, so the header keeps its height when the App Store lookup answers after the page showed.
                 // Where the long label doesn't fit beside the developer, the short one does.
                 ViewThatFits(in: .horizontal) {
-                    creditLine(storeLabel: "Also on the App Store", fixed: true)
-                    creditLine(storeLabel: "App Store", fixed: false)
+                    creditLine(storeLabel: String(localized: "Also on the App Store", bundle: #bundle), fixed: true)
+                    creditLine(storeLabel: String(localized: "App Store", bundle: #bundle), fixed: false)
                 }
                 .padding(.top, Theme.Spacing.s)
             }
@@ -165,14 +165,14 @@ private struct DeveloperLink: View {
                 Text(name).lineLimit(1)
             }
             .buttonStyle(.brewText)
-            .accessibilityLabel("Developer: \(name)")
-            .accessibilityHint("Shows more apps from \(name)")
+            .accessibilityLabel(localized("Developer: \(name)"))
+            .accessibilityHint(localized("Shows more apps from \(name)"))
         } else {
             Text(name)
                 .font(Theme.Typography.body)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .accessibilityLabel("Developer: \(name)")
+                .accessibilityLabel(localized("Developer: \(name)"))
         }
     }
 }
@@ -199,9 +199,9 @@ private struct AppStoreLink: View {
             .fixedSize()
         }
         .buttonStyle(.brewText)
-        .help("\(appName) is in the Mac App Store too. Opens it there.")
-        .accessibilityLabel("Also on the App Store")
-        .accessibilityHint("Opens \(appName) in the App Store")
+        .help(localized("Opens \(appName) in the Mac App Store."))
+        .accessibilityLabel(localized("Also on the App Store"))
+        .accessibilityHint(localized("Opens \(appName) in the App Store"))
     }
 }
 
@@ -211,7 +211,7 @@ private struct AppStoreLink: View {
 private struct DeprecationNote: View {
     var body: some View {
         Label {
-            Text("No longer maintained. It may stop getting updates.")
+            Text("No longer maintained. It may stop getting updates.", bundle: #bundle)
         } icon: {
             Image(systemName: "exclamationmark.triangle")
         }

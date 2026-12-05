@@ -2,6 +2,16 @@
   "id": "formula:pnpm",
   "subtitle": "Disk-efficient npm alternative",
   "description": "pnpm is a JavaScript package manager that stores each package version once in a global content-addressable store and links it into your projects. Installs are fast and use much less disk space than npm when you work on many projects.\n\nIt resolves dependencies strictly and supports monorepos through workspaces.",
+  "localizations": {
+    "de": {
+      "subtitle": "Platzsparende Alternative zu npm",
+      "description": "pnpm ist ein JavaScript-Paketmanager, der jede Paketversion nur einmal in einem globalen, inhaltsadressierten Speicher ablegt und in deine Projekte verlinkt. Installationen sind schnell und belegen deutlich weniger Speicherplatz als mit npm, wenn du an vielen Projekten arbeitest.\n\npnpm löst Abhängigkeiten strikt auf und unterstützt Monorepos über Workspaces."
+    },
+    "fr": {
+      "subtitle": "Alternative à npm peu encombrante",
+      "description": "pnpm est un gestionnaire de paquets JavaScript qui conserve chaque version d’un paquet une seule fois, dans un magasin global adressé par contenu, puis la lie à vos projets. Les installations sont rapides et occupent bien moins d’espace disque qu’avec npm quand vous travaillez sur de nombreux projets.\n\nIl résout les dépendances de façon stricte et prend en charge les monorepos grâce aux workspaces."
+    }
+  },
   "categories": [
     "developer-tools",
     "languages"

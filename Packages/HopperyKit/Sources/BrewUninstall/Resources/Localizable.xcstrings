@@ -1,0 +1,558 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A path containing control characters was ignored." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Pfad mit Steuerzeichen wurde ignoriert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chemin contenant des caractères de contrôle a été ignoré."
+          }
+        }
+      }
+    },
+    "Allow Hoppery in System Settings → Privacy & Security → App Management, then try again." : {
+      "comment" : "Keep “App-Verwaltung”: BrewCore recognizes refusals by it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Hoppery unter Systemeinstellungen → Datenschutz & Sicherheit → App-Verwaltung und versuche es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez Hoppery dans Réglages Système → Confidentialité et sécurité → Gestion des apps, puis réessayez."
+          }
+        }
+      }
+    },
+    "Allow it in Hoppery’s Settings → Permissions → Remove app data, then try again." : {
+      "comment" : "Names the Permissions pane and its “Remove app data” switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube das in den Einstellungen von Hoppery unter Berechtigungen → App-Daten entfernen und versuche es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez cette action dans les réglages de Hoppery → Autorisations → Supprimer les données des apps, puis réessayez."
+          }
+        }
+      }
+    },
+    "An empty path was ignored." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein leerer Pfad wurde ignoriert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chemin vide a été ignoré."
+          }
+        }
+      }
+    },
+    "Couldn’t move %lld items to the Trash. %@" : {
+      "comment" : "%@ is what to do next, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekt konnte nicht in den Papierkorb gelegt werden. %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekte konnten nicht in den Papierkorb gelegt werden. %@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Couldn’t move %lld item to the Trash. %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Couldn’t move %lld items to the Trash. %@"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de placer %lld élément dans la corbeille. %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de placer %lld éléments dans la corbeille. %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Couldn’t move some files to the Trash." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien konnten nicht in den Papierkorb gelegt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer certains fichiers dans la corbeille."
+          }
+        }
+      }
+    },
+    "Couldn’t move the data in “%@” to the Trash because macOS blocked it. %@" : {
+      "comment" : "A folder name, then what to do as a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Daten in „%1$@“ konnten nicht in den Papierkorb gelegt werden, weil macOS das blockiert hat. %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t move the data in “%1$@” to the Trash because macOS blocked it. %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer dans la corbeille les données contenues dans « %1$@ », car macOS a bloqué l’opération. %2$@"
+          }
+        }
+      }
+    },
+    "Couldn’t move “%@” to the Trash because it changed after Hoppery checked it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht in den Papierkorb gelegt werden, weil es sich nach der Prüfung durch Hoppery geändert hat. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer « %@ » dans la corbeille, car l’élément a changé depuis que Hoppery l’a vérifié. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t move “%@” to the Trash because macOS blocked it. %@" : {
+      "comment" : "An item’s name, then what to do as a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ konnte nicht in den Papierkorb gelegt werden, weil macOS das blockiert hat. %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t move “%1$@” to the Trash because macOS blocked it. %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer « %1$@ » dans la corbeille, car macOS a bloqué l’opération. %2$@"
+          }
+        }
+      }
+    },
+    "Couldn’t move “%@” to the Trash because something with its name is already there. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht in den Papierkorb gelegt werden, weil dort bereits etwas mit diesem Namen liegt. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer « %@ » dans la corbeille, car un élément du même nom s’y trouve déjà. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t move “%@” to the Trash because the Trash folder changed after Hoppery checked it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht in den Papierkorb gelegt werden, weil sich der Papierkorb nach der Prüfung durch Hoppery geändert hat. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer « %@ » dans la corbeille, car le dossier de la corbeille a changé depuis que Hoppery l’a vérifié. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t move “%@” to the Trash. Try again, or drag it to the Trash in Finder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht in den Papierkorb gelegt werden. Versuche es erneut oder ziehe das Objekt im Finder in den Papierkorb."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer « %@ » dans la corbeille. Réessayez ou faites glisser l’élément vers la corbeille dans le Finder."
+          }
+        }
+      }
+    },
+    "Couldn’t move “%@” to the Trash. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht in den Papierkorb gelegt werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer « %@ » dans la corbeille. Réessayez."
+          }
+        }
+      }
+    },
+    "Hoppery wants to move the app’s files to the Trash." : {
+      "comment" : "Password prompt.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte die Dateien der App in den Papierkorb legen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite placer les fichiers de l’app dans la corbeille."
+          }
+        }
+      }
+    },
+    "Moved to the Trash: %@" : {
+      "comment" : "%@ is a file path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb gelegt: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placé dans la corbeille : %@"
+          }
+        }
+      }
+    },
+    "Moved to the Trash: what was in %@" : {
+      "comment" : "%@ is a folder path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb gelegt: Inhalt von %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placé dans la corbeille : le contenu de %@"
+          }
+        }
+      }
+    },
+    "Moving to the Trash" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird in den Papierkorb gelegt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à la corbeille"
+          }
+        }
+      }
+    },
+    "Removed link %@" : {
+      "comment" : "%@ is a file path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link %@ entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien %@ supprimé"
+          }
+        }
+      }
+    },
+    "Skipped: %@" : {
+      "comment" : "%@ is the reason, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersprungen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoré : %@"
+          }
+        }
+      }
+    },
+    "The wildcard in “%@” is too broad: only * and ? are allowed, with at least 4 literal characters in a row that name the app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Platzhalter in „%@“ ist zu allgemein: Erlaubt sind nur * und ?, mit mindestens 4 festen Zeichen hintereinander, die die App benennen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le caractère générique de « %@ » est trop large : seuls « * » et « ? » sont autorisés, avec au moins 4 caractères fixes consécutifs qui désignent l’app."
+          }
+        }
+      }
+    },
+    "Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayez."
+          }
+        }
+      }
+    },
+    "“%@” belongs to macOS and is never removed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ gehört zu macOS und wird nie entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » fait partie de macOS et n’est jamais supprimé."
+          }
+        }
+      }
+    },
+    "“%@” contains “..” or “.” components." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ enthält „..“ oder „.“ als Bestandteil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » contient des composants « .. » ou « . »."
+          }
+        }
+      }
+    },
+    "“%@” contains “//”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ enthält „//“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » contient « // »."
+          }
+        }
+      }
+    },
+    "“%@” is a system folder and can’t be removed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist ein Systemordner und kann nicht entfernt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est un dossier système et ne peut pas être supprimé."
+          }
+        }
+      }
+    },
+    "“%@” is outside the folders an app may clean up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ liegt außerhalb der Ordner, die eine App aufräumen darf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » se trouve en dehors des dossiers qu’une app peut nettoyer."
+          }
+        }
+      }
+    },
+    "“%@” isn’t there anymore." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist nicht mehr vorhanden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’existe plus."
+          }
+        }
+      }
+    },
+    "“%@” matches %lld items (the limit is %lld)." : {
+      "comment" : "A path pattern; the count is always above the limit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ passt auf %2$lld Objekte (die Grenze liegt bei %3$lld)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” matches %2$lld items (the limit is %3$lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » correspond à %2$lld éléments (la limite est de %3$lld)."
+          }
+        }
+      }
+    },
+    "“%@” must start with “/” or “~/”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ muss mit „/“ oder „~/“ beginnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » doit commencer par « / » ou « ~/ »."
+          }
+        }
+      }
+    },
+    "“%@” uses a wildcard outside its last component." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ verwendet einen Platzhalter außerhalb des letzten Bestandteils."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » utilise un caractère générique ailleurs que dans son dernier composant."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

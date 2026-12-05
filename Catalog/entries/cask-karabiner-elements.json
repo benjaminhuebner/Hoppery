@@ -2,6 +2,16 @@
   "id": "cask:karabiner-elements",
   "subtitle": "Remap any key on your keyboard",
   "description": "Karabiner-Elements remaps keys and builds complex keyboard modifications on macOS. Simple rules swap one key for another. Complex rules can turn Caps Lock into Control or Escape, create a hyper key or change behavior per app and per device.\n\nA large community library of ready-made rules can be imported with one click.",
+  "localizations": {
+    "de": {
+      "subtitle": "Jede Taste neu belegen",
+      "description": "Karabiner-Elements belegt Tasten neu und erstellt komplexe Tastaturanpassungen unter macOS. Einfache Regeln tauschen eine Taste gegen eine andere. Komplexe Regeln machen aus der Feststelltaste die Control- oder esc-Taste, legen eine Hyper-Taste an oder ändern das Verhalten pro App und pro Gerät.\n\nEine große Bibliothek fertiger Regeln aus der Community lässt sich mit einem Klick importieren."
+    },
+    "fr": {
+      "subtitle": "Redéfinir n’importe quelle touche",
+      "description": "Karabiner-Elements réaffecte les touches et crée des modifications complexes du clavier sur macOS. Les règles simples remplacent une touche par une autre. Les règles complexes peuvent faire de la touche Verrouillage majuscule une touche Contrôle ou Échap, créer une touche Hyper ou changer le comportement selon l’app et selon l’appareil.\n\nUne grande bibliothèque de règles prêtes à l’emploi, partagées par la communauté, s’importe en un clic."
+    }
+  },
   "categories": [
     "utilities",
     "productivity"

@@ -2,6 +2,16 @@
   "id": "cask:caffeine",
   "subtitle": "Keep your Mac awake",
   "description": "Caffeine puts a coffee cup in the menu bar. Click it to keep your Mac from sleeping, dimming the screen or starting the screen saver, and click again to return to normal. You can also set how long it stays active.\n\nIt continues the original Caffeine by Lighthead Software.",
+  "localizations": {
+    "de": {
+      "subtitle": "Den Mac wach halten",
+      "description": "Caffeine legt eine Kaffeetasse in die Menüleiste. Klicke darauf, damit dein Mac nicht in den Ruhezustand wechselt, den Bildschirm abdunkelt oder den Bildschirmschoner startet, und klicke erneut, um zum Normalbetrieb zurückzukehren. Du kannst auch festlegen, wie lange Caffeine aktiv bleibt.\n\nDie App führt das ursprüngliche Caffeine von Lighthead Software fort."
+    },
+    "fr": {
+      "subtitle": "Empêcher la mise en veille",
+      "description": "Caffeine place une tasse de café dans la barre des menus. Cliquez dessus pour empêcher votre Mac de se mettre en veille, d’assombrir l’écran ou de lancer l’économiseur d’écran, et cliquez de nouveau pour revenir à la normale. Vous pouvez aussi fixer une durée d’activation.\n\nIl prend la suite de l’app Caffeine d’origine, de Lighthead Software."
+    }
+  },
   "categories": [
     "menu-bar",
     "utilities"

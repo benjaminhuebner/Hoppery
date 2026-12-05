@@ -109,12 +109,13 @@ enum HomebrewDoctor {
     static func remedy(for finding: DoctorReport.Finding, context: Context) -> Remedy {
         let text = finding.text
         if text.hasPrefix("Broken symlinks were found") {
-            return .brew(["cleanup", "--prune-prefix"], summary: "Removed broken links in Homebrew’s folder")
+            return .brew(["cleanup", "--prune-prefix"], summary: String(localized: "Removed broken links in Homebrew’s folder", bundle: #bundle))
         }
         if text.hasPrefix("Some installed formulae or casks are missing dependencies") {
             return missingDependencies(finding).map {
                 .brew(["install", "--as-dependency"] + $0,
-                      summary: "Installed missing dependencies: \($0.joined(separator: ", "))")
+                      summary: String(localized: "Installed missing dependencies: \($0.joined(separator: ", "))",
+                                      bundle: #bundle))
             } ?? .log
         }
         if text.hasPrefix("The following directories are not writable by your user") {
@@ -128,13 +129,14 @@ enum HomebrewDoctor {
            let user = validUser(context.user) {
             return .administrator(AdministratorFix(
                 script: "/usr/sbin/chown -R \(ShellCommand.quote(user)) \(ShellCommand.quote(path))",
-                summary: "Gave \(user) back Homebrew’s app folder (\(path))"))
+                summary: String(localized: "Gave \(user) back Homebrew’s app folder (\(path))", bundle: #bundle)))
         }
         if text.contains("is world-writable but does not have the sticky bit set") {
             let path = String(text.prefix { !$0.isWhitespace })
             guard path == "/private/tmp" || path == "/tmp" else { return .log }
-            return .administrator(AdministratorFix(script: "/bin/chmod +t /private/tmp",
-                                                   summary: "Protected the shared temporary folder (/private/tmp)"))
+            return .administrator(AdministratorFix(
+                script: "/bin/chmod +t /private/tmp",
+                summary: String(localized: "Protected the shared temporary folder (/private/tmp)", bundle: #bundle)))
         }
         if text.hasPrefix("No developer tools installed") { return .notice(.developerToolsMissing) }
         if text.hasPrefix("Your Command Line Tools are too outdated") { return .notice(.developerToolsOutdated) }
@@ -170,10 +172,11 @@ enum HomebrewDoctor {
         let owner = ShellCommand.quote(user)
         if creating {
             return AdministratorFix(script: "/bin/mkdir -p \(quoted) && /usr/sbin/chown -R \(owner) \(quoted)",
-                                    summary: "Created Homebrew’s missing folders for \(user)")
+                                    summary: String(localized: "Created Homebrew’s missing folders for \(user)",
+                                                    bundle: #bundle))
         }
         return AdministratorFix(script: "/usr/sbin/chown -R \(owner) \(quoted) && /bin/chmod u+w \(quoted)",
-                                summary: "Gave \(user) back Homebrew’s folders")
+                                summary: String(localized: "Gave \(user) back Homebrew’s folders", bundle: #bundle))
     }
 
     static func isRepairable(_ path: String, context: Context) -> Bool {

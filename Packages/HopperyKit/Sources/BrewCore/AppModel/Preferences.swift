@@ -21,10 +21,10 @@ public enum UpdateFrequency: String, Codable, Sendable, CaseIterable, Identifiab
     }
     public var title: String {
         switch self {
-        case .hourly: "Every Hour"
-        case .every6Hours: "Every 6 Hours"
-        case .daily: "Daily"
-        case .weekly: "Weekly"
+        case .hourly: String(localized: "Every Hour", bundle: #bundle, comment: "How often updates are checked.")
+        case .every6Hours: String(localized: "Every 6 Hours", bundle: #bundle, comment: "How often updates are checked.")
+        case .daily: String(localized: "Daily", bundle: #bundle, comment: "How often updates are checked.")
+        case .weekly: String(localized: "Weekly", bundle: #bundle, comment: "How often updates are checked.")
         }
     }
 }

@@ -2,6 +2,16 @@
   "id": "cask:opencode-desktop",
   "subtitle": "AI coding agent",
   "description": "OpenCode is an AI coding agent. The desktop app puts it in a native window, where you can chat with the agent about a project and review the edits it makes.\n\nIt works with many model providers, including Anthropic, OpenAI, Google and local models, using your own API keys or existing accounts. The same agent is also available in the terminal as the opencode command.",
+  "localizations": {
+    "de": {
+      "subtitle": "KI-Coding-Agent",
+      "description": "OpenCode ist ein KI-Coding-Agent. Die Desktop-App gibt ihm ein natives Fenster, in dem du mit dem Agenten über ein Projekt chattest und seine Änderungen prüfst.\n\nOpenCode arbeitet mit vielen Modellanbietern, darunter Anthropic, OpenAI und Google, sowie mit lokalen Modellen, über deine eigenen API-Schlüssel oder bestehende Konten. Denselben Agenten gibt es auch im Terminal als Befehl opencode."
+    },
+    "fr": {
+      "subtitle": "Agent de codage IA",
+      "description": "OpenCode est un agent de codage IA. L’app de bureau le place dans une fenêtre native, où vous pouvez discuter d’un projet avec l’agent et relire les modifications qu’il apporte.\n\nIl fonctionne avec de nombreux fournisseurs de modèles, dont Anthropic, OpenAI, Google et des modèles locaux, avec vos propres clés d’API ou vos comptes existants. Le même agent existe aussi dans le terminal, sous la forme de la commande opencode."
+    }
+  },
   "categories": [
     "developer-tools",
     "ai"

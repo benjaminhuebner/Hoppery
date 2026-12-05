@@ -29,18 +29,19 @@ struct BlockerSheet: View {
             HStack(alignment: .top, spacing: Theme.Spacing.l) {
                 XcodeIcon()
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    Text("Accept the Xcode License Agreement?")
+                    Text("Accept the Xcode License Agreement?", bundle: #bundle)
                         .panelTitle()
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Homebrew can’t install or update apps until Xcode’s license is accepted. You’ll be asked for your password.")
+                    Text("Homebrew can’t install or update apps until Xcode’s license is accepted. You’ll be asked for your password.",
+                         bundle: #bundle)
                         .font(Theme.Typography.body)
                         .foregroundStyle(.brewTextSecondary)
                         .lineSpacing(Theme.Typography.bodyLineSpacing)
                         .fixedSize(horizontal: false, vertical: true)
                     if let agreement = XcodeLicense.agreementURL {
-                        Button("Read the Agreement") { NSWorkspace.shared.open(agreement) }
+                        Button(localized("Read the Agreement")) { NSWorkspace.shared.open(agreement) }
                             .buttonStyle(.brewText)
-                            .help("Opens Apple’s agreement for Xcode")
+                            .help(localized("Opens Apple’s agreement for Xcode"))
                     }
                 }
             }
@@ -57,14 +58,14 @@ struct BlockerSheet: View {
                 if isWorking {
                     ProgressView()
                         .controlSize(.small)
-                        .accessibilityLabel("Accepting the agreement…")
+                        .accessibilityLabel(localized("Accepting the agreement…"))
                 }
                 Spacer()
-                Button("Cancel", role: .cancel) { model.dismissBlockerRequest() }
+                Button(localized("Cancel"), role: .cancel) { model.dismissBlockerRequest() }
                     .pillButton(.neutral, size: .large)
                     .keyboardShortcut(.cancelAction)
                     .disabled(isWorking)
-                Button("Agree") {
+                Button(localized("Agree")) {
                     Task {
                         failure = nil
                         failure = await model.resolveBlocker()
@@ -95,9 +96,10 @@ public struct BlockerNotice: View {
     public var body: some View {
         NoticeCard(
             symbol: "exclamationmark.triangle.fill",
-            title: "Accept Xcode’s license to continue",
-            message: "Until then, apps can’t be installed, updated or listed.",
-            action: (title: "Review…", run: { model.requestBlockerResolution(request.manager) })
+            title: String(localized: "Accept Xcode’s license to continue", bundle: #bundle),
+            message: String(localized: "Until then, apps can’t be installed, updated or listed.", bundle: #bundle),
+            action: (title: String(localized: "Review…", bundle: #bundle),
+                     run: { model.requestBlockerResolution(request.manager) })
         )
     }
 }
@@ -121,16 +123,17 @@ struct TapTrustSheet: View {
             HStack(alignment: .top, spacing: Theme.Spacing.l) {
                 icon
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    Text(verbatim: "Trust “\(request.tap)”?")
+                    Text("Trust “\(request.tap)”?", bundle: #bundle,
+                         comment: "Title of a sheet. The variable is a developer’s source such as “acme/apps”.")
                         .panelTitle()
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: "\(request.appName ?? "This app") comes from \(request.tap), a developer’s source nobody reviewed. Its apps could do anything on your Mac. Trust it only if you know who publishes it.")
+                    explanation
                         .font(Theme.Typography.body)
                         .foregroundStyle(.brewTextSecondary)
                         .lineSpacing(Theme.Typography.bodyLineSpacing)
                         .fixedSize(horizontal: false, vertical: true)
                     if let page = model.tapCatalog.tap(named: request.tap)?.webURL {
-                        Button("Show the Source") { NSWorkspace.shared.open(page) }
+                        Button(localized("Show the Source")) { NSWorkspace.shared.open(page) }
                             .buttonStyle(.brewText)
                             .help(page.absoluteString)
                     }
@@ -149,14 +152,14 @@ struct TapTrustSheet: View {
                 if isWorking {
                     ProgressView()
                         .controlSize(.small)
-                        .accessibilityLabel("Trusting \(request.tap)…")
+                        .accessibilityLabel(localized("Trusting \(request.tap)…"))
                 }
                 Spacer()
-                Button("Cancel", role: .cancel) { model.dismissTrustRequest() }
+                Button(localized("Cancel"), role: .cancel) { model.dismissTrustRequest() }
                     .pillButton(.neutral, size: .large)
                     .keyboardShortcut(.cancelAction)
                     .disabled(isWorking)
-                Button("Trust") {
+                Button(localized("Trust")) {
                     Task {
                         failure = nil
                         failure = await model.trustRequestedTap()
@@ -171,6 +174,16 @@ struct TapTrustSheet: View {
         .frame(width: 480)
         .background(Color.brewSurfaceRaised)
         .tint(.brewGold)
+    }
+
+    private var explanation: Text {
+        if let appName = request.appName {
+            Text("\(appName) comes from \(request.tap), a developer’s source nobody reviewed. Its apps could do anything on your Mac. Trust it only if you know who publishes it.",
+                 bundle: #bundle, comment: "The first variable is an app’s name, the second a source such as “acme/apps”.")
+        } else {
+            Text("This app comes from \(request.tap), a developer’s source nobody reviewed. Its apps could do anything on your Mac. Trust it only if you know who publishes it.",
+                 bundle: #bundle, comment: "The variable is a source such as “acme/apps”.")
+        }
     }
 
     // The app being installed; Homebrew's icon when the question isn't about one app.

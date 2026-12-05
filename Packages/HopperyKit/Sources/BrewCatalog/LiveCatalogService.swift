@@ -178,10 +178,15 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
         }
     }
 
-    /// The remote curated catalog, or the bundled seed when the remote one is unavailable or older.
+    /// The remote curated catalog, or the bundled seed when the remote one is unavailable or older, with its texts
+    /// in the language Hoppery shows (the cache keeps every language).
     private func loadCurated(base: URL, policy: CachePolicy) async -> CuratedCatalog {
         let remote = try? await http.load(curatedResource(base: base), policy: policy)
         let seed = seedLoader()
+        return Self.newest(remote, seed).localized(to: AppLocale.display.language)
+    }
+
+    private static func newest(_ remote: CuratedCatalog?, _ seed: CuratedCatalog?) -> CuratedCatalog {
         switch (remote, seed) {
         case let (remote?, seed?):
             if let seedDate = seed.generatedAt, let remoteDate = remote.generatedAt, seedDate > remoteDate { return seed }
@@ -219,7 +224,7 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
 
     private func curatedResource(base: URL) -> CachedResource<CuratedCatalog> {
         let url = HopperyAPI.catalogURL(base: base)
-        return CachedResource(key: "curated-\(url.absoluteString.sha256Hex.prefix(12))-v1", url: url,
+        return CachedResource(key: "curated-\(url.absoluteString.sha256Hex.prefix(12))-v2", url: url,
                               maxAge: MaxAge.curated, timeout: 20) {
             try JSONDecoder.brew.decode(CuratedCatalog.self, from: $0)
         }

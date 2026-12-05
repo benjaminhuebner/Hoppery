@@ -2,6 +2,16 @@
   "id": "cask:antigravity",
   "subtitle": "Run coding agents in parallel",
   "description": "Google Antigravity is a desktop app for working with AI agents. You hand tasks to several autonomous agents that work in parallel across independent projects, then review and steer what they produce.\n\nIt is part of Google’s Antigravity family, which also includes an IDE, a CLI and an SDK. A Google account is required.",
+  "localizations": {
+    "de": {
+      "subtitle": "Coding-Agenten parallel nutzen",
+      "description": "Google Antigravity ist eine Desktop-App für die Arbeit mit KI-Agenten. Du verteilst Aufgaben auf mehrere autonome Agenten, die parallel an unabhängigen Projekten arbeiten, prüfst ihre Ergebnisse und steuerst nach.\n\nDie App ist Teil der Antigravity-Familie von Google, zu der auch eine IDE, eine CLI und ein SDK gehören. Ein Google-Konto ist erforderlich."
+    },
+    "fr": {
+      "subtitle": "Agents de codage en parallèle",
+      "description": "Google Antigravity est une app de bureau pour travailler avec des agents IA. Vous confiez des tâches à plusieurs agents autonomes qui avancent en parallèle sur des projets indépendants, puis vous relisez et orientez leur travail.\n\nElle fait partie de la gamme Antigravity de Google, qui comprend aussi un IDE, un outil en ligne de commande et un SDK. Un compte Google est nécessaire."
+    }
+  },
   "categories": [
     "developer-tools",
     "ai"

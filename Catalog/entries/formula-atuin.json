@@ -2,6 +2,16 @@
   "id": "formula:atuin",
   "subtitle": "Searchable shell history",
   "description": "Atuin replaces your shell history with a SQLite database that records each command with its directory, exit code and duration. A full-screen search on Ctrl-R lets you filter by session, directory or host.\n\nOptional end-to-end encrypted sync keeps history in step across machines, through Atuin’s server or one you host. It works with zsh, bash, fish and nushell.",
+  "localizations": {
+    "de": {
+      "subtitle": "Durchsuchbarer Shell-Verlauf",
+      "description": "Atuin ersetzt deinen Shell-Verlauf durch eine SQLite-Datenbank, die jeden Befehl mit Verzeichnis, Exit-Code und Dauer speichert. Eine Vollbildsuche auf Ctrl-R filtert nach Sitzung, Verzeichnis oder Host.\n\nEine optionale, Ende-zu-Ende-verschlüsselte Synchronisierung hält den Verlauf auf mehreren Rechnern gleich, über den Server von Atuin oder einen eigenen. Atuin funktioniert mit zsh, bash, fish und nushell."
+    },
+    "fr": {
+      "subtitle": "Historique shell avec recherche",
+      "description": "Atuin remplace l’historique de votre shell par une base de données SQLite qui enregistre chaque commande avec son répertoire, son code de sortie et sa durée. Une recherche plein écran sur Ctrl-R permet de filtrer par session, par répertoire ou par hôte.\n\nUne synchronisation facultative, chiffrée de bout en bout, garde l’historique à jour sur toutes vos machines, via le serveur d’Atuin ou un serveur que vous hébergez. Atuin fonctionne avec zsh, bash, fish et nushell."
+    }
+  },
   "categories": [
     "shell"
   ],

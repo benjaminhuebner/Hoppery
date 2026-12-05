@@ -135,6 +135,30 @@ BANNED_RE = re.compile(
     r")(?![\w-])",
     re.IGNORECASE,
 )
+# Translations live beside the English text as `localizations.<language>`, with the same field names.
+LOCALIZATION_LANGUAGES = {"de", "fr"}
+ENTRY_TEXT_FIELDS = ("subtitle", "description", "editorsNote")
+STORY_TEXT_FIELDS = ("eyebrow", "title", "body")
+COLLECTION_TEXT_FIELDS = ("title", "subtitle")
+# German and French run longer than English; these replace the English limits for translated text.
+TRANSLATION_LIMITS = {"subtitle": 34, "description": 1100, "editorsNote": 400, "story title": 60,
+                      "collection title": 48, "collection subtitle": 90}
+BANNED_DE_RE = re.compile(
+    r"(?<![\w-])("
+    r"leistungsstark\w*|nahtlos\w*|mühelos\w*|revolution\w*|bahnbrechend\w*|entfessel\w*|"
+    r"all-in-one|maßgeschneidert\w*|ganzheitlich\w*|einzigartig\w*|spannend\w*|game-?changer|"
+    r"auf das nächste level|nächste stufe"
+    r")(?![\w-])",
+    re.IGNORECASE,
+)
+BANNED_FR_RE = re.compile(
+    r"(?<![\w-])("
+    r"puissant\w*|révolutionnaire\w*|sans effort|sans accroc\w*|tout-en-un|incontournable\w*|"
+    r"de pointe|boost\w*|ultime\w*|game-?changer|changer la donne|niveau supérieur"
+    r")(?![\w-])",
+    re.IGNORECASE,
+)
+BANNED_BY_LANGUAGE = {"de": BANNED_DE_RE, "fr": BANNED_FR_RE}
 EMOJI_RE = re.compile(
     "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]"
 )
@@ -325,13 +349,14 @@ class HomebrewIndex:
 # MARK: - Copy rules
 
 
-def check_copy(text: str, where: str, problems: Problems, max_em_dashes: int = 1) -> None:
+def check_copy(text: str, where: str, problems: Problems, max_em_dashes: int = 1, language: str = "en") -> None:
     if "!" in text:
         problems.error(where, "exclamation marks are not allowed")
     emoji = EMOJI_RE.findall(text)
     if emoji:
         problems.error(where, f"emoji or pictographs are not allowed ({''.join(sorted(set(emoji)))!r})")
-    banned = sorted({m.group(0).lower() for m in BANNED_RE.finditer(text)})
+    banned_re = BANNED_BY_LANGUAGE.get(language, BANNED_RE)
+    banned = sorted({m.group(0).lower() for m in banned_re.finditer(text)})
     if banned:
         problems.error(where, f"banned marketing words: {', '.join(banned)}")
     if text.count(EM_DASH) > max_em_dashes:
@@ -340,6 +365,64 @@ def check_copy(text: str, where: str, problems: Problems, max_em_dashes: int = 1
         problems.error(where, "leading or trailing whitespace")
     if "  " in text:
         problems.error(where, "double spaces")
+    if language == "de":
+        if '"' in text or "”" in text or text.count("„") != text.count("“"):
+            problems.error(where, "German quotes must be „…“")
+        if re.search(r"\w's\b", text):
+            problems.error(where, "no apostrophe before a German genitive s")
+    if language == "fr":
+        if '"' in text or "'" in text or "“" in text or "”" in text:
+            problems.error(where, "French quotes are «\u00a0…\u00a0» and the apostrophe is ’")
+        if re.search(r"«(?!\u00a0)|(?<!\u00a0)»", text):
+            problems.error(where, "French quotes need a no-break space inside: «\u00a0…\u00a0»")
+        if re.search(r"(?: |(?<=\w))(?:[;?]|:(?!//))", text):
+            problems.error(where, "a no-break space (U+00A0) goes before : ; ? in French")
+
+
+def validate_localizations(raw: Any, english: Dict[str, Any], fields: Tuple[str, ...], where: str,
+                           problems: Problems, limits: Dict[str, int]) -> Optional[Dict[str, Dict[str, str]]]:
+    """Checks `localizations` ({language: {field: text}}) against the English fields it translates."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        problems.error(where, "'localizations' must be an object keyed by language")
+        return None
+    out: Dict[str, Dict[str, str]] = {}
+    for language, texts in sorted(raw.items()):
+        at = f"{where} localizations.{language}"
+        if language not in LOCALIZATION_LANGUAGES:
+            problems.error(at, f"unknown language; known: {sorted(LOCALIZATION_LANGUAGES)}")
+            continue
+        if not isinstance(texts, dict):
+            problems.error(at, "must be an object")
+            continue
+        translated: Dict[str, str] = {}
+        for field, text in texts.items():
+            if field not in fields:
+                problems.error(at, f"unknown field '{field}'; translatable: {', '.join(fields)}")
+                continue
+            if field not in english:
+                problems.error(at, f"'{field}' has no English text to translate")
+                continue
+            if not isinstance(text, str) or not text.strip():
+                problems.error(f"{at} {field}", "must be a non-empty string")
+                continue
+            no_dash = field in ("subtitle", "title", "eyebrow")
+            check_copy(text, f"{at} {field}", problems, max_em_dashes=0 if no_dash else 1, language=language)
+            limit = limits.get(field)
+            if limit is not None and len(text) > limit:
+                problems.error(f"{at} {field}", f"{len(text)} characters, max {limit}")
+            if field == "subtitle" and text.endswith("."):
+                problems.error(f"{at} subtitle", "must not end with a period")
+            if field == "description" and text.count("\n\n") != str(english[field]).count("\n\n"):
+                problems.error(f"{at} description", "needs the same paragraphs as the English")
+            translated[field] = text
+        missing = [f for f in fields if f in english and f not in translated]
+        if missing:
+            problems.warn(at, f"not translated: {', '.join(missing)}")
+        if translated:
+            out[language] = translated
+    return out or None
 
 
 def sentence_count(text: str) -> int:
@@ -370,7 +453,7 @@ def validate_entry(kind: str, raw: Dict[str, Any], where: str, problems: Problem
                    known: List[str], app_cats: List[str], tool_cats: List[str]) -> Dict[str, Any]:
     entry: Dict[str, Any] = {}
     for key in raw:
-        if key == "id" or key.startswith("_"):
+        if key in ("id", "localizations") or key.startswith("_"):
             continue
         if key not in ENTRY_FIELD_NAMES:
             problems.error(where, f"unknown field '{key}' (prefix it with '_' if it is workflow metadata)")
@@ -468,6 +551,10 @@ def validate_entry(kind: str, raw: Dict[str, Any], where: str, problems: Problem
         problems.error(f"{where} editorsNote", f"{len(note)} characters, max {EDITORS_NOTE_MAX}")
     if "developer" not in entry:
         problems.warn(where, "no developer")
+    localizations = validate_localizations(raw.get("localizations"), entry, ENTRY_TEXT_FIELDS, where, problems,
+                                           TRANSLATION_LIMITS)
+    if localizations:
+        entry["localizations"] = localizations
     return entry
 
 
@@ -549,7 +636,7 @@ def load_editorial(path: Path, index: HomebrewIndex, entries: Dict[str, Dict[str
             problems.error(where, "must be an object")
             continue
         unknown = [k for k in story if not k.startswith("_") and k not in
-                   {"id", "eyebrow", "title", "body", "apps", "imageURL", "tint", "requiresFormulae"}]
+                   {"id", "eyebrow", "title", "body", "apps", "imageURL", "tint", "requiresFormulae", "localizations"}]
         if unknown:
             problems.error(where, f"unknown fields {unknown}")
         story_id = story.get("id")
@@ -604,6 +691,11 @@ def load_editorial(path: Path, index: HomebrewIndex, entries: Dict[str, Dict[str
             out["tint"] = tint.upper()
         if requires_formulae:
             out["requiresFormulae"] = True
+        english = {k: v for k, v in (("eyebrow", eyebrow), ("title", title), ("body", body)) if v is not None}
+        localizations = validate_localizations(story.get("localizations"), english, STORY_TEXT_FIELDS, where,
+                                               problems, {"title": TRANSLATION_LIMITS["story title"]})
+        if localizations:
+            out["localizations"] = localizations
         stories.append(out)
 
     collections: List[Dict[str, Any]] = []
@@ -614,7 +706,7 @@ def load_editorial(path: Path, index: HomebrewIndex, entries: Dict[str, Dict[str
             problems.error(where, "must be an object")
             continue
         unknown = [k for k in collection if not k.startswith("_") and k not in
-                   {"id", "title", "subtitle", "apps", "style", "requiresFormulae"}]
+                   {"id", "title", "subtitle", "apps", "style", "requiresFormulae", "localizations"}]
         if unknown:
             problems.error(where, f"unknown fields {unknown}")
         collection_id = collection.get("id")
@@ -658,6 +750,12 @@ def load_editorial(path: Path, index: HomebrewIndex, entries: Dict[str, Dict[str
         out["style"] = style
         if requires_formulae:
             out["requiresFormulae"] = True
+        english = {k: v for k, v in (("title", title), ("subtitle", subtitle)) if v is not None}
+        localizations = validate_localizations(collection.get("localizations"), english, COLLECTION_TEXT_FIELDS,
+                                               where, problems, {"title": TRANSLATION_LIMITS["collection title"],
+                                                                 "subtitle": TRANSLATION_LIMITS["collection subtitle"]})
+        if localizations:
+            out["localizations"] = localizations
         collections.append(out)
 
     if not stories:

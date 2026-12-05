@@ -18,17 +18,20 @@ struct ProductCommands: View {
     private struct Entry: Identifiable {
         let title: String
         let command: String
+        /// What VoiceOver says for the row's copy button.
+        let copyLabel: String
         var id: String { title }
     }
 
     var body: some View {
         let entries = makeEntries()
         if !entries.isEmpty {
-            PageSection("Commands", subtitle: "What Hoppery runs") {
+            PageSection(String(localized: "Commands", bundle: #bundle),
+                        subtitle: String(localized: "What Hoppery runs", bundle: #bundle)) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                         if index > 0 { Divider() }
-                        CommandLineRow(title: entry.title, command: entry.command)
+                        CommandLineRow(title: entry.title, command: entry.command, copyLabel: entry.copyLabel)
                             .padding(.vertical, Theme.Spacing.rowPadding)
                     }
                 }
@@ -53,7 +56,9 @@ struct ProductCommands: View {
             isInstalled = false
         }
         if state == .installedExternally, app.kind == .cask, let adopt = model.commandPreview(.adopt, for: app.id) {
-            entries.append(Entry(title: "Manage with Homebrew", command: adopt))
+            let copyLabel = String(localized: "Copy the command to manage it with Homebrew", bundle: #bundle)
+            entries.append(Entry(title: String(localized: "Manage with Homebrew", bundle: #bundle), command: adopt,
+                                 copyLabel: copyLabel))
         }
         guard let offer, let backend = model.services.backends[offer.sourceKind] else { return entries }
         // "What Hoppery runs": for an app that isn't installed, the command Get runs on this Mac right now (a
@@ -61,12 +66,18 @@ struct ProductCommands: View {
         let install = isInstalled
             ? backend.commandPreview(.install, token: offer.token, kind: offer.kind)
             : backend.installCommandPreview(token: offer.token, kind: offer.kind)
-        entries.append(Entry(title: "Install", command: install))
-        entries.append(Entry(title: "Update", command: backend.commandPreview(.upgrade, token: offer.token, kind: offer.kind)))
-        entries.append(Entry(title: "Uninstall", command: backend.commandPreview(.uninstall, token: offer.token, kind: offer.kind)))
+        entries.append(Entry(title: String(localized: "Install", bundle: #bundle), command: install,
+                             copyLabel: String(localized: "Copy install command", bundle: #bundle)))
+        entries.append(Entry(title: String(localized: "Update", bundle: #bundle),
+                             command: backend.commandPreview(.upgrade, token: offer.token, kind: offer.kind),
+                             copyLabel: String(localized: "Copy update command", bundle: #bundle)))
+        entries.append(Entry(title: String(localized: "Uninstall", bundle: #bundle),
+                             command: backend.commandPreview(.uninstall, token: offer.token, kind: offer.kind),
+                             copyLabel: String(localized: "Copy uninstall command", bundle: #bundle)))
         if offer.kind == .cask {
-            entries.append(Entry(title: "Uninstall with data",
-                                 command: backend.commandPreview(.uninstallRemovingData, token: offer.token, kind: offer.kind)))
+            entries.append(Entry(title: String(localized: "Uninstall with data", bundle: #bundle),
+                                 command: backend.commandPreview(.uninstallRemovingData, token: offer.token, kind: offer.kind),
+                                 copyLabel: String(localized: "Copy uninstall with data command", bundle: #bundle)))
         }
         return entries
     }
@@ -78,6 +89,7 @@ struct ProductCommands: View {
 private struct CommandLineRow: View {
     let title: String
     let command: String
+    let copyLabel: String
 
     @State private var didCopy = false
 
@@ -99,13 +111,14 @@ private struct CommandLineRow: View {
                     withBrewAnimation(Theme.Motion.fade) { didCopy = false }
                 }
             } label: {
-                Label(didCopy ? "Copied" : "Copy", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                Label(didCopy ? localized("Copied") : localized("Copy"),
+                      systemImage: didCopy ? "checkmark" : "doc.on.doc")
                     .labelStyle(.iconOnly)
                     .contentTransition(.opacity)
             }
             .buttonStyle(.brewText(.secondary))
-            .help("Copy command")
-            .accessibilityLabel("Copy \(title.lowercased()) command")
+            .help(localized("Copy command"))
+            .accessibilityLabel(copyLabel)
         }
     }
 }

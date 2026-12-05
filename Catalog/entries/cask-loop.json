@@ -2,6 +2,16 @@
   "id": "cask:loop",
   "subtitle": "Radial menu for window layouts",
   "description": "Loop resizes and moves windows with a radial menu. Hold the trigger key, move the mouse or press an arrow key toward a direction, and the window snaps to that half, corner or size when you let go.\n\nIt supports custom keyboard shortcuts and can cycle through several layouts.",
+  "localizations": {
+    "de": {
+      "subtitle": "Radialmenü für Fensterlayouts",
+      "description": "Loop ändert Größe und Position von Fenstern mit einem Radialmenü. Halte die Auslösetaste gedrückt, bewege die Maus oder drücke eine Pfeiltaste in eine Richtung, und das Fenster rastet beim Loslassen auf diese Hälfte, Ecke oder Größe ein.\n\nLoop unterstützt eigene Tastaturkurzbefehle und kann mehrere Layouts nacheinander durchlaufen."
+    },
+    "fr": {
+      "subtitle": "Menu radial pour les fenêtres",
+      "description": "Loop redimensionne et déplace les fenêtres à l’aide d’un menu radial. Maintenez la touche de déclenchement, déplacez la souris ou appuyez sur une touche fléchée dans une direction, et la fenêtre se cale sur la moitié, le coin ou la taille correspondante quand vous relâchez.\n\nIl prend en charge des raccourcis clavier personnalisés et peut alterner entre plusieurs dispositions."
+    }
+  },
   "categories": [
     "utilities",
     "productivity"

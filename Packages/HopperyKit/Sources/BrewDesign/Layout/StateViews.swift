@@ -69,8 +69,9 @@ public struct ExpertModeRequiredState: View {
     }
 
     public var body: some View {
-        EmptyStateView("Only in Expert Mode", systemImage: "terminal", message: message) {
-            Button("Turn On Expert Mode") { model.setExpertMode(true) }
+        EmptyStateView(String(localized: "Only in Expert Mode", bundle: #bundle), systemImage: "terminal",
+                       message: message) {
+            Button(localized("Turn On Expert Mode")) { model.setExpertMode(true) }
                 .pillButton(.neutral)
         }
     }
@@ -86,10 +87,15 @@ public struct ErrorStateView: View {
 
     @State private var isRetrying = false
 
-    public init(title: String = "Couldn’t Load", message: String, retry: (@MainActor () async -> Void)? = nil) {
+    public init(title: String = ErrorStateView.couldNotLoad, message: String,
+                retry: (@MainActor () async -> Void)? = nil) {
         self.title = title
         self.message = message
         self.retry = retry
+    }
+
+    @usableFromInline nonisolated static var couldNotLoad: String {
+        String(localized: "Couldn’t Load", bundle: #bundle)
     }
 
     public var body: some View {
@@ -106,7 +112,7 @@ public struct ErrorStateView: View {
                         if isRetrying {
                             ProgressView().controlSize(.small)
                         }
-                        Text(isRetrying ? "Trying Again…" : "Try Again")
+                        Text(isRetrying ? localized("Trying Again…") : localized("Try Again"))
                     }
                 }
                 .pillButton(.neutral)
@@ -137,9 +143,13 @@ public struct LoadingStateView: View {
     private static let delay: Duration = .milliseconds(300)
 
     /// - Parameter label: what is loading, for VoiceOver.
-    public init(_ label: String = "Loading…", layout: Layout = .list(rows: 6)) {
+    public init(_ label: String = LoadingStateView.loading, layout: Layout = .list(rows: 6)) {
         self.label = label
         self.layout = layout
+    }
+
+    @usableFromInline nonisolated static var loading: String {
+        String(localized: "Loading…", bundle: #bundle)
     }
 
     public var body: some View {

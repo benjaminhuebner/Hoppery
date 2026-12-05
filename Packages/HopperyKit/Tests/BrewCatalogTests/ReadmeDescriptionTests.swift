@@ -131,6 +131,22 @@ struct ReadmeDescriptionTests {
         #expect(!text.contains("**Features**"))
     }
 
+    @Test func aLinkRowWithUnquotedAddressesIsLeftOut() throws {
+        let readme = """
+        <table>
+          <tr>
+            <th><a href=https://clipper.example.com/>Website&nbsp;↗</a></th>
+            <td><a href='https://github.com/acme/clipper/issues'>Help &amp; Feedback</a></td>
+            <td><a href=https://github.com/acme/clipper/releases>Releases</a></td>
+          </tr>
+        </table>
+
+        Clipper is a small menu bar app that keeps everything you copy, so you can find and paste it again later.
+        """
+        let text = try #require(describe(readme))
+        #expect(text == "Clipper is a small menu bar app that keeps everything you copy, so you can find and paste it again later.")
+    }
+
     @Test func aReadmeThatSaysTooLittleGivesNothing() {
         #expect(describe("# Clipper\n\nA clipboard manager.\n\n## Install\n\n`brew install clipper`") == nil)
         #expect(describe("") == nil)
@@ -153,6 +169,13 @@ struct ReadmeDescriptionTests {
         #expect(!ReadmeDescription.isDeniedSection("Supported file types"))
         #expect(!ReadmeDescription.isDeniedSection("Features"))
         #expect(!ReadmeDescription.isDeniedSection("Keyboard Shortcuts"))
+        for french in ["Installation", "Compilation", "Contribuer", "Licence", "Remerciements", "Dépannage",
+                       "Captures d’écran", "Désinstallation", "Foire aux questions"] {
+            #expect(ReadmeDescription.isDeniedSection(french), "\(french)")
+        }
+        for french in ["Fonctionnalités", "Raccourcis clavier", "Capture de fenêtre", "Données"] {
+            #expect(!ReadmeDescription.isDeniedSection(french), "\(french)")
+        }
     }
 
     @Test func releaseNotesLoseImagesAndHTML() {

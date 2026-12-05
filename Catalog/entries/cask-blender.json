@@ -2,6 +2,16 @@
   "id": "cask:blender",
   "subtitle": "3D modeling and animation",
   "description": "Blender covers the whole 3D pipeline: modeling, sculpting, rigging, animation, simulation, rendering, compositing and video editing. Its Cycles renderer uses the GPU on Apple silicon Macs through Metal.\n\nPython scripting and add-ons let studios adapt it to their own pipelines.",
+  "localizations": {
+    "de": {
+      "subtitle": "3D-Modellierung und Animation",
+      "description": "Blender deckt die gesamte 3D-Pipeline ab: Modellierung, Sculpting, Rigging, Animation, Simulation, Rendering, Compositing und Videoschnitt. Der Renderer Cycles nutzt auf Macs mit Apple Chip die GPU über Metal.\n\nMit Python-Skripten und Add-ons passen Studios Blender an ihre eigenen Pipelines an."
+    },
+    "fr": {
+      "subtitle": "Modélisation et animation 3D",
+      "description": "Blender couvre toute la chaîne de production 3D : modélisation, sculpture, rigging, animation, simulation, rendu, compositing et montage vidéo. Son moteur de rendu Cycles utilise le GPU des Mac avec puce Apple via Metal.\n\nGrâce aux scripts Python et aux modules complémentaires, les studios peuvent l’adapter à leur propre chaîne de production."
+    }
+  },
   "categories": [
     "design",
     "photo-video"

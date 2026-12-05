@@ -2,6 +2,16 @@
   "id": "cask:godot",
   "subtitle": "2D and 3D game engine",
   "description": "Godot is a game engine for 2D and 3D games, built around scenes and nodes and its own Python-like scripting language, GDScript. The editor is a small download and exports games to desktop, mobile and the web.",
+  "localizations": {
+    "de": {
+      "subtitle": "2D- und 3D-Spiele-Engine",
+      "description": "Godot ist eine Engine für 2D- und 3D-Spiele. Sie arbeitet mit Szenen und Knoten und hat mit GDScript eine eigene Skriptsprache ähnlich Python. Der Editor ist klein und exportiert Spiele für Desktop, Mobilgeräte und das Web."
+    },
+    "fr": {
+      "subtitle": "Moteur de jeu 2D et 3D",
+      "description": "Godot est un moteur de jeu 2D et 3D organisé en scènes et en nœuds, avec son propre langage de script proche de Python, GDScript. L’éditeur est léger à télécharger et exporte les jeux vers les ordinateurs de bureau, les mobiles et le web."
+    }
+  },
   "categories": [
     "developer-tools",
     "games"

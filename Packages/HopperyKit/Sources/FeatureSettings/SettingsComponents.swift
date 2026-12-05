@@ -27,11 +27,11 @@ struct InlineNotice: View {
             }
         }
 
-        var accessibilityPrefix: String {
+        func accessibilityLabel(_ text: String) -> String {
             switch self {
-            case .warning: "Warning"
-            case .info: "Note"
-            case .error: "Error"
+            case .warning: String(localized: "Warning: \(text)", bundle: #bundle)
+            case .info: String(localized: "Note: \(text)", bundle: #bundle)
+            case .error: String(localized: "Error: \(text)", bundle: #bundle)
             }
         }
 
@@ -65,7 +65,7 @@ struct InlineNotice: View {
                 .foregroundStyle(style.symbolStyle)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(style.accessibilityPrefix): \(text)")
+        .accessibilityLabel(style.accessibilityLabel(text))
     }
 }
 
@@ -97,13 +97,13 @@ struct InlineOperationProgress: View {
             Button {
                 model.cancel(operation)
             } label: {
-                Label("Cancel", systemImage: "xmark.circle.fill")
+                Label(localized("Cancel"), systemImage: "xmark.circle.fill")
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)
             .foregroundStyle(.brewTextSecondary)
-            .help("Cancel")
-            .accessibilityLabel("Cancel \(operation.kind.verb.lowercased()) \(operation.title)")
+            .help(localized("Cancel"))
+            .accessibilityLabel(cancelLabel)
         }
         .layoutPriority(1)
         .accessibilityElement(children: .contain)
@@ -111,8 +111,17 @@ struct InlineOperationProgress: View {
     }
 
     private var phase: String {
-        if operation.state == .queued { return "Waiting" }
+        if operation.state == .queued { return String(localized: "Waiting", bundle: #bundle) }
         return operation.reportedPhase ?? operation.kind.verb
+    }
+
+    private var cancelLabel: String {
+        let title = operation.title
+        return switch operation.kind {
+        case .install, .bootstrap: String(localized: "Cancel installing \(title)", bundle: #bundle)
+        case .update, .maintenance: String(localized: "Cancel updating \(title)", bundle: #bundle)
+        case .uninstall: String(localized: "Cancel removing \(title)", bundle: #bundle)
+        }
     }
 }
 
@@ -143,13 +152,18 @@ extension HopperyModel {
         let blocked = names.compactMap { name -> (sentence: String, count: Int)? in
             let installed = installedPackages(fromTap: name).map(self.displayName(of:))
             guard !installed.isEmpty else { return nil }
-            let verb = installed.count == 1 ? "comes" : "come"
-            return ("\(installed.englishList) \(verb) from \(name).", installed.count)
+            let names = installed.sentenceList
+            let sentence = installed.count == 1
+                ? String(localized: "\(names) comes from \(name).", bundle: #bundle)
+                : String(localized: "\(names) come from \(name).", bundle: #bundle)
+            return (sentence, installed.count)
         }
         guard !blocked.isEmpty else { return nil }
         let appCount = blocked.reduce(0) { $0 + $1.count }
-        let sentences = blocked.map(\.sentence).joined(separator: " ")
-        return sentences + (appCount == 1 ? " Remove it first." : " Remove them first.")
+        let advice = appCount == 1
+            ? String(localized: "Uninstall it first.", bundle: #bundle)
+            : String(localized: "Uninstall them first.", bundle: #bundle)
+        return (blocked.map(\.sentence) + [advice]).joined(separator: " ")
     }
 
     /// Clears the catalog data and pictures on disk and the decoded images in memory, then loads the apps again.
@@ -177,11 +191,11 @@ extension View {
     /// - Parameter noun: the mode's word for a formula (`Preferences.noun(for:)`).
     func unneededToolsRemovalDialog(isPresented: Binding<Bool>, count: Int, noun: KindNoun,
                                     remove: @escaping () -> Void) -> some View {
-        confirmationDialog("Remove \(noun.count(count))?", isPresented: isPresented) {
-            Button("Remove", role: .destructive, action: remove)
-            Button("Cancel", role: .cancel) {}
+        confirmationDialog(Text("Remove \(noun.count(count))?", bundle: #bundle), isPresented: isPresented) {
+            Button(localized("Remove"), role: .destructive, action: remove)
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
-            Text("These came with \(noun.plural) you removed. Keep them if you use them in Terminal.")
+            Text("These came with \(noun.plural) you removed. Keep them if you use them in Terminal.", bundle: #bundle)
         }
     }
 }

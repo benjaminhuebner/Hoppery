@@ -6,6 +6,18 @@
       "eyebrow": "GET STARTED",
       "title": "Three small apps for a new Mac",
       "body": "Rectangle snaps windows into place, Maccy remembers what you copied, and Stats shows CPU and memory in the menu bar.",
+      "localizations": {
+        "de": {
+          "eyebrow": "ERSTE SCHRITTE",
+          "title": "Drei kleine Apps für einen neuen Mac",
+          "body": "Rectangle rückt Fenster an ihren Platz, Maccy merkt sich, was du kopiert hast, und Stats zeigt CPU und Arbeitsspeicher in der Menüleiste."
+        },
+        "fr": {
+          "eyebrow": "POUR COMMENCER",
+          "title": "Trois petites apps pour un nouveau Mac",
+          "body": "Rectangle range les fenêtres, Maccy garde un historique de ce que vous copiez, et Stats affiche l’utilisation du processeur et de la mémoire dans la barre des menus."
+        }
+      },
       "apps": ["cask:rectangle", "cask:maccy", "cask:stats"],
       "tint": "#2D4A3E"
     },
@@ -13,31 +25,79 @@
       "id": "keyboard-control",
       "eyebrow": "WORKFLOW",
       "title": "Run your Mac from the keyboard",
-      "body": "Raycast opens apps and commands, Karabiner-Elements remaps keys, and Hammerspoon scripts whatever is left in Lua.",
+      "body": "Raycast opens apps and commands, Karabiner-Elements remaps keys, and Hammerspoon runs Lua scripts for windows, hotkeys and apps.",
+      "localizations": {
+        "de": {
+          "eyebrow": "WORKFLOW",
+          "title": "Den Mac mit der Tastatur steuern",
+          "body": "Raycast öffnet Apps und Befehle, Karabiner-Elements belegt Tasten neu, und Hammerspoon führt Lua-Skripte für Fenster, Tastaturkurzbefehle und Apps aus."
+        },
+        "fr": {
+          "eyebrow": "MÉTHODE DE TRAVAIL",
+          "title": "Piloter votre Mac au clavier",
+          "body": "Raycast ouvre les apps et lance des commandes, Karabiner-Elements redéfinit les touches, et Hammerspoon exécute des scripts Lua pour les fenêtres, les raccourcis clavier et les apps."
+        }
+      },
       "apps": ["cask:raycast", "cask:karabiner-elements", "cask:hammerspoon"],
       "tint": "#23395B"
     },
     {
       "id": "agent-workspaces",
       "eyebrow": "NEW ON HOMEBREW",
-      "title": "New homes for your coding agents",
-      "body": "cmux, T3 Code and Herdr all arrived on Homebrew this year. Each has its own way of keeping several agents in view while they work.",
+      "title": "Three new apps for coding agents",
+      "body": "cmux, T3 Code and Herdr all arrived on Homebrew this year. cmux marks the pane where an agent needs you, T3 Code can give each thread its own Git worktree, and Herdr shows waiting agents in a sidebar.",
+      "localizations": {
+        "de": {
+          "eyebrow": "NEU BEI HOMEBREW",
+          "title": "Drei neue Apps für Coding-Agenten",
+          "body": "cmux, T3 Code und Herdr sind alle dieses Jahr bei Homebrew erschienen. cmux markiert den Bereich, in dem ein Agent dich braucht, T3 Code kann jedem Thread einen eigenen Git-Worktree geben, und Herdr zeigt wartende Agenten in einer Seitenleiste."
+        },
+        "fr": {
+          "eyebrow": "NOUVEAU SUR HOMEBREW",
+          "title": "Trois nouvelles apps pour les agents de codage",
+          "body": "cmux, T3 Code et Herdr sont tous trois arrivés sur Homebrew cette année. cmux signale le panneau où un agent a besoin de vous, T3 Code peut donner à chaque fil de discussion son propre worktree Git, et Herdr affiche les agents en attente dans une barre latérale."
+        }
+      },
       "apps": ["cask:cmux", "cask:t3-code", "cask:herdr-app"],
       "tint": "#2F3B45"
     },
     {
       "id": "terminals",
       "eyebrow": "FOR DEVELOPERS",
-      "title": "Pick a terminal that fits how you work",
-      "body": "Ghostty uses native tabs and splits, iTerm2 brings a feature set refined over many years, and kitty adds images and scriptable layouts.",
+      "title": "Alternatives to Apple’s Terminal",
+      "body": "Ghostty uses native macOS tabs and splits, iTerm2 adds a hotkey window and shell integration, and kitty shows images in the terminal and has scriptable layouts.",
+      "localizations": {
+        "de": {
+          "eyebrow": "FÜR ENTWICKLER",
+          "title": "Alternativen zum Terminal von Apple",
+          "body": "Ghostty nutzt die nativen Tabs und geteilten Bereiche von macOS, iTerm2 bringt ein Hotkey-Fenster und eine Shell-Integration mit, und kitty zeigt Bilder im Terminal und hat Layouts, die sich per Skript steuern lassen."
+        },
+        "fr": {
+          "eyebrow": "POUR LES DÉVELOPPEURS",
+          "title": "Alternatives à l’app Terminal d’Apple",
+          "body": "Ghostty utilise les onglets et les panneaux divisés natifs de macOS, iTerm2 ajoute une fenêtre qui s’ouvre d’un raccourci clavier et l’intégration au shell, et kitty affiche des images dans le terminal, avec des dispositions programmables par script."
+        }
+      },
       "apps": ["cask:ghostty", "cask:iterm2", "cask:kitty"],
       "tint": "#1F2A36"
     },
     {
       "id": "quiet-menu-bar",
       "eyebrow": "MENU BAR",
-      "title": "A quieter menu bar",
-      "body": "These apps hide the icons you rarely need and bring them back with a click.",
+      "title": "Fewer icons in the menu bar",
+      "body": "Thaw, Ice and Hidden Bar hide the menu bar icons you rarely need and show them again with a click.",
+      "localizations": {
+        "de": {
+          "eyebrow": "MENÜLEISTE",
+          "title": "Weniger Symbole in der Menüleiste",
+          "body": "Thaw, Ice und Hidden Bar blenden Symbole in der Menüleiste aus, die du selten brauchst, und zeigen sie mit einem Klick wieder an."
+        },
+        "fr": {
+          "eyebrow": "BARRE DES MENUS",
+          "title": "Moins d’icônes dans la barre des menus",
+          "body": "Thaw, Ice et Hidden Bar masquent les icônes de la barre des menus dont vous vous servez rarement et les réaffichent d’un clic."
+        }
+      },
       "apps": ["cask:thaw", "cask:jordanbaird-ice", "cask:hiddenbar"],
       "tint": "#4A3B2A"
     },
@@ -46,6 +106,18 @@
       "eyebrow": "PRIVACY",
       "title": "Keep your data on your own Mac",
       "body": "Handy transcribes speech offline, KeePassXC keeps passwords in a local file, and LuLu asks before apps connect out.",
+      "localizations": {
+        "de": {
+          "eyebrow": "DATENSCHUTZ",
+          "title": "Daten auf dem eigenen Mac behalten",
+          "body": "Handy transkribiert Sprache offline, KeePassXC bewahrt Passwörter in einer lokalen Datei auf, und LuLu fragt nach, bevor Apps eine Verbindung nach außen aufbauen."
+        },
+        "fr": {
+          "eyebrow": "CONFIDENTIALITÉ",
+          "title": "Garder vos données sur votre propre Mac",
+          "body": "Handy transcrit la parole hors ligne, KeePassXC conserve les mots de passe dans un fichier local, et LuLu vous demande votre accord avant qu’une app n’établisse une connexion sortante."
+        }
+      },
       "apps": ["cask:handy", "cask:keepassxc", "cask:lulu"],
       "tint": "#3B4A33"
     }
@@ -54,7 +126,17 @@
     {
       "id": "mac-essentials",
       "title": "Mac Essentials",
-      "subtitle": "Small apps that fix everyday annoyances",
+      "subtitle": "Window snapping, clipboard history, screenshots and archives",
+      "localizations": {
+        "de": {
+          "title": "Mac-Grundausstattung",
+          "subtitle": "Fensteranordnung, Zwischenablageverlauf, Bildschirmfotos und Archive"
+        },
+        "fr": {
+          "title": "Apps de base pour le Mac",
+          "subtitle": "Placement des fenêtres, historique du presse-papiers, captures d’écran et archives"
+        }
+      },
       "apps": [
         "cask:rectangle", "cask:maccy", "cask:stats", "cask:raycast", "cask:keka", "cask:alt-tab",
         "cask:monitorcontrol", "cask:shottr", "cask:caffeine", "cask:linearmouse", "cask:appcleaner",
@@ -66,6 +148,16 @@
       "id": "developer-setup",
       "title": "Set Up for Development",
       "subtitle": "Editors, terminals, containers and API tools",
+      "localizations": {
+        "de": {
+          "title": "Entwicklungsumgebung einrichten",
+          "subtitle": "Editoren, Terminals, Container und API-Tools"
+        },
+        "fr": {
+          "title": "Environnement de développement",
+          "subtitle": "Éditeurs, terminaux, conteneurs et outils pour les API"
+        }
+      },
       "apps": [
         "cask:visual-studio-code", "cask:zed", "cask:ghostty", "cask:iterm2", "cask:orbstack",
         "cask:docker-desktop", "cask:github", "cask:bruno", "cask:postman", "cask:dbeaver-community",
@@ -76,7 +168,17 @@
     {
       "id": "menu-bar-helpers",
       "title": "Menu Bar Helpers",
-      "subtitle": "Useful tools that live next to the clock",
+      "subtitle": "Hide menu bar icons, check system stats and keep a clipboard history",
+      "localizations": {
+        "de": {
+          "title": "Apps für die Menüleiste",
+          "subtitle": "Symbole ausblenden, Systemwerte prüfen und den Verlauf der Zwischenablage speichern"
+        },
+        "fr": {
+          "title": "Apps pour la barre des menus",
+          "subtitle": "Masquer des icônes, suivre l’état du système et garder un historique du presse-papiers"
+        }
+      },
       "apps": [
         "cask:stats", "cask:thaw", "cask:jordanbaird-ice", "cask:hiddenbar", "cask:swiftbar", "cask:codexbar",
         "cask:vorssaint", "cask:caffeine", "cask:monitorcontrol", "cask:maccy"
@@ -87,6 +189,16 @@
       "id": "privacy-basics",
       "title": "Privacy Basics",
       "subtitle": "Passwords, encrypted chat and fewer trackers",
+      "localizations": {
+        "de": {
+          "title": "Datenschutz-Grundlagen",
+          "subtitle": "Passwörter, verschlüsselter Chat und weniger Tracker"
+        },
+        "fr": {
+          "title": "Protection de la vie privée",
+          "subtitle": "Mots de passe, messagerie chiffrée et moins de traqueurs"
+        }
+      },
       "apps": [
         "cask:bitwarden", "cask:keepassxc", "cask:1password", "cask:lulu", "cask:signal", "cask:protonvpn",
         "cask:librewolf", "cask:brave-browser"
@@ -97,6 +209,16 @@
       "id": "create-and-edit",
       "title": "Create and Edit",
       "subtitle": "Images, 3D, audio, video and diagrams",
+      "localizations": {
+        "de": {
+          "title": "Gestalten und bearbeiten",
+          "subtitle": "Bilder, 3D, Audio, Video und Diagramme"
+        },
+        "fr": {
+          "title": "Créer et modifier",
+          "subtitle": "Images, 3D, audio, vidéo et diagrammes"
+        }
+      },
       "apps": [
         "cask:blender", "cask:figma", "cask:gimp", "cask:inkscape", "cask:audacity", "cask:obs", "cask:drawio",
         "cask:freecad", "cask:kicad", "cask:upscayl"
@@ -107,6 +229,16 @@
       "id": "talk-and-meet",
       "title": "Talk and Meet",
       "subtitle": "Chat, calls and video meetings",
+      "localizations": {
+        "de": {
+          "title": "Chats und Videoanrufe",
+          "subtitle": "Nachrichten, Anrufe und Videomeetings"
+        },
+        "fr": {
+          "title": "Messagerie et visioconférence",
+          "subtitle": "Discussions, appels et réunions vidéo"
+        }
+      },
       "apps": [
         "cask:slack", "cask:discord", "cask:zoom", "cask:microsoft-teams", "cask:whatsapp", "cask:telegram",
         "cask:signal"
@@ -116,7 +248,17 @@
     {
       "id": "browsers",
       "title": "Browsers",
-      "subtitle": "Chromium, Firefox and everything in between",
+      "subtitle": "Built on Chromium or Firefox",
+      "localizations": {
+        "de": {
+          "title": "Browser",
+          "subtitle": "Auf Basis von Chromium oder Firefox"
+        },
+        "fr": {
+          "title": "Navigateurs web",
+          "subtitle": "Dérivés de Chromium ou de Firefox"
+        }
+      },
       "apps": [
         "cask:google-chrome", "cask:firefox", "cask:brave-browser", "cask:zen", "cask:microsoft-edge",
         "cask:librewolf"
@@ -126,7 +268,17 @@
     {
       "id": "command-line-basics",
       "title": "Command Line Basics",
-      "subtitle": "Tools many Mac developers install first",
+      "subtitle": "Git and GitHub, text and file search, JSON and downloads",
+      "localizations": {
+        "de": {
+          "title": "Grundlagen für die Befehlszeile",
+          "subtitle": "Git und GitHub, Text- und Dateisuche, JSON und Downloads"
+        },
+        "fr": {
+          "title": "Outils de base en ligne de commande",
+          "subtitle": "Git et GitHub, recherche de texte et de fichiers, JSON et téléchargements"
+        }
+      },
       "apps": [
         "formula:git", "formula:gh", "formula:wget", "formula:jq", "formula:ripgrep", "formula:fd", "formula:fzf",
         "formula:tmux", "formula:btop", "formula:neovim", "formula:starship", "formula:yt-dlp"
@@ -138,6 +290,16 @@
       "id": "files-and-storage",
       "title": "Files and Storage",
       "subtitle": "Archives, transfers, cloud storage and cleanup",
+      "localizations": {
+        "de": {
+          "title": "Dateien und Speicher",
+          "subtitle": "Archive, Übertragungen, Cloud-Speicher und Aufräumen"
+        },
+        "fr": {
+          "title": "Fichiers et stockage",
+          "subtitle": "Archives, transferts, stockage en ligne et nettoyage"
+        }
+      },
       "apps": [
         "cask:keka", "cask:the-unarchiver", "cask:localsend", "cask:cyberduck", "cask:google-drive",
         "cask:openmtp", "cask:transmission", "cask:balenaetcher", "cask:pearcleaner", "cask:appcleaner"
@@ -148,6 +310,16 @@
       "id": "window-management",
       "title": "Window Management",
       "subtitle": "Snap, tile and switch windows",
+      "localizations": {
+        "de": {
+          "title": "Fensterverwaltung",
+          "subtitle": "Fenster einrasten, kacheln und wechseln"
+        },
+        "fr": {
+          "title": "Gestion des fenêtres",
+          "subtitle": "Placer les fenêtres, les disposer en mosaïque et passer de l’une à l’autre"
+        }
+      },
       "apps": [
         "cask:rectangle", "cask:amethyst", "cask:loop", "cask:alt-tab", "cask:dockdoor", "cask:hammerspoon",
         "cask:raycast"

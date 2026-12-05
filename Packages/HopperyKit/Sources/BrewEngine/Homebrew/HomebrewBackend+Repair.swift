@@ -68,11 +68,11 @@ final class HomebrewHealthState: Sendable {
 
 extension HomebrewBackend {
     /// A repair's failure as the Updates notice card shows it (`HealthReport.failed`).
-    static let repairFailed = "Couldn’t repair Homebrew. Try again later."
+    static let repairFailed = String(localized: "Couldn’t repair Homebrew. Try again later.", bundle: #bundle)
 
     public func checkHealth(_ request: HealthCheckRequest, reporter: OperationReporter) async -> HealthReport? {
         guard let path = executablePath else { return nil }
-        reporter.phase("Checking Homebrew")
+        reporter.phase(String(localized: "Checking Homebrew", bundle: #bundle))
         // Without Apple's command line tools `brew doctor` would bring up macOS's install dialog (`DeveloperTools`).
         if await !DeveloperTools.areInstalled(executor: executor) {
             guard await installDeveloperToolsIfAllowed(request, reporter: reporter) else {
@@ -82,7 +82,8 @@ extension HomebrewBackend {
         // Exits 1 when it found something; the JSON is what counts.
         guard let result = try? await runQuery(command(["doctor", "--json"], at: path)),
               let doctor = DoctorReport.decode(result.stdout) else {
-            reporter.info("Homebrew’s check gave no report Hoppery can read, so nothing was changed.")
+            reporter.info(String(localized: "Homebrew’s check gave no report Hoppery can read, so nothing was changed.",
+                                 bundle: #bundle))
             return nil
         }
         return await act(on: doctor, request: request, context: .live(brewPath: path), path: path, reporter: reporter)
@@ -92,25 +93,26 @@ extension HomebrewBackend {
     func act(on doctor: DoctorReport, request: HealthCheckRequest, context: HomebrewDoctor.Context, path: String,
              reporter: OperationReporter) async -> HealthReport {
         var report = HealthReport(isReadOnly: !request.appliesFixes)
-        if doctor.findings.isEmpty { reporter.info("Homebrew’s check found nothing to repair.") }
+        if doctor.findings.isEmpty { reporter.info(String(localized: "Homebrew’s check found nothing to repair.",
+                                                          bundle: #bundle)) }
         func notice(_ notice: HomebrewNotice) {
             if !report.notices.contains(notice) { report.notices.append(notice) }
         }
         for finding in doctor.findings {
-            let line = "Homebrew’s check: \(finding.headline)"
+            let headline = finding.headline
             switch HomebrewDoctor.remedy(for: finding, context: context) {
             case .log:
                 report.loggedFindings += 1
-                reporter.info("\(line) Left as it is.")
+                reporter.info(String(localized: "Homebrew’s check: \(headline) Left as it is.", bundle: #bundle))
             case .notice(let found):
                 notice(found)
-                reporter.info(line)
+                reporter.info(String(localized: "Homebrew’s check: \(headline)", bundle: #bundle))
             case .brew(let arguments, let summary):
                 guard request.appliesFixes, !Task.isCancelled else {
-                    reporter.info("\(line) Not repaired now.")
+                    reporter.info(String(localized: "Homebrew’s check: \(headline) Not repaired now.", bundle: #bundle))
                     continue
                 }
-                reporter.info("\(line) Repairing.")
+                reporter.info(String(localized: "Homebrew’s check: \(headline) Repairing.", bundle: #bundle))
                 do {
                     let result = try await runCollectingWaitingForLock(command(arguments, at: path), reporter: reporter)
                     guard result.succeeded else {
@@ -120,29 +122,30 @@ extension HomebrewBackend {
                 } catch {
                     // The notice card says it once; the reason goes to the console.
                     report.failed.append(Self.repairFailed)
-                    reporter.info("Not repaired: \(error.brewMessage)")
+                    reporter.info(String(localized: "Not repaired: \(error.brewMessage)", bundle: #bundle))
                 }
             case .administrator(let fix):
                 guard request.appliesFixes, !Task.isCancelled else {
-                    reporter.info("\(line) Not repaired now.")
+                    reporter.info(String(localized: "Homebrew’s check: \(headline) Not repaired now.", bundle: #bundle))
                     continue
                 }
                 guard AdministratorAccess.mayRun(request, runsWithoutPrompt: administrator.runsWithoutPrompt(),
                                                  isInteractive: administrator.isInteractive()) else {
                     // The user decides when a password is needed: the app shows "Repair…".
                     notice(.repairNeedsPermission)
-                    reporter.info("\(line) This needs your password, so Hoppery asks before repairing it.")
+                    reporter.info(String(localized: "Homebrew’s check: \(headline) This needs your password, so Hoppery asks before repairing it.", bundle: #bundle))
                     continue
                 }
-                reporter.info("\(line) Repairing with administrator rights.")
+                reporter.info(String(localized: "Homebrew’s check: \(headline) Repairing with administrator rights.",
+                                     bundle: #bundle))
                 do {
-                    try await administrator.run(fix.script, "Hoppery wants to repair Homebrew’s folders.", reporter)
+                    try await administrator.run(fix.script, String(localized: "Hoppery wants to repair Homebrew’s folders.", bundle: #bundle), reporter)
                     report.repaired.append(fix.summary)
                 } catch {
                     notice(.repairNeedsPermission)
                     if !error.isCancellation, (error as? BrewError) != .userCancelled {
                         report.failed.append(Self.repairFailed)
-                        reporter.info("Not repaired: \(error.brewMessage)")
+                        reporter.info(String(localized: "Not repaired: \(error.brewMessage)", bundle: #bundle))
                     }
                 }
             }
@@ -156,7 +159,7 @@ extension HomebrewBackend {
     /// - Returns: whether something was repaired, so the command is worth running again.
     func repairAfterFailure(reporter: OperationReporter) async -> Bool {
         guard health.beginCheckAfterFailure() else { return false }
-        reporter.info("Hoppery asks Homebrew to check itself.")
+        reporter.info(String(localized: "Hoppery asks Homebrew to check itself.", bundle: #bundle))
         guard let report = await checkHealth(HealthCheckRequest(trigger: .afterFailure), reporter: reporter) else {
             return false
         }
@@ -170,16 +173,16 @@ extension HomebrewBackend {
         guard request.appliesFixes, !Task.isCancelled,
               AdministratorAccess.mayRun(request, runsWithoutPrompt: administrator.runsWithoutPrompt(),
                                          isInteractive: administrator.isInteractive()) else {
-            reporter.info("Apple’s command line tools aren’t installed. Homebrew’s check needs them, so it waits.")
+            reporter.info(String(localized: "Apple’s command line tools aren’t installed. Homebrew’s check needs them, so it waits.", bundle: #bundle))
             return false
         }
         do {
             try await installDeveloperTools(reporter: reporter)
-            reporter.phase("Checking Homebrew")
+            reporter.phase(String(localized: "Checking Homebrew", bundle: #bundle))
             return true
         } catch {
             if !error.isCancellation, (error as? BrewError) != .userCancelled {
-                reporter.info("Not installed: \(error.brewMessage)")
+                reporter.info(String(localized: "Not installed: \(error.brewMessage)", bundle: #bundle))
             }
             return false
         }
@@ -202,7 +205,7 @@ extension HomebrewBackend {
             return await checkHealth(HealthCheckRequest(trigger: .requested, allowsAdministratorPrompt: true),
                                      reporter: reporter)
         case .developerToolsOutdated, .xcodeOutdated, .macOSUnsupported, .intelUnsupported:
-            throw BrewError.unsupported("Couldn’t change that from Hoppery.")
+            throw BrewError.unsupported(String(localized: "Couldn’t change that from Hoppery.", bundle: #bundle))
         }
     }
 }

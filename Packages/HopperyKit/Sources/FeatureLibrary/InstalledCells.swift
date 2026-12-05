@@ -30,7 +30,7 @@ struct InstalledListRow<Icon: View, Detail: View, Trailing: View>: View {
                     lead.contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Shows details")
+                .accessibilityHint(localized("Shows details"))
             } else {
                 lead
             }
@@ -104,7 +104,7 @@ struct InstalledDetailLine: View {
 
     var body: some View {
         if let failure = row.failure {
-            FailureLine(message: "\(failurePrefix(for: failure.operation.kind)) \(failure.message)", lineLimit: 1)
+            FailureLine(message: failureLine(failure.operation.kind, failure.message), lineLimit: 1)
         } else {
             let facts = facts()
             let version = VersionChangeText.text(installed: row.version, available: row.available)
@@ -114,7 +114,7 @@ struct InstalledDetailLine: View {
                 } else if row.version == nil, row.available == nil {
                     Text(verbatim: facts.joined(separator: " · "))
                 } else {
-                    Text("\(version) · \(facts.joined(separator: " · "))")
+                    Text("\(version) · \(facts.joined(separator: " · "))", bundle: #bundle)
                 }
             }
             .monospacedDigit()
@@ -131,12 +131,12 @@ struct InstalledDetailLine: View {
         }
         let preferences = model.preferences
         if row.app.autoUpdates && !preferences.includeSelfUpdatingApps {
-            facts.append("Updates itself")
+            facts.append(String(localized: "Updates itself", bundle: #bundle))
         } else if preferences.autoUpdateApps, preferences.autoUpdateExclusions.contains(row.id) {
-            facts.append("Manual")
+            facts.append(String(localized: "Manual", bundle: #bundle))
         }
         if row.app.isDeprecated {
-            facts.append("No longer maintained")
+            facts.append(String(localized: "No longer maintained", bundle: #bundle))
         }
         return facts
     }
@@ -148,7 +148,7 @@ private struct DeprecationHelp: ViewModifier {
 
     func body(content: Content) -> some View {
         if app.isDeprecated {
-            content.help("\(app.name) is no longer maintained, so it may stop getting updates.")
+            content.help(localized("\(app.name) is no longer maintained, so it may stop getting updates."))
         } else {
             content
         }
@@ -184,7 +184,7 @@ private struct UninstallTextButton: View {
 
     var body: some View {
         Button(role: .destructive, action: action) {
-            Text("Uninstall…")
+            Text("Uninstall…", bundle: #bundle)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(color)
                 .frame(minHeight: PillSize.small.height)
@@ -192,7 +192,7 @@ private struct UninstallTextButton: View {
         }
         .buttonStyle(.borderless)
         // Every row has this button, so VoiceOver names the app.
-        .accessibilityLabel("Uninstall \(name)…")
+        .accessibilityLabel(localized("Uninstall \(name)…"))
     }
 
     private var color: AnyShapeStyle {
@@ -248,7 +248,7 @@ struct InstalledActions: View {
             ? model.latestFailures()[apps[0].id].flatMap { OperationRetry.canRetry($0) ? $0 : nil }
             : nil
 
-        Button("Show Details") {
+        Button(localized("Show Details")) {
             if let app = apps.first { showDetails(app.id) }
         }
         .disabled(apps.count != 1)
@@ -256,11 +256,11 @@ struct InstalledActions: View {
         Divider()
 
         // No ⌘O: that is File → Open App List…
-        Button("Open") {
+        Button(localized("Open")) {
             for app in openable { model.open(app.id) }
         }
         .disabled(openable.isEmpty)
-        Button(updatable.count > 1 ? "Update \(updatable.count) Apps" : "Update") {
+        Button(updatable.count > 1 ? localized("Update \(updatable.count) Apps") : localized("Update")) {
             for app in updatable { model.update(app.id) }
         }
         .disabled(updatable.isEmpty)
@@ -270,12 +270,12 @@ struct InstalledActions: View {
 
         Divider()
 
-        Button("Show in Finder") {
+        Button(localized("Show in Finder")) {
             for app in openable { model.revealInFinder(app.id) }
         }
         .disabled(openable.isEmpty)
         if model.preferences.expertMode {
-            Button(commands.count > 1 ? "Copy Install Commands" : "Copy Install Command") {
+            Button(commands.count > 1 ? localized("Copy Install Commands") : localized("Copy Install Command")) {
                 Clipboard.copy(commands.joined(separator: "\n"))
             }
             .disabled(commands.isEmpty)
@@ -284,7 +284,7 @@ struct InstalledActions: View {
         if !managed.isEmpty {
             Divider()
 
-            Toggle("Update Automatically", isOn: Binding(
+            Toggle(localized("Update Automatically"), isOn: Binding(
                 get: {
                     model.preferences.autoUpdateApps
                         && managed.allSatisfy { !model.preferences.autoUpdateExclusions.contains($0.id) }
@@ -298,7 +298,8 @@ struct InstalledActions: View {
 
         Divider()
 
-        Button(idle.count > 1 ? "Uninstall \(idle.count) Apps…" : "Uninstall…", role: .destructive) {
+        Button(idle.count > 1 ? localized("Uninstall \(idle.count) Apps…") : localized("Uninstall…"),
+               role: .destructive) {
             uninstall(idle.map(\.id))
         }
         .keyboardShortcut(.delete, modifiers: .command)
@@ -333,7 +334,11 @@ nonisolated struct InstalledRow: Identifiable {
     /// "From acme/apps" (standard mode: "From a developer’s source") or "zerobrew"; nil for Homebrew's own apps.
     func sourceFact(expertMode: Bool) -> String? {
         if sourceID == .zerobrew { return "zerobrew" }
-        if let tap { return expertMode ? "From \(tap)" : "From a developer’s source" }
+        if let tap {
+            return expertMode
+                ? String(localized: "From \(tap)", bundle: #bundle)
+                : String(localized: "From a developer’s source", bundle: #bundle)
+        }
         return nil
     }
 

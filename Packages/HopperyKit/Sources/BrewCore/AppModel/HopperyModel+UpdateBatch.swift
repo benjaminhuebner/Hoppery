@@ -171,7 +171,7 @@ extension HopperyModel {
             if !runsAgain { return }
         }
         for member in batch.members where !member.op.isFinished {
-            member.op.finish(.failed("Couldn’t finish updating it. Try again."))
+            member.op.finish(.failed(Self.updateUnfinished))
         }
     }
 
@@ -200,7 +200,7 @@ extension HopperyModel {
             member.op.reviseToFailure(error.brewMessage)
             member.op.appendTechnicalDetails(of: error)
         } else {
-            member.op.reviseToFailure("Couldn’t finish updating it. Try again.")
+            member.op.reviseToFailure(Self.updateUnfinished)
         }
         if let update = early.previousUpdate, updates[member.app.id] == nil {
             updates[member.app.id] = update
@@ -227,5 +227,9 @@ extension HopperyModel {
         if failed.contains(where: { if case .blocked? = $0.1 as? BrewError { true } else { false } }) {
             await refreshManagerStatus()
         }
+    }
+
+    private static var updateUnfinished: String {
+        String(localized: "Couldn’t finish updating it. Try again.", bundle: #bundle, comment: "“it” is an app.")
     }
 }

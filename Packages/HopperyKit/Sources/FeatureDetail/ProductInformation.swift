@@ -15,7 +15,7 @@ struct ProductInformation: View {
 
     var body: some View {
         if !app.dependencies.isEmpty {
-            PageSection("Also Installs") {
+            PageSection(String(localized: "Also Installs", bundle: #bundle)) {
                 DependencyList(dependencies: app.dependencies)
             }
         }
@@ -24,14 +24,14 @@ struct ProductInformation: View {
 
 /// A labeled value: the label above the value. Used by the sources in the Details card.
 struct InfoCell<Value: View>: View {
-    private let label: String
+    private let label: LocalizedStringResource
     private let help: String?
     private let value: Value
 
     /// - Parameters:
     ///   - label: what the value is.
     ///   - help: a tooltip on the label that explains it, instead of a paragraph under it.
-    init(_ label: String, help: String? = nil, @ViewBuilder value: () -> Value) {
+    init(_ label: LocalizedStringResource, help: String? = nil, @ViewBuilder value: () -> Value) {
         self.label = label
         self.help = help
         self.value = value()
@@ -91,7 +91,7 @@ private struct DependencyList: View {
                 }
             }
             if dependencies.count > Self.shownFirst {
-                Button(showsAll ? "Show Fewer" : "Show All \(dependencies.count)") {
+                Button(showsAll ? localized("Show Fewer") : localized("Show All \(dependencies.count)")) {
                     withBrewAnimation { showsAll.toggle() }
                 }
                 .buttonStyle(.brewText)

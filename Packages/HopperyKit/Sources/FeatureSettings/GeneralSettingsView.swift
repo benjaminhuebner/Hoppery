@@ -17,47 +17,49 @@ struct GeneralSettingsView: View {
     var body: some View {
         @Bindable var preferences = model.preferences
         Form {
-            Section("Store") {
+            Section(localized("Store")) {
                 Toggle(isOn: Binding(
                     get: { model.preferences.expertMode },
                     set: { model.setExpertMode($0) }
                 )) {
-                    Text("Expert mode")
-                    Text("Adds command line tools, the Homebrew page and the commands Hoppery runs.")
+                    Text("Expert mode", bundle: #bundle)
+                    Text("Adds command line tools, the Homebrew page and the commands Hoppery runs.", bundle: #bundle)
                 }
                 .goldSwitch()
             }
 
             // Only in a copy signed for iCloud; Debug builds have none.
             if model.canKeepAppListsInICloud {
-                Section("iCloud") {
+                Section(localized("iCloud")) {
                     Toggle(isOn: Binding(
                         get: { model.preferences.keepsAppListInICloud },
                         set: { model.setKeepsAppListInICloud($0) }
                     )) {
-                        Text("Keep a list of my apps in iCloud")
-                        Text("So your other Macs can install them, and add your sources, too.")
+                        Text("Keep a list of my apps in iCloud", bundle: #bundle)
+                        Text("So you can install them on your other Macs and add your sources there too.", bundle: #bundle)
                     }
                     .goldSwitch()
                     Toggle(isOn: Binding(
                         get: { model.preferences.keepsSettingsInICloud },
                         set: { model.setKeepsSettingsInICloud($0) }
                     )) {
-                        Text("Keep my settings in iCloud")
-                        Text("Expert mode, the sidebar and update settings are the same on all your Macs.")
+                        Text("Keep my settings in iCloud", bundle: #bundle)
+                        Text("Expert mode, the sidebar and update settings are the same on all your Macs.",
+                             bundle: #bundle)
                     }
                     .goldSwitch()
                     if model.preferences.keepsAppListInICloud || model.preferences.keepsSettingsInICloud,
                        !model.isSignedInToICloud {
-                        InlineNotice("Sign in to iCloud in System Settings first.", style: .warning)
+                        InlineNotice(String(localized: "Sign in to iCloud in System Settings first.", bundle: #bundle),
+                                     style: .warning)
                     }
                 }
             }
 
             Section {
                 Toggle(isOn: $preferences.removeDataByDefault) {
-                    Text("Also move app data to the Trash")
-                    Text("Preselected when you uninstall an app.")
+                    Text("Also move app data to the Trash", bundle: #bundle)
+                    Text("Preselected when you uninstall an app.", bundle: #bundle)
                 }
                 .goldSwitch()
             }

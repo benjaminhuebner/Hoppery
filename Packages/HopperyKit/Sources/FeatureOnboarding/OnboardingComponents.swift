@@ -344,7 +344,7 @@ struct PermissionSuccess: View {
             }
             if let next {
                 HStack(spacing: Theme.Spacing.xs) {
-                    Text("Next: \(next)")
+                    Text("Next: \(next)", bundle: #bundle)
                     Image(systemName: "arrow.right")
                 }
                 .font(OnboardingFont.stepTitle)
@@ -419,9 +419,9 @@ struct PermissionStepRow<Content: View>: View {
 
     private var accessibilityTitle: String {
         switch state {
-        case .current: "Step \(number): \(title)"
-        case .done: "Step \(number), done: \(title)"
-        case .upcoming: "Step \(number), next: \(title)"
+        case .current: String(localized: "Step \(number): \(title)", bundle: #bundle)
+        case .done: String(localized: "Step \(number), done: \(title)", bundle: #bundle)
+        case .upcoming: String(localized: "Step \(number), next: \(title)", bundle: #bundle)
         }
     }
 }
@@ -501,8 +501,11 @@ struct PermissionProgress: View {
     private var accessibilityText: String {
         let position = (items.firstIndex { $0.state == .current } ?? 0) + 1
         let done = items.filter { $0.state == .done }.map(\.title)
-        let current = items.first { $0.state == .current }.map { "Step \(position) of \(items.count): \($0.title)." } ?? ""
-        return done.isEmpty ? current : current + " Done: " + done.joined(separator: ", ") + "."
+        let current = items.first { $0.state == .current }.map {
+            String(localized: "Step \(position) of \(items.count): \($0.title).", bundle: #bundle)
+        }
+        let finished = done.isEmpty ? nil : String(localized: "Done: \(done.sentenceList).", bundle: #bundle)
+        return [current, finished].compactMap(\.self).joined(separator: " ")
     }
 }
 
@@ -529,7 +532,7 @@ struct NoteLine: View {
         .labelStyle(NoteLabelStyle())
         .font(OnboardingFont.small)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(isWarning ? "Warning: \(text)" : text)
+        .accessibilityLabel(isWarning ? String(localized: "Warning: \(text)", bundle: #bundle) : text)
     }
 }
 
@@ -562,24 +565,24 @@ struct SetupStatusIcon: View {
                 Image(systemName: "checkmark.circle.fill")
                     .resizable()
                     .foregroundStyle(OnboardingColor.success)
-                    .accessibilityLabel("Done")
+                    .accessibilityLabel(localized("Done"))
             case .failed:
                 Image(systemName: "exclamationmark.circle.fill")
                     .resizable()
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(.white, Color.brewDanger)
-                    .accessibilityLabel("Failed")
+                    .accessibilityLabel(localized("Failed"))
             case .waiting:
                 ProgressRing(value: 0)
-                    .accessibilityLabel("Waiting")
+                    .accessibilityLabel(localized("Waiting"))
             case .progress(let value):
                 ProgressRing(value: value)
-                    .accessibilityLabel("In progress")
+                    .accessibilityLabel(localized("In progress"))
                     .accessibilityValue(Formatters.percent(value))
             case .indeterminate:
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("In progress")
+                    .accessibilityLabel(localized("In progress"))
             }
         }
         .scaledToFit()

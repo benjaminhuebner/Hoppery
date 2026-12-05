@@ -26,7 +26,7 @@ struct SourcesSettingsView: View {
                 let taps = model.listedTaps
                 let onOtherMacs = model.sourcesOnOtherMacs
                 if taps.isEmpty, onOtherMacs.isEmpty {
-                    Text("None yet. A developer can give you one, like acme/apps.")
+                    Text("None yet. A developer can give you one, like acme/apps.", bundle: #bundle)
                         .foregroundStyle(.brewTextSecondary)
                 } else {
                     ForEach(taps) { tap in
@@ -38,13 +38,13 @@ struct SourcesSettingsView: View {
                 }
                 HStack {
                     Spacer()
-                    Button("Add Source…") { isAddingSource = true }
-                        .help("Add a source a developer gave you")
+                    Button(localized("Add Source…")) { isAddingSource = true }
+                        .help(localized("Add a source a developer gave you"))
                 }
             } header: {
-                Text("Developer Sources")
+                Text("Developer Sources", bundle: #bundle)
             } footer: {
-                Text("Add sources only from developers you trust.")
+                Text("Add sources only from developers you trust.", bundle: #bundle)
                     .captionText()
             }
         }
@@ -97,16 +97,16 @@ struct OtherMacSourceRow: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(verbatim: source.name)
                     .lineLimit(1)
-                Text("On \(source.macName), not on this Mac")
+                Text("On \(source.macName), not on this Mac", bundle: #bundle)
                     .captionText()
                     .lineLimit(1)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: Theme.Spacing.s)
-            Button("Add…", action: add)
+            Button(localized("Add…"), action: add)
                 .controlSize(.small)
-                .help("Add \(source.name) to this Mac")
-                .accessibilityLabel("Add \(source.name)")
+                .help(localized("Add \(source.name) to this Mac"))
+                .accessibilityLabel(localized("Add \(source.name)"))
         }
         .padding(.vertical, Theme.Spacing.xxs)
     }

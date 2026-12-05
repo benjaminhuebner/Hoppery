@@ -127,7 +127,7 @@ private final class TerminalSession: @unchecked Sendable {
         var secondary: Int32 = -1
         var size = winsize(ws_row: TerminalProcess.rows, ws_col: TerminalProcess.columns, ws_xpixel: 0, ws_ypixel: 0)
         guard openpty(&primary, &secondary, nil, nil, &size) == 0 else {
-            throw BrewError.launchFailed(command.shortDisplayString, "Couldn’t open a terminal for it.")
+            throw BrewError.launchFailed(command.shortDisplayString, String(localized: "Couldn’t open a terminal for it.", bundle: #bundle))
         }
 
         process.executableURL = URL(fileURLWithPath: command.executable)

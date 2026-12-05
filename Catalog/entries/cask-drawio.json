@@ -2,6 +2,16 @@
   "id": "cask:drawio",
   "subtitle": "Diagrams and flowcharts",
   "description": "draw.io Desktop is a diagram editor for flowcharts, network and architecture diagrams, UML, org charts and wireframes. It comes with large shape libraries and exports to PNG, SVG and PDF.\n\nThe desktop app works fully offline and saves diagrams as files on your Mac.",
+  "localizations": {
+    "de": {
+      "subtitle": "Diagramme und Flussdiagramme",
+      "description": "draw.io Desktop ist ein Diagrammeditor für Flussdiagramme, Netzwerk- und Architekturdiagramme, UML, Organigramme und Wireframes. Er bringt große Formbibliotheken mit und exportiert als PNG, SVG und PDF.\n\nDie Desktop-App funktioniert vollständig offline und sichert Diagramme als Dateien auf deinem Mac."
+    },
+    "fr": {
+      "subtitle": "Diagrammes et logigrammes",
+      "description": "draw.io Desktop est un éditeur de diagrammes pour les logigrammes, les schémas de réseau et d’architecture, l’UML, les organigrammes et les maquettes fil de fer. Il fournit de grandes bibliothèques de formes et exporte en PNG, SVG et PDF.\n\nL’app de bureau fonctionne entièrement hors ligne et enregistre les diagrammes sous forme de fichiers sur votre Mac."
+    }
+  },
   "categories": [
     "productivity",
     "design"

@@ -19,26 +19,27 @@ struct WelcomeStep: View {
                 .frame(width: 64, height: 64)
 
             StepHeader(
-                "Welcome to Hoppery",
-                lead: "Find, install and update Mac apps. No account needed."
+                String(localized: "Welcome to Hoppery", bundle: #bundle),
+                lead: String(localized: "Find, install and update Mac apps. No account needed.", bundle: #bundle)
             )
             .padding(.top, 20)
 
             VStack(alignment: .leading, spacing: 22) {
                 FeatureItem(
                     systemImage: "arrow.down.circle",
-                    title: "Install with one click",
-                    text: "Pick an app and click Get. Hoppery does the rest."
+                    title: String(localized: "Install with one click", bundle: #bundle),
+                    text: String(localized: "Pick an app and click Get. Hoppery installs it.", bundle: #bundle)
                 )
                 FeatureItem(
                     systemImage: "arrow.triangle.2.circlepath",
-                    title: "Stay up to date",
-                    text: "Apps update by themselves, even when Hoppery is closed."
+                    title: String(localized: "Update apps automatically", bundle: #bundle),
+                    text: String(localized: "Apps update by themselves, even when Hoppery is closed.", bundle: #bundle)
                 )
                 FeatureItem(
                     systemImage: "trash",
-                    title: "Remove apps completely",
-                    text: "Uninstall moves an app and its leftover files to the Trash."
+                    title: String(localized: "Remove apps completely", bundle: #bundle),
+                    text: String(localized: "Uninstall moves an app and its leftover files to the Trash.",
+                                 bundle: #bundle)
                 )
             }
             .frame(maxWidth: OnboardingMetrics.columnWidth, alignment: .leading)

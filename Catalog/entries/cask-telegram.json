@@ -2,6 +2,16 @@
   "id": "cask:telegram",
   "subtitle": "Cloud-based messaging",
   "description": "Telegram for macOS is a native client for the Telegram messaging service, written in Swift. Your chats sync across devices through Telegram’s cloud, with groups, channels, bots, voice and video calls and large file sharing.\n\nSecret chats are end-to-end encrypted and stay on one device. Regular chats are stored in Telegram’s cloud.",
+  "localizations": {
+    "de": {
+      "subtitle": "Cloudbasierter Messenger",
+      "description": "Telegram für macOS ist ein nativer, in Swift geschriebener Client für den Messenger-Dienst Telegram. Deine Chats werden über die Cloud von Telegram zwischen deinen Geräten synchronisiert. Dazu kommen Gruppen, Kanäle, Bots, Sprach- und Videoanrufe und das Teilen großer Dateien.\n\nGeheime Chats sind Ende-zu-Ende-verschlüsselt und bleiben auf einem Gerät. Normale Chats werden in der Cloud von Telegram gespeichert."
+    },
+    "fr": {
+      "subtitle": "Messagerie dans le cloud",
+      "description": "Telegram pour macOS est un client natif du service de messagerie Telegram, écrit en Swift. Vos conversations se synchronisent entre vos appareils via le cloud de Telegram. L’app gère les groupes, les canaux, les bots, les appels audio et vidéo et le partage de gros fichiers.\n\nLes conversations secrètes sont chiffrées de bout en bout et restent sur un seul appareil. Les conversations ordinaires sont stockées dans le cloud de Telegram."
+    }
+  },
   "categories": [
     "communication"
   ],

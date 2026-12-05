@@ -15,21 +15,22 @@ public struct LeftoverItem: Hashable, Sendable, Identifiable, Codable {
         /// What the files are to the user, not the Library folder they sit in.
         public var title: String {
             switch self {
-            case .applicationSupport: "Files"
-            case .caches: "Caches"
-            case .preferences: "Settings"
-            case .containers: "Saved Data"
-            case .groupContainers: "Shared Data"
-            case .savedState: "Saved Windows"
-            case .logs: "Logs"
-            case .httpStorages: "Web Storage"
-            case .webKit: "Website Data"
-            case .cookies: "Cookies"
-            case .launchAgent: "Background Items"
-            case .launchDaemon: "System Background Items"
-            case .privilegedHelper: "Helper Tools"
-            case .applicationScripts: "App Scripts"
-            case .other: "Other"
+            case .applicationSupport: String(localized: "Files", bundle: #bundle, comment: "Kind of app data.")
+            case .caches: String(localized: "Caches", bundle: #bundle, comment: "Kind of app data.")
+            case .preferences: String(localized: "Settings", bundle: #bundle, comment: "Kind of app data.")
+            case .containers: String(localized: "Saved Data", bundle: #bundle, comment: "Kind of app data.")
+            case .groupContainers: String(localized: "Shared Data", bundle: #bundle, comment: "Kind of app data.")
+            case .savedState: String(localized: "Saved Windows", bundle: #bundle, comment: "Kind of app data.")
+            case .logs: String(localized: "Logs", bundle: #bundle, comment: "Kind of app data.")
+            case .httpStorages: String(localized: "Web Storage", bundle: #bundle, comment: "Kind of app data.")
+            case .webKit: String(localized: "Website Data", bundle: #bundle, comment: "Kind of app data.")
+            case .cookies: String(localized: "Cookies", bundle: #bundle, comment: "Kind of app data.")
+            case .launchAgent: String(localized: "Background Items", bundle: #bundle, comment: "Kind of app data.")
+            case .launchDaemon:
+                String(localized: "System Background Items", bundle: #bundle, comment: "Kind of app data.")
+            case .privilegedHelper: String(localized: "Helper Tools", bundle: #bundle, comment: "Kind of app data.")
+            case .applicationScripts: String(localized: "App Scripts", bundle: #bundle, comment: "Kind of app data.")
+            case .other: String(localized: "Other", bundle: #bundle, comment: "Kind of app data.")
             }
         }
     }

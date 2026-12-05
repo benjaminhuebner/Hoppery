@@ -126,7 +126,23 @@
           "description": "Mac App Store id when the same app is listed there.",
           "type": "integer",
           "minimum": 1
+        },
+        "localizations": {
+          "description": "Translations keyed by language (BCP 47 tag, e.g. de). A field left out falls back to the English.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "$ref": "#/$defs/entryText" }
         }
+      }
+    },
+
+    "entryText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subtitle": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 6000 },
+        "editorsNote": { "type": "string", "maxLength": 600 }
       }
     },
 
@@ -148,7 +164,22 @@
         "requiresFormulae": {
           "description": "Only shown when command line tools are enabled.",
           "type": "boolean"
+        },
+        "localizations": {
+          "description": "Translations keyed by language (BCP 47 tag, e.g. de). A field left out falls back to the English.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "$ref": "#/$defs/collectionText" }
         }
+      }
+    },
+
+    "collectionText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 200 }
       }
     },
 
@@ -171,7 +202,23 @@
         },
         "imageURL": { "$ref": "#/$defs/url" },
         "tint": { "$ref": "#/$defs/hexColor" },
-        "requiresFormulae": { "type": "boolean" }
+        "requiresFormulae": { "type": "boolean" },
+        "localizations": {
+          "description": "Translations keyed by language (BCP 47 tag, e.g. de). A field left out falls back to the English.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "$ref": "#/$defs/storyText" }
+        }
+      }
+    },
+
+    "storyText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eyebrow": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "maxLength": 1000 }
       }
     }
   }

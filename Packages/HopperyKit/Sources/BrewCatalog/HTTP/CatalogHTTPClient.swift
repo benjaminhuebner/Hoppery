@@ -34,11 +34,12 @@ enum CatalogFetchError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         // Reasons that follow a "Couldn’t load …" line, so no codes or sizes.
-        case .notCached: "Nothing is saved on this Mac yet."
-        case .http: "The server isn’t answering right now. Try again later."
-        case .tooLarge: "The server sent more than expected."
-        case .notHTTP: "The server sent an answer Hoppery can’t read."
-        case .notModifiedButUnreadable: "The copy saved on this Mac couldn’t be read."
+        case .notCached: String(localized: "No copy is saved on this Mac yet.", bundle: #bundle)
+        case .http: String(localized: "The server isn’t answering right now. Try again later.", bundle: #bundle)
+        case .tooLarge: String(localized: "The server sent more data than expected.", bundle: #bundle)
+        case .notHTTP: String(localized: "The server sent an answer Hoppery can’t read.", bundle: #bundle)
+        case .notModifiedButUnreadable: String(localized: "The copy saved on this Mac couldn’t be read.",
+                                               bundle: #bundle)
         case .recentlyFailed(let reason): reason
         }
     }

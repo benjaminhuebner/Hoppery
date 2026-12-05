@@ -93,7 +93,7 @@ struct ReleaseNotesPopover: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(app.name).rowTitle()
                     if let version {
-                        Text("Version \(Formatters.version(version))").secondaryText()
+                        Text("Version \(Formatters.version(version))", bundle: #bundle).secondaryText()
                     }
                 }
             }

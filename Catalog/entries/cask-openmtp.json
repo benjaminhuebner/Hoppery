@@ -2,6 +2,16 @@
   "id": "cask:openmtp",
   "subtitle": "Android file transfer",
   "description": "OpenMTP copies files between your Mac and Android phones or cameras over USB using the Media Transfer Protocol. It shows the Mac and the device side by side and supports drag and drop, hidden files and large transfers.\n\nIt is a common replacement for Google’s Android File Transfer app.",
+  "localizations": {
+    "de": {
+      "subtitle": "Dateiübertragung für Android",
+      "description": "OpenMTP kopiert Dateien per USB über das Media Transfer Protocol zwischen deinem Mac und Android-Smartphones oder Kameras. Mac und Gerät erscheinen nebeneinander, und die App unterstützt Drag&Drop, ausgeblendete Dateien und große Übertragungen.\n\nOpenMTP ist ein gängiger Ersatz für die App Android File Transfer von Google."
+    },
+    "fr": {
+      "subtitle": "Transfert de fichiers Android",
+      "description": "OpenMTP copie des fichiers entre votre Mac et des téléphones Android ou des appareils photo en USB, avec le protocole MTP (Media Transfer Protocol). Il affiche le Mac et l’appareil côte à côte et prend en charge le glisser-déposer, les fichiers masqués et les gros transferts.\n\nIl sert souvent à remplacer l’app Android File Transfer de Google."
+    }
+  },
   "categories": [
     "utilities"
   ],

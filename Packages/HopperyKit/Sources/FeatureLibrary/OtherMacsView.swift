@@ -20,7 +20,8 @@ public struct OtherMacsView: View {
 
     public var body: some View {
         List {
-            PageHeader(title: "On Other Macs", subtitle: "Apps your other Macs have that this one doesn’t.")
+            PageHeader(title: String(localized: "On Other Macs", bundle: #bundle),
+                       subtitle: String(localized: "Apps installed on your other Macs but not on this one.", bundle: #bundle))
                 .modifier(PageRow(top: Theme.Spacing.pageTop - ListPage.styleVertical,
                                   bottom: Theme.Spacing.headerGap))
 
@@ -36,8 +37,8 @@ public struct OtherMacsView: View {
         .alternatingRowBackgrounds(.disabled)
         .safeAreaPadding(.horizontal, ListPage.scrollPadding)
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .scrollingToolbarTitle("On Other Macs")
-        .libraryPageTitle("On Other Macs")
+        .scrollingToolbarTitle(String(localized: "On Other Macs", bundle: #bundle))
+        .libraryPageTitle(String(localized: "On Other Macs", bundle: #bundle))
         .acceptsAppListDrop()
         .cloudListRemovalAlert(for: $macToRemove)
     }
@@ -55,9 +56,12 @@ private struct OtherMacsRows: View {
     var body: some View {
         if model.otherMacLists.isEmpty {
             EmptyStateView(
-                "No Other Macs",
+                String(localized: "No Other Macs", bundle: #bundle),
                 systemImage: "laptopcomputer.and.iphone",
-                message: "Apps from your other Macs appear here once Hoppery runs on them with your Apple ID."
+                message: String(
+                    localized: "Apps from your other Macs appear here once Hoppery runs on them with your Apple Account.",
+                    bundle: #bundle
+                )
             )
             .frame(maxWidth: .infinity, minHeight: 420)
             .modifier(PageRow(top: 0, bottom: 0))
@@ -84,11 +88,13 @@ private struct MacSection: View {
     var body: some View {
         let ready = model.isReadyForAppList
         let items = model.appListPlan(mac.appList).filter(\.status.isSelectable)
+        let summary = Self.summary(missing: ready ? items.count : nil, updated: mac.updatedAt)
         Section {
             LibrarySectionHeader(
                 mac.name,
                 // No count beside the name: it would read as how many apps that Mac has.
-                subtitle: Self.summary(missing: ready ? items.count : nil, updated: mac.updatedAt),
+                subtitle: summary.line,
+                subtitleLines: summary.lines,
                 icon: {
                     // As large as the app icons under it, so the name starts where theirs do.
                     MacDeviceIconView(name: mac.name, size: Theme.IconSize.row)
@@ -96,26 +102,26 @@ private struct MacSection: View {
                 }
             ) {
                 HStack(spacing: Theme.Spacing.l) {
-                    Button("Remove from iCloud…", action: onRemove)
+                    Button(localized("Remove from iCloud…"), action: onRemove)
                         .buttonStyle(.brewText(.secondary))
-                        .help("Remove this Mac’s list from iCloud, for example after you sold it")
+                        .help(localized("Remove this list from iCloud, for example after you’ve sold that Mac"))
                     if !items.isEmpty {
-                        Button("Install All…", action: onInstallAll)
+                        Button(localized("Install All…"), action: onInstallAll)
                             .pillButton(.neutral)
                     }
                 }
             }
             .contextMenu {
                 if !items.isEmpty {
-                    Button("Install All…", action: onInstallAll)
+                    Button(localized("Install All…"), action: onInstallAll)
                     Divider()
                 }
-                Button("Remove from iCloud…", action: onRemove)
+                Button(localized("Remove from iCloud…"), action: onRemove)
             }
             .modifier(PageRow(top: isFirst ? 0 : Theme.Spacing.groupGap, bottom: Theme.Spacing.groupHeaderGap))
 
             if items.isEmpty {
-                Text(ready ? "All of its apps are on this Mac." : "Checking what’s on this Mac…")
+                Text(ready ? "All of its apps are on this Mac." : "Checking what’s on this Mac…", bundle: #bundle)
                     .secondaryText()
                     .modifier(PageRow(top: Theme.Spacing.xs, bottom: 0, leading: LibraryRowMetrics.textInset))
             } else {
@@ -140,10 +146,14 @@ private struct MacSection: View {
     }
 
     /// "4 apps not on this Mac · updated 2 hours ago", or only when it was updated while the count is unknown or 0.
-    private static func summary(missing: Int?, updated: Date) -> String {
+    /// `lines` is the same on two lines, the second on its own: "Updated 2 hours ago".
+    private static func summary(missing: Int?, updated: Date) -> (line: String, lines: [String]?) {
         let when = Formatters.relativeDateInSentence(updated)
-        guard let missing, missing > 0 else { return "Updated \(when)" }
-        return "\(LibraryFormat.count(missing, "app", "apps")) not on this Mac · updated \(when)"
+        let updatedAlone = String(localized: "Updated \(when)", bundle: #bundle)
+        guard let missing, missing > 0 else { return (updatedAlone, nil) }
+        let apps = String(localized: "\(missing) apps not on this Mac", bundle: #bundle)
+        let updated = String(localized: "updated \(when)", bundle: #bundle)
+        return ("\(apps) · \(updated)", [apps, updatedAlone])
     }
 }
 
@@ -159,7 +169,7 @@ private struct TapAppRow: View {
                         isCommandLine: item.isCommandLine, size: Theme.IconSize.row)
         } detail: {
             if case .needsTap(let tap) = item.status {
-                Text(model.preferences.expertMode ? "From \(tap)" : "From a developer’s source")
+                Text(model.preferences.expertMode ? "From \(tap)" : "From a developer’s source", bundle: #bundle)
             }
         } trailing: {
             EmptyView()

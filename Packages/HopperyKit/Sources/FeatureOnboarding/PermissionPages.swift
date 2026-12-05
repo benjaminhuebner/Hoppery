@@ -13,6 +13,18 @@ import SwiftUI
 // to do. The step itself is the footer's accent button; once granted, a large green check with what is on now and
 // what comes next takes the picture's place for a moment (`PermissionSuccess`), then the next page opens.
 
+/// The captions the App Management and Full Disk Access pages share.
+private enum PermissionText {
+    static var turnOnOrAdd: String {
+        String(localized: "Turn on Hoppery. If it’s not in the list, click + and choose Hoppery.", bundle: #bundle)
+    }
+
+    static var turnOnThere: String {
+        String(localized: "Turn on Hoppery there. If macOS offers Quit\u{00A0}&\u{00A0}Reopen, choose it: setup continues here.",
+               bundle: #bundle)
+    }
+}
+
 // MARK: - No password
 
 /// "Install Apps Without Your Password" as two numbered steps, only the current one open: allow Hoppery's helper in
@@ -33,49 +45,55 @@ struct PasswordStep: View {
 
         VStack(alignment: .leading, spacing: 0) {
             StepHeader(
-                "Install Apps Without Your Password",
-                lead: "Allow Hoppery’s helper once, and apps install and update without asking for your password."
+                String(localized: "Install Apps Without Your Password", bundle: #bundle),
+                lead: String(localized: "Allow Hoppery’s helper once, and apps install and update without asking for your password.",
+                             bundle: #bundle)
             )
 
             VStack(alignment: .leading, spacing: 0) {
                 if granted, !usesHelper {
                     // "Use Password Instead": the steps no longer apply.
-                    GrantedLabel(text: "Hoppery asks for your password when an app needs it.")
+                    GrantedLabel(text: String(localized: "Hoppery asks for your password when an app needs it.",
+                                              bundle: #bundle))
                 } else if granted {
-                    PermissionSuccess(title: "Hoppery’s helper is ready",
-                                      detail: "Apps install and update without asking for your password.",
+                    PermissionSuccess(title: String(localized: "Hoppery’s helper is ready", bundle: #bundle),
+                                      detail: String(localized: "Apps install and update without asking for your password.",
+                                                     bundle: #bundle),
                                       next: flow.nextAfter(.password, model: model))
                         .transition(.opacity)
                 } else {
                     VStack(alignment: .leading, spacing: 18) {
                         PermissionStepRow(
                             number: 1,
-                            title: "Allow Hoppery in System Settings",
+                            title: String(localized: "Allow Hoppery in System Settings", bundle: #bundle),
                             state: granted || phase == .password || phase == .silent ? .done : .current
                         ) {
                             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                                SystemSettingsPicture(pane: "Login Items & Extensions",
+                                SystemSettingsPicture(pane: SystemSettingsPicture.loginItemsPane,
                                                       section: SystemSettingsPicture.backgroundSection)
                                 if phase == .approval {
-                                    PermissionCaption("Turn on Hoppery there, then come back here.")
+                                    PermissionCaption(String(localized: "Turn on Hoppery there, then come back here.",
+                                                             bundle: #bundle))
                                 } else {
-                                    PreparingLabel(text: "Getting ready…")
+                                    PreparingLabel(text: String(localized: "Getting ready…", bundle: #bundle))
                                 }
                             }
                         }
                         PermissionStepRow(
                             number: 2,
-                            title: "Confirm with your Mac password",
+                            title: String(localized: "Confirm with your Mac password", bundle: #bundle),
                             state: granted ? .done : phase == .password || phase == .silent ? .current : .upcoming
                         ) {
                             if phase == .silent {
                                 NoteLine(
-                                    text: "The helper isn’t responding. You can set it up later in Settings → Permissions.",
+                                    text: String(localized: "The helper isn’t responding. You can set it up later in Settings → Permissions.",
+                                                 bundle: #bundle),
                                     systemImage: "exclamationmark.triangle.fill",
                                     isWarning: true
                                 )
                             } else {
-                                PermissionCaption("The one you log in with. Kept in this Mac’s keychain, for Hoppery’s helper only.")
+                                PermissionCaption(String(localized: "The one you log in with. Kept in this Mac’s keychain, for Hoppery’s helper only.",
+                                                         bundle: #bundle))
                             }
                         }
                     }
@@ -130,18 +148,21 @@ struct AppManagementStep: View {
 
         VStack(alignment: .leading, spacing: 0) {
             StepHeader(
-                "Let Hoppery Update and Remove Apps",
-                lead: "macOS only lets Hoppery update and remove other apps after you allow it once."
+                String(localized: "Let Hoppery Update and Remove Apps", bundle: #bundle),
+                lead: String(localized: "macOS only lets Hoppery update and remove other apps after you allow it once.",
+                             bundle: #bundle)
             )
 
             Group {
                 if granted {
-                    PermissionSuccess(title: "App Management is on",
-                                      detail: "Hoppery can update and remove your apps.",
+                    PermissionSuccess(title: String(localized: "App Management is on", bundle: #bundle),
+                                      detail: String(localized: "Hoppery can update and remove your apps.",
+                                                     bundle: #bundle),
                                       next: flow.nextAfter(.appManagement, model: model))
                         .transition(.opacity)
                 } else {
-                    SystemSettingsPicture(pane: "App Management", listButtons: true, isGranted: granted)
+                    SystemSettingsPicture(pane: String(localized: "App Management", bundle: #bundle), listButtons: true,
+                                          isGranted: granted)
                 }
             }
             .padding(.top, OnboardingMetrics.groupTop)
@@ -151,12 +172,11 @@ struct AppManagementStep: View {
                     EmptyView()
                 } else if cannotConfirm {
                     // A new Mac has no app Hoppery could try this on: nothing more to learn here.
-                    GrantedLabel(text: "Hoppery can’t check this on a new Mac. If you turned it on, continue.",
+                    GrantedLabel(text: String(localized: "Hoppery can’t check this on a new Mac. If you turned it on, continue.",
+                                              bundle: #bundle),
                                  systemImage: "info.circle")
                 } else {
-                    PermissionCaption(openedSettings
-                        ? "Turn on Hoppery. If it’s not in the list, click + and choose Hoppery."
-                        : "Turn on Hoppery there. If macOS offers Quit\u{00A0}&\u{00A0}Reopen, choose it: setup continues here.")
+                    PermissionCaption(openedSettings ? PermissionText.turnOnOrAdd : PermissionText.turnOnThere)
                 }
             }
             .padding(.top, Theme.Spacing.l)
@@ -197,19 +217,23 @@ struct AppDataStep: View {
 
         VStack(alignment: .leading, spacing: 0) {
             StepHeader(
-                "Remove Apps Completely",
-                lead: "When you remove an app, Hoppery can also move the files it leaves behind to the Trash."
+                String(localized: "Remove Apps Completely", bundle: #bundle),
+                lead: String(localized: "When you remove an app, Hoppery can also move the files it leaves behind to the Trash.",
+                             bundle: #bundle)
             )
 
             Group {
                 if granted, model.appDataAccess == .allowed {
                     PermissionSuccess(title: fullDiskAccess || model.appDataNeedsFullDiskAccess
-                                          ? "Full Disk Access is on" : "Hoppery may remove app data",
-                                      detail: "Removing an app also moves the files it leaves behind to the Trash.",
+                                          ? String(localized: "Full Disk Access is on", bundle: #bundle)
+                                          : String(localized: "Hoppery can remove app data", bundle: #bundle),
+                                      detail: String(localized: "Removing an app also moves the files it leaves behind to the Trash.",
+                                                     bundle: #bundle),
                                       next: flow.nextAfter(.appData, model: model))
                         .transition(.opacity)
                 } else if fullDiskAccess {
-                    SystemSettingsPicture(pane: "Full Disk Access", listButtons: true, isGranted: granted)
+                    SystemSettingsPicture(pane: String(localized: "Full Disk Access", bundle: #bundle),
+                                          listButtons: true, isGranted: granted)
                 } else {
                     MacAlertPicture(isGranted: granted)
                 }
@@ -222,16 +246,19 @@ struct AppDataStep: View {
                         EmptyView()
                     } else {
                         // Asked, but there is nothing to look at yet: macOS asks again at the first removal.
-                        GrantedLabel(text: "macOS will ask the first time you remove an app.", systemImage: "info.circle")
+                        GrantedLabel(text: String(localized: "macOS will ask the first time you remove an app.",
+                                                  bundle: #bundle),
+                                     systemImage: "info.circle")
                     }
                 } else if model.appDataNeedsFullDiskAccess {
-                    PermissionCaption(openedSettings
-                        ? "Turn on Hoppery. If it’s not in the list, click + and choose Hoppery."
-                        : "Turn on Hoppery there. If macOS offers Quit\u{00A0}&\u{00A0}Reopen, choose it: setup continues here.")
+                    PermissionCaption(openedSettings ? PermissionText.turnOnOrAdd : PermissionText.turnOnThere)
                 } else if fullDiskAccess {
-                    PermissionCaption("You turned this off before. Turn on Hoppery in Full Disk Access instead, or add it with +.")
+                    PermissionCaption(String(localized: "You turned this off before. Turn on Hoppery in Full Disk Access instead, or add it with +.",
+                                             bundle: #bundle))
                 } else {
-                    PermissionCaption(isAsking ? "Click Allow in the message from macOS." : "macOS asks once. Click Allow.")
+                    PermissionCaption(isAsking
+                        ? String(localized: "Click Allow in the message from macOS.", bundle: #bundle)
+                        : String(localized: "macOS asks once. Click Allow.", bundle: #bundle))
                 }
             }
             .padding(.top, Theme.Spacing.l)

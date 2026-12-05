@@ -5,6 +5,7 @@
 //  Created by Benjamin Hübner on 05.09.26.
 //
 
+import BrewCore
 import SwiftUI
 
 /// A notice of something the user loses until they act, and the fix. With `embedded` it is a plain row for a group
@@ -77,7 +78,7 @@ public struct NoticeCard: View {
             if isWorking {
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("Working…")
+                    .accessibilityLabel(localized("Working…"))
             }
             if let action {
                 Button(action.title, action: action.run)
@@ -92,8 +93,8 @@ public struct NoticeCard: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
-                .help("Hide")
-                .accessibilityLabel("Hide")
+                .help(localized("Hide"))
+                .accessibilityLabel(localized("Hide"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

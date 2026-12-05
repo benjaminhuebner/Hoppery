@@ -1,0 +1,3666 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ was removed, but the new version couldn’t be installed. %@" : {
+      "comment" : "A tool’s name, then the reason as a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wurde entfernt, aber die neue Version konnte nicht installiert werden. %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was removed, but the new version couldn’t be installed. %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a été supprimé, mais la nouvelle version n’a pas pu être installée. %2$@"
+          }
+        }
+      }
+    },
+    "Adding %@" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. %@ is a source (Homebrew tap) name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird hinzugefügt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajout de %@"
+          }
+        }
+      }
+    },
+    "Also removing what only %@ needed: %@." : {
+      "comment" : "First %@: the removed package. Second %@: a list of names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was nur %1$@ gebraucht hat, wird auch entfernt: %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Also removing what only %1$@ needed: %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les éléments dont seul %1$@ avait besoin sont aussi supprimés : %2$@."
+          }
+        }
+      }
+    },
+    "Another Homebrew process is busy. Hoppery waits for it to finish and tries again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderer Homebrew-Prozess läuft gerade. Hoppery wartet, bis er fertig ist, und versucht es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre processus Homebrew est en cours d’exécution. Hoppery attend qu’il se termine, puis réessaie."
+          }
+        }
+      }
+    },
+    "Apple’s command line tools are installed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Befehlszeilen-Tools von Apple sind installiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les outils en ligne de commande d’Apple sont installés."
+          }
+        }
+      }
+    },
+    "Apple’s command line tools aren’t installed. Homebrew’s check needs them, so it waits." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Befehlszeilen-Tools von Apple sind nicht installiert. Die Prüfung von Homebrew braucht sie und wartet daher."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les outils en ligne de commande d’Apple ne sont pas installés. La vérification de Homebrew en a besoin et attendra qu’ils soient installés."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Button in the password dialog.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Cancelling" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird abgebrochen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulation"
+          }
+        }
+      }
+    },
+    "Checking Homebrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wird geprüft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew"
+          }
+        }
+      }
+    },
+    "Checking for the latest Homebrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neueste Version von Homebrew wird gesucht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de la dernière version de Homebrew"
+          }
+        }
+      }
+    },
+    "Checking for updates" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach Updates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche des mises à jour"
+          }
+        }
+      }
+    },
+    "Checking for zerobrew updates" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach Updates für zerobrew"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche des mises à jour de zerobrew"
+          }
+        }
+      }
+    },
+    "Checksums match SHA256SUMS." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfsummen stimmen mit SHA256SUMS überein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sommes de contrôle correspondent à SHA256SUMS."
+          }
+        }
+      }
+    },
+    "Cleaning up" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird aufgeräumt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoyage"
+          }
+        }
+      }
+    },
+    "Command line tools only" : {
+      "comment" : "zerobrew installs only command line tools.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Befehlszeilen-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils en ligne de commande uniquement"
+          }
+        }
+      }
+    },
+    "Couldn’t add it because Homebrew’s own apps and tools are already in Hoppery." : {
+      "comment" : "“it” is the source the user entered.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle konnte nicht hinzugefügt werden, weil die Apps und Tools von Homebrew bereits in Hoppery sind."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter cette source, car les apps et outils propres à Homebrew sont déjà dans Hoppery."
+          }
+        }
+      }
+    },
+    "Couldn’t add the source because “%@” isn’t a valid address." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle konnte nicht hinzugefügt werden, weil „%@“ keine gültige Adresse ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter la source, car « %@ » n’est pas une adresse valide."
+          }
+        }
+      }
+    },
+    "Couldn’t add the source. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle konnte nicht hinzugefügt werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter la source. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t add “%@” because it isn’t a source name. Enter a name like acme/apps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte „%@“ nicht hinzufügen, weil das kein Quellenname ist. Gib einen Namen wie acme/apps ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter « %@ », car ce n’est pas un nom de source. Saisissez un nom du type acme/apps."
+          }
+        }
+      }
+    },
+    "Couldn’t change some files because of their permissions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien konnten wegen ihrer Zugriffsrechte nicht geändert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de modifier certains fichiers en raison de leurs autorisations."
+          }
+        }
+      }
+    },
+    "Couldn’t change that from Hoppery." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das lässt sich nicht in Hoppery ändern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de modifier cela depuis Hoppery."
+          }
+        }
+      }
+    },
+    "Couldn’t continue because zerobrew isn’t set up yet. Set it up on the Homebrew page, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery kann nicht fortfahren, weil zerobrew noch nicht eingerichtet ist. Richte zerobrew auf der Seite „Homebrew“ ein und versuche es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de continuer, car zerobrew n’est pas encore configuré. Configurez-le sur la page Homebrew, puis réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t download it because the server isn’t answering. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Download ist fehlgeschlagen, weil der Server nicht antwortet. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement a échoué, car le serveur ne répond pas. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t download it. %@" : {
+      "comment" : "%@ is the reason, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Download ist fehlgeschlagen. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement a échoué. %@"
+          }
+        }
+      }
+    },
+    "Couldn’t download it. Check your internet connection and try again." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Download ist fehlgeschlagen. Überprüfe deine Internetverbindung und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement a échoué. Vérifiez votre connexion Internet, puis réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t find Apple’s command line tools in Software Update. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Befehlszeilen-Tools von Apple wurden in Softwareupdate nicht gefunden. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver les outils en ligne de commande d’Apple dans Mise à jour de logiciels. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t find Homebrew after installing it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wurde nach der Installation nicht gefunden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver Homebrew après l’installation. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t find a source at %@. Check the name, and that the source is public." : {
+      "comment" : "%@ is a web address.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter %@ wurde keine Quelle gefunden. Prüfe, ob der Name stimmt und die Quelle öffentlich ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver une source à l’adresse %@. Vérifiez le nom et assurez-vous que la source est publique."
+          }
+        }
+      }
+    },
+    "Couldn’t find it on this Mac. It may have been removed already." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat es auf diesem Mac nicht gefunden. Möglicherweise wurde es bereits entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le trouver sur ce Mac. Il a peut-être déjà été supprimé."
+          }
+        }
+      }
+    },
+    "Couldn’t find it. Its source may no longer offer it." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat es nicht gefunden. Möglicherweise bietet die Quelle es nicht mehr an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le trouver. Sa source ne le propose peut-être plus."
+          }
+        }
+      }
+    },
+    "Couldn’t find this app on this Mac. It may have been removed already." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App wurde auf diesem Mac nicht gefunden. Möglicherweise wurde sie bereits entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver cette app sur ce Mac. Elle a peut-être déjà été supprimée."
+          }
+        }
+      }
+    },
+    "Couldn’t find this app. Its source may no longer offer it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App wurde nicht gefunden. Möglicherweise bietet ihre Quelle sie nicht mehr an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver cette app. Sa source ne la propose peut-être plus."
+          }
+        }
+      }
+    },
+    "Couldn’t find this tool on this Mac. It may have been removed already." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool wurde auf diesem Mac nicht gefunden. Möglicherweise wurde es bereits entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver cet outil sur ce Mac. Il a peut-être déjà été supprimé."
+          }
+        }
+      }
+    },
+    "Couldn’t find this tool. Its source may no longer offer it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool wurde nicht gefunden. Möglicherweise bietet seine Quelle es nicht mehr an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver cet outil. Sa source ne le propose peut-être plus."
+          }
+        }
+      }
+    },
+    "Couldn’t finish because %@ stopped. Try again." : {
+      "comment" : "%@ is Homebrew or zerobrew.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vorgang konnte nicht abgeschlossen werden, weil %@ vorzeitig beendet wurde. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer, car %@ s’est arrêté. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t finish installing it because other files are in the way." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Installation konnte nicht abgeschlossen werden, weil andere Dateien im Weg sind."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer l’installation, car d’autres fichiers la bloquent."
+          }
+        }
+      }
+    },
+    "Couldn’t finish installing this app because other files are in the way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Installation dieser App konnte nicht abgeschlossen werden, weil andere Dateien im Weg sind."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer l’installation de cette app, car d’autres fichiers la bloquent."
+          }
+        }
+      }
+    },
+    "Couldn’t finish installing this tool because other files are in the way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Installation dieses Tools konnte nicht abgeschlossen werden, weil andere Dateien im Weg sind."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer l’installation de cet outil, car d’autres fichiers la bloquent."
+          }
+        }
+      }
+    },
+    "Couldn’t finish updating it. Try again." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Update konnte nicht abgeschlossen werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer la mise à jour. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t install %@ because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
+      "comment" : "%@ is an app’s name. “Keep Up to Date with Hoppery” is a menu item.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer %@, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+          }
+        }
+      }
+    },
+    "Couldn’t install %@ while %@ is installed. Remove %@ first." : {
+      "comment" : "Package names; the second and third are the same.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kann nicht installiert werden, solange %2$@ installiert ist. Entferne zuerst %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t install %1$@ while %2$@ is installed. Remove %3$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer %1$@ tant que %2$@ est installé. Supprimez d’abord %3$@."
+          }
+        }
+      }
+    },
+    "Couldn’t install Apple’s command line tools. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Befehlszeilen-Tools von Apple konnten nicht installiert werden. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer les outils en ligne de commande d’Apple. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t install Homebrew because its installer changed after it was checked. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew konnte nicht installiert werden, weil sich das Installationsprogramm nach der Prüfung geändert hat. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer Homebrew, car son programme d’installation a été modifié après sa vérification. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t install Homebrew because its installer isn’t signed by a trusted developer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew konnte nicht installiert werden, weil das Installationsprogramm nicht von einem vertrauenswürdigen Entwickler signiert ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer Homebrew, car son programme d’installation n’est pas signé par un développeur de confiance."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
+      "comment" : "Shown beside the app. “Keep Up to Date with Hoppery” is a menu item.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because it doesn’t run on this version of macOS." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil es auf dieser Version von macOS nicht läuft."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car cette version de macOS n’est pas prise en charge."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because it isn’t available for Intel-based Macs." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil es für Macs mit Intel-Prozessor nicht verfügbar ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car il n’en existe pas de version pour les Mac avec processeur Intel."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because it isn’t available for Macs with Apple silicon." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil es für Macs mit Apple Chip nicht verfügbar ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car il n’en existe pas de version pour les Mac avec puce Apple."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because it isn’t available for this Mac." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil es für diesen Mac nicht verfügbar ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car il n’en existe pas de version pour ce Mac."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because it needs a newer version of macOS." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil es eine neuere Version von macOS braucht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car une version plus récente de macOS est requise."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because it needs macOS %@ or later." : {
+      "comment" : "Shown beside the app or tool. %@ is a macOS version.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil es macOS %@ oder neuer braucht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car macOS %@ ou ultérieur est requis."
+          }
+        }
+      }
+    },
+    "Couldn’t install it because something that’s already installed is in the way." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren, weil etwas bereits Installiertes im Weg ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer, car un élément déjà installé y fait obstacle."
+          }
+        }
+      }
+    },
+    "Couldn’t install it while %@ is installed. Remove %@ first." : {
+      "comment" : "Shown beside the app or tool. Both %@ are the same name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery kann es nicht installieren, solange %1$@ installiert ist. Entferne zuerst %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t install it while %1$@ is installed. Remove %2$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer tant que %1$@ est installé. Supprimez d’abord %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t install it with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht mit zerobrew installieren, weil zerobrew nur aus homebrew/core installiert. Verwende stattdessen Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer avec zerobrew, qui n’installe que depuis homebrew/core. Utilisez plutôt Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t install it with zerobrew. Use Homebrew for it instead." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht mit zerobrew installieren. Verwende stattdessen Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer avec zerobrew. Utilisez plutôt Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t install it. Try again." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht installieren. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de l’installer. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t install the new version of %@, so it’s no longer installed. Get it again in Hoppery." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die neue Version von %@ konnte nicht installiert werden. Das Tool ist jetzt nicht mehr installiert. Lade es in Hoppery erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer la nouvelle version de %@ : l’outil n’est donc plus installé. Obtenez-le de nouveau dans Hoppery."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because it doesn’t run on this version of macOS." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil diese Version von macOS nicht unterstützt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car elle ne fonctionne pas avec cette version de macOS."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because it isn’t available for Intel-based Macs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil Macs mit Intel-Prozessor nicht unterstützt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car elle n’est pas disponible pour les Mac avec processeur Intel."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because it isn’t available for Macs with Apple silicon." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil Macs mit Apple Chip nicht unterstützt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car elle n’est pas disponible pour les Mac avec puce Apple."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because it isn’t available for this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil dieser Mac nicht unterstützt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car elle n’est pas disponible pour ce Mac."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because it needs a newer version of macOS." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil eine neuere Version von macOS erforderlich ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car elle nécessite une version plus récente de macOS."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because it needs macOS %@ or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil macOS %@ oder neuer erforderlich ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car elle nécessite macOS %@ ou ultérieur."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app because something that’s already installed is in the way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden, weil etwas bereits Installiertes im Weg ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app, car un élément déjà installé y fait obstacle."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app while %@ is installed. Remove %@ first." : {
+      "comment" : "Both %@ are the same name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App kann nicht installiert werden, solange %1$@ installiert ist. Entferne zuerst %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t install this app while %1$@ is installed. Remove %2$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app tant que %1$@ est installé. Supprimez d’abord %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht mit zerobrew installiert werden, weil zerobrew nur aus homebrew/core installiert. Verwende stattdessen Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app avec zerobrew, qui n’installe que depuis homebrew/core. Utilisez plutôt Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app with zerobrew. Use Homebrew for it instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht mit zerobrew installiert werden. Verwende stattdessen Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app avec zerobrew. Utilisez plutôt Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t install this app. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht installiert werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cette app. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because it doesn’t run on this version of macOS." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil diese Version von macOS nicht unterstützt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car il ne fonctionne pas avec cette version de macOS."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because it isn’t available for Intel-based Macs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil Macs mit Intel-Prozessor nicht unterstützt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car il n’est pas disponible pour les Mac avec processeur Intel."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because it isn’t available for Macs with Apple silicon." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil Macs mit Apple Chip nicht unterstützt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car il n’est pas disponible pour les Mac avec puce Apple."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because it isn’t available for this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil dieser Mac nicht unterstützt wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car il n’est pas disponible pour ce Mac."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because it needs a newer version of macOS." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil eine neuere Version von macOS erforderlich ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car il nécessite une version plus récente de macOS."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because it needs macOS %@ or later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil macOS %@ oder neuer erforderlich ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car il nécessite macOS %@ ou ultérieur."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool because something that’s already installed is in the way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden, weil etwas bereits Installiertes im Weg ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil, car un élément déjà installé y fait obstacle."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool while %@ is installed. Remove %@ first." : {
+      "comment" : "Both %@ are the same name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool kann nicht installiert werden, solange %1$@ installiert ist. Entferne zuerst %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t install this tool while %1$@ is installed. Remove %2$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil tant que %1$@ est installé. Supprimez d’abord %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht mit zerobrew installiert werden, weil zerobrew nur aus homebrew/core installiert. Verwende stattdessen Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil avec zerobrew, qui n’installe que depuis homebrew/core. Utilisez plutôt Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool with zerobrew. Use Homebrew for it instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht mit zerobrew installiert werden. Verwende stattdessen Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil avec zerobrew. Utilisez plutôt Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t install this tool. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht installiert werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer cet outil. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again." : {
+      "comment" : "Shown beside the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery kann es nicht aktuell halten, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le maintenir à jour, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-le de nouveau."
+          }
+        }
+      }
+    },
+    "Couldn’t keep this app up to date because your copy is a different version. Move your copy to the Trash, then get it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht aktuell gehalten werden, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de maintenir cette app à jour, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-la de nouveau."
+          }
+        }
+      }
+    },
+    "Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App kann nicht mit zerobrew aktuell gehalten werden. Verwende Homebrew für Apps, die du auf andere Weise installiert hast."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de maintenir cette app à jour avec zerobrew. Utilisez Homebrew pour les apps installées d’une autre manière."
+          }
+        }
+      }
+    },
+    "Couldn’t keep this tool up to date because your copy is a different version. Move your copy to the Trash, then get it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht aktuell gehalten werden, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de maintenir cet outil à jour, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-le de nouveau."
+          }
+        }
+      }
+    },
+    "Couldn’t open a terminal for it." : {
+      "comment" : "A pseudo-terminal for a command.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür konnte kein Terminal geöffnet werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir un terminal pour cette commande."
+          }
+        }
+      }
+    },
+    "Couldn’t prepare %@ for zerobrew. Try again." : {
+      "comment" : "%@ is a folder path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht für zerobrew vorbereitet werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de préparer %@ pour zerobrew. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t reach GitHub right now. Try again in a few minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub ist gerade nicht erreichbar. Versuche es in ein paar Minuten erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre GitHub pour le moment. Réessayez dans quelques minutes."
+          }
+        }
+      }
+    },
+    "Couldn’t read the latest version from GitHub. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die neueste Version konnte nicht von GitHub gelesen werden. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de déterminer la dernière version sur GitHub. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t read the updates zerobrew found. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die von zerobrew gefundenen Updates konnten nicht gelesen werden. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire les mises à jour trouvées par zerobrew. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t remove %@ because apps or tools from it are still installed. Remove them first." : {
+      "comment" : "%@ is a source name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht entfernt werden, weil noch Apps oder Tools daraus installiert sind. Entferne sie zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer %@, car des apps ou outils de cette source sont encore installés. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove %@ because apps or tools from it are still installed: %@. Remove them first." : {
+      "comment" : "A source name, then a list of names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ konnte nicht entfernt werden, weil noch Apps oder Tools daraus installiert sind: %2$@. Entferne sie zuerst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t remove %1$@ because apps or tools from it are still installed: %2$@. Remove them first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer %1$@, car des apps ou outils de cette source sont encore installés : %2$@. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove it because %@ need it. Remove them first." : {
+      "comment" : "Shown beside the app or tool. %@ is a list of names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht entfernen, weil %@ darauf angewiesen sind. Entferne diese zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le supprimer, car %@ en ont besoin. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove it because %@ needs it. Remove %@ first." : {
+      "comment" : "Shown beside the app or tool. Both %@ are the same name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht entfernen, weil %1$@ darauf angewiesen ist. Entferne zuerst %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t remove it because %1$@ needs it. Remove %2$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le supprimer, car %1$@ en a besoin. Supprimez d’abord %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t remove it because other apps or tools need it. Remove them first." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht entfernen, weil andere Apps oder Tools darauf angewiesen sind. Entferne diese zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le supprimer, car d’autres apps ou outils en ont besoin. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove it. Try again." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht entfernen. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le supprimer. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t remove the source. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quelle konnte nicht entfernt werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer la source. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t remove them, so they stay installed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese konnten nicht entfernt werden und bleiben installiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de les supprimer : ils restent installés."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this app because %@ need it. Remove them first." : {
+      "comment" : "%@ is a list of names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht entfernt werden, weil %@ darauf angewiesen sind. Entferne diese zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cette app, car %@ en ont besoin. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this app because %@ needs it. Remove %@ first." : {
+      "comment" : "Both %@ are the same name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht entfernt werden, weil %1$@ darauf angewiesen ist. Entferne zuerst %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t remove this app because %1$@ needs it. Remove %2$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cette app, car %1$@ en a besoin. Supprimez d’abord %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this app because other apps or tools need it. Remove them first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht entfernt werden, weil andere Apps oder Tools darauf angewiesen sind. Entferne diese zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cette app, car d’autres apps ou outils en ont besoin. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this app. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht entfernt werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cette app. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this tool because %@ need it. Remove them first." : {
+      "comment" : "%@ is a list of names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht entfernt werden, weil %@ darauf angewiesen sind. Entferne diese zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cet outil, car %@ en ont besoin. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this tool because %@ needs it. Remove %@ first." : {
+      "comment" : "Both %@ are the same name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht entfernt werden, weil %1$@ darauf angewiesen ist. Entferne zuerst %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t remove this tool because %1$@ needs it. Remove %2$@ first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cet outil, car %1$@ en a besoin. Supprimez d’abord %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this tool because other apps or tools need it. Remove them first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht entfernt werden, weil andere Apps oder Tools darauf angewiesen sind. Entferne diese zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cet outil, car d’autres apps ou outils en ont besoin. Supprimez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove this tool. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht entfernt werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cet outil. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t remove “%@” here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ kann hier nicht entfernt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer « %@ » ici."
+          }
+        }
+      }
+    },
+    "Couldn’t repair Homebrew. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte Homebrew nicht reparieren. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de réparer Homebrew. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t replace %@: %@." : {
+      "comment" : "A file path, then the system’s reason.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ konnte nicht ersetzt werden: %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t replace %1$@: %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de remplacer %1$@ : %2$@."
+          }
+        }
+      }
+    },
+    "Couldn’t set up zerobrew because %@ belongs to the account “%@”. zerobrew works for one account per Mac. Use that account, or ask its owner to remove %@." : {
+      "comment" : "A folder path, an account name, the same folder path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew konnte nicht eingerichtet werden, weil %1$@ zum Benutzeraccount „%2$@“ gehört. zerobrew funktioniert nur für einen Account pro Mac. Verwende diesen Account oder bitte die Person, der er gehört, %3$@ zu entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t set up zerobrew because %1$@ belongs to the account “%2$@”. zerobrew works for one account per Mac. Use that account, or ask its owner to remove %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de configurer zerobrew, car %1$@ appartient au compte « %2$@ ». zerobrew ne fonctionne que pour un compte par Mac. Utilisez ce compte ou demandez à son propriétaire de supprimer %3$@."
+          }
+        }
+      }
+    },
+    "Couldn’t start Homebrew after installing it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew konnte nach der Installation nicht gestartet werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer Homebrew après l’installation. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t start because another update is still running. Try again in a moment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte nicht beginnen, weil noch ein anderes Update läuft. Versuche es gleich erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de commencer, car une autre mise à jour est en cours. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "Couldn’t start zerobrew after installing it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew konnte nach der Installation nicht gestartet werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer zerobrew après l’installation. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t trust the source. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Quelle nicht als vertrauenswürdig markieren. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’approuver la source. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t trust “%@” because it isn’t a source name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte „%@“ nicht als vertrauenswürdig markieren, weil das kein Quellenname ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’approuver « %@ », car ce n’est pas un nom de source."
+          }
+        }
+      }
+    },
+    "Couldn’t update it. Try again." : {
+      "comment" : "Shown beside the app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte es nicht aktualisieren. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le mettre à jour. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t update this app. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App konnte nicht aktualisiert werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de mettre à jour cette app. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t update this tool. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Tool konnte nicht aktualisiert werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de mettre à jour cet outil. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t use “%@” because it isn’t a valid name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht verwendet werden, weil das kein gültiger Name ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’utiliser « %@ », car ce n’est pas un nom valide."
+          }
+        }
+      }
+    },
+    "Couldn’t verify %@ because SHA256SUMS has no entry for it." : {
+      "comment" : "%@ is a file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht überprüft werden, weil SHA256SUMS keinen Eintrag dafür hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier %@, car SHA256SUMS ne contient aucune entrée pour ce fichier."
+          }
+        }
+      }
+    },
+    "Couldn’t verify Homebrew’s installer, so Homebrew wasn’t installed. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte das Installationsprogramm von Homebrew nicht überprüfen und hat Homebrew deshalb nicht installiert. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le programme d’installation de Homebrew n’a pas pu être vérifié : Homebrew n’a pas été installé. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t verify Homebrew’s installer, so it wasn’t run. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Installationsprogramm von Homebrew wurde nicht ausgeführt, weil es nicht überprüft werden konnte. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le programme d’installation de Homebrew n’a pas pu être vérifié et n’a donc pas été exécuté. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t verify the download. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Download konnte nicht überprüft werden. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier le téléchargement. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t verify the download. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Download konnte nicht überprüft werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier le téléchargement. Réessayez."
+          }
+        }
+      }
+    },
+    "Created Homebrew’s missing folders for %@" : {
+      "comment" : "A repair Hoppery made. %@ is the user’s account name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Ordner von Homebrew für %@ erstellt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossiers manquants de Homebrew créés pour %@"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geladen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement"
+          }
+        }
+      }
+    },
+    "Downloading %@" : {
+      "comment" : "%@ is a web address.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird geladen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de %@"
+          }
+        }
+      }
+    },
+    "Downloading Homebrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wird geladen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de Homebrew"
+          }
+        }
+      }
+    },
+    "Downloading Homebrew %@ (%@) from %@" : {
+      "comment" : "Version, download size, web address.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew %1$@ (%2$@) wird von %3$@ geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Downloading Homebrew %1$@ (%2$@) from %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de Homebrew %1$@ (%2$@) depuis %3$@"
+          }
+        }
+      }
+    },
+    "Downloading Homebrew %@ from %@" : {
+      "comment" : "Version, web address.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew %1$@ wird von %2$@ geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Downloading Homebrew %1$@ from %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de Homebrew %1$@ depuis %2$@"
+          }
+        }
+      }
+    },
+    "Downloading the Homebrew installer" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installationsprogramm von Homebrew wird geladen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement du programme d’installation de Homebrew"
+          }
+        }
+      }
+    },
+    "Downloading zerobrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew wird geladen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement de zerobrew"
+          }
+        }
+      }
+    },
+    "Extracting" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entpackt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extraction"
+          }
+        }
+      }
+    },
+    "Finishing" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird abgeschlossen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalisation"
+          }
+        }
+      }
+    },
+    "Gave %@ back Homebrew’s app folder (%@)" : {
+      "comment" : "A repair Hoppery made. First %@: the user’s account name; second: a path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigentümer des App-Ordners von Homebrew (%2$@) wieder auf %1$@ gesetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gave %1$@ back Homebrew’s app folder (%2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propriété du dossier d’apps de Homebrew (%2$@) rendue à %1$@"
+          }
+        }
+      }
+    },
+    "Gave %@ back Homebrew’s folders" : {
+      "comment" : "A repair Hoppery made. %@ is the user’s account name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigentümer der Ordner von Homebrew wieder auf %@ gesetzt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propriété des dossiers de Homebrew rendue à %@"
+          }
+        }
+      }
+    },
+    "Homebrew %@ is already installed at %@." : {
+      "comment" : "A version number, then a file path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew %1$@ ist bereits unter %2$@ installiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Homebrew %1$@ is already installed at %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew %1$@ est déjà installé dans %2$@."
+          }
+        }
+      }
+    },
+    "Homebrew %@ is ready." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew %@ ist bereit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew %@ est prêt."
+          }
+        }
+      }
+    },
+    "Homebrew can only adopt Mac apps, not command line tools." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew kann nur Mac-Apps übernehmen, keine Befehlszeilen-Tools."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew ne peut prendre en gestion que des apps Mac, pas des outils en ligne de commande."
+          }
+        }
+      }
+    },
+    "Homebrew can’t update %@ in place, so Hoppery installs it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew kann %@ nicht direkt aktualisieren, daher installiert Hoppery die neue Version."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew ne peut pas mettre à jour %@ directement : Hoppery l’installe de nouveau."
+          }
+        }
+      }
+    },
+    "Homebrew couldn’t update %@ in place, so Hoppery installs it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew konnte %@ nicht direkt aktualisieren, daher installiert Hoppery die neue Version."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew n’a pas pu mettre à jour %@ directement : Hoppery l’installe de nouveau."
+          }
+        }
+      }
+    },
+    "Homebrew is set not to clean up by itself (HOMEBREW_NO_INSTALL_CLEANUP), so Hoppery doesn’t either." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew ist so eingestellt, dass es nicht selbst aufräumt (HOMEBREW_NO_INSTALL_CLEANUP). Deshalb räumt auch Hoppery nicht auf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew est réglé pour ne pas nettoyer de lui-même (HOMEBREW_NO_INSTALL_CLEANUP). Hoppery ne le fait donc pas non plus."
+          }
+        }
+      }
+    },
+    "Homebrew needs Apple’s command line tools. Software Update downloads them, which takes a few minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew braucht die Befehlszeilen-Tools von Apple. Softwareupdate lädt sie, das dauert einige Minuten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew a besoin des outils en ligne de commande d’Apple. Ils sont téléchargés par Mise à jour de logiciels, ce qui prend quelques minutes."
+          }
+        }
+      }
+    },
+    "Homebrew returned data Hoppery couldn’t read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew hat Daten geliefert, die Hoppery nicht lesen konnte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew a renvoyé des données que Hoppery n’a pas pu lire."
+          }
+        }
+      }
+    },
+    "Homebrew was found but doesn’t work: %@" : {
+      "comment" : "%@ is the reason.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wurde gefunden, funktioniert aber nicht: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew a été trouvé, mais ne fonctionne pas : %@"
+          }
+        }
+      }
+    },
+    "Homebrew’s check found nothing to repair." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfung von Homebrew hat nichts gefunden, das repariert werden muss."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification de Homebrew n’a rien trouvé à réparer."
+          }
+        }
+      }
+    },
+    "Homebrew’s check gave no report Hoppery can read, so nothing was changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfung von Homebrew hat keinen Bericht geliefert, den Hoppery lesen kann. Es wurde nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification de Homebrew n’a fourni aucun rapport lisible par Hoppery. Rien n’a été modifié."
+          }
+        }
+      }
+    },
+    "Homebrew’s check: %@" : {
+      "comment" : "%@ is Homebrew’s own finding, in English.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung von Homebrew: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew : %@"
+          }
+        }
+      }
+    },
+    "Homebrew’s check: %@ Left as it is." : {
+      "comment" : "%@ is Homebrew’s own finding, in English.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung von Homebrew: %@ Bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew : %@ Laissé en l’état."
+          }
+        }
+      }
+    },
+    "Homebrew’s check: %@ Not repaired now." : {
+      "comment" : "%@ is Homebrew’s own finding, in English.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung von Homebrew: %@ Wird jetzt nicht repariert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew : %@ Pas de réparation pour l’instant."
+          }
+        }
+      }
+    },
+    "Homebrew’s check: %@ Repairing with administrator rights." : {
+      "comment" : "%@ is Homebrew’s own finding, in English.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung von Homebrew: %@ Wird mit Administratorrechten repariert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew : %@ Réparation en cours avec les droits d’administrateur."
+          }
+        }
+      }
+    },
+    "Homebrew’s check: %@ Repairing." : {
+      "comment" : "%@ is Homebrew’s own finding, in English.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung von Homebrew: %@ Wird repariert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew : %@ Réparation en cours."
+          }
+        }
+      }
+    },
+    "Homebrew’s check: %@ This needs your password, so Hoppery asks before repairing it." : {
+      "comment" : "%@ is Homebrew’s own finding, in English.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfung von Homebrew: %@ Dafür ist dein Passwort nötig, daher fragt Hoppery vor der Reparatur."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de Homebrew : %@ Cette réparation nécessite votre mot de passe. Hoppery vous le demandera avant de réparer."
+          }
+        }
+      }
+    },
+    "Homebrew’s installer" : {
+      "comment" : "Inserted into “Couldn’t find %@. Try again later.” (BrewCore: „Hoppery konnte %@ nicht finden.“), so accusative and lowercase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das Installationsprogramm von Homebrew"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le programme d’installation de Homebrew"
+          }
+        }
+      }
+    },
+    "Hoppery asks Homebrew to check itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery startet die Prüfung von Homebrew."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery lance la vérification de Homebrew."
+          }
+        }
+      }
+    },
+    "Hoppery needs your Mac password to continue." : {
+      "comment" : "Password dialog.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery braucht dein Mac-Passwort, um fortzufahren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery a besoin du mot de passe de votre Mac pour continuer."
+          }
+        }
+      }
+    },
+    "Hoppery repaired Homebrew and tries again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat Homebrew repariert und versucht es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery a réparé Homebrew et réessaie."
+          }
+        }
+      }
+    },
+    "Hoppery wants to accept the Xcode license agreement." : {
+      "comment" : "Password prompt.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte die Lizenzvereinbarung von Xcode akzeptieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite accepter le contrat de licence de Xcode."
+          }
+        }
+      }
+    },
+    "Hoppery wants to install Apple’s command line tools for Homebrew." : {
+      "comment" : "Password prompt.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte die Befehlszeilen-Tools von Apple für Homebrew installieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite installer les outils en ligne de commande d’Apple pour Homebrew."
+          }
+        }
+      }
+    },
+    "Hoppery wants to install Homebrew." : {
+      "comment" : "Password prompt.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte Homebrew installieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite installer Homebrew."
+          }
+        }
+      }
+    },
+    "Hoppery wants to repair Homebrew’s folders." : {
+      "comment" : "Password prompt.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte die Ordner von Homebrew reparieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite réparer les dossiers de Homebrew."
+          }
+        }
+      }
+    },
+    "Hoppery wants to set up zerobrew in %@." : {
+      "comment" : "Password prompt. %@ is a folder path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte zerobrew in %@ einrichten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite configurer zerobrew dans %@."
+          }
+        }
+      }
+    },
+    "Installed %@" : {
+      "comment" : "%@ is a file path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installé : %@"
+          }
+        }
+      }
+    },
+    "Installed missing dependencies: %@" : {
+      "comment" : "A repair Hoppery made, in the console. %@ lists names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Abhängigkeiten installiert: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépendances manquantes installées : %@"
+          }
+        }
+      }
+    },
+    "Installing" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation"
+          }
+        }
+      }
+    },
+    "Installing Apple’s command line tools" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. Apple’s Command Line Tools for Xcode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlszeilen-Tools von Apple werden installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation des outils en ligne de commande d’Apple"
+          }
+        }
+      }
+    },
+    "Installing Homebrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wird installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation de Homebrew"
+          }
+        }
+      }
+    },
+    "Installing what it needs" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. The package’s dependencies.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigte Komponenten werden installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation des éléments requis"
+          }
+        }
+      }
+    },
+    "Installing zerobrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew wird installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation de zerobrew"
+          }
+        }
+      }
+    },
+    "It can’t stop safely at this point, so it finishes first." : {
+      "comment" : "After the user cancelled an install or update that is past its point of no return.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vorgang lässt sich jetzt nicht sicher stoppen und wird zuerst abgeschlossen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’opération ne peut plus être arrêtée sans risque et va d’abord se terminer."
+          }
+        }
+      }
+    },
+    "Moving to Applications" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. The Applications folder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird in den Ordner „Programme“ bewegt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacement vers le dossier Applications"
+          }
+        }
+      }
+    },
+    "Not checked for a newer zerobrew: %@" : {
+      "comment" : "%@ is the reason, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte nicht nach einer neueren Version von zerobrew suchen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche d’une nouvelle version de zerobrew impossible : %@"
+          }
+        }
+      }
+    },
+    "Not installed: %@" : {
+      "comment" : "%@ is the reason, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht installiert: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation impossible : %@"
+          }
+        }
+      }
+    },
+    "Not repaired: %@" : {
+      "comment" : "%@ is the reason, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht repariert: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réparation impossible : %@"
+          }
+        }
+      }
+    },
+    "Not set up yet · Command line tools only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht eingerichtet · Nur Befehlszeilen-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore configuré · Outils en ligne de commande uniquement"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Button in the password dialog.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On an Intel Mac, Homebrew installs with its own script. This can take a while, especially when Apple’s command line tools are installed too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einem Mac mit Intel-Prozessor installiert sich Homebrew mit einem eigenen Skript. Das kann eine Weile dauern, vor allem wenn auch die Befehlszeilen-Tools von Apple installiert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un Mac Intel, Homebrew s’installe avec son propre script. Cela peut prendre un moment, surtout si les outils en ligne de commande d’Apple sont installés en même temps."
+          }
+        }
+      }
+    },
+    "Preparing" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird vorbereitet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation"
+          }
+        }
+      }
+    },
+    "Preparing zerobrew’s folders" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner für zerobrew werden vorbereitet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation des dossiers de zerobrew"
+          }
+        }
+      }
+    },
+    "Protected the shared temporary folder (/private/tmp)" : {
+      "comment" : "A repair Hoppery made, in the console.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsamen temporären Ordner geschützt (/private/tmp)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protection ajoutée au dossier temporaire partagé (/private/tmp)"
+          }
+        }
+      }
+    },
+    "Quitting app" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App wird beendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermeture de l’app"
+          }
+        }
+      }
+    },
+    "Removed broken links in Homebrew’s folder" : {
+      "comment" : "A repair Hoppery made, in the console.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defekte Links im Homebrew-Ordner entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liens rompus supprimés du dossier de Homebrew"
+          }
+        }
+      }
+    },
+    "Removing" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression"
+          }
+        }
+      }
+    },
+    "Removing %@" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. %@ is a source (Homebrew tap) name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression de %@"
+          }
+        }
+      }
+    },
+    "Removing app data" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Daten werden entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression des données de l’app"
+          }
+        }
+      }
+    },
+    "Removing what it needed" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. Dependencies only the removed package needed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr benötigte Komponenten werden entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression des éléments devenus inutiles"
+          }
+        }
+      }
+    },
+    "SHA-256 matches the digest published on GitHub (%@…)." : {
+      "comment" : "%@ is the start of the checksum.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256 stimmt mit der auf GitHub veröffentlichten Prüfsumme überein (%@…)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La somme SHA-256 correspond à celle publiée sur GitHub (%@…)."
+          }
+        }
+      }
+    },
+    "Set up by another account (%@) · Command line tools only" : {
+      "comment" : "%@ is the other account’s name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von einem anderen Benutzeraccount eingerichtet (%@) · Nur Befehlszeilen-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuré par un autre compte (%@) · Outils en ligne de commande uniquement"
+          }
+        }
+      }
+    },
+    "Setting up" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird eingerichtet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration"
+          }
+        }
+      }
+    },
+    "Setting up Homebrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wird eingerichtet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration de Homebrew"
+          }
+        }
+      }
+    },
+    "Setting up zerobrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew wird eingerichtet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration de zerobrew"
+          }
+        }
+      }
+    },
+    "That password wasn’t accepted. Enter your Mac password again." : {
+      "comment" : "Password dialog, after a wrong password.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Passwort wurde nicht akzeptiert. Gib dein Mac-Passwort erneut ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce mot de passe n’a pas été accepté. Saisissez à nouveau le mot de passe de votre Mac."
+          }
+        }
+      }
+    },
+    "The installed zerobrew version is unknown, so it isn’t updated." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die installierte Version von zerobrew ist unbekannt, daher wird sie nicht aktualisiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew n’est pas mis à jour, car sa version installée est inconnue."
+          }
+        }
+      }
+    },
+    "This zerobrew version has no upgrade command, so %@ is reinstalled instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version von zerobrew hat keinen Befehl zum Aktualisieren, daher wird %@ stattdessen neu installiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version de zerobrew n’a pas de commande de mise à jour : %@ est réinstallé au lieu d’être mis à jour."
+          }
+        }
+      }
+    },
+    "Unpacking" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entpackt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décompression"
+          }
+        }
+      }
+    },
+    "Updating Homebrew" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew wird aktualisiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour de Homebrew"
+          }
+        }
+      }
+    },
+    "Updating the list of tools" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste der Tools wird aktualisiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour de la liste des outils"
+          }
+        }
+      }
+    },
+    "Updating zerobrew from %@ to %@." : {
+      "comment" : "Two version numbers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew wird von %1$@ auf %2$@ aktualisiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Updating zerobrew from %1$@ to %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour de zerobrew, de %1$@ à %2$@."
+          }
+        }
+      }
+    },
+    "Updating zerobrew to %@" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”. %@ is a version number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew wird auf %@ aktualisiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour de zerobrew vers %@"
+          }
+        }
+      }
+    },
+    "Using the zerobrew already installed at %@." : {
+      "comment" : "%@ is a file path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das bereits unter %@ installierte zerobrew wird verwendet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisation du zerobrew déjà installé dans %@."
+          }
+        }
+      }
+    },
+    "Using zerobrew’s latest download links instead. %@" : {
+      "comment" : "%@ is the reason, a whole sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stattdessen werden die neuesten Download-Links von zerobrew verwendet. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les derniers liens de téléchargement de zerobrew sont utilisés à la place. %@"
+          }
+        }
+      }
+    },
+    "Verifying" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird überprüft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification"
+          }
+        }
+      }
+    },
+    "Waiting for another update" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf ein anderes Update"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’une autre mise à jour"
+          }
+        }
+      }
+    },
+    "Waiting to install" : {
+      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf Installation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’installation"
+          }
+        }
+      }
+    },
+    "exit code %d" : {
+      "comment" : "Why Homebrew doesn’t work, when it printed nothing else.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit-Code %d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "code de sortie %d"
+          }
+        }
+      }
+    },
+    "the download" : {
+      "comment" : "Inserted into “Couldn’t find %@. Try again later.” (BrewCore: „Hoppery konnte %@ nicht finden.“), so accusative and lowercase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "den Download"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le téléchargement"
+          }
+        }
+      }
+    },
+    "zerobrew %@ has no upgrade command, so %@ is reinstalled instead. Update zerobrew to upgrade in place." : {
+      "comment" : "A version number, then a command line tool’s name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %1$@ hat keinen Befehl zum Aktualisieren, daher wird %2$@ stattdessen neu installiert. Aktualisiere zerobrew, damit es direkt aktualisieren kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "zerobrew %1$@ has no upgrade command, so %2$@ is reinstalled instead. Update zerobrew to upgrade in place."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %1$@ n’a pas de commande de mise à jour : %2$@ est réinstallé au lieu d’être mis à jour. Mettez zerobrew à jour pour éviter ces réinstallations."
+          }
+        }
+      }
+    },
+    "zerobrew %@ is available, but %@ isn’t writable." : {
+      "comment" : "A version number, then a folder path.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %1$@ ist verfügbar, aber %2$@ ist schreibgeschützt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "zerobrew %1$@ is available, but %2$@ isn’t writable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %1$@ est disponible, mais %2$@ n’est pas accessible en écriture."
+          }
+        }
+      }
+    },
+    "zerobrew %@ is available. This copy is managed by Homebrew, so it updates with your Homebrew packages." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %@ ist verfügbar. Diese Kopie wird von Homebrew verwaltet und mit deinen Homebrew-Paketen aktualisiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %@ est disponible. Cette copie est gérée par Homebrew et se met à jour avec vos paquets Homebrew."
+          }
+        }
+      }
+    },
+    "zerobrew %@ is ready." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %@ ist bereit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %@ est prêt."
+          }
+        }
+      }
+    },
+    "zerobrew %@ is the latest version." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %@ ist die neueste Version."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew %@ est la version la plus récente."
+          }
+        }
+      }
+    },
+    "zerobrew added a managed PATH block (between “# >>> zerobrew >>>” and “# <<< zerobrew <<<”) to your shell profile, so zb and the tools it installs work in Terminal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew hat deinem Shell-Profil einen verwalteten PATH-Block hinzugefügt (zwischen „# >>> zerobrew >>>“ und „# <<< zerobrew <<<“), damit zb und die damit installierten Tools im Terminal funktionieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew a ajouté un bloc PATH géré (entre « # >>> zerobrew >>> » et « # <<< zerobrew <<< ») à votre profil shell, pour que zb et les outils qu’il installe fonctionnent dans Terminal."
+          }
+        }
+      }
+    },
+    "zerobrew is ready." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew ist bereit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew est prêt."
+          }
+        }
+      }
+    },
+    "zerobrew was found at %@ but doesn’t start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew wurde unter %@ gefunden, startet aber nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zerobrew a été trouvé dans %@, mais ne démarre pas."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

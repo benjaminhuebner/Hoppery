@@ -32,7 +32,7 @@ struct ReleaseEntry: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
-                Text("Version \(Formatters.version(version))")
+                Text("Version \(Formatters.version(version))", bundle: #bundle)
                     .rowTitle()
                     .textSelection(.enabled)
                 if let note {
@@ -63,10 +63,10 @@ private struct ReleaseNotesText: View {
 
     var body: some View {
         if let link = ReleaseNotes.onlyLink(notes) {
-            Button("Release Notes") { openURL(link) }
+            Button(localized("Release Notes")) { openURL(link) }
                 .buttonStyle(.brewText)
                 .help(link.absoluteString)
-                .accessibilityHint("Opens \(link.displayHost) in your browser")
+                .accessibilityHint(localized("Opens \(link.displayHost) in your browser"))
         } else {
             ExpandableText(ReleaseNotes.attributed(notes), collapsedLineLimit: collapsedLineLimit)
                 // Links in the notes take the page's link color, not the system blue.
@@ -86,9 +86,9 @@ struct ProductVersionHistorySection: View {
 
     var body: some View {
         if let newest = history.releases.first {
-            PageSection("Version History") {
+            PageSection(String(localized: "Version History", bundle: #bundle)) {
                 if history.releases.count > 1 {
-                    SeeAllLink("See All") { showsHistory = true }
+                    SeeAllLink(String(localized: "See All", bundle: #bundle)) { showsHistory = true }
                 }
             } content: {
                 // The title and "See All" span the column; the entry keeps the text column's width.
@@ -116,7 +116,7 @@ struct VersionHistorySheet: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Version History")
+                Text("Version History", bundle: #bundle)
                     .panelTitle()
                 Text(history.appName)
                     .secondaryText()
@@ -145,13 +145,13 @@ struct VersionHistorySheet: View {
 
             HStack {
                 if let page = history.releasesPage, page.isWebURL {
-                    Button("Releases on GitHub") { openURL(page) }
+                    Button(localized("Releases on GitHub")) { openURL(page) }
                         .buttonStyle(.brewText)
                         .help(page.absoluteString)
-                        .accessibilityHint("Opens github.com in your browser")
+                        .accessibilityHint(localized("Opens github.com in your browser"))
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button(localized("Done")) { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.horizontal, Theme.Spacing.xl)
@@ -160,7 +160,7 @@ struct VersionHistorySheet: View {
         .frame(minWidth: 600, idealWidth: 640, minHeight: 480, idealHeight: 640)
         .background(.brewSurfaceRaised)
         .background {
-            Button("Close", action: { dismiss() })
+            Button(localized("Close"), action: { dismiss() })
                 .keyboardShortcut(.cancelAction)
                 .hidden()
         }

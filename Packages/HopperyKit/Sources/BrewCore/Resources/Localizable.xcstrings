@@ -1,0 +1,3634 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ can’t add sources." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kann keine Quellen hinzufügen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne peut pas ajouter de sources."
+          }
+        }
+      }
+    },
+    "%@ can’t remove sources." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kann keine Quellen entfernen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne peut pas supprimer de sources."
+          }
+        }
+      }
+    },
+    "%@ doesn’t remove dependencies on their own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernt Abhängigkeiten nicht einzeln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne supprime pas les dépendances séparément."
+          }
+        }
+      }
+    },
+    "%@ doesn’t run commands from the console." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ führt keine Befehle aus der Konsole aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’exécute pas de commandes depuis la console."
+          }
+        }
+      }
+    },
+    "%@ doesn’t support this." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unterstützt das nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne prend pas en charge cette opération."
+          }
+        }
+      }
+    },
+    "%@ exited with code %d: %@" : {
+      "comment" : "Expert mode. 1: a command line or program, 2: its exit status, 3: its error.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde mit Exit-Code %d beendet: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a renvoyé le code de sortie %2$d : %3$@"
+          }
+        }
+      }
+    },
+    "%@ from %@, saved by Hoppery on %@." : {
+      "comment" : "Saved app list. 1: “3 apps and 2 command line tools”, 2: a Mac’s name, 3: a date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von „%2$@“, am %3$@ mit Hoppery gesichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ from %2$@, saved by Hoppery on %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré par Hoppery le %3$@ : %1$@ de « %2$@ »."
+          }
+        }
+      }
+    },
+    "%@ has no sources to trust." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat keine Quellen, die als vertrauenswürdig markiert werden können."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas de sources à approuver."
+          }
+        }
+      }
+    },
+    "%@ has nothing to resolve here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %@ gibt es hier nichts zu beheben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a rien à régler ici pour %@."
+          }
+        }
+      }
+    },
+    "%@ isn’t installed on this Mac." : {
+      "comment" : "%@ is Homebrew or zerobrew.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist auf diesem Mac nicht installiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’est pas installé sur ce Mac."
+          }
+        }
+      }
+    },
+    "%@ needs %@. Install it in Settings → Sources." : {
+      "comment" : "1: an app, 2: Homebrew or zerobrew.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ braucht %2$@. Installiere es unter Einstellungen → Quellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ needs %2$@. Install it in Settings → Sources."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ nécessite %2$@. Installez-le dans Réglages → Sources."
+          }
+        }
+      }
+    },
+    "%@ needs %@. Install it on the Homebrew page." : {
+      "comment" : "1: an app, 2: Homebrew or zerobrew.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ braucht %2$@. Installiere es auf der Seite „Homebrew“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ needs %2$@. Install it on the Homebrew page."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ nécessite %2$@. Installez-le sur la page Homebrew."
+          }
+        }
+      }
+    },
+    "%@ of output read by Hoppery" : {
+      "comment" : "Part of a console status line: “exit 0 · 0.4 s · 12 KB of output …”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat %@ der Ausgabe gelesen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery a lu %@ de sortie"
+          }
+        }
+      }
+    },
+    "%@ removes %@ from your Applications folder." : {
+      "comment" : "1: Homebrew or zerobrew, 2: an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ entfernt %2$@ aus dem Ordner „Programme“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ removes %2$@ from your Applications folder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ supprime %2$@ de votre dossier Applications."
+          }
+        }
+      }
+    },
+    "%@ removes %@ from your Mac." : {
+      "comment" : "1: Homebrew or zerobrew, 2: an app or command line tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ entfernt %2$@ von deinem Mac."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ removes %2$@ from your Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ supprime %2$@ de votre Mac."
+          }
+        }
+      }
+    },
+    "%@ took too long and was stopped." : {
+      "comment" : "Expert mode. %@ is a command line or “Hoppery’s helper”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgebrochen, weil %@ zu lange gedauert hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai dépassé : %@ a été arrêté."
+          }
+        }
+      }
+    },
+    "%@ will be removed from your Applications folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird aus dem Ordner „Programme“ entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sera supprimé de votre dossier Applications."
+          }
+        }
+      }
+    },
+    "%@ will be removed from your Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird von deinem Mac entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sera supprimé de votre Mac."
+          }
+        }
+      }
+    },
+    "%@, saved by Hoppery on %@." : {
+      "comment" : "Saved app list. 1: “3 apps and 2 command line tools”, 2: a date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, am %2$@ mit Hoppery gesichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, saved by Hoppery on %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré par Hoppery le %2$@ : %1$@."
+          }
+        }
+      }
+    },
+    "%lld Apps" : {
+      "comment" : "A number of Mac apps in a button’s title.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld App"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Apps"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld App"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Apps"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Casks" : {
+      "comment" : "A number of Homebrew’s app packages in a button’s title.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Cask"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Casks"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Cask"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Casks"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cask"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld casks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Command Line Tools" : {
+      "comment" : "A number of command line tools in a button’s title.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Befehlszeilen-Tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Befehlszeilen-Tools"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Command Line Tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Command Line Tools"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outil en ligne de commande"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outils en ligne de commande"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Formulae" : {
+      "comment" : "A number of Homebrew’s command line packages in a button’s title.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formula"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formulae"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formula"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formulae"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formula"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formulae"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld apps" : {
+      "comment" : "A number of Mac apps.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld App"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Apps"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld casks" : {
+      "comment" : "A number of Homebrew’s app packages.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Cask"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Casks"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cask"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld casks"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cask"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld casks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld command line tools" : {
+      "comment" : "A number of command line tools.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Befehlszeilen-Tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Befehlszeilen-Tools"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld command line tool"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld command line tools"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outil en ligne de commande"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld outils en ligne de commande"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld formulae" : {
+      "comment" : "A number of Homebrew’s command line packages.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formula"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Formulae"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formula"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formulae"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formula"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld formulae"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "30 Days" : {
+      "comment" : "Chart period.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 jours"
+          }
+        }
+      }
+    },
+    "90 Days" : {
+      "comment" : "Chart period.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 jours"
+          }
+        }
+      }
+    },
+    "A quote isn’t closed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Anführungszeichen ist nicht geschlossen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un guillemet n’est pas fermé."
+          }
+        }
+      }
+    },
+    "AI & Assistants" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI & Assistenten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IA et assistants"
+          }
+        }
+      }
+    },
+    "All" : {
+      "comment" : "Search scope: casks and formulae.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout"
+          }
+        }
+      }
+    },
+    "App" : {
+      "comment" : "One Mac app, as a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        }
+      }
+    },
+    "App Management" : {
+      "comment" : "The pane in System Settings → Privacy & Security.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Verwaltung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestion des apps"
+          }
+        }
+      }
+    },
+    "App Scripts" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Skripte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts d’app"
+          }
+        }
+      }
+    },
+    "Apps" : {
+      "comment" : "Mac apps, as a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        }
+      }
+    },
+    "Ask for my password" : {
+      "comment" : "Option for when an app needs the administrator password.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach meinem Passwort fragen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander mon mot de passe"
+          }
+        }
+      }
+    },
+    "Ask with Touch ID" : {
+      "comment" : "Option for when an app needs the administrator password.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Touch ID bestätigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmer avec Touch ID"
+          }
+        }
+      }
+    },
+    "Background Items" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hintergrundobjekte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éléments en arrière-plan"
+          }
+        }
+      }
+    },
+    "Browsers" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigateurs"
+          }
+        }
+      }
+    },
+    "Business" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wirtschaft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Économie et entreprise"
+          }
+        }
+      }
+    },
+    "Caches" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches"
+          }
+        }
+      }
+    },
+    "Cancelled" : {
+      "comment" : "Status of a stopped install or update.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgebrochen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulé"
+          }
+        }
+      }
+    },
+    "Cancelled." : {
+      "comment" : "An install, update or removal was stopped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgebrochen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opération annulée."
+          }
+        }
+      }
+    },
+    "Cask" : {
+      "comment" : "Homebrew’s word for an app package, as a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cask"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cask"
+          }
+        }
+      }
+    },
+    "Cask Categories" : {
+      "comment" : "Sidebar heading, expert mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cask-Kategorien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégories de casks"
+          }
+        }
+      }
+    },
+    "Cask Charts" : {
+      "comment" : "Sidebar row, expert mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cask-Charts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top des casks"
+          }
+        }
+      }
+    },
+    "Casks" : {
+      "comment" : "Homebrew’s word for app packages, as a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casks"
+          }
+        }
+      }
+    },
+    "Categories" : {
+      "comment" : "Sidebar row.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégories"
+          }
+        }
+      }
+    },
+    "Charts" : {
+      "comment" : "Sidebar row.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classements"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geprüft …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
+          }
+        }
+      }
+    },
+    "Command Line Tool" : {
+      "comment" : "As a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlszeilen-Tool"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outil en ligne de commande"
+          }
+        }
+      }
+    },
+    "Command Line Tools" : {
+      "comment" : "As a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlszeilen-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils en ligne de commande"
+          }
+        }
+      }
+    },
+    "Communication" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommunikation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Communication"
+          }
+        }
+      }
+    },
+    "Cookies" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookies"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookies"
+          }
+        }
+      }
+    },
+    "Couldn’t accept the agreement. Open Xcode once, agree there, then try again." : {
+      "comment" : "Xcode’s license agreement.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Vereinbarung nicht akzeptieren. Öffne Xcode einmal, akzeptiere sie dort und versuche es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’accepter le contrat. Ouvrez Xcode une fois pour l’y accepter, puis réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t add it because Homebrew’s own apps and tools are already in Hoppery." : {
+      "comment" : "“it” is a source the person tried to add.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Quelle nicht hinzufügen, weil die Apps und Tools von Homebrew selbst schon in Hoppery sind."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter cette source, car Hoppery contient déjà les apps et outils propres à Homebrew."
+          }
+        }
+      }
+    },
+    "Couldn’t continue because %@ isn’t installed." : {
+      "comment" : "%@ is Homebrew or zerobrew.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte nicht fortfahren, weil %@ nicht installiert ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de continuer, car %@ n’est pas installé."
+          }
+        }
+      }
+    },
+    "Couldn’t continue because Xcode’s license agreement isn’t accepted on this Mac yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte nicht fortfahren, weil die Lizenzvereinbarung von Xcode auf diesem Mac noch nicht akzeptiert wurde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de continuer, car le contrat de licence de Xcode n’a pas encore été accepté sur ce Mac."
+          }
+        }
+      }
+    },
+    "Couldn’t continue without your password. Try again while Hoppery is open." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne dein Passwort konnte Hoppery nicht fortfahren. Versuche es erneut, während Hoppery geöffnet ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de continuer sans votre mot de passe. Réessayez lorsque Hoppery est ouvert."
+          }
+        }
+      }
+    },
+    "Couldn’t delete Hoppery’s data. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte seine Daten nicht löschen. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer les données de Hoppery. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t find %@. Try again later." : {
+      "comment" : "%@ is a noun phrase such as “Hoppery’s helper” or “the download”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte %@ nicht finden. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver %@. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t find Hoppery to move it to the Trash. Drag it from your Applications folder to the Trash instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery wurde nicht gefunden und konnte nicht in den Papierkorb gelegt werden. Ziehe es stattdessen aus dem Ordner „Programme“ in den Papierkorb."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer Hoppery dans la corbeille, car il est introuvable. Faites-le plutôt glisser de votre dossier Applications vers la corbeille."
+          }
+        }
+      }
+    },
+    "Couldn’t find your account on this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte deinen Benutzeraccount auf diesem Mac nicht finden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver votre compte sur ce Mac."
+          }
+        }
+      }
+    },
+    "Couldn’t finish because Hoppery’s helper stopped. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Hilfsprogramm von Hoppery wurde beendet, bevor es fertig war. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer, car l’outil d’assistance de Hoppery s’est arrêté. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t finish because it took too long. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vorgang hat zu lange gedauert und wurde abgebrochen. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer, car l’opération a pris trop de temps. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t finish because this step took longer than %lld minutes." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dieser Schritt wurde abgebrochen, weil er länger als %lld Minute gedauert hat."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dieser Schritt wurde abgebrochen, weil er länger als %lld Minuten gedauert hat."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Couldn’t finish because this step took longer than %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Couldn’t finish because this step took longer than %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de terminer, car cette étape a duré plus de %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de terminer, car cette étape a duré plus de %lld minutes."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Couldn’t finish because this step was stopped." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt wurde gestoppt, bevor er abgeschlossen war."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer, car cette étape a été interrompue."
+          }
+        }
+      }
+    },
+    "Couldn’t finish in the background because this step needs your password. It runs when you open Hoppery." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt braucht dein Passwort und kann deshalb nicht im Hintergrund ausgeführt werden. Hoppery führt ihn aus, sobald du es öffnest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer en arrière-plan, car cette étape nécessite votre mot de passe. Elle s’exécutera lorsque vous ouvrirez Hoppery."
+          }
+        }
+      }
+    },
+    "Couldn’t finish this step. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt konnte nicht abgeschlossen werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer cette étape. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t finish updating it. Try again." : {
+      "comment" : "“it” is an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Update konnte nicht abgeschlossen werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer la mise à jour. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t finish. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vorgang konnte nicht abgeschlossen werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer l’opération. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t install %@ because its source no longer offers it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte %@ nicht installieren, weil die Quelle es nicht mehr anbietet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer %@, car sa source ne le propose plus."
+          }
+        }
+      }
+    },
+    "Couldn’t install %@ because no source that offers it is turned on." : {
+      "comment" : "%@ is an app’s name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte %@ nicht installieren, weil keine eingeschaltete Quelle es anbietet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’installer %@, car aucune des sources qui le proposent n’est activée."
+          }
+        }
+      }
+    },
+    "Couldn’t load the latest apps. %@" : {
+      "comment" : "%@ is the reason.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die neuesten Apps nicht laden. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger la liste actuelle des apps. %@"
+          }
+        }
+      }
+    },
+    "Couldn’t make the change because macOS blocked it. Allow Hoppery in System Settings → Privacy & Security → App Management, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Änderung nicht vornehmen, weil macOS sie blockiert hat. Erlaube Hoppery unter Systemeinstellungen → Datenschutz & Sicherheit → App-Verwaltung und versuche es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’effectuer la modification, car macOS l’a bloquée. Autorisez Hoppery dans Réglages Système → Confidentialité et sécurité → Gestion des apps, puis réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t move Hoppery to the Trash. Drag it from the %@ folder to the Trash instead." : {
+      "comment" : "%@ is a folder’s name, such as Applications.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte nicht in den Papierkorb gelegt werden. Ziehe es stattdessen aus dem Ordner „%@“ in den Papierkorb."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer Hoppery dans la corbeille. Faites-le plutôt glisser du dossier %@ vers la corbeille."
+          }
+        }
+      }
+    },
+    "Couldn’t move Hoppery’s data to the Trash. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte seine Daten nicht in den Papierkorb legen. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de placer les données de Hoppery dans la corbeille. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t reach Hoppery’s helper. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte sein Hilfsprogramm nicht erreichen. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de contacter l’outil d’assistance de Hoppery. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t read the answer from Hoppery’s helper. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Antwort seines Hilfsprogramms nicht lesen. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire la réponse de l’outil d’assistance de Hoppery. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t remove %@ because %@ come from it. Remove them first." : {
+      "comment" : "1: a source (user/repository), 2: a list of installed apps and tools.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte %1$@ nicht entfernen, weil %2$@ aus dieser Quelle stammen. Deinstalliere sie zuerst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t remove %1$@ because %2$@ come from it. Remove them first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer %1$@, car %2$@ en proviennent. Désinstallez-les d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove %@ because %@ comes from it. Remove that first." : {
+      "comment" : "1: a source (user/repository), 2: an installed app or tool.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte %@ nicht entfernen, weil %@ aus dieser Quelle stammt. Deinstalliere es zuerst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer %1$@, car %2$@ en provient. Désinstallez-le d’abord."
+          }
+        }
+      }
+    },
+    "Couldn’t remove the Touch ID setting Hoppery added." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Einstellung für Touch ID nicht entfernen, die es hinzugefügt hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer le réglage Touch ID ajouté par Hoppery."
+          }
+        }
+      }
+    },
+    "Couldn’t remove the saved password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte das gesicherte Passwort nicht entfernen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer le mot de passe enregistré."
+          }
+        }
+      }
+    },
+    "Couldn’t repair Homebrew. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte Homebrew nicht reparieren. Versuche es später erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de réparer Homebrew. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Couldn’t run %@: %@" : {
+      "comment" : "Expert mode. 1: a command line, 2: macOS’s reason.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ konnte nicht ausgeführt werden: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t run %1$@: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’exécuter %1$@ : %2$@"
+          }
+        }
+      }
+    },
+    "Couldn’t save the password because your account isn’t allowed to make changes to this Mac. Ask the person who manages it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte das Passwort nicht sichern, weil dein Benutzeraccount keine Änderungen an diesem Mac vornehmen darf. Frag die Person, die den Mac verwaltet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le mot de passe, car votre compte n’est pas autorisé à modifier ce Mac. Demandez à la personne qui le gère."
+          }
+        }
+      }
+    },
+    "Couldn’t save the password. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte das Passwort nicht sichern. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le mot de passe. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t set up Hoppery’s helper. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte sein Hilfsprogramm nicht einrichten. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de configurer l’outil d’assistance de Hoppery. %@"
+          }
+        }
+      }
+    },
+    "Couldn’t set up automatic updates. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die automatischen Updates nicht einrichten. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de configurer les mises à jour automatiques. %@"
+          }
+        }
+      }
+    },
+    "Couldn’t start a program Hoppery needs. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Programm, das Hoppery braucht, konnte nicht gestartet werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer un programme nécessaire à Hoppery. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t start this step. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt konnte nicht gestartet werden. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer cette étape. Réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t use Hoppery’s helper because it isn’t signed by Hoppery’s developer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery kann sein Hilfsprogramm nicht verwenden, weil es nicht vom selben Entwickler wie Hoppery signiert ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’utiliser l’outil d’assistance de Hoppery, car il n’est pas signé par le développeur de Hoppery."
+          }
+        }
+      }
+    },
+    "Couldn’t use Hoppery’s helper because its signature couldn’t be checked." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery kann sein Hilfsprogramm nicht verwenden, weil sich dessen Signatur nicht prüfen ließ."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’utiliser l’outil d’assistance de Hoppery, car sa signature n’a pas pu être vérifiée."
+          }
+        }
+      }
+    },
+    "Couldn’t use Hoppery’s helper because this copy of Hoppery isn’t signed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte sein Hilfsprogramm nicht verwenden, weil diese Kopie von Hoppery nicht signiert ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’utiliser l’outil d’assistance de Hoppery, car cette copie de Hoppery n’est pas signée."
+          }
+        }
+      }
+    },
+    "Couldn’t use Hoppery’s helper. Quit Hoppery, open it again, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte sein Hilfsprogramm nicht verwenden. Beende Hoppery, öffne es wieder und versuche es dann erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’utiliser l’outil d’assistance de Hoppery. Quittez Hoppery, rouvrez-le, puis réessayez."
+          }
+        }
+      }
+    },
+    "Couldn’t use the developer’s source %@ because it isn’t trusted yet. Choose Try Again to trust it." : {
+      "comment" : "%@ is a source’s name (user/repository); Try Again is a button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery konnte die Entwicklerquelle „%@“ nicht verwenden, weil du ihr noch nicht vertraust. Wähle „Erneut versuchen“, um ihr zu vertrauen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’utiliser la source de développeur %@, car elle n’est pas encore approuvée. Choisissez Réessayer pour l’approuver."
+          }
+        }
+      }
+    },
+    "Daily" : {
+      "comment" : "How often updates are checked.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Täglich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours"
+          }
+        }
+      }
+    },
+    "Databases" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenbanken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bases de données"
+          }
+        }
+      }
+    },
+    "Developer Tools" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwickler-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils de développement"
+          }
+        }
+      }
+    },
+    "Discover" : {
+      "comment" : "Sidebar row.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entdecken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrir"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "comment" : "Status of a finished install or update.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "Don’t ask me" : {
+      "comment" : "Option for when an app needs the administrator password: the helper answers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht fragen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas me demander"
+          }
+        }
+      }
+    },
+    "Education" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éducation"
+          }
+        }
+      }
+    },
+    "Entertainment" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterhaltung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divertissement"
+          }
+        }
+      }
+    },
+    "Error: %@" : {
+      "comment" : "A line in the log; %@ is the error message.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur : %@"
+          }
+        }
+      }
+    },
+    "Every 6 Hours" : {
+      "comment" : "How often updates are checked.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 6 Stunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les 6 heures"
+          }
+        }
+      }
+    },
+    "Every Hour" : {
+      "comment" : "How often updates are checked.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stündlich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les heures"
+          }
+        }
+      }
+    },
+    "Failed" : {
+      "comment" : "Status of a failed install or update.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlgeschlagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec"
+          }
+        }
+      }
+    },
+    "Files" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers"
+          }
+        }
+      }
+    },
+    "Finance" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finanzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finance"
+          }
+        }
+      }
+    },
+    "Finishing" : {
+      "comment" : "Status of an install or update.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird abgeschlossen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalisation"
+          }
+        }
+      }
+    },
+    "Formula" : {
+      "comment" : "Homebrew’s word for a command line package, as a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formula"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formula"
+          }
+        }
+      }
+    },
+    "Formula Categories" : {
+      "comment" : "Sidebar heading, expert mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formula-Kategorien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégories de formulae"
+          }
+        }
+      }
+    },
+    "Formula Charts" : {
+      "comment" : "Sidebar row, expert mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formula-Charts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top des formulae"
+          }
+        }
+      }
+    },
+    "Formulae" : {
+      "comment" : "Homebrew’s word for command line packages, as a heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formulae"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formulae"
+          }
+        }
+      }
+    },
+    "Games" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiele"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeux"
+          }
+        }
+      }
+    },
+    "Graphics & Design" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafik & Design"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphisme et design"
+          }
+        }
+      }
+    },
+    "Helper Tools" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfsprogramme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils d’assistance"
+          }
+        }
+      }
+    },
+    "Homebrew and zerobrew use the proxy from System Settings: %@" : {
+      "comment" : "%@ is the proxy’s address.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew und zerobrew verwenden den Proxy aus den Systemeinstellungen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew et zerobrew utilisent le proxy défini dans Réglages Système : %@"
+          }
+        }
+      }
+    },
+    "Hoppery cleaned up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat aufgeräumt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery a terminé le nettoyage."
+          }
+        }
+      }
+    },
+    "Hoppery cleaned up: %@ freed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat aufgeräumt: %@ freigegeben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery a terminé le nettoyage et libéré %@."
+          }
+        }
+      }
+    },
+    "Hoppery helper" : {
+      "comment" : "Program name at the start of a technical error line: “%@ exited with 1: …”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfsprogramm von Hoppery"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outil d’assistance de Hoppery"
+          }
+        }
+      }
+    },
+    "Hoppery is checking for updates. Try again in a moment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery sucht gerade nach Updates. Versuche es gleich noch einmal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery recherche des mises à jour. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "Hoppery is still installing, updating or removing apps. You can uninstall it once they’re done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery installiert, aktualisiert oder entfernt noch Apps. Du kannst es deinstallieren, sobald das erledigt ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery est encore en train d’installer, de mettre à jour ou de supprimer des apps. Vous pourrez le désinstaller une fois ces opérations terminées."
+          }
+        }
+      }
+    },
+    "Hoppery is updating apps in the background. Try again in a few minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery aktualisiert gerade Apps im Hintergrund. Versuche es in ein paar Minuten erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery met à jour des apps en arrière-plan. Réessayez dans quelques minutes."
+          }
+        }
+      }
+    },
+    "Hoppery quit unexpectedly last time. To copy the details, choose Help → Copy Support Information." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery wurde beim letzten Mal unerwartet beendet. Um die Details zu kopieren, wähle Hilfe → Support-Informationen kopieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery s’est fermé de manière inattendue la dernière fois. Pour copier les détails, choisissez Aide → Copier les informations d’assistance."
+          }
+        }
+      }
+    },
+    "Hoppery repaired Homebrew: %@." : {
+      "comment" : "%@ says what was repaired.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery hat Homebrew repariert: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery a réparé Homebrew : %@."
+          }
+        }
+      }
+    },
+    "Hoppery wants to let you use Touch ID for administrator rights." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte Touch ID für Administratorrechte einschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite activer Touch ID pour les droits d’administrateur."
+          }
+        }
+      }
+    },
+    "Hoppery wants to remove the Touch ID setting it added." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte die Einstellung für Touch ID entfernen, die es hinzugefügt hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite supprimer le réglage Touch ID qu’il a ajouté."
+          }
+        }
+      }
+    },
+    "Hoppery wants to remove the password its helper saved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte das Passwort entfernen, das sein Hilfsprogramm gesichert hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite supprimer le mot de passe enregistré par son outil d’assistance."
+          }
+        }
+      }
+    },
+    "Hoppery wants to turn off Touch ID for administrator rights." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery möchte Touch ID für Administratorrechte ausschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery souhaite désactiver Touch ID pour les droits d’administrateur."
+          }
+        }
+      }
+    },
+    "Hoppery’s background updater quit unexpectedly last time. To copy the details, choose Help → Copy Support Information." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Hintergrund-Updater von Hoppery wurde beim letzten Mal unerwartet beendet. Um die Details zu kopieren, wähle Hilfe → Support-Informationen kopieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le programme de mise à jour en arrière-plan de Hoppery s’est fermé de manière inattendue la dernière fois. Pour copier les détails, choisissez Aide → Copier les informations d’assistance."
+          }
+        }
+      }
+    },
+    "Hoppery’s helper" : {
+      "comment" : "Noun phrase inside error messages, such as “Couldn’t find %@.”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das Hilfsprogramm von Hoppery"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’outil d’assistance de Hoppery"
+          }
+        }
+      }
+    },
+    "Installed" : {
+      "comment" : "Sidebar row: the installed apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installées"
+          }
+        }
+      }
+    },
+    "Installing" : {
+      "comment" : "Status of an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird installiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation"
+          }
+        }
+      }
+    },
+    "Languages & Runtimes" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmiersprachen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langages et runtimes"
+          }
+        }
+      }
+    },
+    "Logs" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokolle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historiques"
+          }
+        }
+      }
+    },
+    "Media Tools" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medien-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils multimédias"
+          }
+        }
+      }
+    },
+    "Menu Bar" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüleiste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barre des menus"
+          }
+        }
+      }
+    },
+    "Moving to the Trash" : {
+      "comment" : "Status of an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird in den Papierkorb gelegt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à la corbeille"
+          }
+        }
+      }
+    },
+    "Music & Audio" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik & Audio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musique et audio"
+          }
+        }
+      }
+    },
+    "Networking & Cloud" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerk & Cloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseau et cloud"
+          }
+        }
+      }
+    },
+    "Not cleaned up: %@" : {
+      "comment" : "%@ is “Homebrew: ” and why it failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht aufgeräumt: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoyage non effectué : %@"
+          }
+        }
+      }
+    },
+    "On Other Macs" : {
+      "comment" : "Sidebar row.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf anderen Macs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur d’autres Mac"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "comment" : "Category.\nKind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonstiges"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        }
+      }
+    },
+    "Photo & Video" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto & Video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo et vidéo"
+          }
+        }
+      }
+    },
+    "Privacy & Security" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz & Sicherheit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité et sécurité"
+          }
+        }
+      }
+    },
+    "Productivity" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktivität"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Productivité"
+          }
+        }
+      }
+    },
+    "Removing" : {
+      "comment" : "Status of an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression"
+          }
+        }
+      }
+    },
+    "Removing app data" : {
+      "comment" : "Status of an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Daten werden entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression des données de l’app"
+          }
+        }
+      }
+    },
+    "Saved Data" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesicherte Daten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données enregistrées"
+          }
+        }
+      }
+    },
+    "Saved Windows" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesicherte Fenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres enregistrées"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
+          }
+        }
+      }
+    },
+    "Shared Data" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsame Daten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données partagées"
+          }
+        }
+      }
+    },
+    "Shell & Terminal" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell & Terminal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell et Terminal"
+          }
+        }
+      }
+    },
+    "Some updates may be missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Updates fehlen möglicherweise"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque peut-être des mises à jour"
+          }
+        }
+      }
+    },
+    "Starting" : {
+      "comment" : "Status of an install or update.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gestartet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrage"
+          }
+        }
+      }
+    },
+    "System Background Items" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System-Hintergrundobjekte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éléments système en arrière-plan"
+          }
+        }
+      }
+    },
+    "That password isn’t correct. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Passwort ist falsch. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce mot de passe est incorrect. Réessayez."
+          }
+        }
+      }
+    },
+    "The administrator prompt was cancelled, so the selected app data wasn’t moved to the Trash." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anfrage nach Administratorrechten wurde abgebrochen, daher wurden die ausgewählten App-Daten nicht in den Papierkorb gelegt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demande de mot de passe administrateur a été annulée. Les données sélectionnées de l’app n’ont donc pas été placées dans la corbeille."
+          }
+        }
+      }
+    },
+    "The administrator prompt was cancelled, so these items weren’t moved to the Trash:" : {
+      "comment" : "Followed by lines with the items’ paths.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anfrage nach Administratorrechten wurde abgebrochen, daher wurden diese Objekte nicht in den Papierkorb gelegt:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demande de mot de passe administrateur a été annulée. Ces éléments n’ont donc pas été placés dans la corbeille :"
+          }
+        }
+      }
+    },
+    "The console doesn’t run sudo. Commands that need administrator rights ask for your password themselves." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Konsole führt sudo nicht aus. Befehle, die Administratorrechte brauchen, fragen selbst nach deinem Passwort."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La console n’exécute pas sudo. Les commandes qui nécessitent des droits d’administrateur demandent elles-mêmes votre mot de passe."
+          }
+        }
+      }
+    },
+    "The console runs brew and zb commands, not “%@”." : {
+      "comment" : "%@ is the program the person typed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Konsole führt brew- und zb-Befehle aus, nicht „%@“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La console exécute les commandes brew et zb, pas « %@ »."
+          }
+        }
+      }
+    },
+    "The console runs one command at a time, without pipes, redirects or variables (“%@”). Put the character in quotes to pass it on." : {
+      "comment" : "%@ is a character such as | or >.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Konsole führt jeweils einen Befehl aus, ohne Pipes, Umleitungen oder Variablen („%@“). Setze das Zeichen in Anführungszeichen, damit es an den Befehl übergeben wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La console exécute une seule commande à la fois, sans pipes, redirections ni variables (« %@ »). Mettez ce caractère entre guillemets pour le transmettre à la commande."
+          }
+        }
+      }
+    },
+    "The server couldn’t be reached." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server ist nicht erreichbar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de contacter le serveur."
+          }
+        }
+      }
+    },
+    "The server took too long to respond." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat nicht rechtzeitig geantwortet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a mis trop de temps à répondre."
+          }
+        }
+      }
+    },
+    "This test copy of Hoppery doesn’t remove anything." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Testkopie von Hoppery entfernt nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie de test de Hoppery ne supprime rien."
+          }
+        }
+      }
+    },
+    "To install them on another Mac, open this file there with Hoppery." : {
+      "comment" : "Second line of a saved app list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um die Apps auf einem anderen Mac zu installieren, öffne diese Datei dort mit Hoppery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les installer sur un autre Mac, ouvrez ce fichier avec Hoppery sur cet autre Mac."
+          }
+        }
+      }
+    },
+    "Top Apps" : {
+      "comment" : "Chart.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top des apps"
+          }
+        }
+      }
+    },
+    "Top Casks" : {
+      "comment" : "Chart, expert mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Casks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top des casks"
+          }
+        }
+      }
+    },
+    "Top Command Line Tools" : {
+      "comment" : "Chart.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Befehlszeilen-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top des outils en ligne de commande"
+          }
+        }
+      }
+    },
+    "Top Formulae" : {
+      "comment" : "Chart, expert mode.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top-Formulae"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top des formulae"
+          }
+        }
+      }
+    },
+    "Trending" : {
+      "comment" : "Chart of the apps that grow fastest.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Trend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendances"
+          }
+        }
+      }
+    },
+    "Type a brew or zb command." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen brew- oder zb-Befehl ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez une commande brew ou zb."
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "comment" : "Sidebar row: the Updates page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
+          }
+        }
+      }
+    },
+    "Updating" : {
+      "comment" : "Status of an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird aktualisiert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour"
+          }
+        }
+      }
+    },
+    "Utilities" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dienstprogramme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilitaires"
+          }
+        }
+      }
+    },
+    "Waiting" : {
+      "comment" : "Status of a queued install or update.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente"
+          }
+        }
+      }
+    },
+    "Web Storage" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webspeicher"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage web"
+          }
+        }
+      }
+    },
+    "Website Data" : {
+      "comment" : "Kind of app data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websitedaten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données de sites web"
+          }
+        }
+      }
+    },
+    "Weekly" : {
+      "comment" : "How often updates are checked.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wöchentlich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les semaines"
+          }
+        }
+      }
+    },
+    "Writing & Notes" : {
+      "comment" : "Category.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreiben & Notizen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écriture et notes"
+          }
+        }
+      }
+    },
+    "Year" : {
+      "comment" : "Chart period: the last 365 days.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Jahr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 an"
+          }
+        }
+      }
+    },
+    "Your password wasn’t accepted. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Passwort wurde nicht akzeptiert. Versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre mot de passe n’a pas été accepté. Réessayez."
+          }
+        }
+      }
+    },
+    "You’re offline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist offline."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes hors ligne."
+          }
+        }
+      }
+    },
+    "administrator command" : {
+      "comment" : "Program name at the start of a technical error line: “%@ exited with 1: …”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratorbefehl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande administrateur"
+          }
+        }
+      }
+    },
+    "apps" : {
+      "comment" : "Mac apps, in a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "apps"
+          }
+        }
+      }
+    },
+    "casks" : {
+      "comment" : "Homebrew’s word for app packages, in a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "casks"
+          }
+        }
+      }
+    },
+    "command line tools" : {
+      "comment" : "In a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlszeilen-Tools"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "outils en ligne de commande"
+          }
+        }
+      }
+    },
+    "formulae" : {
+      "comment" : "Homebrew’s word for command line packages, in a sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formulae"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "formulae"
+          }
+        }
+      }
+    },
+    "“%@” needs a terminal. Run it in Terminal instead." : {
+      "comment" : "%@ is a command such as brew edit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ braucht ein Terminal. Führe den Befehl stattdessen in der App „Terminal“ aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » nécessite un terminal. Exécutez plutôt cette commande dans Terminal."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

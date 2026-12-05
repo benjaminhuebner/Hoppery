@@ -17,22 +17,22 @@ struct UpdatesSettingsView: View {
     var body: some View {
         @Bindable var preferences = model.preferences
         Form {
-            Section("Automatic Updates") {
+            Section(localized("Automatic Updates")) {
                 Toggle(isOn: Binding(
                     get: { model.preferences.autoUpdateApps },
                     set: { on in withBrewAnimation(Theme.Motion.smooth) { model.preferences.autoUpdateApps = on } }
                 )) {
-                    Text("Update apps automatically")
-                    Text("Also while Hoppery is closed.")
+                    Text("Update apps automatically", bundle: #bundle)
+                    Text("Also while Hoppery is closed.", bundle: #bundle)
                 }
                 .goldSwitch()
                 if model.backgroundItems[.updater] == .requiresApproval,
                    model.preferences.autoUpdateApps || model.preferences.updatesManagersAutomatically {
                     LabeledContent {
-                        Button("Open System Settings") { model.openLoginItemsSettings() }
+                        Button(localized("Open System Settings")) { model.openLoginItemsSettings() }
                     } label: {
-                        Text("Updates wait while Hoppery is closed")
-                        Text("Turn on Hoppery in Login Items & Extensions.")
+                        Text("Updates wait while Hoppery is closed", bundle: #bundle)
+                        Text("Turn on Hoppery in Login Items & Extensions.", bundle: #bundle)
                     }
                 }
                 Picker(selection: $preferences.updateFrequency) {
@@ -40,12 +40,12 @@ struct UpdatesSettingsView: View {
                         Text(frequency.title).tag(frequency)
                     }
                 } label: {
-                    Text("Check for updates")
+                    Text("Check for updates", bundle: #bundle)
                     Text(lastChecked)
                 }
                 Toggle(isOn: $preferences.includeSelfUpdatingApps) {
-                    Text("Include apps that update themselves")
-                    Text("Such as browsers, which have their own updater.")
+                    Text("Include apps that update themselves", bundle: #bundle)
+                    Text("Such as browsers, which have their own updater.", bundle: #bundle)
                 }
                 .goldSwitch()
                 .help(ifAny: model.preferences.expertMode ? "brew outdated --greedy" : nil)
@@ -71,7 +71,9 @@ struct UpdatesSettingsView: View {
     }
 
     private var lastChecked: String {
-        model.isCheckingForUpdates ? "Checking…" : Formatters.lastChecked(model.preferences.lastUpdateCheck)
+        model.isCheckingForUpdates
+            ? String(localized: "Checking…", bundle: #bundle)
+            : Formatters.lastChecked(model.preferences.lastUpdateCheck)
     }
 }
 
@@ -92,7 +94,7 @@ private struct ExcludedAppsSection: View {
         let items = excludedItems
         Section {
             if items.isEmpty {
-                Text("Every app is updated automatically.")
+                Text("Every app is updated automatically.", bundle: #bundle)
                     .foregroundStyle(.brewTextSecondary)
             } else {
                 ForEach(items) { item in
@@ -101,10 +103,10 @@ private struct ExcludedAppsSection: View {
             }
             addMenu
         } header: {
-            Text("Not Updated Automatically")
+            Text("Not Updated Automatically", bundle: #bundle)
         } footer: {
             if !items.isEmpty {
-                Text("You update these yourself in Updates.")
+                Text("You update these yourself in Updates.", bundle: #bundle)
                     .captionText()
             }
         }
@@ -134,13 +136,13 @@ private struct ExcludedAppsSection: View {
                     model.preferences.setAutoUpdate(true, for: item.id)
                 }
             } label: {
-                Label("Remove", systemImage: "minus.circle")
+                Label(localized("Remove"), systemImage: "minus.circle")
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)
             .foregroundStyle(.brewTextSecondary)
-            .help("Update \(item.name) automatically again")
-            .accessibilityLabel("Update \(item.name) automatically again")
+            .help(localized("Update \(item.name) automatically again"))
+            .accessibilityLabel(localized("Update \(item.name) automatically again"))
         }
     }
 
@@ -156,14 +158,14 @@ private struct ExcludedAppsSection: View {
                     }
                 }
             } label: {
-                Label("Add App", systemImage: "plus")
+                Label(localized("Add App"), systemImage: "plus")
             }
             .menuStyle(.button)
             .buttonStyle(.borderless)
             .menuIndicator(.hidden)
             .fixedSize()
             .disabled(candidates.isEmpty)
-            .help("Choose an app that Hoppery shouldn’t update automatically")
+            .help(localized("Choose an app that Hoppery shouldn’t update automatically"))
             Spacer(minLength: 0)
         }
     }
@@ -175,14 +177,15 @@ private struct ExcludedAppsSection: View {
             let name = app?.name ?? id.token
             let detail: String
             if let installed = model.installedPackage(for: id) {
-                let version = installed.installedVersion.map(Formatters.version) ?? "Installed"
+                let version = installed.installedVersion.map(Formatters.version)
+                    ?? String(localized: "Installed", bundle: #bundle)
                 if isExpert, let source = model.source(installed.sourceID)?.name {
                     detail = "\(source) · \(version)"
                 } else {
                     detail = version
                 }
             } else {
-                detail = "Not installed"
+                detail = String(localized: "Not installed", bundle: #bundle)
             }
             return Item(id: id, name: name, detail: detail, app: app)
         }

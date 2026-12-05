@@ -86,15 +86,19 @@ final class AdminPasswordAlert: NSObject {
     private let store: (String) async throws -> Void
     private var isChecking = false
 
-    static let explanation = "Enter the password you use to log in to this Mac. Hoppery’s helper keeps it in this Mac’s keychain."
+    static let explanation = String(
+        localized: "Enter the password you use to log in to this Mac. Hoppery’s helper keeps it in this Mac’s keychain.",
+        bundle: #bundle
+    )
 
     init(store: @escaping (String) async throws -> Void) {
         let alert = NSAlert()
         alert.icon = Self.lockIcon
-        alert.messageText = "Hoppery wants to install apps without asking for your password."
+        alert.messageText = String(localized: "Hoppery wants to install apps without asking for your password.",
+                                   bundle: #bundle)
         alert.informativeText = Self.explanation
-        allowButton = alert.addButton(withTitle: "Allow")
-        cancelButton = alert.addButton(withTitle: "Cancel")
+        allowButton = alert.addButton(withTitle: String(localized: "Allow", bundle: #bundle))
+        cancelButton = alert.addButton(withTitle: String(localized: "Cancel", bundle: #bundle))
         self.alert = alert
         self.store = store
         super.init()
@@ -106,10 +110,10 @@ final class AdminPasswordAlert: NSObject {
         userName.isEditable = false
         userName.isSelectable = false
         userName.bezelStyle = .roundedBezel
-        userName.setAccessibilityLabel("User Name")
-        passwordField.placeholderString = "Password"
+        userName.setAccessibilityLabel(String(localized: "User Name", bundle: #bundle))
+        passwordField.placeholderString = String(localized: "Password", bundle: #bundle)
         passwordField.bezelStyle = .roundedBezel
-        passwordField.setAccessibilityLabel("Password")
+        passwordField.setAccessibilityLabel(String(localized: "Password", bundle: #bundle))
         let stack = NSStackView(views: [userName, passwordField])
         stack.orientation = .vertical
         stack.spacing = 8

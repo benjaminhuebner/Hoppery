@@ -23,25 +23,25 @@ struct AdvancedSettingsView: View {
                 StorageSection()
             }
 
-            Section("Troubleshooting") {
+            Section(localized("Troubleshooting")) {
                 if model.preferences.expertMode {
                     LabeledContent {
-                        Button("Show in Finder") {
+                        Button(localized("Show in Finder")) {
                             let folder = ShellEnvironment.applicationSupportDirectory
                             NSWorkspace.shared.activateFileViewerSelecting([folder])
                         }
                     } label: {
-                        Text("Application Support folder")
+                        Text("Application Support folder", bundle: #bundle)
                         CodeText(Self.applicationSupportPath)
                     }
                 }
 
                 LabeledContent {
-                    Button("Reset…", role: .destructive) {
+                    Button(localized("Reset…"), role: .destructive) {
                         isConfirmingReset = true
                     }
                 } label: {
-                    Text("Reset all settings")
+                    Text("Reset all settings", bundle: #bundle)
                 }
             }
 
@@ -57,20 +57,23 @@ struct AdvancedSettingsView: View {
                         UninstallHopperyLabel()
                     }
                 } label: {
-                    Text("Remove Hoppery from this Mac")
-                    Text("Your apps stay and keep working.")
+                    Text("Remove Hoppery from this Mac", bundle: #bundle)
+                    Text("Your apps stay and keep working.", bundle: #bundle)
                 }
             }
         }
         .formStyle(.grouped)
-        .confirmationDialog("Reset all settings?", isPresented: $isConfirmingReset) {
-            Button("Reset", role: .destructive, action: resetSettings)
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(Text("Reset All Settings?", bundle: #bundle), isPresented: $isConfirmingReset) {
+            Button(localized("Reset"), role: .destructive, action: resetSettings)
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
             // With the settings in iCloud the other Macs take the reset over.
-            Text(model.canKeepAppListsInICloud && model.isSignedInToICloud && model.preferences.keepsSettingsInICloud
-                ? "Your apps, sources and the apps you update yourself stay as they are. Your other Macs get the same settings through iCloud."
-                : "Your apps, sources and the apps you update yourself stay as they are.")
+            if model.canKeepAppListsInICloud && model.isSignedInToICloud && model.preferences.keepsSettingsInICloud {
+                Text("Your apps, sources and the apps you update yourself stay as they are. Your other Macs get the same settings through iCloud.",
+                     bundle: #bundle)
+            } else {
+                Text("Your apps, sources and the apps you update yourself stay as they are.", bundle: #bundle)
+            }
         }
     }
 
@@ -106,7 +109,7 @@ private struct UninstallHopperyLabel: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        Text("Uninstall Hoppery…")
+        Text("Uninstall Hoppery…", bundle: #bundle)
             .foregroundStyle(isEnabled ? Color.brewDanger : Color.brewTextTertiary)
     }
 }

@@ -19,9 +19,9 @@ public enum OperationKind: String, Codable, Sendable, Hashable {
 
     public var verb: String {
         switch self {
-        case .install, .bootstrap: "Installing"
-        case .update, .maintenance: "Updating"
-        case .uninstall: "Removing"
+        case .install, .bootstrap: String(localized: "Installing", bundle: #bundle, comment: "Status of an app.")
+        case .update, .maintenance: String(localized: "Updating", bundle: #bundle, comment: "Status of an app.")
+        case .uninstall: String(localized: "Removing", bundle: #bundle, comment: "Status of an app.")
         }
     }
 }
@@ -100,11 +100,11 @@ public final class BrewOperation: Identifiable {
 
     public private(set) var state: OperationState = .queued
     public private(set) var progress: Double?
-    public private(set) var phase: String = "Waiting"
+    public private(set) var phase: String = StatusText.waiting
     /// The phase a backend reported, or nil while the operation only has its own placeholder ("Waiting", then
     /// "Starting"): callers then name the kind of work instead (`kind.verb`).
     public var reportedPhase: String? {
-        phase.isEmpty || phase == "Starting" || phase == "Waiting" ? nil : phase
+        phase.isEmpty || phase == StatusText.starting || phase == StatusText.waiting ? nil : phase
     }
     public private(set) var log: [LogLine] = []
     public private(set) var startedAt: Date?
@@ -184,7 +184,7 @@ public final class BrewOperation: Identifiable {
     func markRunning() {
         state = .running
         startedAt = .now
-        phase = "Starting"
+        phase = StatusText.starting
     }
 
     func finish(_ final: OperationState) {
@@ -195,12 +195,12 @@ public final class BrewOperation: Identifiable {
         switch final {
         case .succeeded:
             progress = 1
-            phase = "Done"
+            phase = String(localized: "Done", bundle: #bundle, comment: "Status of a finished install or update.")
         case .failed(let message):
-            phase = "Failed"
-            append(.info, "Error: \(message)")
+            phase = StatusText.failed
+            append(.info, StatusText.error(message))
         case .cancelled:
-            phase = "Cancelled"
+            phase = String(localized: "Cancelled", bundle: #bundle, comment: "Status of a stopped install or update.")
         default: break
         }
         let callback = onFinish
@@ -239,7 +239,7 @@ public final class BrewOperation: Identifiable {
     func beginFinalizing() {
         drain()
         apply(.progress(1))
-        apply(.phase("Finishing"))
+        apply(.phase(String(localized: "Finishing", bundle: #bundle, comment: "Status of an install or update.")))
         isFinalizing = true
     }
 
@@ -255,9 +255,9 @@ public final class BrewOperation: Identifiable {
         guard state == .succeeded else { return }
         drain()
         state = .failed(message)
-        phase = "Failed"
+        phase = StatusText.failed
         finishedAt = .now
-        append(.info, "Error: \(message)")
+        append(.info, StatusText.error(message))
     }
 
     private func append(_ stream: LogLine.Stream, _ text: String, recordsInConsole: Bool = true) {
@@ -276,5 +276,17 @@ public final class BrewOperation: Identifiable {
         if log.count > Self.maxLogLines {
             log.removeFirst(log.count - Self.maxLogLines)
         }
+    }
+}
+
+/// An operation's own status texts.
+private enum StatusText {
+    static let waiting = String(localized: "Waiting", bundle: #bundle, comment: "Status of a queued install or update.")
+    static let starting = String(localized: "Starting", bundle: #bundle, comment: "Status of an install or update.")
+    static let failed = String(localized: "Failed", bundle: #bundle, comment: "Status of a failed install or update.")
+
+    /// The failure's line in the operation's log and the console.
+    static func error(_ message: String) -> String {
+        String(localized: "Error: \(message)", bundle: #bundle, comment: "A line in the log; %@ is the error message.")
     }
 }

@@ -2,6 +2,16 @@
   "id": "cask:jordanbaird-ice",
   "subtitle": "Hide menu bar items",
   "description": "Ice hides menu bar items you rarely need and shows them when you click or hover. It can also show hidden items in a separate bar below the menu bar, search them and change the menu bar’s appearance.\n\nIt is a common alternative to Bartender.",
+  "localizations": {
+    "de": {
+      "subtitle": "Menüleistenobjekte ausblenden",
+      "description": "Ice blendet Objekte in der Menüleiste aus, die du selten brauchst, und zeigt sie, wenn du klickst oder den Zeiger darüber bewegst. Ice kann ausgeblendete Objekte auch in einer eigenen Leiste unter der Menüleiste zeigen, sie durchsuchen und das Aussehen der Menüleiste ändern.\n\nIce ist eine gängige Alternative zu Bartender."
+    },
+    "fr": {
+      "subtitle": "Ranger les icônes de menu",
+      "description": "Ice masque les éléments de la barre des menus dont vous avez rarement besoin et les affiche au clic ou au survol. Il peut aussi afficher les éléments masqués dans une barre distincte placée dessous, les rechercher et modifier l’apparence de la barre des menus.\n\nOn l’utilise souvent à la place de Bartender."
+    }
+  },
   "categories": [
     "menu-bar",
     "utilities"

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import BrewCore
 import BrewDesign
 import SwiftUI
 
@@ -30,7 +31,15 @@ struct SystemSettingsPicture: View {
     /// The section of Login Items & Extensions that lists Hoppery's helper, as System Settings names it: "App
     /// Background Activity" on macOS 26, "Background App Activity" from macOS 27 on.
     static var backgroundSection: String {
-        if #available(macOS 27, *) { "Background App Activity" } else { "App Background Activity" }
+        if #available(macOS 27, *) {
+            String(localized: "Background App Activity", bundle: #bundle)
+        } else {
+            String(localized: "App Background Activity", bundle: #bundle)
+        }
+    }
+
+    static var loginItemsPane: String {
+        String(localized: "Login Items & Extensions", bundle: #bundle)
     }
 
     var body: some View {
@@ -38,7 +47,7 @@ struct SystemSettingsPicture: View {
             window(switchOn: isGranted ? 1 : pose.toggle)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("In System Settings, \(pane): turn on Hoppery.")
+        .accessibilityLabel(localized("In System Settings, \(pane): turn on Hoppery."))
     }
 
     private func window(switchOn: Double) -> some View {
@@ -144,7 +153,7 @@ struct MacAlertPicture: View {
             alert(pressed: isGranted ? 0 : (1 - pose.press) * 10)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("macOS asks whether “Hoppery” may access data from other apps. Click Allow.")
+        .accessibilityLabel(localized("macOS asks whether “Hoppery” may access data from other apps. Click Allow."))
     }
 
     /// - Parameter pressed: 0…1, how far Allow is pressed down.
@@ -152,16 +161,18 @@ struct MacAlertPicture: View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return VStack(spacing: 0) {
             BrewIcon(size: 40)
-            Text(verbatim: "“Hoppery” would like to access data from other apps.")
+            // macOS's own wording, in the language macOS shows it.
+            Text("“Hoppery” would like to access data from other apps.", bundle: #bundle)
                 .font(Theme.Typography.rowTitle)
                 .foregroundStyle(OnboardingColor.text)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             HStack {
-                AlertButton(title: "Don’t Allow", fill: Color.brewFill, label: OnboardingColor.text)
+                AlertButton(title: String(localized: "Don’t Allow", bundle: #bundle), fill: Color.brewFill,
+                            label: OnboardingColor.text)
                 Spacer(minLength: 0)
-                AlertButton(title: "Allow", fill: Color.systemAccent, label: .white)
+                AlertButton(title: String(localized: "Allow", bundle: #bundle), fill: Color.systemAccent, label: .white)
                     .brightness(-0.08 * pressed)
                     // Beside the word, so the pointer doesn't cover it.
                     .pointerTarget(at: UnitPoint(x: 0.8, y: 0.55))

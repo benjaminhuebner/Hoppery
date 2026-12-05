@@ -27,18 +27,22 @@ enum UninstallPathError: Error, LocalizedError, Sendable, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .empty: "An empty path was ignored."
-        case .notAbsolute(let p): "“\(p)” must start with “/” or “~/”."
-        case .controlCharacters: "A path containing control characters was ignored."
-        case .traversal(let p): "“\(p)” contains “..” or “.” components."
-        case .doubleSlash(let p): "“\(p)” contains “//”."
-        case .globNotInLastComponent(let p): "“\(p)” uses a wildcard outside its last component."
+        case .empty: String(localized: "An empty path was ignored.", bundle: #bundle)
+        case .notAbsolute(let p): String(localized: "“\(p)” must start with “/” or “~/”.", bundle: #bundle)
+        case .controlCharacters: String(localized: "A path containing control characters was ignored.", bundle: #bundle)
+        case .traversal(let p): String(localized: "“\(p)” contains “..” or “.” components.", bundle: #bundle)
+        case .doubleSlash(let p): String(localized: "“\(p)” contains “//”.", bundle: #bundle)
+        case .globNotInLastComponent(let p): String(localized: "“\(p)” uses a wildcard outside its last component.",
+                                                    bundle: #bundle)
         case .globTooBroad(let p):
-            "The wildcard in “\(p)” is too broad: only * and ? are allowed, with at least 4 literal characters in a row that name the app."
-        case .tooManyMatches(let p, let count, let limit): "“\(p)” matches \(count) items (the limit is \(limit))."
-        case .isProtectedRoot(let p): "“\(p)” is a system folder and can’t be removed."
-        case .outsideAllowedLocations(let p): "“\(p)” is outside the folders an app may clean up."
-        case .systemItem(let p): "“\(p)” belongs to macOS and is never removed."
+            String(localized: "The wildcard in “\(p)” is too broad: only * and ? are allowed, with at least 4 literal characters in a row that name the app.", bundle: #bundle)
+        case .tooManyMatches(let p, let count, let limit):
+            String(localized: "“\(p)” matches \(count) items (the limit is \(limit)).", bundle: #bundle)
+        case .isProtectedRoot(let p): String(localized: "“\(p)” is a system folder and can’t be removed.",
+                                             bundle: #bundle)
+        case .outsideAllowedLocations(let p): String(localized: "“\(p)” is outside the folders an app may clean up.",
+                                                     bundle: #bundle)
+        case .systemItem(let p): String(localized: "“\(p)” belongs to macOS and is never removed.", bundle: #bundle)
         }
     }
 }
@@ -106,7 +110,7 @@ struct UninstallPathValidator: Sendable {
         let path = url.path
         guard let match = try resolve(path, allowGlobs: false, owner: owner).first else {
             // Read only as "Skipped: …" in the output, like the reasons above.
-            throw BrewError.unsupported("“\(path)” isn’t there anymore.")
+            throw BrewError.unsupported(String(localized: "“\(path)” isn’t there anymore.", bundle: #bundle))
         }
         return match
     }

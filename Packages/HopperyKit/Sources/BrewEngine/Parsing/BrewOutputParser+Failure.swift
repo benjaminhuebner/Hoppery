@@ -34,42 +34,72 @@ extension BrewOutputParser {
         // Not recognized: the tool's own line stays out of the message, in `detail` (`technicalDescription`).
         let raw = errorLines.last(where: { !cleaned($0).isEmpty }).map(cleaned)
             ?? otherLines.last(where: { !$0.isEmpty && !$0.hasPrefix("==>") }).map(cleaned)
-        let message = if let action = fallbackAction(command: command, token: token, activity: activity) {
-            "Couldn’t \(action). Try again."
-        } else {
-            "Couldn’t finish because \(tool.sourceKind.displayName) stopped. Try again."
-        }
+        let message = fallbackMessage(command: command, token: token, activity: activity)
+            ?? String(localized: "Couldn’t finish because \(tool.sourceKind.displayName) stopped. Try again.",
+                      bundle: #bundle)
         return .commandFailed(command: command, exitCode: exitCode, message: message, detail: raw)
     }
 
-    /// What the failed command was doing, in plain words ("install it", "add the source"), or nil for anything else
+    /// What the failed command couldn't do, in plain words ("Couldn’t install it."), or nil for anything else
     /// (queries, Homebrew's own update and maintenance).
-    private static func fallbackAction(command: String, token: String?, activity: Activity?) -> String? {
+    private static func fallbackMessage(command: String, token: String?, activity: Activity?) -> String? {
         let subject = subject(command: command, token: token)
+        func install() -> String {
+            subject.say(String(localized: "Couldn’t install it. Try again.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t install this tool. Try again.", bundle: #bundle),
+                        app: String(localized: "Couldn’t install this app. Try again.", bundle: #bundle))
+        }
+        func update() -> String {
+            subject.say(String(localized: "Couldn’t update it. Try again.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t update this tool. Try again.", bundle: #bundle),
+                        app: String(localized: "Couldn’t update this app. Try again.", bundle: #bundle))
+        }
+        func remove() -> String {
+            subject.say(String(localized: "Couldn’t remove it. Try again.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t remove this tool. Try again.", bundle: #bundle),
+                        app: String(localized: "Couldn’t remove this app. Try again.", bundle: #bundle))
+        }
         switch activity {
-        case .install: return "install \(subject)"
-        case .upgrade: return "update \(subject)"
-        case .uninstall: return "remove \(subject)"
+        case .install: return install()
+        case .upgrade: return update()
+        case .uninstall: return remove()
         case .maintenance, nil: break
         }
         // "brew install --cask firefox", "/opt/homebrew/bin/brew untap acme/apps", "zb upgrade jq": the first word
         // after the program that isn't an option.
         let subcommand = command.split(separator: " ").dropFirst().first { !$0.hasPrefix("-") }.map(String.init)
         switch subcommand {
-        case "install", "reinstall": return "install \(subject)"
-        case "upgrade": return "update \(subject)"
-        case "uninstall", "remove", "rm": return "remove \(subject)"
-        case "tap": return "add the source"
-        case "untap": return "remove the source"
-        case "trust": return "trust the source"
+        case "install", "reinstall": return install()
+        case "upgrade": return update()
+        case "uninstall", "remove", "rm": return remove()
+        case "tap": return String(localized: "Couldn’t add the source. Try again.", bundle: #bundle)
+        case "untap": return String(localized: "Couldn’t remove the source. Try again.", bundle: #bundle)
+        case "trust": return String(localized: "Couldn’t trust the source. Try again.", bundle: #bundle)
         default: return nil
         }
     }
 
-    /// "it" for a package (the line sits next to its name), else what the command was about.
-    private static func subject(command: String, token: String?) -> String {
-        if token != nil { return "it" }
-        return command.contains("--formula") ? "this tool" : "this app"
+    /// Who a failure line is about.
+    private enum Subject {
+        /// "it": the line sits next to the package's name.
+        case package
+        /// "this tool" or "this app": what a command without a package was about.
+        case tool, app
+
+        /// The sentence for this subject. Each is a whole sentence, since other languages word them differently.
+        func say(_ package: @autoclosure () -> String, tool: @autoclosure () -> String,
+                 app: @autoclosure () -> String) -> String {
+            switch self {
+            case .package: package()
+            case .tool: tool()
+            case .app: app()
+            }
+        }
+    }
+
+    private static func subject(command: String, token: String?) -> Subject {
+        if token != nil { return .package }
+        return command.contains("--formula") ? .tool : .app
     }
 
     /// Whether a failure may come from something wrong with Homebrew itself, so `brew doctor` is worth asking
@@ -94,8 +124,8 @@ extension BrewOutputParser {
         command: String,
         token: String?
     ) -> BrewError? {
-        // Never Homebrew's short name ("docker-desktop" under "Docker Desktop"); always after "Couldn’t …", so lowercase.
-        let name = subject(command: command, token: token)
+        // Never Homebrew's short name ("docker-desktop" under "Docker Desktop").
+        let subject = subject(command: command, token: token)
         func failed(_ message: String) -> BrewError {
             .commandFailed(command: command, exitCode: exitCode, message: message)
         }
@@ -128,18 +158,25 @@ extension BrewOutputParser {
             }
             // Still locked after waiting (`HomebrewLock`).
             if lines.contains(where: HomebrewLock.isLockError) {
-                return failed("Couldn’t start because another update is still running. Try again in a moment.")
+                return failed(String(localized: "Couldn’t start because another update is still running. Try again in a moment.", bundle: #bundle))
             }
             if let line = find("there is already an app at", "it seems there is already an app") {
                 // Without a package to sit next to, the app in the way is named by its file.
-                let app = token == nil
-                    ? firstQuoted(in: line).map { URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent } ?? name
-                    : name
-                return failed("Couldn’t install \(app) because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.")
+                if token == nil,
+                   let app = firstQuoted(in: line).map({ URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent }) {
+                    return failed(String(localized: "Couldn’t install \(app) because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle))
+                }
+                return failed(subject.say(
+                    String(localized: "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle)))
             }
             if find("is different from the one being installed") != nil {
                 // Adopt refused; Homebrew's line with both versions stays in the output.
-                return failed("Couldn’t keep \(name) up to date because your copy is a different version. Move your copy to the Trash, then get it again.")
+                return failed(subject.say(
+                    String(localized: "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t keep this tool up to date because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle),
+                    app: String(localized: "Couldn’t keep this app up to date because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle)))
             }
             // "Refusing to load cask user/tap/name from untrusted tap user/tap.": the model asks about the tap
             // (`TapTrust`), so the message names it instead of Homebrew's `brew trust` fix.
@@ -151,67 +188,125 @@ extension BrewOutputParser {
             if find("refusing to uninstall") != nil {
                 let dependents = (lines + otherLines).lazy.compactMap(requiringPackages(in:)).first ?? []
                 guard !dependents.isEmpty else {
-                    return failed("Couldn’t remove \(name) because other apps or tools need it. Remove them first.")
+                    return failed(subject.say(
+                        String(localized: "Couldn’t remove it because other apps or tools need it. Remove them first.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t remove this tool because other apps or tools need it. Remove them first.", bundle: #bundle),
+                        app: String(localized: "Couldn’t remove this app because other apps or tools need it. Remove them first.", bundle: #bundle)))
                 }
-                let needs = dependents.count == 1 ? "needs" : "need"
-                let them = dependents.count == 1 ? "it" : "them"
-                return failed("Couldn’t remove \(name) because \(dependents.englishList) \(needs) it. Remove \(them) first.")
+                let list = dependents.sentenceList
+                if dependents.count == 1 {
+                    return failed(subject.say(
+                        String(localized: "Couldn’t remove it because \(list) needs it. Remove \(list) first.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t remove this tool because \(list) needs it. Remove \(list) first.", bundle: #bundle),
+                        app: String(localized: "Couldn’t remove this app because \(list) needs it. Remove \(list) first.", bundle: #bundle)))
+                }
+                return failed(subject.say(
+                    String(localized: "Couldn’t remove it because \(list) need it. Remove them first.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t remove this tool because \(list) need it. Remove them first.", bundle: #bundle),
+                    app: String(localized: "Couldn’t remove this app because \(list) need it. Remove them first.", bundle: #bundle)))
             }
             if let line = find("depends on hardware architecture") {
                 // "… but you are running {:type=>:intel, :bits=>64}." / "… running arm64."
                 let running = line.range(of: "you are running").map { line[$0.upperBound...].lowercased() } ?? ""
-                let mac = running.contains("intel") || running.contains("x86")
-                    ? "Intel-based Macs"
-                    : running.contains("arm") ? "Macs with Apple silicon" : "this Mac"
-                return .unsupported("Couldn’t install \(name) because it isn’t available for \(mac).")
+                if running.contains("intel") || running.contains("x86") {
+                    return .unsupported(subject.say(
+                        String(localized: "Couldn’t install it because it isn’t available for Intel-based Macs.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t install this tool because it isn’t available for Intel-based Macs.", bundle: #bundle),
+                        app: String(localized: "Couldn’t install this app because it isn’t available for Intel-based Macs.", bundle: #bundle)))
+                }
+                if running.contains("arm") {
+                    return .unsupported(subject.say(
+                        String(localized: "Couldn’t install it because it isn’t available for Macs with Apple silicon.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t install this tool because it isn’t available for Macs with Apple silicon.", bundle: #bundle),
+                        app: String(localized: "Couldn’t install this app because it isn’t available for Macs with Apple silicon.", bundle: #bundle)))
+                }
+                return .unsupported(subject.say(
+                    String(localized: "Couldn’t install it because it isn’t available for this Mac.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool because it isn’t available for this Mac.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app because it isn’t available for this Mac.", bundle: #bundle)))
             }
             if let line = find("does not run on macos versions older than") {
                 let version = line.range(of: #"older than .+$"#, options: .regularExpression)
                     .map { line[$0].dropFirst("older than ".count).trimmingCharacters(in: CharacterSet(charactersIn: ". ")) }
-                return .unsupported("Couldn’t install \(name) because it needs \(version.map { "macOS \($0)" } ?? "a newer version of macOS") or later.")
+                if let version {
+                    return .unsupported(subject.say(
+                        String(localized: "Couldn’t install it because it needs macOS \(version) or later.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t install this tool because it needs macOS \(version) or later.", bundle: #bundle),
+                        app: String(localized: "Couldn’t install this app because it needs macOS \(version) or later.", bundle: #bundle)))
+                }
+                return .unsupported(subject.say(
+                    String(localized: "Couldn’t install it because it needs a newer version of macOS.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool because it needs a newer version of macOS.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app because it needs a newer version of macOS.", bundle: #bundle)))
             }
             if find("does not run on macos versions newer than", "does not run on macos versions other than",
                     "this cask requires macos") != nil {
-                return .unsupported("Couldn’t install \(name) because it doesn’t run on this version of macOS.")
+                return .unsupported(subject.say(
+                    String(localized: "Couldn’t install it because it doesn’t run on this version of macOS.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool because it doesn’t run on this version of macOS.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app because it doesn’t run on this version of macOS.", bundle: #bundle)))
             }
             if let line = find("conflicts with") {
                 if let match = line.firstMatch(of: #/'([^']+)' conflicts with '([^']+)'/#) {
                     // The engine has no catalog to look up the other one's app name, so it gets its short name.
                     let other = displayName(String(match.output.2))
                     let first = displayName(String(match.output.1))
-                    let subject = token.map(displayName) == first ? name : first
-                    return failed("Couldn’t install \(subject) while \(other) is installed. Remove \(other) first.")
+                    guard token.map(displayName) == first else {
+                        return failed(String(localized: "Couldn’t install \(first) while \(other) is installed. Remove \(other) first.", bundle: #bundle))
+                    }
+                    return failed(subject.say(
+                        String(localized: "Couldn’t install it while \(other) is installed. Remove \(other) first.", bundle: #bundle),
+                        tool: String(localized: "Couldn’t install this tool while \(other) is installed. Remove \(other) first.", bundle: #bundle),
+                        app: String(localized: "Couldn’t install this app while \(other) is installed. Remove \(other) first.", bundle: #bundle)))
                 }
-                return failed("Couldn’t install \(name) because something that’s already installed is in the way.")
+                return failed(subject.say(
+                    String(localized: "Couldn’t install it because something that’s already installed is in the way.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool because something that’s already installed is in the way.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app because something that’s already installed is in the way.", bundle: #bundle)))
             }
             if find("app management permission", "operation not permitted") != nil {
                 return failed(AppManagementStatus.refusalMessage)
             }
             if find("checksum mismatch", "sha-256 mismatch", "sha256 mismatch", "reports different checksum") != nil {
-                return .verificationFailed("Couldn’t verify the download. Try again later.")
+                return .verificationFailed(String(localized: "Couldn’t verify the download. Try again later.", bundle: #bundle))
             }
 
             // zerobrew specifics (an expert-mode source, so its name and Homebrew's words may appear).
             if find("initialization required") != nil {
-                return failed("Couldn’t continue because zerobrew isn’t set up yet. Set it up on the Homebrew page, then try again.")
+                return failed(String(localized: "Couldn’t continue because zerobrew isn’t set up yet. Set it up on the Homebrew page, then try again.", bundle: #bundle))
             }
             if find("has no binary artifacts", "only casks with 'binary' artifacts") != nil {
-                return .unsupported("Couldn’t install \(name) with zerobrew. Use Homebrew for it instead.")
+                return .unsupported(subject.say(
+                    String(localized: "Couldn’t install it with zerobrew. Use Homebrew for it instead.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool with zerobrew. Use Homebrew for it instead.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app with zerobrew. Use Homebrew for it instead.", bundle: #bundle)))
             }
             if find("is not supported (only homebrew/core)") != nil {
-                return .unsupported("Couldn’t install \(name) with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead.")
+                return .unsupported(subject.say(
+                    String(localized: "Couldn’t install it with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app with zerobrew, which installs only from homebrew/core. Use Homebrew for it instead.", bundle: #bundle)))
             }
             if find("link step did not complete", "conflicting files") != nil {
-                return failed("Couldn’t finish installing \(name) because other files are in the way.")
+                return failed(subject.say(
+                    String(localized: "Couldn’t finish installing it because other files are in the way.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t finish installing this tool because other files are in the way.", bundle: #bundle),
+                    app: String(localized: "Couldn’t finish installing this app because other files are in the way.", bundle: #bundle)))
             }
 
             // Not found / not installed.
             if find("no available formula", "no available cask", "no cask with this name", "is unavailable",
                     "no formulae or casks found", "missing formula", "was not found. did you mean") != nil {
-                return failed("Couldn’t find \(name). Its source may no longer offer it.")
+                return failed(subject.say(
+                    String(localized: "Couldn’t find it. Its source may no longer offer it.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t find this tool. Its source may no longer offer it.", bundle: #bundle),
+                    app: String(localized: "Couldn’t find this app. Its source may no longer offer it.", bundle: #bundle)))
             }
             if find("is not installed", "no such keg") != nil {
-                return failed("Couldn’t find \(name) on this Mac. It may have been removed already.")
+                return failed(subject.say(
+                    String(localized: "Couldn’t find it on this Mac. It may have been removed already.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t find this tool on this Mac. It may have been removed already.", bundle: #bundle),
+                    app: String(localized: "Couldn’t find this app on this Mac. It may have been removed already.", bundle: #bundle)))
             }
 
             // Network.
@@ -219,10 +314,10 @@ extension BrewOutputParser {
                     "network is unreachable", "failed to download resource", "download failed", "network failure",
                     "connection reset", "ssl_connect", "ssl certificate", "error sending request", "dns error",
                     "timed out after") != nil {
-                return .network("Couldn’t download it. Check your internet connection and try again.")
+                return .network(String(localized: "Couldn’t download it. Check your internet connection and try again.", bundle: #bundle))
             }
             if find("permission denied") != nil {
-                return failed("Couldn’t change some files because of their permissions.")
+                return failed(String(localized: "Couldn’t change some files because of their permissions.", bundle: #bundle))
             }
             return nil
         }

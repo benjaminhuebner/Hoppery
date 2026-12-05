@@ -184,7 +184,8 @@ public enum SystemProxy {
         let now = current()
         let proxies = ["https_proxy", "http_proxy", "all_proxy"].compactMap { now[$0] }
         if let first = proxies.first {
-            CommandJournal.note("Homebrew and zerobrew use the proxy from System Settings: \(first)")
+            CommandJournal.note(String(localized: "Homebrew and zerobrew use the proxy from System Settings: \(first)",
+                                       bundle: #bundle, comment: "%@ is the proxy’s address."))
         }
     }
 

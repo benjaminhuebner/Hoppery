@@ -1,7 +1,17 @@
 {
   "id": "cask:codexbar",
-  "subtitle": "AI coding limits at a glance",
-  "description": "CodexBar is a small menu bar app that shows how much of your AI coding plan you’ve used, with session, weekly and monthly windows and a countdown to each reset. It supports Codex, Claude Code and other providers, each as its own status item or merged into one. It has no Dock icon.",
+  "subtitle": "Track AI coding usage limits",
+  "description": "CodexBar is a small menu bar app that shows your AI coding usage against session, weekly and monthly limits, with a countdown to each reset. It supports Codex, Claude Code and other providers, each as its own status item or merged into one. It has no Dock icon.",
+  "localizations": {
+    "de": {
+      "subtitle": "Nutzungslimits für KI-Coding",
+      "description": "CodexBar ist eine kleine App für die Menüleiste. Sie zeigt, wie viel du von deinen Sitzungs-, Wochen- und Monatslimits für KI-Coding verbraucht hast und wie lange es dauert, bis jedes Limit zurückgesetzt wird. Unterstützt werden Codex, Claude Code und weitere Anbieter, jeder mit einem eigenen Symbol in der Menüleiste oder alle in einem zusammengefasst. Im Dock erscheint CodexBar nicht."
+    },
+    "fr": {
+      "subtitle": "Suivre les quotas de codage IA",
+      "description": "CodexBar est une petite app de la barre des menus qui affiche votre utilisation des outils de codage IA par rapport aux limites par session, par semaine et par mois, avec un compte à rebours jusqu’à chaque réinitialisation. Elle prend en charge Codex, Claude Code et d’autres fournisseurs, chacun avec sa propre icône dans la barre des menus ou tous réunis en une seule. Elle n’a pas d’icône dans le Dock."
+    }
+  },
   "categories": [
     "menu-bar",
     "ai"

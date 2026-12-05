@@ -29,7 +29,9 @@ extension HopperyModel {
         }
         guard let backend = services.backends[command.manager], managerStatus[command.manager]?.isInstalled == true else {
             CommandJournal.note("$ \(command.displayString)")
-            CommandJournal.note("\(command.manager.displayName) isn’t installed on this Mac.")
+            let manager = command.manager.displayName
+            CommandJournal.note(String(localized: "\(manager) isn’t installed on this Mac.", bundle: #bundle,
+                                       comment: "%@ is Homebrew or zerobrew."))
             return
         }
         consoleCommand = command

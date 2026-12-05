@@ -2,6 +2,16 @@
   "id": "formula:starship",
   "subtitle": "Prompt for any shell",
   "description": "Starship is a customizable prompt for zsh, bash, fish and other shells. It shows context such as the Git branch and status, language versions, cloud profiles and command duration, but only when it is relevant to the current directory.\n\nIt is written in Rust and configured with a single starship.toml file. Use a Nerd Font to see its icons.",
+  "localizations": {
+    "de": {
+      "subtitle": "Prompt für jede Shell",
+      "description": "Starship ist ein anpassbarer Prompt für zsh, bash, fish und andere Shells. Er zeigt Kontext wie Git-Branch und -Status, Sprachversionen, Cloud-Profile und die Dauer von Befehlen, aber nur, wenn das für das aktuelle Verzeichnis relevant ist.\n\nStarship ist in Rust geschrieben und wird mit einer einzigen Datei starship.toml konfiguriert. Damit die Symbole erscheinen, brauchst du eine Nerd Font."
+    },
+    "fr": {
+      "subtitle": "Invite pour tous les shells",
+      "description": "Starship est une invite de commande personnalisable pour zsh, bash, fish et d’autres shells. Elle affiche des informations de contexte comme la branche et l’état Git, les versions des langages, les profils cloud et la durée des commandes, mais seulement quand elles concernent le répertoire courant.\n\nÉcrite en Rust, elle se configure avec un seul fichier starship.toml. Utilisez une Nerd Font pour voir ses icônes."
+    }
+  },
   "categories": [
     "shell"
   ],

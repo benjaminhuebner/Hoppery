@@ -2,6 +2,16 @@
   "id": "cask:windows-app",
   "subtitle": "Connect to Windows PCs",
   "description": "Windows App, formerly Microsoft Remote Desktop, connects to Windows PCs and cloud desktops such as Windows 365, Azure Virtual Desktop and Microsoft Dev Box. It supports multiple monitors, clipboard and folder redirection, and microphone and camera passthrough.\n\nYou need access to a Windows PC or a cloud PC provided by your organization.",
+  "localizations": {
+    "de": {
+      "subtitle": "Mit Windows-PCs verbinden",
+      "description": "Windows App, früher Microsoft Remotedesktop, verbindet sich mit Windows-PCs und Cloud-Desktops wie Windows 365, Azure Virtual Desktop und Microsoft Dev Box. Die App unterstützt mehrere Monitore, die Umleitung von Zwischenablage und Ordnern sowie das Durchreichen von Mikrofon und Kamera.\n\nDu brauchst Zugriff auf einen Windows-PC oder einen Cloud-PC, den deine Organisation bereitstellt."
+    },
+    "fr": {
+      "subtitle": "Se connecter à des PC Windows",
+      "description": "Windows App, anciennement Microsoft Remote Desktop, se connecte à des PC Windows et à des bureaux dans le cloud comme Windows 365, Azure Virtual Desktop et Microsoft Dev Box. L’app prend en charge plusieurs écrans, la redirection du presse-papiers et des dossiers, ainsi que la transmission du micro et de la caméra.\n\nVous devez avoir accès à un PC Windows ou à un PC cloud fourni par votre organisation."
+    }
+  },
   "categories": [
     "utilities",
     "business"

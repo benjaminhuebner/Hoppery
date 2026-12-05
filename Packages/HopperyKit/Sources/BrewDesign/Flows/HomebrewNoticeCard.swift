@@ -48,37 +48,41 @@ public struct HomebrewNoticeCard: View {
 
     private var title: String {
         switch notice {
-        case .repairNeedsPermission: "Some apps may not install or update"
-        case .developerToolsMissing: "Some apps can’t be installed yet"
-        case .developerToolsOutdated: "Apple’s developer tools need an update"
-        case .xcodeOutdated: "Xcode needs an update"
-        case .macOSUnsupported: "Some apps may not install on this macOS"
-        case .intelUnsupported: "Homebrew no longer supports Intel Macs"
+        case .repairNeedsPermission: String(localized: "Some apps may not install or update", bundle: #bundle)
+        case .developerToolsMissing: String(localized: "Some apps can’t be installed yet", bundle: #bundle)
+        case .developerToolsOutdated: String(localized: "Apple’s developer tools need an update", bundle: #bundle)
+        case .xcodeOutdated: String(localized: "Xcode needs an update", bundle: #bundle)
+        case .macOSUnsupported: String(localized: "Some apps may not install on this version of macOS", bundle: #bundle)
+        case .intelUnsupported: String(localized: "Homebrew no longer supports Intel Macs", bundle: #bundle)
         }
     }
 
     private var message: String {
         switch notice {
         case .repairNeedsPermission:
-            "Homebrew’s folders need a repair. Hoppery can do it with your password."
+            String(localized: "Homebrew’s folders need a repair. Hoppery can do it with your password.", bundle: #bundle)
         case .developerToolsMissing:
-            "Apple’s developer tools are missing. Hoppery can install them with your password."
+            String(localized: "Apple’s developer tools are missing. Hoppery can install them with your password.",
+                   bundle: #bundle)
         case .developerToolsOutdated:
-            "Some apps can’t be installed until then."
+            String(localized: "Some apps can’t be installed until then.", bundle: #bundle,
+                   comment: "Under “Apple’s developer tools need an update”: until they are updated.")
         case .xcodeOutdated:
-            "Some apps can’t be installed until it’s updated in the App Store, or removed if you don’t use it."
+            String(localized: "Some apps can’t be installed until it’s updated in the App Store, or removed if you don’t use it.",
+                   bundle: #bundle, comment: "“It” is Xcode.")
         case .macOSUnsupported:
-            "Updating macOS fixes this."
+            String(localized: "Updating macOS fixes this.", bundle: #bundle)
         case .intelUnsupported:
-            "Most apps still install, but problems on this Mac won’t be fixed."
+            String(localized: "Most apps still install, but problems on this Mac won’t be fixed.", bundle: #bundle)
         }
     }
 
     private var actionTitle: String? {
         switch notice {
-        case .repairNeedsPermission: "Repair…"
-        case .developerToolsMissing: "Install…"
-        case .developerToolsOutdated: "Software Update…"
+        case .repairNeedsPermission: String(localized: "Repair…", bundle: #bundle)
+        case .developerToolsMissing: String(localized: "Install…", bundle: #bundle)
+        case .developerToolsOutdated: String(localized: "Software Update…", bundle: #bundle,
+                                             comment: "Opens System Settings → General → Software Update.")
         case .xcodeOutdated, .macOSUnsupported, .intelUnsupported: nil
         }
     }

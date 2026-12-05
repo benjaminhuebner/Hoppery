@@ -2,6 +2,16 @@
   "id": "formula:fd",
   "subtitle": "Find files by name",
   "description": "fd finds files and folders by name and is a friendlier alternative to find. It has a short syntax (fd pattern), searches in parallel, colors its output and skips hidden files and anything in .gitignore by default.\n\nIt is written in Rust and pairs well with fzf and ripgrep.",
+  "localizations": {
+    "de": {
+      "subtitle": "Dateien nach Namen finden",
+      "description": "fd findet Dateien und Ordner nach Namen und ist eine benutzerfreundlichere Alternative zu find. Es hat eine kurze Syntax (fd Muster), sucht parallel, färbt die Ausgabe ein und überspringt standardmäßig ausgeblendete Dateien und alles, was in .gitignore steht.\n\nfd ist in Rust geschrieben und passt gut zu fzf und ripgrep."
+    },
+    "fr": {
+      "subtitle": "Trouver des fichiers par nom",
+      "description": "fd trouve les fichiers et les dossiers par leur nom, et il est plus simple à utiliser que find. Sa syntaxe est courte (fd pattern), il cherche en parallèle, colore ses résultats et ignore par défaut les fichiers cachés et tout ce qui figure dans .gitignore.\n\nÉcrit en Rust, il se combine bien avec fzf et ripgrep."
+    }
+  },
   "categories": [
     "shell"
   ],

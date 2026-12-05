@@ -2,6 +2,16 @@
   "id": "formula:docker-compose",
   "subtitle": "Multi-container apps in YAML",
   "description": "Docker Compose defines multi-container applications in a compose.yaml file, including services, networks and volumes, and starts them all with docker compose up.\n\nThis installs Compose as a plugin for the docker CLI, and its Setup Notes explain how to register it. It needs a container engine such as Colima, OrbStack or Docker Desktop.",
+  "localizations": {
+    "de": {
+      "subtitle": "Multi-Container-Apps in YAML",
+      "description": "Docker Compose beschreibt Anwendungen aus mehreren Containern in einer Datei compose.yaml, samt Diensten, Netzwerken und Volumes, und startet alle mit docker compose up.\n\nInstalliert wird Compose als Plug-in für die docker-CLI, und der Abschnitt „Hinweise zur Einrichtung“ erklärt, wie du es registrierst. Du brauchst eine Container-Engine wie Colima, OrbStack oder Docker Desktop."
+    },
+    "fr": {
+      "subtitle": "Apps multiconteneurs en YAML",
+      "description": "Docker Compose décrit des applications multiconteneurs dans un fichier compose.yaml, avec leurs services, leurs réseaux et leurs volumes, et les démarre toutes avec docker compose up.\n\nCompose est installé ici comme plug-in de la commande docker, et ses notes d’installation expliquent comment l’enregistrer. Il a besoin d’un moteur de conteneurs comme Colima, OrbStack ou Docker Desktop."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

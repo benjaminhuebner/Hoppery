@@ -61,44 +61,45 @@ struct AvailableUpdates: View {
     private var emptyState: some View {
         if Self.showsNoHomebrew(model: model, items: items) {
             EmptyStateView(
-                "Homebrew Isn’t Installed",
+                String(localized: "Homebrew Isn’t Installed", bundle: #bundle),
                 systemImage: "shippingbox",
-                message: "Hoppery installs and updates apps with Homebrew."
+                message: String(localized: "Hoppery installs and updates apps with Homebrew.", bundle: #bundle)
             ) {
-                Button("Install Homebrew") { model.installManager(.homebrew) }
+                Button(localized("Install Homebrew")) { model.installManager(.homebrew) }
                     .pillButton(.primary, size: .large)
                     .disabled(model.latestManagerOperation(for: .homebrew).map { !$0.isFinished } ?? false)
             }
         } else if let blocked = model.activeBlocker {
             // "Everything Is Up to Date" would be a guess: the blocked manager wasn't asked.
             EmptyStateView(
-                "Waiting for Xcode’s License",
+                String(localized: "Waiting for Xcode’s License", bundle: #bundle),
                 systemImage: "doc.text",
-                message: "Accept it to check your apps for updates."
+                message: String(localized: "Accept it to check your apps for updates.", bundle: #bundle)
             ) {
-                Button("Review…") { model.requestBlockerResolution(blocked.manager) }
+                Button(localized("Review…")) { model.requestBlockerResolution(blocked.manager) }
                     .pillButton(.neutral, size: .large)
             }
         } else if let failure = model.lastUpdateCheckFailure {
             EmptyStateView(
-                "Couldn’t Check for Updates",
+                String(localized: "Couldn’t Check for Updates", bundle: #bundle),
                 systemImage: "exclamationmark.triangle",
                 // The backend's words only in expert mode; otherwise in the tooltip.
                 message: model.preferences.expertMode
                     ? failure
-                    : "Check your internet connection, then try again."
+                    : String(localized: "Check your internet connection, then try again.", bundle: #bundle)
             ) {
-                Button("Try Again") { Task { await model.checkForUpdates() } }
+                Button(localized("Try Again")) { Task { await model.checkForUpdates() } }
                     .pillButton(.neutral, size: .large)
                     .disabled(model.isCheckingForUpdates)
             }
             .lineLimit(3)
             .help(failure)
         } else {
+            let noun = (shownKind ?? .cask).noun(expert: shownKind != nil).plural
             EmptyStateView(
-                "Everything Is Up to Date",
+                String(localized: "Everything Is Up to Date", bundle: #bundle),
                 systemImage: "checkmark.circle",
-                message: "Updates for your \((shownKind ?? .cask).noun(expert: shownKind != nil).plural) appear here."
+                message: String(localized: "Updates for your \(noun) appear here.", bundle: #bundle)
             )
         }
     }
@@ -136,6 +137,6 @@ private struct UpdateRowsSkeleton: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Loading updates")
+        .accessibilityLabel(localized("Loading updates"))
     }
 }

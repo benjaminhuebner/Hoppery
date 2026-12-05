@@ -9,13 +9,6 @@ import BrewCore
 import BrewDesign
 import SwiftUI
 
-nonisolated enum LibraryFormat {
-    /// "1 app", "32 apps".
-    static func count(_ value: Int, _ singular: String, _ plural: String) -> String {
-        "\(Formatters.count(value)) \(value == 1 ? singular : plural)"
-    }
-}
-
 // MARK: - Views
 
 /// Re-renders its content every `interval` with the current time, so relative dates stay true. A sleeping task, not
@@ -60,9 +53,9 @@ struct VersionChangeText: View {
         let old = installed.map(Formatters.version).flatMap { $0.isEmpty ? nil : $0 }
         let new = available.map(Formatters.version).flatMap { $0.isEmpty ? nil : $0 }
         switch (old, new) {
-        case let (old?, new?) where old != new: return "Version \(old) to \(new)"
-        case let (_, new?): return "Version \(new)"
-        case let (old?, nil): return "Version \(old)"
+        case let (old?, new?) where old != new: return String(localized: "Version \(old) to \(new)", bundle: #bundle)
+        case let (_, new?): return String(localized: "Version \(new)", bundle: #bundle)
+        case let (old?, nil): return String(localized: "Version \(old)", bundle: #bundle)
         case (nil, nil): return ""
         }
     }
@@ -73,7 +66,7 @@ struct VersionChangeText: View {
         let new = available.map(Formatters.version).flatMap { $0.isEmpty ? nil : $0 }
         switch (old, new) {
         case let (old?, new?) where old != new:
-            return Text("\(old) → \(Text(new).fontWeight(.semibold).foregroundStyle(.primary))")
+            return Text("\(old) → \(Text(new).fontWeight(.semibold).foregroundStyle(.primary))", bundle: #bundle)
         case let (_, new?):
             return Text(verbatim: new)
         case let (old?, nil):
@@ -106,11 +99,11 @@ struct FailureLine: View {
     }
 }
 
-/// The start of a failure line for an app: "Couldn’t update:".
-nonisolated func failurePrefix(for kind: OperationKind) -> String {
+/// A failure line for an app: "Couldn’t update: " and what went wrong.
+nonisolated func failureLine(_ kind: OperationKind, _ message: String) -> String {
     switch kind {
-    case .uninstall: "Couldn’t uninstall:"
-    case .update, .maintenance: "Couldn’t update:"
-    case .install, .bootstrap: "Couldn’t install:"
+    case .uninstall: String(localized: "Couldn’t uninstall: \(message)", bundle: #bundle)
+    case .update, .maintenance: String(localized: "Couldn’t update: \(message)", bundle: #bundle)
+    case .install, .bootstrap: String(localized: "Couldn’t install: \(message)", bundle: #bundle)
     }
 }

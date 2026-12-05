@@ -1,7 +1,17 @@
 {
   "id": "formula:pandoc",
-  "subtitle": "Universal document converter",
+  "subtitle": "Convert document formats",
   "description": "Pandoc converts documents between dozens of markup formats, including Markdown, HTML, LaTeX, Word (docx), EPUB and reStructuredText. It understands citations, footnotes, tables and math.\n\nWriters and researchers use it to produce PDFs, slides and e-books from Markdown. PDF output needs a LaTeX engine or another PDF backend.",
+  "localizations": {
+    "de": {
+      "subtitle": "Dokumentformate umwandeln",
+      "description": "Pandoc konvertiert Dokumente zwischen Dutzenden Auszeichnungsformaten, darunter Markdown, HTML, LaTeX, Word (docx), EPUB und reStructuredText. Es versteht Literaturverweise, Fußnoten, Tabellen und Formeln.\n\nAutoren und Wissenschaftler erstellen damit PDFs, Folien und E-Books aus Markdown. Für die PDF-Ausgabe braucht Pandoc eine LaTeX-Engine oder ein anderes PDF-Backend."
+    },
+    "fr": {
+      "subtitle": "Convertir des documents",
+      "description": "Pandoc convertit des documents entre des dizaines de formats de balisage, dont Markdown, HTML, LaTeX, Word (docx), EPUB et reStructuredText. Il gère les citations, les notes de bas de page, les tableaux et les formules mathématiques.\n\nAuteurs et chercheurs s’en servent pour produire des PDF, des diaporamas et des livres numériques à partir de Markdown. La sortie PDF nécessite un moteur LaTeX ou un autre moteur PDF."
+    }
+  },
   "categories": [
     "utilities"
   ],

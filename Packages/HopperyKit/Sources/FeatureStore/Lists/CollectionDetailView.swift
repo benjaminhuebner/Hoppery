@@ -21,7 +21,7 @@ struct CollectionDetailView: View {
     }
 
     var body: some View {
-        let title = model.collection(collectionID)?.title ?? "Collection"
+        let title = model.collection(collectionID)?.title ?? String(localized: "Collection", bundle: #bundle)
         CatalogGate(title: title, loading: .cards(count: 10)) {
             if let collection = model.collection(collectionID) {
                 let apps = model.apps(collection.appIDs)
@@ -33,9 +33,10 @@ struct CollectionDetailView: View {
                     }
                 }
             } else {
-                EmptyStateView("Collection Not Found", systemImage: "rectangle.stack",
-                               message: "It’s no longer available.")
-                    .storePageChrome("Collection")
+                EmptyStateView(String(localized: "Collection Not Found", bundle: #bundle), systemImage: "rectangle.stack",
+                               message: String(localized: "It’s no longer available.", bundle: #bundle,
+                                               comment: "“It” is a collection of apps."))
+                    .storePageChrome(String(localized: "Collection", bundle: #bundle))
             }
         }
     }
@@ -48,12 +49,14 @@ private struct CollectionEmptyState: View {
 
     var body: some View {
         if requiresCommandLine && !model.preferences.showCommandLineTools {
-            ExpertModeRequiredState("This collection lists command line tools, which are part of expert mode.")
+            ExpertModeRequiredState(String(
+                localized: "This collection lists command line tools, which are part of expert mode.", bundle: #bundle
+            ))
         } else if requiresCommandLine && model.isLoadingFormulae {
             FormulaeLoading()
         } else {
-            EmptyStateView("No Apps Available", systemImage: "rectangle.stack",
-                           message: "None of these apps can be installed right now.")
+            EmptyStateView(String(localized: "No Apps Available", bundle: #bundle), systemImage: "rectangle.stack",
+                           message: String(localized: "None of these apps can be installed right now.", bundle: #bundle))
         }
     }
 }

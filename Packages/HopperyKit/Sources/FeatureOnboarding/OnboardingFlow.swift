@@ -178,7 +178,9 @@ final class OnboardingFlow {
     func nextAfter(_ page: OnboardingStep, model: HopperyModel) -> String? {
         guard let index = steps.firstIndex(of: page), index + 1 < steps.count else { return nil }
         let next = steps[index + 1]
-        return next.isPermission ? progressTitle(next, model: model) : "Finishing setup"
+        return next.isPermission
+            ? progressTitle(next, model: model)
+            : String(localized: "Finishing setup", bundle: #bundle)
     }
 
     /// The user was sent to System Settings for this page's permission.
@@ -372,9 +374,13 @@ final class OnboardingFlow {
     /// A permission page's short name: what System Settings calls the place, or what the page asks for.
     private func progressTitle(_ page: OnboardingStep, model: HopperyModel) -> String {
         switch page {
-        case .password: "Password"
-        case .appManagement: "App Management"
-        case .appData: usesFullDiskAccess(model) ? "Full Disk Access" : "App Data"
+        case .password: String(localized: "Password", bundle: #bundle)
+        case .appManagement: String(localized: "App Management", bundle: #bundle)
+        case .appData:
+            usesFullDiskAccess(model)
+                ? String(localized: "Full Disk Access (step)", defaultValue: "Full Disk Access", bundle: #bundle,
+                         comment: "Short name of the step in the progress bar; may be shorter than the pane’s name.")
+                : String(localized: "App Data", bundle: #bundle)
         case .welcome, .mode, .setup: ""
         }
     }
@@ -386,19 +392,24 @@ final class OnboardingFlow {
         switch step {
         case .password:
             switch helperPhase(model) {
-            case .preparing: return PermissionAction(title: "Open System Settings", isEnabled: false)
-            case .approval: return PermissionAction(title: "Open System Settings")
-            case .password: return PermissionAction(title: "Enter Password…")
+            case .preparing: return PermissionAction(title: Self.openSystemSettings, isEnabled: false)
+            case .approval: return PermissionAction(title: Self.openSystemSettings)
+            case .password: return PermissionAction(title: String(localized: "Enter Password…", bundle: #bundle))
             case .silent: return nil
             }
         case .appManagement:
-            return PermissionAction(title: "Open System Settings")
+            return PermissionAction(title: Self.openSystemSettings)
         case .appData:
-            if usesFullDiskAccess(model) { return PermissionAction(title: "Open System Settings") }
-            return PermissionAction(title: "Allow Access…", isEnabled: !isAskingForAppData)
+            if usesFullDiskAccess(model) { return PermissionAction(title: Self.openSystemSettings) }
+            return PermissionAction(title: String(localized: "Allow Access…", bundle: #bundle),
+                                    isEnabled: !isAskingForAppData)
         case .welcome, .mode, .setup:
             return nil
         }
+    }
+
+    private static var openSystemSettings: String {
+        String(localized: "Open System Settings", bundle: #bundle)
     }
 
     func performPermissionAction(_ model: HopperyModel) {
@@ -437,14 +448,22 @@ final class OnboardingFlow {
         guard step.isPermission, !isGranted(step, model: model), !cannotConfirm(step, model: model) else { return nil }
         switch step {
         case .password:
-            return PermissionAlternative(sentence: "Rather type your password each time?",
-                                         button: "Use Password Instead", isEnabled: !isSwitchingToPassword)
+            return PermissionAlternative(
+                sentence: String(localized: "Would you rather type your password each time?", bundle: #bundle),
+                button: String(localized: "Use Password Instead", bundle: #bundle), isEnabled: !isSwitchingToPassword
+            )
         case .appManagement:
-            return PermissionAlternative(sentence: "Until you allow this, Hoppery can’t update or remove apps.",
-                                         button: "Set Up Later")
+            return PermissionAlternative(
+                sentence: String(localized: "Until you allow this, Hoppery can’t update or remove apps.",
+                                 bundle: #bundle),
+                button: String(localized: "Set Up Later", bundle: #bundle)
+            )
         case .appData:
-            return PermissionAlternative(sentence: "Until you allow this, removing an app can leave files behind.",
-                                         button: "Set Up Later")
+            return PermissionAlternative(
+                sentence: String(localized: "Until you allow this, removing an app can leave files behind.",
+                                 bundle: #bundle),
+                button: String(localized: "Set Up Later", bundle: #bundle)
+            )
         case .welcome, .mode, .setup:
             return nil
         }
@@ -633,11 +652,15 @@ final class OnboardingFlow {
         }
         if waitingInstalls.contains(kind) { return .waiting }
         if unavailableManagers.contains(kind) {
-            return .failed(nil, message: "Hoppery can’t install \(kind.displayName) on this Mac.")
+            return .failed(nil, message: Self.cannotInstall(kind))
         }
         if isChecking(kind, model: model) { return .checking }
         if status?.isInstalled == true { return Self.installedState(status) }
         return .missing
+    }
+
+    private static func cannotInstall(_ kind: SourceKind) -> String {
+        String(localized: "Hoppery can’t install \(kind.displayName) on this Mac.", bundle: #bundle)
     }
 
     /// An installed manager: ready, or installed and blocked.
@@ -680,7 +703,7 @@ final class OnboardingFlow {
             waitingInstalls.removeFirst()
             guard let operation = model.installManager(kind) else {
                 unavailableManagers.insert(kind)
-                announce("Hoppery can’t install \(kind.displayName) on this Mac.")
+                announce(Self.cannotInstall(kind))
                 continue
             }
             installOperations[kind] = operation
@@ -694,7 +717,7 @@ final class OnboardingFlow {
     private func announceOutcome(of kind: SourceKind, model: HopperyModel) {
         switch rowState(for: kind, model: model) {
         case .installed:
-            announce("\(kind.displayName) installed.")
+            announce(String(localized: "\(kind.displayName) installed.", bundle: #bundle))
         case .failed(_, let message):
             announce("\(kind.displayName): \(message)")
         default:

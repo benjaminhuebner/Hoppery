@@ -393,7 +393,7 @@ private struct ProductPageContent: View {
             if let facts, !facts.similar.isEmpty {
                 SectionDivider(inset: Theme.Spacing.pageMargin)
                 ProductRelatedSection(
-                    title: "Similar Apps",
+                    title: String(localized: "Similar Apps", bundle: #bundle),
                     seeAll: app.category.map { .category($0, kind: app.listedKind) },
                     apps: facts.similar
                 )
@@ -401,7 +401,7 @@ private struct ProductPageContent: View {
             if let developer = app.developer, let facts, !facts.fromDeveloper.isEmpty {
                 SectionDivider(inset: Theme.Spacing.pageMargin)
                 ProductRelatedSection(
-                    title: "More from \(developer)",
+                    title: String(localized: "More from \(developer)", bundle: #bundle),
                     seeAll: facts.fromDeveloper.count > ProductRelatedSection.shown ? .developer(developer) : nil,
                     apps: Array(facts.fromDeveloper.prefix(ProductRelatedSection.shown))
                 )
@@ -606,7 +606,7 @@ private struct ProductUnavailableView: View {
     var body: some View {
         switch model.catalogPhase {
         case .idle, .loading:
-            LoadingStateView("Loading…", layout: .product)
+            LoadingStateView(String(localized: "Loading…", bundle: #bundle), layout: .product)
                 .padding(.horizontal, Theme.Spacing.pageMargin)
                 .padding(.top, Theme.Spacing.pageTop)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -616,12 +616,16 @@ private struct ProductUnavailableView: View {
             }
         case .loaded:
             if appID.kind == .formula, !model.preferences.showCommandLineTools {
-                ExpertModeRequiredState("\(appID.token) is a command line tool. Those are part of expert mode.")
+                ExpertModeRequiredState(String(
+                    localized: "\(appID.token) is a command line tool. Those are part of expert mode.",
+                    bundle: #bundle
+                ))
             } else {
                 EmptyStateView(
-                    "App Not Found",
+                    String(localized: "App Not Found", bundle: #bundle),
                     systemImage: "questionmark.app.dashed",
-                    message: "“\(appID.token)” isn’t available anymore. It may have been removed."
+                    message: String(localized: "“\(appID.token)” isn’t available anymore. It may have been removed.",
+                                    bundle: #bundle)
                 )
             }
         }

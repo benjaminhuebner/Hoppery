@@ -31,19 +31,19 @@ struct AddSourceSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l + Theme.Spacing.xs) {
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(isExpert ? "Add a Tap" : "Add a Developer’s Source")
+                (isExpert ? Text("Add a Tap", bundle: #bundle) : Text("Add a Developer’s Source", bundle: #bundle))
                     .panelTitle()
-                Text(isExpert
-                     ? "user/repository or the address of a git repository."
-                     : "Enter it as the developer gave it, like acme/apps.")
+                (isExpert
+                     ? Text("user/repository or the address of a git repository.", bundle: #bundle)
+                     : Text("Enter it as the developer gave it, like acme/apps.", bundle: #bundle))
                     .secondaryText()
                     .lineLimit(1)
             }
 
             VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                TextField("Source", text: $address, prompt: Text(verbatim: isExpert
-                    ? "user/repository or a git address"
-                    : "acme/apps or a GitHub address"))
+                TextField(localized("Source"), text: $address, prompt: isExpert
+                    ? Text("user/repository or a git address", bundle: #bundle)
+                    : Text("acme/apps or a GitHub address", bundle: #bundle))
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.large)
                     .labelsHidden()
@@ -55,7 +55,7 @@ struct AddSourceSheet: View {
                 if let errorMessage {
                     InlineNotice(errorMessage, style: .error)
                 } else if !isHomebrewReady {
-                    InlineNotice("Install Homebrew first.", style: .info)
+                    InlineNotice(String(localized: "Install Homebrew first.", bundle: #bundle), style: .info)
                 }
             }
 
@@ -67,11 +67,11 @@ struct AddSourceSheet: View {
                 if isWorking {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Adding…")
+                    Text("Adding…", bundle: #bundle)
                         .foregroundStyle(.brewTextSecondary)
                 }
                 Spacer()
-                Button("Cancel", role: .cancel) {
+                Button(localized("Cancel"), role: .cancel) {
                     work?.cancel()
                     dismiss()
                 }
@@ -110,8 +110,12 @@ struct AddSourceSheet: View {
 
     private var primaryTitle: String {
         // Tapped before but not trusted yet: only the trust is missing.
-        if let tapReference, model.tapCatalog.tap(named: tapReference.name) != nil { return "Trust" }
-        return isExpert ? "Add and Trust" : "Add Source"
+        if let tapReference, model.tapCatalog.tap(named: tapReference.name) != nil {
+            return String(localized: "Trust", bundle: #bundle)
+        }
+        return isExpert
+            ? String(localized: "Add and Trust", bundle: #bundle)
+            : String(localized: "Add Source", bundle: #bundle)
     }
 
     private var canAdd: Bool {
@@ -125,8 +129,10 @@ struct AddSourceSheet: View {
         guard canAdd else { return }
         guard let tapReference else {
             errorMessage = isExpert
-                ? "That isn’t a tap. Enter user/repository, or the address of a git repository."
-                : "That doesn’t look like a source. Try acme/apps or a GitHub address."
+                ? String(localized: "That isn’t a tap. Enter user/repository, or the address of a git repository.",
+                         bundle: #bundle)
+                : String(localized: "That doesn’t look like a source. Try acme/apps or a GitHub address.",
+                         bundle: #bundle)
             return
         }
         errorMessage = nil
@@ -179,11 +185,12 @@ private struct SourceReview: View {
             .background(.brewSurface, in: .rect(cornerRadius: Theme.Radius.chip, style: .continuous))
 
             if existing?.isTrusted == true {
-                InlineNotice("Already one of your sources.", style: .info)
+                InlineNotice(String(localized: "Already one of your sources.", bundle: #bundle), style: .info)
             } else {
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     if existing != nil {
-                        InlineNotice("Homebrew already has it, but it isn’t trusted yet.", style: .info)
+                        InlineNotice(String(localized: "Homebrew already has it, but it isn’t trusted yet.",
+                                            bundle: #bundle), style: .info)
                     }
                     InlineNotice(warning(isExpert: isExpert, exists: existing != nil), style: .warning)
                 }
@@ -191,7 +198,7 @@ private struct SourceReview: View {
 
             if isExpert, existing?.isTrusted != true {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text("Commands")
+                    Text("Commands", bundle: #bundle)
                         .groupLabel()
                     if existing == nil {
                         CodeText("brew tap \(([reference.name] + (reference.remote.map { [$0] } ?? [])).joined(separator: " "))")
@@ -210,10 +217,17 @@ private struct SourceReview: View {
     }
 
     private func warning(isExpert: Bool, exists: Bool) -> String {
-        let subject = isExpert ? "Nobody reviewed this tap." : "Nobody reviewed this source."
-        return exists
-            ? "\(subject) Trust it only if you know who publishes it."
-            : "\(subject) Add it only if you know who publishes it."
+        switch (isExpert, exists) {
+        case (true, true):
+            String(localized: "Nobody reviewed this tap. Trust it only if you know who publishes it.", bundle: #bundle)
+        case (true, false):
+            String(localized: "Nobody reviewed this tap. Add it only if you know who publishes it.", bundle: #bundle)
+        case (false, true):
+            String(localized: "Nobody reviewed this source. Trust it only if you know who publishes it.",
+                   bundle: #bundle)
+        case (false, false):
+            String(localized: "Nobody reviewed this source. Add it only if you know who publishes it.", bundle: #bundle)
+        }
     }
 }
 

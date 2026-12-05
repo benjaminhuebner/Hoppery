@@ -2,6 +2,16 @@
   "id": "cask:vorssaint",
   "subtitle": "Volume mixer and Mac utilities",
   "description": "Vorssaint gathers many small Mac utilities behind one menu bar icon: a per-app volume mixer, a system monitor, keep-awake, window snapping, Dock previews, clipboard history, text snippets, a file shelf and an app uninstaller. You install only the features you want, and the rest stay out of the interface.\n\nIt needs no account and sends no telemetry.",
+  "localizations": {
+    "de": {
+      "subtitle": "Lautstärkemixer und Mac-Tools",
+      "description": "Vorssaint bündelt viele kleine Mac-Tools hinter einem Symbol in der Menüleiste: einen Lautstärkemixer pro App, einen Systemmonitor, eine Funktion zum Wachhalten, das Einrasten von Fenstern, Dock-Vorschauen, einen Zwischenablageverlauf, Textbausteine, eine Ablage für Dateien und ein Deinstallationsprogramm für Apps. Du installierst nur die Funktionen, die du willst, und der Rest taucht in der Oberfläche nicht auf.\n\nVorssaint braucht kein Konto und sendet keine Telemetrie."
+    },
+    "fr": {
+      "subtitle": "Mixeur de volume et outils Mac",
+      "description": "Vorssaint réunit de nombreux petits utilitaires Mac derrière une seule icône de la barre des menus : un mixeur de volume par app, un moniteur système, un mode qui empêche la mise en veille, le placement des fenêtres, des aperçus dans le Dock, un historique du presse-papiers, des extraits de texte, une étagère à fichiers et un outil de désinstallation d’apps. Vous n’installez que les fonctions qui vous intéressent, et les autres restent hors de l’interface.\n\nIl fonctionne sans compte et n’envoie aucune télémétrie."
+    }
+  },
   "categories": [
     "menu-bar",
     "utilities"

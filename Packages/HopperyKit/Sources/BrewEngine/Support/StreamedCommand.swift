@@ -16,7 +16,8 @@ enum StreamedCommand {
         let parser: BrewOutputParser
     }
 
-    static let finishingNotice = "It can’t stop safely at this point, so it finishes first."
+    static let finishingNotice = String(localized: "It can’t stop safely at this point, so it finishes first.",
+                                        bundle: #bundle)
 
     /// Cancelling the task stops the command only until `BrewOutputParser.isCommitted`; after that it finishes and its
     /// real outcome is reported. `throwOnFailure` makes a non-zero exit throw the mapped `BrewError`.

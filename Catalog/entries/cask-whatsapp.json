@@ -2,6 +2,16 @@
   "id": "cask:whatsapp",
   "subtitle": "Messages and calls",
   "description": "WhatsApp for Mac is the desktop client for WhatsApp. It links to your account and supports chats, voice and video calls, group chats, file sharing and reactions.\n\nPersonal messages and calls are end-to-end encrypted. You need a WhatsApp account registered to a phone number.",
+  "localizations": {
+    "de": {
+      "subtitle": "Nachrichten und Anrufe",
+      "description": "WhatsApp für Mac ist der Desktop-Client für WhatsApp. Er wird mit deinem Konto verknüpft und unterstützt Chats, Sprach- und Videoanrufe, Gruppenchats, das Teilen von Dateien und Reaktionen.\n\nPersönliche Nachrichten und Anrufe sind Ende-zu-Ende-verschlüsselt. Du brauchst ein WhatsApp-Konto, das mit einer Telefonnummer registriert ist."
+    },
+    "fr": {
+      "subtitle": "Messages et appels",
+      "description": "WhatsApp pour Mac est le client de bureau de WhatsApp. Il est lié à votre compte et prend en charge les discussions, les appels audio et vidéo, les discussions de groupe, le partage de fichiers et les réactions.\n\nLes messages et appels personnels sont chiffrés de bout en bout. Un compte WhatsApp associé à un numéro de téléphone est nécessaire."
+    }
+  },
   "categories": [
     "communication"
   ],

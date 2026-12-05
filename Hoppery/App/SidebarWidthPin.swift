@@ -9,14 +9,15 @@ import AppKit
 import OSLog
 import SwiftUI
 
-/// Pins the main window's sidebar to 220 pt: SwiftUI's `NSSplitViewController` lays it out at 230 pt and autosaves
-/// that, whatever `navigationSplitViewColumnWidth` says (on macOS 26 it allows 228 pt, which counts as pinned). It
-/// also keeps the sidebar list from taking keyboard focus (neutral selection), undoes the launch focus of the
-/// search field (`LaunchSearchFocus`) and reports the sidebar's real width.
+/// Pins the main window's sidebar to `width`: SwiftUI's `NSSplitViewController` lays it out at 230 pt and autosaves
+/// that, whatever `navigationSplitViewColumnWidth` says (macOS 26 may give it a few points more, which counts as
+/// pinned). It also keeps the sidebar list from taking keyboard focus (neutral selection), undoes the launch focus of
+/// the search field (`LaunchSearchFocus`) and reports the sidebar's real width.
 struct SidebarWidthPin: NSViewRepresentable {
     /// The on-screen sidebar width. The split item's frame and the sidebar's visible edge coincide, so this is also
-    /// the item's thickness.
-    static let width: CGFloat = 220
+    /// the item's thickness. Room for the longest category name in semibold, as a selected row shows it
+    /// (« Confidentialité et sécurité », 164 pt).
+    static let width: CGFloat = 232
 
     /// Says whether a focus of the search field is the automatic one during launch.
     let launchFocus: LaunchSearchFocus
@@ -42,6 +43,7 @@ struct SidebarWidthPin: NSViewRepresentable {
         private weak var splitView: NSSplitView?
         private weak var item: NSSplitViewItem?
         private var observer: NSObjectProtocol?
+        private var scrollerStyleObserver: NSObjectProtocol?
         var launchFocus: LaunchSearchFocus?
         var onWidthChange: ((CGFloat) -> Void)?
         /// The width last handed to `onWidthChange`; `RootView` starts with the pinned width.
@@ -58,6 +60,7 @@ struct SidebarWidthPin: NSViewRepresentable {
 
         isolated deinit {
             if let observer { NotificationCenter.default.removeObserver(observer) }
+            if let scrollerStyleObserver { NotificationCenter.default.removeObserver(scrollerStyleObserver) }
         }
 
         private func attach() {
@@ -74,14 +77,14 @@ struct SidebarWidthPin: NSViewRepresentable {
             self.splitView = splitView
             self.item = item
             splitView.autosaveName = nil
-            Self.keepSelectionNeutral(in: splitView.arrangedSubviews.first)
+            Self.prepareList(in: splitView.arrangedSubviews.first)
             // SwiftUI focuses the toolbar's search field a moment after the window appears: during the window's
             // first second take the cursor out again, unless the user clicked or typed.
             launchFocus?.start()
             for delay in [0.1, 0.5, 1.0] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                     guard let self, let window else { return }
-                    Self.keepSelectionNeutral(in: self.splitView?.arrangedSubviews.first)
+                    Self.prepareList(in: self.splitView?.arrangedSubviews.first)
                     // The width again, in case the split view wasn't ready for it when this view was attached.
                     self.apply(onlyIfDrifted: true)
                     self.reportWidth()
@@ -96,6 +99,17 @@ struct SidebarWidthPin: NSViewRepresentable {
                 MainActor.assumeIsolated {
                     self?.apply(onlyIfDrifted: true)
                     self?.reportWidth()
+                }
+            }
+            // A mouse plugged in: AppKit gives every scroll view the legacy scroller, this one gets the overlay back
+            // after it.
+            scrollerStyleObserver = NotificationCenter.default.addObserver(
+                forName: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    DispatchQueue.main.async { [weak self] in
+                        Self.prepareList(in: self?.splitView?.arrangedSubviews.first)
+                    }
                 }
             }
             apply()
@@ -115,11 +129,16 @@ struct SidebarWidthPin: NSViewRepresentable {
 
         /// The sidebar list never takes keyboard focus: a focused source list draws its selection in the accent color
         /// over the whole row. Clicks still select; ⌘1… and the Store menu switch pages from the keyboard.
-        private static func keepSelectionNeutral(in sidebar: NSView?) {
+        /// Its scroller is the overlay one: with a mouse, the legacy scroller would take 15 pt from every label of the
+        /// fixed-width sidebar. (SwiftUI's `.scrollIndicators(.never)` also drops the scroll edge effect on macOS 26.)
+        private static func prepareList(in sidebar: NSView?) {
             guard let sidebar else { return }
             var stack = [sidebar]
             while let view = stack.popLast() {
                 if let table = view as? NSTableView {
+                    if let scrollView = table.enclosingScrollView, scrollView.scrollerStyle != .overlay {
+                        scrollView.scrollerStyle = .overlay
+                    }
                     if !table.refusesFirstResponder {
                         table.refusesFirstResponder = true
                         if table.window?.firstResponder === table { table.window?.makeFirstResponder(nil) }
@@ -143,7 +162,7 @@ struct SidebarWidthPin: NSViewRepresentable {
         private static let correctionsPerSecond = 4
         private static let maximumCorrections = 60
         /// The width the sidebar took the last time the divider was put at the pinned width, where the system gives
-        /// it more than asked (macOS 26: 228 pt for 220). That width counts as pinned.
+        /// it more than asked (macOS 26: 8 pt more). That width counts as pinned.
         private var acceptedWidth: CGFloat?
         /// One look a moment later is waiting to run (`retrySoon`).
         private var hasPendingRetry = false

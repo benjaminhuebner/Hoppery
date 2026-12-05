@@ -105,10 +105,29 @@ enum ReadmeDescription {
         "reporting", "report a bug", "bug report", "security", "code of conduct", "uninstall", "download",
         "homebrew", "packaging", "running from source", "run from source", "from source", "testing", "tests",
         "screenshot", "gallery", "demo", "preview", "disclaimer", "legal", "privacy policy", "api ", "docker",
+        // The same sections in German READMEs.
+        "einrichtung", "erste schritte", "schnellstart", "kompilier", "selbst bauen", "entwicklung", "für entwickler",
+        "mitwirk", "beitrag", "lizenz", "urheberrecht", "danksagung", "dank an", "vielen dank", "spende", "sponsoren",
+        "häufig gestellte fragen", "häufige fragen", "änderungsprotokoll", "versionshinweise", "versionsgeschichte",
+        "übersetz", "lokalisier", "inhaltsverzeichnis", "verwandte projekte", "ähnliche projekte", "alternativen",
+        "siehe auch", "andere projekte", "kontakt", "fehlerbehebung", "bekannte probleme", "fehler melden",
+        "verhaltenskodex", "deinstall", "herunterladen", "aus dem quellcode", "bildschirmfoto", "vorschau",
+        "haftungsausschluss", "rechtliches", "datenschutzerklärung", "unterstütze das projekt", "unterstütze uns",
+        // And in French ones.
+        "premiers pas", "démarrage rapide", "développement", "pour les développeurs", "contribu", "droits d",
+        "crédits", "remerciements", "merci", "dons", "faire un don", "soutenir", "soutien", "parrain",
+        "foire aux questions", "questions fréquentes", "journal des modifications", "notes de version",
+        "historique des versions", "feuille de route", "à faire", "traduction", "localisation", "table des matières",
+        "sommaire", "projets similaires", "projets liés", "voir aussi", "autres projets", "auteur", "communauté",
+        "dépannage", "problèmes connus", "signaler", "sécurité", "code de conduite", "désinstall", "télécharg",
+        "depuis les sources", "à partir des sources", "à partir du code source", "captures d", "capture décran",
+        "aperçu", "avertissement", "mentions légales", "politique de confidentialité",
     ]
     private static let deniedTitles: Set<String> = [
         "support", "help", "stars", "history", "changes", "releases", "issues", "bugs", "api", "links", "toc",
         "credits", "license", "install", "usage with homebrew", "requirements for development", "chat", "discord",
+        "unterstützung", "hilfe", "inhalt", "danke", "autor", "autoren", "mitwirkende", "tests", "bauen",
+        "aide", "assistance", "licence", "contributeurs", "compilation",
     ]
 
     static func isDeniedSection(_ title: String) -> Bool {
@@ -411,7 +430,8 @@ enum ReadmeDescription {
         let rules: [(String, String)] = [
             (#"(?is)<(picture|video|svg|script|style)\b.*?</\1\s*>"#, ""),
             (#"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>"#, "\n\n\u{3}H$1\u{3} $2\n\n"),
-            (#"(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']*)["'][^>]*>(.*?)</a\s*>"#, "[$2]($1)"),
+            // The address quoted or not (`href=https://…` is valid HTML).
+            (#"(?is)<a\b[^>]*?\bhref\s*=\s*(?:["']([^"']*)["']|([^\s"'>]+))[^>]*>(.*?)</a\s*>"#, "[$3]($1$2)"),
             (#"(?is)<(b|strong)\b[^>]*>(.*?)</\1\s*>"#, "**$2**"),
             (#"(?is)<(i|em)\b[^>]*>(.*?)</\1\s*>"#, "*$2*"),
             (#"(?is)<code\b[^>]*>(.*?)</code\s*>"#, "`$1`"),

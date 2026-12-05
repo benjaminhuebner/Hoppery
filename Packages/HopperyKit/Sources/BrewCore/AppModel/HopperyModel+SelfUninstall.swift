@@ -94,7 +94,9 @@ extension HopperyModel {
     /// Why Uninstall can't start right now (the sheet disables it meanwhile), or nil.
     public var selfUninstallWaitReason: String? {
         guard !activeOperations.isEmpty else { return nil }
-        return "Hoppery is still installing, updating or removing apps. You can uninstall it once they’re done."
+        return String(
+            localized: "Hoppery is still installing, updating or removing apps. You can uninstall it once they’re done.",
+            bundle: #bundle)
     }
 
     /// Runs the uninstall's steps in order, or goes on from the one that failed. Each step's progress is in
@@ -116,7 +118,8 @@ extension HopperyModel {
         }
         // Startup ends by registering the background items again and starting the scheduler; a pass may be running.
         guard hasFinishedStartup, maintenanceTask == nil else {
-            state.refusal = "Hoppery is checking for updates. Try again in a moment."
+            state.refusal = String(localized: "Hoppery is checking for updates. Try again in a moment.",
+                                   bundle: #bundle)
             return
         }
         // HopperyAgent holds this lock for its whole run. Kept until Hoppery quits, so the agent doesn't start a
@@ -124,7 +127,8 @@ extension HopperyModel {
         let lockURL = lockURL ?? (persistence != nil ? MaintenanceLock.defaultURL : nil)
         let lock = lockURL.flatMap { MaintenanceLock.acquire(at: $0) }
         if lockURL != nil, lock == nil {
-            state.refusal = "Hoppery is updating apps in the background. Try again in a few minutes."
+            state.refusal = String(localized: "Hoppery is updating apps in the background. Try again in a few minutes.",
+                                   bundle: #bundle)
             return
         }
         defer { lock?.release() }

@@ -66,6 +66,9 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: Config/Hoppery.entitlements
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Hoppery asks System Events to remove an app’s login items when you uninstall it completely."
+        # Hoppery/Resources/Localizable.xcstrings gets the app target's strings when it builds.
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         ENABLE_APP_SANDBOX: NO
         ENABLE_USER_SCRIPT_SANDBOXING: YES
         CODE_SIGN_STYLE: Automatic

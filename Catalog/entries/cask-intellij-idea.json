@@ -3,6 +3,16 @@
   "name": "IntelliJ IDEA",
   "subtitle": "Java and Kotlin IDE",
   "description": "IntelliJ IDEA is JetBrains’ IDE for Java and Kotlin, with code analysis, refactoring, debugging and built-in support for build tools like Maven and Gradle.\n\nJetBrains now ships a single IntelliJ IDEA app. The separate Community edition has been discontinued.",
+  "localizations": {
+    "de": {
+      "subtitle": "IDE für Java und Kotlin",
+      "description": "IntelliJ IDEA ist die IDE von JetBrains für Java und Kotlin, mit Codeanalyse, Refactoring, Debugging und integrierter Unterstützung für Build-Tools wie Maven und Gradle.\n\nJetBrains bietet IntelliJ IDEA inzwischen als eine einzige App an. Die separate Community Edition wurde eingestellt."
+    },
+    "fr": {
+      "subtitle": "IDE pour Java et Kotlin",
+      "description": "IntelliJ IDEA est l’IDE de JetBrains pour Java et Kotlin, avec l’analyse de code, la refactorisation, le débogage et la prise en charge intégrée d’outils de build comme Maven et Gradle.\n\nJetBrains ne distribue désormais plus qu’une app IntelliJ IDEA. L’édition Community séparée a été abandonnée."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

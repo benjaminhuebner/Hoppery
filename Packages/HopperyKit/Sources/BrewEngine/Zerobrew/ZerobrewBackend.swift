@@ -18,7 +18,7 @@ public struct ZerobrewBackend: PackageBackend {
 
     /// zerobrew's root and prefix on macOS.
     static let root = "/opt/zerobrew"
-    static let note = "Command line tools only"
+    static let note = String(localized: "Command line tools only", bundle: #bundle)
 
     static let queryTimeout: Duration = .seconds(180)
     static let versionTimeout: Duration = .seconds(20)
@@ -77,7 +77,7 @@ public struct ZerobrewBackend: PackageBackend {
     private func requireInitialized() throws {
         guard isInitialized else {
             throw BrewError.commandFailed(command: "zb", exitCode: 1,
-                                          message: "Couldn’t continue because zerobrew isn’t set up yet. Set it up on the Homebrew page, then try again.")
+                                          message: String(localized: "Couldn’t continue because zerobrew isn’t set up yet. Set it up on the Homebrew page, then try again.", bundle: #bundle))
         }
     }
 
@@ -89,15 +89,16 @@ public struct ZerobrewBackend: PackageBackend {
         }
         guard let version = await version(at: path) else {
             return BackendStatus(isInstalled: false, executablePath: path,
-                                 note: "zerobrew was found at \(path) but doesn’t start.")
+                                 note: String(localized: "zerobrew was found at \(path) but doesn’t start.",
+                                              bundle: #bundle))
         }
         guard isInitialized else {
             if let owner = ZerobrewInstaller.foreignOwner(of: rootPath) {
                 return BackendStatus(isInstalled: false, version: version, executablePath: path,
-                                     note: "Set up by another account (\(owner)) · \(Self.note)")
+                                     note: String(localized: "Set up by another account (\(owner)) · Command line tools only", bundle: #bundle))
             }
             return BackendStatus(isInstalled: false, version: version, executablePath: path,
-                                 note: "Not set up yet · \(Self.note)")
+                                 note: String(localized: "Not set up yet · Command line tools only", bundle: #bundle))
         }
         let lastUpdated = FileManager.default.modificationDate(atPath: rootPath + "/cache/api-cache.sqlite")
         return BackendStatus(isInstalled: true, version: version, executablePath: path, lastUpdated: lastUpdated,
@@ -175,7 +176,7 @@ public struct ZerobrewBackend: PackageBackend {
         try requireInitialized()
 
         if let version = await knownVersion(at: path), !ZerobrewParsing.supportsUpgradeCommand(version) {
-            reporter.info("zerobrew \(version) has no upgrade command, so \(name) is reinstalled instead. Update zerobrew to upgrade in place.")
+            reporter.info(String(localized: "zerobrew \(version) has no upgrade command, so \(name) is reinstalled instead. Update zerobrew to upgrade in place.", bundle: #bundle))
             try await reinstall(name, at: path, reporter: reporter)
             return
         }
@@ -187,7 +188,7 @@ public struct ZerobrewBackend: PackageBackend {
             guard unknownCommand else {
                 throw outcome.parser.failure(exitCode: outcome.result.exitCode, command: "zb upgrade \(name)", token: name)
             }
-            reporter.info("This zerobrew version has no upgrade command, so \(name) is reinstalled instead.")
+            reporter.info(String(localized: "This zerobrew version has no upgrade command, so \(name) is reinstalled instead.", bundle: #bundle))
             try await reinstall(name, at: path, reporter: reporter)
             return
         }
@@ -203,14 +204,14 @@ public struct ZerobrewBackend: PackageBackend {
         try await Task {
             try await run(["uninstall", name], at: path, activity: .uninstall, token: name, reporter: reporter)
             do {
-                reporter.phase("Preparing")
+                reporter.phase(BrewOutputParser.Phase.preparing)
                 try await run(["install", name], at: path, activity: .install, token: name, reporter: reporter)
             } catch {
                 let shown = TapName.shortName(name)
                 // Stays in the log even if the operation ends up reported as cancelled.
-                reporter.info("\(shown) was removed, but the new version couldn’t be installed. \(error.brewMessage)")
+                reporter.info(String(localized: "\(shown) was removed, but the new version couldn’t be installed. \(error.brewMessage)", bundle: #bundle))
                 throw BrewError.commandFailed(command: "zb install \(name)", exitCode: 1,
-                                              message: "Couldn’t install the new version of \(shown), so it’s no longer installed. Get it again in Hoppery.")
+                                              message: String(localized: "Couldn’t install the new version of \(shown), so it’s no longer installed. Get it again in Hoppery.", bundle: #bundle))
             }
         }.value
         reporter.progress(1)
@@ -220,13 +221,13 @@ public struct ZerobrewBackend: PackageBackend {
         let name = try ZerobrewParsing.kegName(token: PackageToken.validated(token), kind: kind)
         let path = try requirePath()
         try requireInitialized()
-        reporter.phase("Removing")
+        reporter.phase(BrewOutputParser.Phase.removing)
         try await run(["uninstall", name], at: path, activity: .uninstall, token: name, reporter: reporter)
         reporter.progress(1)
     }
 
     public func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
-        throw BrewError.unsupported("Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way.")
+        throw BrewError.unsupported(String(localized: "Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way.", bundle: #bundle))
     }
 
     @discardableResult
@@ -256,7 +257,7 @@ public struct ZerobrewBackend: PackageBackend {
         try await installer.selfUpdate(executableAt: path, currentVersion: current, reporter: reporter)
         versionCache.clear()
 
-        reporter.phase("Updating the list of tools")
+        reporter.phase(String(localized: "Updating the list of tools", bundle: #bundle))
         reporter.progress(0.9)
         try await StreamedCommand.run(command(["update"], at: path), executor: executor,
                                       parser: BrewOutputParser(tool: .zerobrew, activity: .maintenance),

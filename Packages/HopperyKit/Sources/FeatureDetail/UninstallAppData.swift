@@ -52,7 +52,7 @@ struct AppDataOptions: View {
             Toggle(isOn: $removeData) {
                 Text(selectedSize > 0
                      ? "Also move app data to the Trash (\(Formatters.byteSize(selectedSize)))"
-                     : "Also move app data to the Trash")
+                     : "Also move app data to the Trash", bundle: #bundle)
                     .font(Theme.Typography.body)
                     .foregroundStyle(.brewTextPrimary)
             }
@@ -81,39 +81,41 @@ struct AppDataOptions: View {
     @ViewBuilder
     private func detailLine(items: [LeftoverItem], selectedCount: Int) -> some View {
         if !removeData {
-            Text("Settings, caches and other files \(appName) keeps on your Mac.")
+            Text("Settings, caches and other files \(appName) keeps on your Mac.", bundle: #bundle)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
         } else if !scan.isDone {
             HStack(spacing: Theme.Spacing.s) {
                 ProgressView().controlSize(.mini)
-                Text("Looking for app data…").secondaryText()
+                Text("Looking for app data…", bundle: #bundle).secondaryText()
             }
             .accessibilityElement(children: .combine)
         } else if items.isEmpty {
-            Text("No app data found. Only the app is removed.")
+            Text("No app data found. Only the app is removed.", bundle: #bundle)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             HStack(spacing: Theme.Spacing.m) {
-                Text(items.count == 1 ? "\(selectedCount) of 1 item selected" : "\(selectedCount) of \(items.count) items selected")
+                Text(items.count == 1
+                     ? "\(selectedCount) of 1 item selected"
+                     : "\(selectedCount) of \(items.count) items selected", bundle: #bundle)
                     .secondaryText()
                     .monospacedDigit()
                 Button {
                     withBrewAnimation(Theme.Motion.smooth) { showsItems.toggle() }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(showsItems ? "Hide Items" : "Show Items")
+                        Text(showsItems ? "Hide Items" : "Show Items", bundle: #bundle)
                         DisclosureChevron(isExpanded: showsItems)
                     }
                 }
                 .buttonStyle(.brewText)
                 Spacer(minLength: 0)
                 if showsItems {
-                    Button("Select All") { selection = Set(items.map(\.id)) }
+                    Button(localized("Select All")) { selection = Set(items.map(\.id)) }
                         .buttonStyle(.brewText(.secondary))
                         .disabled(selectedCount == items.count)
-                    Button("Select None") { selection = [] }
+                    Button(localized("Deselect All")) { selection = [] }
                         .buttonStyle(.brewText(.secondary))
                         .disabled(selectedCount == 0)
                 }
@@ -125,13 +127,13 @@ struct AppDataOptions: View {
     /// them.
     private func note(hasItems: Bool) -> String? {
         if skipsPackageCleanup {
-            return "Only the checked items are moved to the Trash."
+            return String(localized: "Only the checked items are moved to the Trash.", bundle: #bundle)
         }
         if hasItems, let cleanup, cleanup.mayDeletePermanently {
             return cleanup.alsoRuns
         }
         if hasItems, showsItems {
-            return "You can restore them from the Trash."
+            return String(localized: "You can restore them from the Trash.", bundle: #bundle)
         }
         return nil
     }
@@ -196,7 +198,7 @@ private struct LeftoverRow: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if isUnclear {
-                        Text("Not clearly from this app")
+                        Text("Not clearly from this app", bundle: #bundle)
                             .captionText()
                             .lineLimit(1)
                     }
@@ -206,8 +208,8 @@ private struct LeftoverRow: View {
                     Image(systemName: "lock")
                         .font(.system(size: 11))
                         .foregroundStyle(.brewTextSecondary)
-                        .help("Needs your password")
-                        .accessibilityLabel("Needs your password")
+                        .help(localized("Needs your password"))
+                        .accessibilityLabel(localized("Needs your password"))
                 }
                 if let size = item.sizeBytes {
                     Text(Formatters.byteSize(size))

@@ -187,11 +187,18 @@ extension HopperyModel {
         if ran { state.record.lastCleanupAttempt = .now }
         if let total {
             state.record.lastCleanup = CleanupRecord(date: .now, freedBytes: total.freedBytes, automatic: automatic)
-            let freed = total.freedBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "an unknown amount"
-            CommandJournal.note("Hoppery cleaned up: \(freed) freed.")
+            if let bytes = total.freedBytes {
+                let freed = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+                CommandJournal.note(String(localized: "Hoppery cleaned up: \(freed) freed.", bundle: #bundle))
+            } else {
+                CommandJournal.note(String(localized: "Hoppery cleaned up.", bundle: #bundle))
+            }
         }
         // "Not cleaned up: Homebrew: Couldn’t finish …": the failure already starts with "Couldn’t".
-        for failure in failures { CommandJournal.note("Not cleaned up: \(failure)") }
+        for failure in failures {
+            CommandJournal.note(String(localized: "Not cleaned up: \(failure)", bundle: #bundle,
+                                       comment: "%@ is “Homebrew: ” and why it failed."))
+        }
         if ran { state.save() }
         if !automatic { state.failure = failures.isEmpty ? nil : failures.joined(separator: "\n") }
         return total != nil
@@ -260,7 +267,10 @@ extension HopperyModel {
         state.record.notices = report.notices
         // A closed notice whose finding went away may come back later as new.
         state.record.dismissedNotices.removeAll { !report.notices.contains($0) }
-        for repaired in report.repaired { CommandJournal.note("Hoppery repaired Homebrew: \(repaired).") }
+        for repaired in report.repaired {
+            CommandJournal.note(String(localized: "Hoppery repaired Homebrew: \(repaired).", bundle: #bundle,
+                                       comment: "%@ says what was repaired."))
+        }
         state.save()
     }
 
@@ -280,7 +290,8 @@ extension HopperyModel {
         case .success(let report?):
             applyHealthReport(report)
             if report.notices.contains(notice) {
-                return report.failed.first ?? (report.repairedSomething ? nil : "Couldn’t repair Homebrew. Try again later.")
+                return report.failed.first ?? (report.repairedSomething
+                    ? nil : String(localized: "Couldn’t repair Homebrew. Try again later.", bundle: #bundle))
             }
             await refreshInstalled()
             return nil

@@ -1,7 +1,17 @@
 {
   "id": "cask:freecad",
   "subtitle": "Parametric 3D CAD modeler",
-  "description": "FreeCAD is a parametric 3D modeler for designing real objects such as mechanical parts, products and buildings. Workbenches cover part design, sketching, assemblies, technical drawings, finite element analysis, CAM and BIM.\n\nIt reads and writes STEP, IGES, STL and other common formats, which makes it a practical choice for makers and engineers.",
+  "description": "FreeCAD is a parametric 3D modeler for designing real objects such as mechanical parts, products and buildings. Workbenches cover part design, sketching, assemblies, technical drawings, finite element analysis, CAM and BIM.\n\nIt reads and writes STEP, IGES, STL and other common formats.",
+  "localizations": {
+    "de": {
+      "subtitle": "Parametrisches 3D-CAD",
+      "description": "FreeCAD ist ein parametrischer 3D-Modellierer, mit dem du reale Objekte wie mechanische Bauteile, Produkte und Gebäude konstruierst. Arbeitsbereiche decken Teilekonstruktion, Skizzen, Baugruppen, technische Zeichnungen, Finite-Elemente-Analyse, CAM und BIM ab.\n\nFreeCAD liest und schreibt STEP, IGES, STL und weitere gängige Formate."
+    },
+    "fr": {
+      "subtitle": "Modeleur CAO 3D paramétrique",
+      "description": "FreeCAD est un modeleur 3D paramétrique pour concevoir des objets réels comme des pièces mécaniques, des produits ou des bâtiments. Ses ateliers couvrent la conception de pièces, l’esquisse, les assemblages, la mise en plan, l’analyse par éléments finis, la FAO et le BIM.\n\nIl lit et enregistre le STEP, l’IGES, le STL et d’autres formats courants."
+    }
+  },
   "categories": [
     "design"
   ],

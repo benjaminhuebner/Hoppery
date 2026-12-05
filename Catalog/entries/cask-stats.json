@@ -2,6 +2,16 @@
   "id": "cask:stats",
   "subtitle": "System monitor in the menu bar",
   "description": "Stats shows CPU, GPU, memory, disk, network, battery, sensor and fan information as compact widgets in the menu bar. Each module can be turned on or off and opens a detailed popup with charts and the busiest processes.",
+  "localizations": {
+    "de": {
+      "subtitle": "Systemmonitor in der Menüleiste",
+      "description": "Stats zeigt Informationen zu CPU, GPU, Arbeitsspeicher, Festplatte, Netzwerk, Batterie, Sensoren und Lüftern als kompakte Widgets in der Menüleiste. Jedes Modul lässt sich ein- und ausschalten und öffnet ein ausführliches Pop-up mit Diagrammen und den Prozessen mit der höchsten Last."
+    },
+    "fr": {
+      "subtitle": "Ressources dans la barre des menus",
+      "description": "Stats affiche dans la barre des menus, sous forme de petits widgets, des informations sur le processeur, le GPU, la mémoire, le disque, le réseau, la batterie, les capteurs et les ventilateurs. Chaque module peut être activé ou désactivé et ouvre une fenêtre détaillée avec des graphiques et les processus les plus gourmands."
+    }
+  },
   "categories": [
     "menu-bar",
     "utilities"

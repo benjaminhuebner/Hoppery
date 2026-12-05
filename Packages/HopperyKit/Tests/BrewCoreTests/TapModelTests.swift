@@ -295,7 +295,7 @@ final class TapBackend: PackageBackend {
         model.installed[tart] = InstalledPackage(appID: tart, sourceID: .homebrew, token: tart.token, kind: .formula,
                                                  installedVersion: "1.0")
         let error = await #expect(throws: BrewError.self) { try await model.removeTap("openai/tools") }
-        #expect(error?.errorDescription == "Couldn’t remove openai/tools because tart comes from it. Remove it first.")
+        #expect(error?.errorDescription == "Couldn’t remove openai/tools because tart comes from it. Remove that first.")
         #expect(backend.calls.isEmpty)
 
         model.installed[tart] = nil

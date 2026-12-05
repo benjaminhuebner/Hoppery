@@ -42,8 +42,8 @@ extension HopperyModel {
 
         lines.append("")
         lines.append("Expert mode: \(preferences.expertMode ? "on" : "off")")
-        lines.append("Automatic updates: apps \(preferences.autoUpdateApps ? "on" : "off"), Homebrew \(preferences.updatesAutomatically(.homebrew) ? "on" : "off"), zerobrew \(preferences.updatesAutomatically(.zerobrew) ? "on" : "off"), schedule: \(preferences.updateFrequency.title)")
-        lines.append("Administrator rights: \(preferences.adminAccess.title), helper \(backgroundItems[.helper].map { "\($0)" } ?? "unknown"), password kept \(helperHasPassword.map { $0 ? "yes" : "no" } ?? "unknown")")
+        lines.append("Automatic updates: apps \(preferences.autoUpdateApps ? "on" : "off"), Homebrew \(preferences.updatesAutomatically(.homebrew) ? "on" : "off"), zerobrew \(preferences.updatesAutomatically(.zerobrew) ? "on" : "off"), schedule: \(preferences.updateFrequency.rawValue)")
+        lines.append("Administrator rights: \(preferences.adminAccess.rawValue), helper \(backgroundItems[.helper].map { "\($0)" } ?? "unknown"), password kept \(helperHasPassword.map { $0 ? "yes" : "no" } ?? "unknown")")
         lines.append("Catalog: \(snapshot.apps.count) apps, installed \(installed.count), updates \(pendingUpdates.count)")
         if let lastCheck = preferences.lastUpdateCheck {
             lines.append("Last update check: \(Self.dayAndTime(lastCheck))\(lastUpdateCheckFailure.map { ", failed: \($0)" } ?? "")")
@@ -84,8 +84,14 @@ extension HopperyModel {
         let since = defaults.object(forKey: key) as? Date ?? now
         defaults.set(now, forKey: key)
         guard let crash = CrashReports.recent(in: reports, since: since).first else { return }
-        let what = crash.process == "HopperyAgent" ? "Hoppery’s background updater" : "Hoppery"
-        showBanner("\(what) quit unexpectedly last time. Details are in Help → Copy Support Information.", kind: .info)
+        let message = if crash.process == "HopperyAgent" {
+            String(localized: "Hoppery’s background updater quit unexpectedly last time. To copy the details, choose Help → Copy Support Information.",
+                   bundle: #bundle)
+        } else {
+            String(localized: "Hoppery quit unexpectedly last time. To copy the details, choose Help → Copy Support Information.",
+                   bundle: #bundle)
+        }
+        showBanner(message, kind: .info)
     }
 
     static func homeRelative(_ text: String) -> String {

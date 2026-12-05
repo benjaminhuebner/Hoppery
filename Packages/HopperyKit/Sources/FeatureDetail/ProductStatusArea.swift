@@ -39,14 +39,16 @@ struct ProductStatusArea: View {
                     FailedOperationStatus(
                         title: failureTitle(failure),
                         message: failure.failureMessage,
-                        retryTitle: failure.kind == .uninstall ? "Try Again…" : "Try Again",
+                        retryTitle: failure.kind == .uninstall
+                            ? String(localized: "Try Again…", bundle: #bundle)
+                            : String(localized: "Try Again", bundle: #bundle),
                         onRetry: { retry(failure) }
                     )
                 } else {
                     IdleStatus(app: app)
                 }
                 if offersOutput {
-                    OutputToggle(title: "Details", isExpanded: $showsOutput)
+                    OutputToggle(isExpanded: $showsOutput)
                 }
                 // The × closes the whole line, so it comes last, after every action on it.
                 if let failure {
@@ -87,10 +89,10 @@ struct ProductStatusArea: View {
 
     private func failureTitle(_ operation: BrewOperation) -> String {
         switch operation.kind {
-        case .install: "Couldn’t install"
-        case .update: "Couldn’t update"
-        case .uninstall: "Couldn’t uninstall"
-        case .maintenance, .bootstrap: "Couldn’t finish"
+        case .install: String(localized: "Couldn’t install", bundle: #bundle)
+        case .update: String(localized: "Couldn’t update", bundle: #bundle)
+        case .uninstall: String(localized: "Couldn’t uninstall", bundle: #bundle)
+        case .maintenance, .bootstrap: String(localized: "Couldn’t finish", bundle: #bundle)
         }
     }
 
@@ -115,8 +117,10 @@ struct ProductStatusArea: View {
         }
         // A start that waits for the answer about a blocked manager (the sheet is up) hasn't failed.
         if !started, model.bannerMessage == nil, model.blockerRequest == nil {
-            model.showBanner("\(operation.title) couldn’t start again. Its source may not be available right now.",
-                             kind: .problem)
+            model.showBanner(String(
+                localized: "Couldn’t try \(operation.title) again. Its source may not be available right now.",
+                bundle: #bundle
+            ), kind: .problem)
         }
     }
 }
@@ -137,9 +141,9 @@ private struct ActiveOperationStatus: View {
     }
 
     private var phaseText: String {
-        if operation.state == .queued { return "Waiting…" }
+        if operation.state == .queued { return String(localized: "Waiting…", bundle: #bundle) }
         // The phase ("Downloading", "Verifying") says more than the verb; fall back to the verb before one arrives.
-        return (operation.reportedPhase ?? operation.kind.verb) + "…"
+        return String(localized: "\(operation.reportedPhase ?? operation.kind.verb)…", bundle: #bundle)
     }
 }
 
@@ -182,8 +186,8 @@ private struct DismissFailureButton: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.borderless)
-        .help("Dismiss")
-        .accessibilityLabel("Dismiss")
+        .help(localized("Dismiss"))
+        .accessibilityLabel(localized("Dismiss"))
     }
 }
 
@@ -206,10 +210,10 @@ private struct IdleStatus: View {
     private var text: String? {
         switch model.installState(for: app.id) {
         case .installedExternally:
-            return "Installed outside Hoppery"
+            return String(localized: "Installed outside Hoppery", bundle: #bundle)
         case .notInstalled:
             if let needed = MacOSRequirement.unmetVersion(for: app.minimumSystemVersion) {
-                return "Needs macOS \(needed) or later."
+                return String(localized: "Needs macOS \(needed) or later.", bundle: #bundle)
             }
             guard let missing = model.missingManager(for: app) else { return nil }
             // Still detecting the package managers (launch): Get stays disabled, but don't claim one is missing.
@@ -222,7 +226,6 @@ private struct IdleStatus: View {
 }
 
 private struct OutputToggle: View {
-    let title: String
     @Binding var isExpanded: Bool
 
     var body: some View {
@@ -230,12 +233,12 @@ private struct OutputToggle: View {
             withBrewAnimation(Theme.Motion.smooth) { isExpanded.toggle() }
         } label: {
             HStack(spacing: 4) {
-                Text(title)
+                Text("Details", bundle: #bundle)
                 DisclosureChevron(isExpanded: isExpanded)
             }
         }
         .buttonStyle(.brewText(.secondary))
-        .accessibilityLabel(isExpanded ? "Hide \(title.lowercased())" : "Show \(title.lowercased())")
+        .accessibilityLabel(isExpanded ? localized("Hide details") : localized("Show details"))
     }
 }
 

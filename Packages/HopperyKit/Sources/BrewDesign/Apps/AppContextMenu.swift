@@ -62,7 +62,7 @@ public struct AppContextMenu: View {
         let state = model.installState(for: app.id)
         let actions = stateActions(state)
         if showsDetails {
-            Button("Show Details") { showDetails(app.id) }
+            Button(localized("Show Details")) { showDetails(app.id) }
             Divider()
         }
         // Can be empty (an installed command line tool): then no divider, so two never stand in a row.
@@ -73,13 +73,13 @@ public struct AppContextMenu: View {
             Divider()
         }
         if let homepage = app.homepage {
-            Button("Open Website") { NSWorkspace.shared.open(homepage) }
+            Button(localized("Open Website")) { NSWorkspace.shared.open(homepage) }
         }
-        ShareLink(item: Self.link(for: app)) { Text("Share…") }
-        Button("Copy Link") { Clipboard.copy(Self.link(for: app).absoluteString) }
+        ShareLink(item: Self.link(for: app)) { Text("Share…", bundle: #bundle) }
+        Button(localized("Copy Link")) { Clipboard.copy(Self.link(for: app).absoluteString) }
         if canUninstall(state) {
             Divider()
-            Button("Uninstall…", role: .destructive) { requestUninstall(app.id) }
+            Button(localized("Uninstall…"), role: .destructive) { requestUninstall(app.id) }
         }
     }
 
@@ -113,20 +113,20 @@ public struct AppContextMenu: View {
     private func button(for action: StateAction) -> some View {
         switch action {
         case .get:
-            Button("Get") { model.install(app.id) }
+            Button(localized("Get")) { model.install(app.id) }
                 .disabled(model.missingManager(for: app) != nil)
         case .update:
-            Button("Update") { model.update(app.id) }
+            Button(localized("Update")) { model.update(app.id) }
         case .open:
-            Button("Open") { model.open(app.id) }
+            Button(localized("Open")) { model.open(app.id) }
         case .cancel:
-            Button("Cancel") {
+            Button(localized("Cancel")) {
                 if let operation = model.activeOperation(for: app.id) { model.cancel(operation) }
             }
         case .showInFinder:
-            Button("Show in Finder") { model.revealInFinder(app.id) }
+            Button(localized("Show in Finder")) { model.revealInFinder(app.id) }
         case .adopt:
-            Button("Keep Up to Date with Hoppery") { model.adopt(app.id) }
+            Button(localized("Keep Up to Date with Hoppery")) { model.adopt(app.id) }
         }
     }
 

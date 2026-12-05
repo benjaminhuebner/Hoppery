@@ -57,7 +57,7 @@ private struct ManagerRow: View {
                     Text(kind.displayName)
                         .rowTitle()
                     if active == nil, let failure = install?.failureMessage {
-                        FailureLine(message: "\(failurePrefix(for: .bootstrap)) \(failure)", lineLimit: 1)
+                        FailureLine(message: failureLine(.bootstrap, failure), lineLimit: 1)
                     } else {
                         detail(status: status, active: active)
                     }
@@ -79,14 +79,16 @@ private struct ManagerRow: View {
     @ViewBuilder
     private func detail(status: BackendStatus, active: BrewOperation?) -> some View {
         if let active {
-            Text(active.state == .queued ? "Waiting" : (active.reportedPhase ?? active.kind.verb))
+            Text(active.state == .queued
+                 ? String(localized: "Waiting", bundle: #bundle)
+                 : (active.reportedPhase ?? active.kind.verb))
                 .secondaryText()
                 .lineLimit(1)
         } else if status == .unknown {
-            Text("Checking…").secondaryText()
+            Text("Checking…", bundle: #bundle).secondaryText()
         } else if !status.isInstalled {
             Text(kind == .homebrew ? "Not installed. Hoppery needs it to install apps."
-                 : "Not installed. Used for \(model.preferences.noun(for: .formula).plural).")
+                 : "Not installed. Used for \(model.preferences.noun(for: .formula).plural).", bundle: #bundle)
                 .secondaryText()
                 .lineLimit(1)
         }
@@ -102,16 +104,25 @@ private struct ManagerRow: View {
             }
             .buttonStyle(.plain)
             .animation(Theme.Motion.liquid, value: active.progress)
-            .help("Cancel")
-            .accessibilityLabel("Cancel \(active.kind.verb.lowercased()) \(kind.displayName)")
-            .accessibilityValue(active.progress.map(Formatters.percent) ?? "In progress")
+            .help(localized("Cancel"))
+            .accessibilityLabel(cancelLabel(active))
+            .accessibilityValue(active.progress.map(Formatters.percent)
+                                ?? String(localized: "In progress", bundle: #bundle))
         } else if status == .unknown || status.isInstalled {
             Color.clear.frame(width: PillSize.small.minWidth, height: PillSize.small.height)
         } else {
-            Button("Install") { model.installManager(kind) }
+            Button(localized("Install")) { model.installManager(kind) }
                 .pillButton(.primary)
-                .help("Install \(kind.displayName). Hoppery may ask for your password.")
-                .accessibilityLabel("Install \(kind.displayName)")
+                .help(localized("Install \(kind.displayName). Hoppery may ask for your password."))
+                .accessibilityLabel(localized("Install \(kind.displayName)"))
+        }
+    }
+
+    private func cancelLabel(_ operation: BrewOperation) -> LocalizedStringResource {
+        switch operation.kind {
+        case .install, .bootstrap: localized("Cancel installing \(kind.displayName)")
+        case .update, .maintenance: localized("Cancel updating \(kind.displayName)")
+        case .uninstall: localized("Cancel removing \(kind.displayName)")
         }
     }
 }

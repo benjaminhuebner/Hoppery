@@ -1,7 +1,17 @@
 {
   "id": "cask:puremac",
-  "subtitle": "Mac cleanup and care",
+  "subtitle": "Clean caches and remove apps",
   "description": "PureMac cleans caches, logs and project artifacts such as Xcode and Homebrew caches, manages and uninstalls apps, explores storage by size and runs system checks. Cleanups can also run on a schedule.\n\nIt sends no telemetry, and a command line version is also available.",
+  "localizations": {
+    "de": {
+      "subtitle": "Caches leeren und Apps entfernen",
+      "description": "PureMac entfernt Caches, Protokolle und Projektartefakte wie die Caches von Xcode und Homebrew, verwaltet und deinstalliert Apps, schlüsselt den Speicher nach Größe auf und führt Systemprüfungen durch. Aufräumvorgänge lassen sich auch zeitgesteuert ausführen.\n\nPureMac sendet keine Telemetrie, und es gibt auch eine Version für die Befehlszeile."
+    },
+    "fr": {
+      "subtitle": "Supprimer caches et apps",
+      "description": "PureMac nettoie les caches, les journaux et les fichiers générés par les projets, comme les caches de Xcode et de Homebrew. Il gère et désinstalle les apps, montre ce qui occupe le stockage, classé par taille, et lance des vérifications du système. Les nettoyages peuvent aussi être programmés.\n\nIl n’envoie aucune télémétrie et existe aussi en ligne de commande."
+    }
+  },
   "categories": [
     "utilities"
   ],

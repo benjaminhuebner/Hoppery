@@ -1,7 +1,17 @@
 {
   "id": "cask:handy",
   "subtitle": "Offline speech to text",
-  "description": "Handy turns speech into text with a keyboard shortcut: hold or tap it, speak, and the transcription is pasted into the active text field. Transcription runs locally with Whisper models, so your audio never leaves the computer.\n\nIt is built to do one job and also runs on Windows and Linux.",
+  "description": "Handy turns speech into text with a keyboard shortcut: hold or tap it, speak, and the transcription is pasted into the active text field. Transcription runs locally with Whisper models, so your audio never leaves the computer.\n\nIt also runs on Windows and Linux.",
+  "localizations": {
+    "de": {
+      "subtitle": "Offline diktieren",
+      "description": "Handy macht per Tastaturkurzbefehl aus Sprache Text: Halte den Kurzbefehl gedrückt oder drücke ihn einmal, sprich, und der Text wird in das aktive Textfeld eingesetzt. Handy transkribiert lokal mit Whisper-Modellen, sodass deine Sprachaufnahmen den Computer nie verlassen.\n\nDie App läuft auch unter Windows und Linux."
+    },
+    "fr": {
+      "subtitle": "Dictée vocale hors ligne",
+      "description": "Handy transforme la parole en texte avec un raccourci clavier : maintenez-le ou appuyez une fois, parlez, et la transcription est collée dans le champ de texte actif. La transcription se fait en local avec des modèles Whisper, si bien que l’enregistrement de votre voix ne quitte jamais l’ordinateur.\n\nIl fonctionne aussi sous Windows et Linux."
+    }
+  },
   "categories": [
     "productivity",
     "ai"

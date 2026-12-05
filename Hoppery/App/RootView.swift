@@ -24,7 +24,7 @@ struct RootView: View {
     @State private var showsOnboarding = false
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var launchFocus = LaunchSearchFocus()
-    /// The sidebar's width on screen, as `SidebarWidthPin` measures it; on macOS 26.4.1 it can stay wider than 220 pt.
+    /// The sidebar's width on screen, as `SidebarWidthPin` measures it; on macOS 26.4.1 it can stay wider than pinned.
     @State private var sidebarWidth = SidebarWidthPin.width
     @AppStorage(RootView.consoleHeightKey) private var consoleHeight = ConsolePanel.defaultHeight
     /// The full-window screenshot viewer that product page galleries open.
@@ -65,7 +65,7 @@ struct RootView: View {
 
         return NavigationSplitView(columnVisibility: $columnVisibility) {
             Sidebar()
-                // 220 pt on screen: `SidebarWidthPin` holds it, SwiftUI alone lays it out at 230.
+                // The pinned width on screen: `SidebarWidthPin` holds it, SwiftUI alone lays it out at 230.
                 .navigationSplitViewColumnWidth(min: SidebarWidthPin.width, ideal: SidebarWidthPin.width, max: SidebarWidthPin.width)
                 .background {
                     SidebarWidthPin(launchFocus: launchFocus) { width in

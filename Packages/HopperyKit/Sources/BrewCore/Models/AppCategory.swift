@@ -65,29 +65,29 @@ public struct AppCategory: Hashable, Codable, Sendable, Identifiable, RawReprese
 
     public var title: String {
         switch rawValue {
-        case "productivity": "Productivity"
-        case "developer-tools": "Developer Tools"
-        case "design": "Graphics & Design"
-        case "photo-video": "Photo & Video"
-        case "music-audio": "Music & Audio"
-        case "communication": "Communication"
-        case "browsers": "Browsers"
-        case "utilities": "Utilities"
-        case "security": "Privacy & Security"
-        case "ai": "AI & Assistants"
-        case "writing": "Writing & Notes"
-        case "menu-bar": "Menu Bar"
-        case "games": "Games"
-        case "entertainment": "Entertainment"
-        case "education": "Education"
-        case "finance": "Finance"
-        case "business": "Business"
-        case "networking": "Networking & Cloud"
-        case "shell": "Shell & Terminal"
-        case "languages": "Languages & Runtimes"
-        case "databases": "Databases"
-        case "media": "Media Tools"
-        case "other": "Other"
+        case "productivity": String(localized: "Productivity", bundle: #bundle, comment: "Category.")
+        case "developer-tools": String(localized: "Developer Tools", bundle: #bundle, comment: "Category.")
+        case "design": String(localized: "Graphics & Design", bundle: #bundle, comment: "Category.")
+        case "photo-video": String(localized: "Photo & Video", bundle: #bundle, comment: "Category.")
+        case "music-audio": String(localized: "Music & Audio", bundle: #bundle, comment: "Category.")
+        case "communication": String(localized: "Communication", bundle: #bundle, comment: "Category.")
+        case "browsers": String(localized: "Browsers", bundle: #bundle, comment: "Category.")
+        case "utilities": String(localized: "Utilities", bundle: #bundle, comment: "Category.")
+        case "security": String(localized: "Privacy & Security", bundle: #bundle, comment: "Category.")
+        case "ai": String(localized: "AI & Assistants", bundle: #bundle, comment: "Category.")
+        case "writing": String(localized: "Writing & Notes", bundle: #bundle, comment: "Category.")
+        case "menu-bar": String(localized: "Menu Bar", bundle: #bundle, comment: "Category.")
+        case "games": String(localized: "Games", bundle: #bundle, comment: "Category.")
+        case "entertainment": String(localized: "Entertainment", bundle: #bundle, comment: "Category.")
+        case "education": String(localized: "Education", bundle: #bundle, comment: "Category.")
+        case "finance": String(localized: "Finance", bundle: #bundle, comment: "Category.")
+        case "business": String(localized: "Business", bundle: #bundle, comment: "Category.")
+        case "networking": String(localized: "Networking & Cloud", bundle: #bundle, comment: "Category.")
+        case "shell": String(localized: "Shell & Terminal", bundle: #bundle, comment: "Category.")
+        case "languages": String(localized: "Languages & Runtimes", bundle: #bundle, comment: "Category.")
+        case "databases": String(localized: "Databases", bundle: #bundle, comment: "Category.")
+        case "media": String(localized: "Media Tools", bundle: #bundle, comment: "Category.")
+        case "other": String(localized: "Other", bundle: #bundle, comment: "Category.")
         default: rawValue.split(separator: "-").map { $0.capitalized }.joined(separator: " ")
         }
     }

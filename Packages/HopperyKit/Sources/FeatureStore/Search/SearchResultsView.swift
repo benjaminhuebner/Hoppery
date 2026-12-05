@@ -40,29 +40,34 @@ public struct SearchResultsView: View {
         // newer query is still being looked up (the field shows what's being typed).
         let shownQuery = outcome?.request.query ?? trimmed
         let state = state(trimmed: trimmed, current: request)
+        let search = String(localized: "Search", bundle: #bundle, comment: "The search page’s title.")
 
-        CatalogGate(title: "Search") {
+        CatalogGate(title: search) {
             if case .nothingFound(let outcome) = state {
                 SearchEmptyState(query: outcome.request.query, suggestion: outcome.suggestion,
                                  clear: clearSearch ?? { dismissSearch() })
-                    .storePageChrome("Search")
+                    .storePageChrome(search)
             } else {
                 SearchPageLayout(
-                    title: trimmed.isEmpty ? "Search" : "Results for “\(shownQuery)”",
+                    title: trimmed.isEmpty ? search : String(localized: "Results for “\(shownQuery)”", bundle: #bundle),
                     summary: outcome?.summary,
                     showsScope: showsCommandLine,
                     scope: $scope
                 ) {
                     switch state {
                     case .idle:
-                        EmptyStateView("Search Hoppery", systemImage: "magnifyingglass",
-                                       message: "Find Mac apps by name, developer or what they do.")
+                        EmptyStateView(String(localized: "Search Hoppery", bundle: #bundle),
+                                       systemImage: "magnifyingglass",
+                                       message: String(localized: "Find Mac apps by name, developer or what they do.",
+                                                       bundle: #bundle))
                     case .loading(let text):
                         LoadingStateView(text, layout: .list(rows: 6))
                     case .nothingInScope:
-                        EmptyStateView("No Results", systemImage: "magnifyingglass",
-                                       message: "Nothing in \(scope.title) matches.") {
-                            Button("Search All") { scope = .all }
+                        let scopeName = scope.title
+                        EmptyStateView(String(localized: "No Results", bundle: #bundle), systemImage: "magnifyingglass",
+                                       message: String(localized: "Nothing in \(scopeName) matches.", bundle: #bundle,
+                                                       comment: "The variable is “Casks” or “Formulae”.")) {
+                            Button(localized("Search All")) { scope = .all }
                                 .pillButton(.neutral)
                         }
                         // Centered in what's left of the window under the header.
@@ -90,16 +95,18 @@ public struct SearchResultsView: View {
     private func state(trimmed: String, current: SearchRequest) -> PageState {
         guard !trimmed.isEmpty else { return .idle }
         // Only before the first outcome, while the index is built.
-        guard let outcome else { return .loading("Searching…") }
+        guard let outcome else { return .loading(String(localized: "Searching…", bundle: #bundle)) }
         guard outcome.apps.isEmpty && outcome.categories.isEmpty else { return .results(outcome) }
         // "No Results" would be premature while the catalog changed since the lookup (a new one is running), or
         // expert mode was just turned on and the formula index is still downloading.
         let includesFormulae = current.stamp.showsCommandLine && current.scope.includes(.formula)
         let formulaeJustShown = current.stamp.showsCommandLine && !outcome.request.stamp.showsCommandLine
         if includesFormulae && (model.isLoadingFormulae || formulaeJustShown) {
-            return .loading("Loading formulae…")
+            return .loading(String(localized: "Loading formulae…", bundle: #bundle))
         }
-        if outcome.request.stamp != current.stamp { return .loading("Searching…") }
+        if outcome.request.stamp != current.stamp {
+            return .loading(String(localized: "Searching…", bundle: #bundle))
+        }
         return outcome.request.scope == .all ? .nothingFound(outcome) : .nothingInScope
     }
 
@@ -144,18 +151,20 @@ private struct SearchPageLayout<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        let search = String(localized: "Search", bundle: #bundle, comment: "The search page’s title.")
         if showsScope {
-            StorePage(windowTitle: "Search", header: {
+            StorePage(windowTitle: search, header: {
                 PageHeader(title: title, subtitle: summary)
             }, controls: {
                 ControlRow {
-                    ChipTabs("Search in", selection: $scope, options: SearchScope.allCases) { $0.title }
+                    ChipTabs(String(localized: "Search in", bundle: #bundle), selection: $scope,
+                             options: SearchScope.allCases) { $0.title }
                 }
             }, content: {
                 content
             })
         } else {
-            StorePage(windowTitle: "Search", header: {
+            StorePage(windowTitle: search, header: {
                 PageHeader(title: title, subtitle: summary)
             }, content: {
                 content
@@ -181,8 +190,11 @@ struct SearchOutcome: Equatable {
 
     var summary: String? {
         guard !apps.isEmpty else { return nil }
-        if isTruncated { return "Top \(apps.count) results" }
-        return apps.count == 1 ? "1 result" : "\(Formatters.count(apps.count)) results"
+        if isTruncated {
+            return String(localized: "Top \(apps.count) results", bundle: #bundle, locale: Formatters.locale,
+                          comment: "The count is the most results a search shows (200).")
+        }
+        return String(localized: "\(apps.count) results", bundle: #bundle, locale: Formatters.locale)
     }
 }
 
@@ -213,13 +225,16 @@ private struct CategoryMatchChips: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Text("Categories")
+            Text("Categories", bundle: #bundle)
                 .secondaryText()
                 .padding(.top, 4)
             ChipFlow {
                 ForEach(matches) { match in
                     Chip(
-                        match.kind == .formula ? "\(match.category.title) (Formulae)" : match.category.title,
+                        match.kind == .formula
+                            ? String(localized: "\(match.category.title) (Formulae)", bundle: #bundle,
+                                     comment: "A category of command line packages, in expert mode.")
+                            : match.category.title,
                         systemImage: match.category.symbolName,
                         route: .category(match.category, kind: match.kind),
                         controlSize: .regular
@@ -243,7 +258,10 @@ private struct SearchResultRows: View {
 
     /// "Formula · Command line JSON processor"; a cask without an app says "Command line".
     private func commandLineLine(_ app: CatalogApp) -> String {
-        let what = app.kind == .formula ? "Formula" : "Command line"
+        let what = app.kind == .formula
+            ? String(localized: "Formula", bundle: #bundle, comment: "What a search result is, before what it does.")
+            : String(localized: "Command line", bundle: #bundle,
+                     comment: "What a search result is (a tool used in Terminal), before what it does.")
         guard let line = app.displaySubtitle, !line.isEmpty else { return what }
         return "\(what) · \(line)"
     }
@@ -260,18 +278,18 @@ private struct SearchEmptyState: View {
 
     var body: some View {
         let showsCommandLine = model.preferences.showCommandLineTools
-        EmptyStateView("No Results for “\(query)”", systemImage: "magnifyingglass",
+        EmptyStateView(String(localized: "No Results for “\(query)”", bundle: #bundle), systemImage: "magnifyingglass",
                        message: message(showsCommandLine: showsCommandLine)) {
             if let suggestion {
                 NavigationLink(value: suggestion.id) {
-                    Text("Show “\(suggestion.name)”")
+                    Text("Show “\(suggestion.name)”", bundle: #bundle)
                 }
                 .pillButton(.neutral)
             } else if !showsCommandLine {
-                Button("Turn On Expert Mode") { model.setExpertMode(true) }
+                Button(localized("Turn On Expert Mode")) { model.setExpertMode(true) }
                     .pillButton(.neutral)
             } else {
-                Button("Clear Search", action: clear)
+                Button(localized("Clear Search"), action: clear)
                     .pillButton(.neutral)
             }
         }
@@ -279,12 +297,15 @@ private struct SearchEmptyState: View {
 
     private func message(showsCommandLine: Bool) -> String {
         if let suggestion {
-            return "Did you mean \(suggestion.name)?"
+            return String(localized: "Did you mean \(suggestion.name)?", bundle: #bundle)
         }
         if !showsCommandLine {
-            return "Check the spelling or try a shorter name. Command line tools are part of expert mode."
+            return String(
+                localized: "Check the spelling or try a shorter name. Command line tools are part of expert mode.",
+                bundle: #bundle
+            )
         }
-        return "Check the spelling or try a shorter name."
+        return String(localized: "Check the spelling or try a shorter name.", bundle: #bundle)
     }
 }
 

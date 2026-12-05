@@ -110,9 +110,9 @@ private struct ActivityIndicatorButton: View {
                 .contentShape(.circle)
         }
         .help(summary)
-        .accessibilityLabel("Activity")
+        .accessibilityLabel(localized("Activity"))
         .accessibilityValue(summary + (progress.map { ", \(Formatters.percent($0))" } ?? ""))
-        .accessibilityHint("Shows what’s installing and updating")
+        .accessibilityHint(localized("Shows what’s installing and updating"))
         .popover(isPresented: $state.isPresented, arrowEdge: .bottom) {
             ActivityPopover(
                 showLog: {
@@ -180,25 +180,32 @@ private struct ActivityIndicatorButton: View {
         switch active.count {
         case 0:
             switch ending {
-            case .done: return "Done"
+            case .done: return String(localized: "Done", bundle: #bundle)
             case .failed(let ids):
                 let failed = model.operations.filter { ids.contains($0.id) }
                 if failed.count == 1, let operation = failed.first { return Self.failure(of: operation) }
-                return "Couldn’t finish \(ids.count) items"
-            case nil: return "Nothing in progress"
+                return String(localized: "Couldn’t finish \(ids.count) items", bundle: #bundle)
+            case nil: return String(localized: "Nothing in progress", bundle: #bundle)
             }
-        case 1: return "\(active[0].kind.verb) \(active[0].title)"
-        default: return "\(active.count) in progress"
+        case 1: return Self.running(active[0])
+        default: return String(localized: "\(active.count) in progress", bundle: #bundle)
+        }
+    }
+
+    private static func running(_ operation: BrewOperation) -> String {
+        switch operation.kind {
+        case .install, .bootstrap: String(localized: "Installing \(operation.title)", bundle: #bundle)
+        case .update, .maintenance: String(localized: "Updating \(operation.title)", bundle: #bundle)
+        case .uninstall: String(localized: "Removing \(operation.title)", bundle: #bundle)
         }
     }
 
     private static func failure(of operation: BrewOperation) -> String {
-        let verb = switch operation.kind {
-        case .install, .bootstrap: "install"
-        case .update, .maintenance: "update"
-        case .uninstall: "remove"
+        switch operation.kind {
+        case .install, .bootstrap: String(localized: "Couldn’t install \(operation.title)", bundle: #bundle)
+        case .update, .maintenance: String(localized: "Couldn’t update \(operation.title)", bundle: #bundle)
+        case .uninstall: String(localized: "Couldn’t remove \(operation.title)", bundle: #bundle)
         }
-        return "Couldn’t \(verb) \(operation.title)"
     }
 }
 
@@ -340,14 +347,14 @@ private struct ActivityPopover: View {
 
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Activity").panelTitle()
+                Text("Activity", bundle: #bundle).panelTitle()
                 Spacer(minLength: Theme.Spacing.m)
                 if !recent.isEmpty {
-                    Button("Clear") {
+                    Button(localized("Clear")) {
                         withBrewAnimation(Theme.Motion.smooth) { model.clearFinishedOperations() }
                     }
                     .buttonStyle(.brewText)
-                    .help("Remove finished items from this list")
+                    .help(localized("Remove finished items from this list"))
                 }
             }
             .padding(.horizontal, Theme.Spacing.l)
@@ -355,7 +362,7 @@ private struct ActivityPopover: View {
             .padding(.bottom, Theme.Spacing.m)
 
             if running.isEmpty, recent.isEmpty {
-                Text("Nothing in progress")
+                Text("Nothing in progress", bundle: #bundle)
                     .secondaryText()
                     .frame(maxWidth: .infinity)
                     .padding(.top, Theme.Spacing.s)
@@ -371,7 +378,7 @@ private struct ActivityPopover: View {
             Divider()
             HStack {
                 Spacer(minLength: 0)
-                Button("Show Activity Log", action: showLog)
+                Button(localized("Show Activity Log"), action: showLog)
                     .buttonStyle(.brewText)
             }
             .padding(.horizontal, Theme.Spacing.l)
@@ -384,10 +391,10 @@ private struct ActivityPopover: View {
     private func list(running: [BrewOperation], recent: [BrewOperation]) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             if !running.isEmpty {
-                group("In Progress", running)
+                group(String(localized: "In Progress", bundle: #bundle), running)
             }
             if !recent.isEmpty {
-                group("Recent", recent)
+                group(String(localized: "Recent", bundle: #bundle), recent)
             }
         }
         .padding(.horizontal, Theme.Spacing.l)

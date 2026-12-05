@@ -100,8 +100,8 @@ private struct QueuedFace: View {
 
     var body: some View {
         ZStack {
-            Text("Waiting").opacity(isHovered ? 0 : 1)
-            Text("Cancel").opacity(isHovered ? 1 : 0)
+            Text("Waiting", bundle: #bundle).opacity(isHovered ? 0 : 1)
+            Text("Cancel", bundle: #bundle).opacity(isHovered ? 1 : 0)
         }
         .font(.system(size: 12, weight: .medium))
         .lineLimit(1)
@@ -199,7 +199,7 @@ struct InstalledMark: View {
     let size: PillSize
 
     var body: some View {
-        Text("Installed")
+        Text("Installed", bundle: #bundle)
             .font(.system(size: size == .small ? 12 : 13, weight: .medium))
             .foregroundStyle(Color.brewTextSecondary)
             .lineLimit(1)
@@ -267,9 +267,9 @@ struct NativeGetButton: View {
 
     private var title: String {
         switch face {
-        case .open: "Open"
-        case .update: "Update"
-        default: "Get"
+        case .open: String(localized: "Open", bundle: #bundle)
+        case .update: String(localized: "Update", bundle: #bundle)
+        default: String(localized: "Get", bundle: #bundle, comment: "The button that installs an app.")
         }
     }
 }

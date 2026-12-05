@@ -35,9 +35,10 @@ struct SourceAppsView: View {
                     SourceAppList(tap: tap)
                 }
             } else {
-                EmptyStateView("Source Not Found", systemImage: "shippingbox",
-                               message: "It may have been removed.")
-                    .storePageChrome("Source")
+                EmptyStateView(String(localized: "Source Not Found", bundle: #bundle), systemImage: "shippingbox",
+                               message: String(localized: "It may have been removed.", bundle: #bundle,
+                                               comment: "“It” is a developer’s source."))
+                    .storePageChrome(String(localized: "Source", bundle: #bundle))
             }
         }
     }
@@ -54,10 +55,15 @@ private struct SourceHeader: View {
 
     private var summary: String {
         let expert = model.preferences.expertMode
-        if tap.isOfficial { return expert ? "One of Homebrew’s own taps." : "One of Homebrew’s own sources." }
+        if tap.isOfficial {
+            return expert
+                ? String(localized: "One of Homebrew’s own taps.", bundle: #bundle)
+                : String(localized: "One of Homebrew’s own sources.", bundle: #bundle)
+        }
         return expert
-            ? "A third-party tap. Neither Homebrew nor Hoppery reviews it."
-            : "A developer’s source you added. Neither Homebrew nor Hoppery reviews its apps."
+            ? String(localized: "A third-party tap. Neither Homebrew nor Hoppery reviews it.", bundle: #bundle)
+            : String(localized: "A developer’s source you added. Neither Homebrew nor Hoppery reviews its apps.",
+                     bundle: #bundle)
     }
 
     var body: some View {
@@ -96,7 +102,7 @@ private struct SourceFacts: View {
                     Text(verbatim: " · ")
                         .secondaryText()
                         .accessibilityHidden(true)
-                    Link(page.host() ?? "Website", destination: page)
+                    Link(page.host() ?? String(localized: "Website", bundle: #bundle), destination: page)
                         .buttonStyle(.brewText)
                         .help(page.absoluteString)
                 }
@@ -122,7 +128,11 @@ private struct SourceFacts: View {
         if preferences.showCommandLineTools, !tap.formulaNames.isEmpty {
             items.append(preferences.noun(for: .formula).count(tap.formulaNames.count))
         }
-        if items.isEmpty { return tap.formulaNames.isEmpty ? "No apps yet" : "Command line tools only" }
+        if items.isEmpty {
+            return tap.formulaNames.isEmpty
+                ? String(localized: "No apps yet", bundle: #bundle)
+                : String(localized: "Command line tools only", bundle: #bundle)
+        }
         return items.joined(separator: " · ")
     }
 
@@ -155,24 +165,25 @@ private struct TrustRow: View {
                 .font(.system(size: 12, weight: .regular))
                 .foregroundStyle(.brewTextSecondary)
                 .accessibilityHidden(true)
-            Text("Not trusted yet. Some apps show only their names until you trust this source.")
+            Text("Not trusted yet. Some apps show only their names until you trust this source.", bundle: #bundle)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
             if isTrusting {
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("Trusting \(tap.name)…")
+                    .accessibilityLabel(localized("Trusting \(tap.name)…"))
             }
-            Button("Trust…") { isConfirming = true }
+            Button(localized("Trust…")) { isConfirming = true }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(isTrusting)
         }
-        .confirmationDialog("Trust “\(tap.name)”?", isPresented: $isConfirming) {
-            Button("Trust") { trust() }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(Text("Trust “\(tap.name)”?", bundle: #bundle), isPresented: $isConfirming) {
+            Button(localized("Trust")) { trust() }
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
-            Text("Nobody reviewed it. Its apps could do anything on your Mac. Trust it only if you know who publishes it.")
+            Text("Nobody reviewed it. Its apps could do anything on your Mac. Trust it only if you know who publishes it.",
+                 bundle: #bundle, comment: "“It” is a developer’s source.")
         }
     }
 
@@ -225,7 +236,8 @@ private struct SourceAppList: View {
                     }
                 }
             } else {
-                LoadingStateView(list.flatMap { loadingText(stale: $0.key != key) } ?? "Loading…",
+                LoadingStateView(list.flatMap { loadingText(stale: $0.key != key) }
+                                    ?? String(localized: "Loading…", bundle: #bundle),
                                  layout: .list(rows: 6))
             }
         }
@@ -237,8 +249,10 @@ private struct SourceAppList: View {
     /// catalog is being rebuilt with the formulae, or the catalog changed and the list is being rebuilt from it.
     /// `nil` when the list really is empty.
     private func loadingText(stale: Bool) -> String? {
-        if model.isLoadingFormulae, !tap.formulaNames.isEmpty { return "Loading formulae…" }
-        return stale ? "Loading…" : nil
+        if model.isLoadingFormulae, !tap.formulaNames.isEmpty {
+            return String(localized: "Loading formulae…", bundle: #bundle)
+        }
+        return stale ? String(localized: "Loading…", bundle: #bundle) : nil
     }
 
     private func load(_ key: ListingKey) async {
@@ -275,7 +289,7 @@ private struct SourceCatalogStatus: View {
             if case .failed(let message) = model.catalogPhase {
                 CatalogErrorView(message: message)
             } else {
-                LoadingStateView("Loading apps…", layout: .list(rows: 6))
+                LoadingStateView(String(localized: "Loading apps…", bundle: #bundle), layout: .list(rows: 6))
             }
         }
         .frame(maxWidth: .infinity)
@@ -289,10 +303,12 @@ private struct SourceEmptyState: View {
 
     var body: some View {
         if tap.caskTokens.isEmpty, !tap.formulaNames.isEmpty, !model.preferences.showCommandLineTools {
-            ExpertModeRequiredState("This source offers command line tools, which are part of expert mode.")
+            ExpertModeRequiredState(String(
+                localized: "This source offers command line tools, which are part of expert mode.", bundle: #bundle
+            ))
         } else {
-            EmptyStateView("No Apps Yet", systemImage: "shippingbox",
-                           message: "This source doesn’t offer any apps right now.")
+            EmptyStateView(String(localized: "No Apps Yet", bundle: #bundle), systemImage: "shippingbox",
+                           message: String(localized: "This source doesn’t offer any apps right now.", bundle: #bundle))
         }
     }
 }

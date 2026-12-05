@@ -61,7 +61,7 @@ enum ZerobrewParsing {
     static func parseOutdated(_ output: String) throws -> [OutdatedEntry] {
         guard let start = output.firstIndex(of: "[") else {
             throw BrewError.commandFailed(command: "zb outdated --json", exitCode: 0,
-                                          message: "Couldn’t read the updates zerobrew found. Try again later.")
+                                          message: String(localized: "Couldn’t read the updates zerobrew found. Try again later.", bundle: #bundle))
         }
         let entries = try JSONDecoder.brew.decode([Lenient<OutdatedEntry>].self, from: Data(output[start...].utf8))
         return entries.compactMap(\.value)

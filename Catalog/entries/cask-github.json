@@ -2,6 +2,16 @@
   "id": "cask:github",
   "subtitle": "Git with a visual interface",
   "description": "GitHub Desktop is a Git client for repositories on GitHub and elsewhere. You can review changes, stage individual lines, commit, switch branches and open pull requests without the command line.",
+  "localizations": {
+    "de": {
+      "subtitle": "Git mit grafischer Oberfläche",
+      "description": "GitHub Desktop ist ein Git-Client für Repositorys auf GitHub und anderswo. Du kannst Änderungen prüfen, einzelne Zeilen für einen Commit auswählen, committen, Branches wechseln und Pull-Requests öffnen, ohne die Befehlszeile zu nutzen."
+    },
+    "fr": {
+      "subtitle": "Git en interface graphique",
+      "description": "GitHub Desktop est un client Git pour les dépôts hébergés sur GitHub ou ailleurs. Vous pouvez relire les modifications, indexer des lignes une à une, créer des commits, changer de branche et ouvrir des pull requests sans passer par la ligne de commande."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

@@ -2,6 +2,16 @@
   "id": "formula:jq",
   "subtitle": "Slice and filter JSON",
   "description": "jq is a command line processor for JSON. It filters, maps and transforms data with a compact expression language, so you can pull fields out of an API response, reshape documents or pretty-print output in a pipeline.\n\nIt is small, has no runtime dependencies and is a standard tool in scripts and CI jobs.",
+  "localizations": {
+    "de": {
+      "subtitle": "JSON zerlegen und filtern",
+      "description": "jq ist ein Befehlszeilenprozessor für JSON. Er filtert, bildet ab und transformiert Daten mit einer kompakten Ausdruckssprache, sodass du Felder aus einer API-Antwort ziehen, Dokumente umbauen oder Ausgaben in einer Pipeline lesbar formatieren kannst.\n\njq ist klein, hat keine Laufzeitabhängigkeiten und ist ein Standardwerkzeug in Skripten und CI-Jobs."
+    },
+    "fr": {
+      "subtitle": "Découper et filtrer du JSON",
+      "description": "jq est un processeur JSON en ligne de commande. Il filtre, mappe et transforme les données avec un langage d’expressions compact : vous pouvez extraire des champs d’une réponse d’API, restructurer des documents ou rendre une sortie lisible dans un pipeline.\n\nLéger et sans dépendance à l’exécution, c’est un outil standard des scripts et des jobs de CI."
+    }
+  },
   "categories": [
     "developer-tools",
     "shell"

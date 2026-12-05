@@ -84,7 +84,8 @@ public enum PrivilegedHelper {
 
     private static func sendOnce(_ request: Request) async throws -> Reply {
         guard let team = HopperyCode.teamIdentifier else {
-            throw BrewError.unsupported("Couldn’t use Hoppery’s helper because this copy of Hoppery isn’t signed.")
+            throw BrewError.unsupported(String(
+                localized: "Couldn’t use Hoppery’s helper because this copy of Hoppery isn’t signed.", bundle: #bundle))
         }
         let payload = try JSONEncoder().encode(request)
         let connection = xpc_connection_create_mach_service(
@@ -94,13 +95,14 @@ public enum PrivilegedHelper {
         let requirement = HopperyCode.requirement(team: team, identifiers: [HopperyCode.helperIdentifier])
         guard requirement.withCString({ xpc_connection_set_peer_code_signing_requirement(connection, $0) }) == 0 else {
             xpc_connection_cancel(connection)
-            throw BrewError.unsupported("Couldn’t use Hoppery’s helper because its signature couldn’t be checked.")
+            throw BrewError.unsupported(String(
+                localized: "Couldn’t use Hoppery’s helper because its signature couldn’t be checked.", bundle: #bundle))
         }
         xpc_connection_activate(connection)
         let handle = Connection(connection)
         let waiter = ReplyWaiter()
         let deadline = DispatchWorkItem {
-            waiter.resume(with: .failure(BrewError.timedOut("Hoppery’s helper")))
+            waiter.resume(with: .failure(BrewError.timedOut(helperName)))
             handle.cancel()
         }
         defer {
@@ -128,7 +130,8 @@ public enum PrivilegedHelper {
             handle.cancel()
         }
         if let error = reply.error {
-            throw BrewError.commandFailed(command: "Hoppery helper", exitCode: 1, message: error)
+            throw BrewError.commandFailed(command: helperCommand, exitCode: 1,
+                                          message: shownFailure(error) ?? AdminRunner.stepFailed, detail: error)
         }
         return reply
     }
@@ -191,22 +194,65 @@ public enum PrivilegedHelper {
     /// `XPC_ERROR_CONNECTION_INTERRUPTED` the script may be half done, and running it again could do its work twice.
     static func decodeReply(_ answer: xpc_object_t) -> Result<Reply, BrewError> {
         guard xpc_get_type(answer) == XPC_TYPE_DICTIONARY else {
-            if answer === XPC_ERROR_CONNECTION_INVALID { return .failure(.notFound("Hoppery’s helper")) }
+            if answer === XPC_ERROR_CONNECTION_INVALID { return .failure(.notFound(helperName)) }
             let message = if answer === XPC_ERROR_CONNECTION_INTERRUPTED {
-                "Couldn’t finish because Hoppery’s helper stopped. Try again."
+                String(localized: "Couldn’t finish because Hoppery’s helper stopped. Try again.", bundle: #bundle)
             } else if answer === XPC_ERROR_PEER_CODE_SIGNING_REQUIREMENT {
-                "Couldn’t use Hoppery’s helper because it isn’t signed by Hoppery’s developer."
+                String(localized: "Couldn’t use Hoppery’s helper because it isn’t signed by Hoppery’s developer.",
+                       bundle: #bundle)
             } else {
-                "Couldn’t reach Hoppery’s helper. Try again."
+                String(localized: "Couldn’t reach Hoppery’s helper. Try again.", bundle: #bundle)
             }
-            return .failure(.commandFailed(command: "Hoppery helper", exitCode: 1, message: message))
+            return .failure(.commandFailed(command: helperCommand, exitCode: 1, message: message))
         }
         var length = 0
         guard let bytes = xpc_dictionary_get_data(answer, replyKey, &length),
               let reply = try? JSONDecoder().decode(Reply.self, from: Data(bytes: bytes, count: length)) else {
-            return .failure(.commandFailed(command: "Hoppery helper", exitCode: 1,
-                                           message: "Couldn’t read the answer from Hoppery’s helper. Try again."))
+            let message = String(localized: "Couldn’t read the answer from Hoppery’s helper. Try again.", bundle: #bundle)
+            return .failure(.commandFailed(command: helperCommand, exitCode: 1, message: message))
         }
         return .success(reply)
+    }
+
+    /// Hoppery's helper in an error message ("Couldn’t find …", "… took too long").
+    static var helperName: String {
+        String(localized: "Hoppery’s helper", bundle: #bundle,
+               comment: "Noun phrase inside error messages, such as “Couldn’t find %@.”")
+    }
+
+    /// The helper as the program that failed, at the start of expert mode's technical line ("… exited with 1: …").
+    static var helperCommand: String {
+        String(localized: "Hoppery helper", bundle: #bundle,
+               comment: "Program name at the start of a technical error line: “%@ exited with 1: …”.")
+    }
+
+    /// The helper has no strings of its own and answers in English: the answers a person can meet, in the language
+    /// Hoppery shows (keep in step with BrewHelper). Nil for any other text.
+    static func shownFailure(_ text: String) -> String? {
+        switch text {
+        case "Couldn’t find your account on this Mac.":
+            String(localized: "Couldn’t find your account on this Mac.", bundle: #bundle)
+        case "That password isn’t correct. Try again.":
+            String(localized: "That password isn’t correct. Try again.", bundle: #bundle)
+        case "Couldn’t save the password because your account isn’t allowed to make changes to this Mac. "
+            + "Ask the person who manages it.":
+            String(
+                localized: "Couldn’t save the password because your account isn’t allowed to make changes to this Mac. Ask the person who manages it.",
+                bundle: #bundle)
+        case "Couldn’t save the password. Try again.":
+            String(localized: "Couldn’t save the password. Try again.", bundle: #bundle)
+        case "Couldn’t use Hoppery’s helper. Quit Hoppery, open it again, then try again.":
+            String(localized: "Couldn’t use Hoppery’s helper. Quit Hoppery, open it again, then try again.",
+                   bundle: #bundle)
+        case "Couldn’t start this step. Try again.":
+            String(localized: "Couldn’t start this step. Try again.", bundle: #bundle)
+        case "Couldn’t finish because this step was stopped.":
+            String(localized: "Couldn’t finish because this step was stopped.", bundle: #bundle)
+        case let line where line.hasPrefix("Couldn’t finish because this step took longer than "):
+            String(localized: "Couldn’t finish because this step took longer than \(scriptTimeLimit.components.seconds / 60) minutes.",
+                   bundle: #bundle)
+        default:
+            nil
+        }
     }
 }

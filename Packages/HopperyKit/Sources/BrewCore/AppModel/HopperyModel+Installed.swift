@@ -86,7 +86,7 @@ extension HopperyModel {
         }
         // The reason is on the Updates page (its notice); the toast only says what it means.
         if userInitiated, lastUpdateCheckFailure != nil {
-            showBanner("Some updates may be missing", kind: .problem)
+            showBanner(String(localized: "Some updates may be missing", bundle: #bundle), kind: .problem)
         }
     }
 

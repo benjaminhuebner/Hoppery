@@ -2,6 +2,16 @@
   "id": "cask:alfred",
   "subtitle": "App launcher and search",
   "description": "Alfred is a launcher that opens apps, searches files and the web and does quick calculations from a keyboard shortcut. It learns which results you pick most often.",
+  "localizations": {
+    "de": {
+      "subtitle": "App-Launcher und Suche",
+      "description": "Alfred ist ein Launcher, der per Tastaturkurzbefehl Apps öffnet, Dateien und das Web durchsucht und schnelle Berechnungen erledigt. Er merkt sich, welche Ergebnisse du am häufigsten auswählst."
+    },
+    "fr": {
+      "subtitle": "Lanceur d’apps et recherche",
+      "description": "Alfred est un lanceur qui, depuis un raccourci clavier, ouvre des apps, trouve des fichiers, cherche sur le web et fait des calculs rapides. Il apprend quels résultats vous choisissez le plus souvent."
+    }
+  },
   "categories": [
     "productivity",
     "utilities"

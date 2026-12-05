@@ -27,8 +27,9 @@ struct DiscoverPage: View {
         let picks = picksMemo(DiscoverPicks.Key(stamp: stamp, featured: featured, trendingCards: trendingCards, columns: columns)) {
             DiscoverPicks(model: model, featured: featured, trendingCards: trendingCards, columns: columns)
         }
-        PageScroll(title: "Discover") {
-            PageHeader(title: "Discover")
+        let title = String(localized: "Discover", bundle: #bundle)
+        PageScroll(title: title) {
+            PageHeader(title: title)
                 .padding(.bottom, Theme.Spacing.headerGap)
             // One plain stack keeps the sections alive while Discover is open; as direct lazy-stack children each would
             // rebuild (a visible hitch) on scrolling back in. Each shelf's own lazy row builds only the visible tiles.
@@ -135,14 +136,15 @@ struct TrendingSection: View {
         if candidates.count >= 3 {
             let loader = Self.loader
             let items = cards(loader.state)
+            let title = String(localized: "Trending", bundle: #bundle)
             Group {
                 if items.count >= 3 {
-                    TileShelf(title: "Trending", seeAll: .chart(.trending), items: items,
+                    TileShelf(title: title, seeAll: .chart(.trending), items: items,
                               minTileWidth: Self.minCardWidth, counts: 2...4) {
                         TrendingCard(item: $0)
                     }
                 } else if loader.state == .loading || loader.isLooking {
-                    TileShelf(title: "Trending", seeAll: .chart(.trending), items: Placeholder.three,
+                    TileShelf(title: title, seeAll: .chart(.trending), items: Placeholder.three,
                               minTileWidth: Self.minCardWidth, counts: 2...4) { _ in
                         TrendingCardPlaceholder()
                     }
@@ -165,7 +167,7 @@ struct TrendingSection: View {
 
     private var lockupGrid: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.titleGap) {
-            SectionHeader("Trending", seeAll: .chart(.trending))
+            SectionHeader(String(localized: "Trending", bundle: #bundle), seeAll: .chart(.trending))
             LazyVGrid(
                 columns: Array(
                     repeating: GridItem(.flexible(), spacing: Theme.Spacing.itemGap, alignment: .top),
@@ -321,8 +323,8 @@ private struct RecommendedShelf: View {
                                         excluded: excluded)
             let recommendation = picks(key, make)
             if recommendation.items.count >= 3 {
-                AppShelf(title: "Recommended for You", subtitle: recommendation.reason, seeAll: nil,
-                         items: recommendation.items, columns: columns)
+                AppShelf(title: String(localized: "Recommended for You", bundle: #bundle),
+                         subtitle: recommendation.reason, seeAll: nil, items: recommendation.items, columns: columns)
             }
         }
     }
@@ -342,7 +344,7 @@ private struct RecommendedShelf: View {
                 if explained[basis.id] == nil { bases.append(basis) }
                 explained[basis.id, default: 0] += 1
             }
-            return AppShelf.Item(app: app, help: basis.map { "Because you use \($0.name)" })
+            return AppShelf.Item(app: app, help: basis.flatMap { Self.reason([$0.name]) })
         }
         // The apps that explain the most picks first; ties keep the order they first appeared in.
         let ranked = bases.enumerated()
@@ -358,9 +360,12 @@ private struct RecommendedShelf: View {
     static func reason(_ names: [String]) -> String? {
         switch names.count {
         case 0: nil
-        case 1: "Because you use \(names[0])"
-        case 2: "Because you use \(names[0]) and \(names[1])"
-        default: "Because you use \(names[0]), \(names[1]) and others"
+        case 1: String(localized: "Because you use \(names[0])", bundle: #bundle,
+                       comment: "Why apps are recommended. The variable is an installed app’s name.")
+        case 2: String(localized: "Because you use \(names[0]) and \(names[1])", bundle: #bundle,
+                       comment: "Why apps are recommended. The variables are installed apps’ names.")
+        default: String(localized: "Because you use \(names[0]), \(names[1]) and others", bundle: #bundle,
+                        comment: "Why apps are recommended. The variables are installed apps’ names.")
         }
     }
 }
@@ -393,7 +398,8 @@ private struct JustAddedShelf: View {
             }
         }
         if items.count >= 3 {
-            AppShelf(title: "Just Added", seeAll: .newApps, items: items, columns: columns)
+            AppShelf(title: String(localized: "Just Added", bundle: #bundle), seeAll: .newApps, items: items,
+                     columns: columns)
         }
     }
 }
@@ -486,7 +492,8 @@ private struct CollectionsShelf: View {
             }
         }
         if strips.count >= 3 {
-            TileShelf(title: "Collections", items: strips, minTileWidth: CollectionCard.minWidth, counts: 1...3) {
+            TileShelf(title: String(localized: "Collections", bundle: #bundle), items: strips,
+                      minTileWidth: CollectionCard.minWidth, counts: 1...3) {
                 CollectionCard(item: $0)
             }
         }
@@ -554,7 +561,7 @@ private struct CollectionCard: View {
         }
         .buttonStyle(.brewCard)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows the collection")
+        .accessibilityHint(localized("Shows the collection"))
     }
 }
 
@@ -579,7 +586,8 @@ private struct CategoryTiles: View {
                 .sorted { $0.count > $1.count }
         }
         if tiles.count >= 3 {
-            TileShelf(title: "Browse by Category", items: tiles, minTileWidth: 212, counts: 3...6) { tile in
+            TileShelf(title: String(localized: "Browse by Category", bundle: #bundle), items: tiles, minTileWidth: 212,
+                      counts: 3...6) { tile in
                 CategoryCard(category: tile.category, showsSidebarCheckbox: false)
             }
         }

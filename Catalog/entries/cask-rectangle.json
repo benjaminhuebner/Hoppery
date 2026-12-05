@@ -2,6 +2,16 @@
   "id": "cask:rectangle",
   "subtitle": "Snap windows with keys or drag",
   "description": "Rectangle moves and resizes windows with keyboard shortcuts or by dragging them to screen edges and corners. It covers halves, thirds, quarters, maximize and moving windows between displays.\n\nIt is based on the discontinued Spectacle app.",
+  "localizations": {
+    "de": {
+      "subtitle": "Fenster per Tastatur anordnen",
+      "description": "Rectangle verschiebt Fenster und ändert ihre Größe per Tastaturkurzbefehl oder wenn du sie an Bildschirmränder und -ecken ziehst. Hälften, Drittel, Viertel, Maximieren und das Verschieben von Fenstern zwischen Monitoren sind abgedeckt.\n\nRectangle basiert auf der eingestellten App Spectacle."
+    },
+    "fr": {
+      "subtitle": "Fenêtres au clavier ou à la souris",
+      "description": "Rectangle déplace et redimensionne les fenêtres avec des raccourcis clavier, ou quand vous les faites glisser vers les bords et les coins de l’écran. Il les place sur une moitié, un tiers ou un quart de l’écran, les agrandit au maximum et les fait passer d’un écran à l’autre.\n\nIl est issu de Spectacle, une app qui n’est plus développée."
+    }
+  },
   "categories": [
     "utilities",
     "menu-bar"

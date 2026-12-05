@@ -52,13 +52,13 @@ struct CategoryCard: View {
             .accessibilityHidden(true)
 
             if showsSidebarCheckbox {
-                Toggle("Show in Sidebar", isOn: Binding(
+                Toggle(localized("Show in Sidebar"), isOn: Binding(
                     get: { isPinned },
                     set: { preferences.setPinned(category, $0, kind: kind) }
                 ))
                 .toggleStyle(.checkbox)
                 .font(Theme.Typography.secondary)
-                .accessibilityLabel("Show \(category.title) in Sidebar")
+                .accessibilityLabel(localized("Show \(category.title) in Sidebar"))
                 .padding(.top, Theme.Spacing.m)
             }
         }
@@ -69,16 +69,16 @@ struct CategoryCard: View {
                 Color.clear.contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(category.title), \(count)")
-            .accessibilityHint("Shows the category")
+            .accessibilityLabel(Text(verbatim: "\(category.title), \(count)"))
+            .accessibilityHint(localized("Shows the category"))
         }
         .cardChrome(hoverable: true)
         .contextMenu {
             if let openRoute {
-                Button("Open") { openRoute(route) }
+                Button(localized("Open")) { openRoute(route) }
                 Divider()
             }
-            Button(isPinned ? "Remove from Sidebar" : "Show in Sidebar") {
+            Button(isPinned ? localized("Remove from Sidebar") : localized("Show in Sidebar")) {
                 preferences.setPinned(category, !isPinned, kind: kind)
             }
         }

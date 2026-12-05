@@ -36,7 +36,7 @@ struct ZerobrewInstaller: Sendable {
     /// - Parameter existingExecutable: a working `zb` to set up instead of downloading the latest release to
     ///   `~/.local/bin`, which would shadow it (e.g. Homebrew's copy).
     func install(existingExecutable: String?, reporter: OperationReporter) async throws {
-        reporter.phase("Preparing zerobrew’s folders")
+        reporter.phase(String(localized: "Preparing zerobrew’s folders", bundle: #bundle))
         reporter.progress(0.02)
         try await prepareDirectories(reporter: reporter)
 
@@ -44,15 +44,16 @@ struct ZerobrewInstaller: Sendable {
         var version: String?
         if let existingExecutable {
             binDir = URL(fileURLWithPath: existingExecutable).deletingLastPathComponent()
-            reporter.info("Using the zerobrew already installed at \(existingExecutable).")
+            reporter.info(String(localized: "Using the zerobrew already installed at \(existingExecutable).",
+                                 bundle: #bundle))
         } else {
-            reporter.phase("Downloading zerobrew")
+            reporter.phase(String(localized: "Downloading zerobrew", bundle: #bundle))
             binDir = Self.binDirectory
             version = try await downloadAndInstallBinaries(into: binDir, progressRange: 0.1...0.8, reporter: reporter)
         }
 
         let zb = existingExecutable ?? binDir.appending(path: "zb").path
-        reporter.phase("Setting up zerobrew")
+        reporter.phase(BrewOutputParser.Phase.settingUpZerobrew)
         reporter.progress(0.85)
         let extra = ["ZEROBREW_BIN": binDir.path, "ZEROBREW_DIR": Self.zerobrewDirectory.path]
         let command = ShellCommand(executable: zb, arguments: ["init"],
@@ -60,7 +61,7 @@ struct ZerobrewInstaller: Sendable {
         try await StreamedCommand.run(command, executor: executor,
                                       parser: BrewOutputParser(tool: .zerobrew, activity: .maintenance),
                                       token: nil, reporter: reporter)
-        reporter.info("zerobrew added a managed PATH block (between “# >>> zerobrew >>>” and “# <<< zerobrew <<<”) to your shell profile, so zb and the tools it installs work in Terminal.")
+        reporter.info(String(localized: "zerobrew added a managed PATH block (between “# >>> zerobrew >>>” and “# <<< zerobrew <<<”) to your shell profile, so zb and the tools it installs work in Terminal.", bundle: #bundle))
 
         let check = try await executor.run(ShellCommand(executable: zb, arguments: ["--version"],
                                                         environment: ZerobrewBackend.environment(root: root)),
@@ -68,9 +69,13 @@ struct ZerobrewInstaller: Sendable {
         guard check.succeeded else {
             if let line = check.lastErrorLine { reporter.output(line, stream: .stderr) }
             throw BrewError.commandFailed(command: "zb --version", exitCode: check.exitCode,
-                                          message: "Couldn’t start zerobrew after installing it. Try again.")
+                                          message: String(localized: "Couldn’t start zerobrew after installing it. Try again.", bundle: #bundle))
         }
-        reporter.info("zerobrew \(ZerobrewParsing.parseVersion(check.stdout) ?? version ?? "") is ready.")
+        if let ready = ZerobrewParsing.parseVersion(check.stdout) ?? version {
+            reporter.info(String(localized: "zerobrew \(ready) is ready.", bundle: #bundle))
+        } else {
+            reporter.info(String(localized: "zerobrew is ready.", bundle: #bundle))
+        }
         reporter.progress(1)
     }
 
@@ -81,21 +86,22 @@ struct ZerobrewInstaller: Sendable {
         for dir in requiredDirectories where fm.fileExists(atPath: dir) {
             if let name = foreignOwner(dir) {
                 throw BrewError.commandFailed(command: "zb init", exitCode: 1,
-                    message: "Couldn’t set up zerobrew because \(root) belongs to the account “\(name)”. zerobrew works for one account per Mac. Use that account, or ask its owner to remove \(root).")
+                    message: String(localized: "Couldn’t set up zerobrew because \(root) belongs to the account “\(name)”. zerobrew works for one account per Mac. Use that account, or ask its owner to remove \(root).", bundle: #bundle))
             }
         }
         let needsAdmin = !fm.isDirectory(atPath: root) || !fm.isWritableFile(atPath: root)
             || requiredDirectories.contains { fm.fileExists(atPath: $0) && !fm.isWritableFile(atPath: $0) }
         if needsAdmin {
             try await AdminRunner.run(Self.adminSetupScript(directories: requiredDirectories, root: root, user: NSUserName()),
-                                      prompt: "Hoppery wants to set up zerobrew in \(root).", reporter: reporter)
+                                      prompt: String(localized: "Hoppery wants to set up zerobrew in \(root).",
+                                                     bundle: #bundle), reporter: reporter)
         } else {
             for dir in requiredDirectories where !fm.fileExists(atPath: dir) {
                 try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
             }
         }
         guard fm.isWritableFile(atPath: root) else {
-            throw BrewError.commandFailed(command: "mkdir", exitCode: 1, message: "Couldn’t prepare \(root) for zerobrew. Try again.")
+            throw BrewError.commandFailed(command: "mkdir", exitCode: 1, message: String(localized: "Couldn’t prepare \(root) for zerobrew. Try again.", bundle: #bundle))
         }
     }
 
@@ -125,33 +131,35 @@ struct ZerobrewInstaller: Sendable {
 
     /// Replaces the zb/zbx binaries when GitHub has a newer release. Copies installed by Homebrew are left to Homebrew.
     func selfUpdate(executableAt path: String, currentVersion: String?, reporter: OperationReporter) async throws {
-        reporter.phase("Checking for zerobrew updates")
+        reporter.phase(String(localized: "Checking for zerobrew updates", bundle: #bundle))
         let release: GitHubRelease
         do {
             release = try await GitHubRelease.latest(repository: Self.repository)
         } catch let error where !error.isCancellation {
-            reporter.info("Not checked for a newer zerobrew: \(error.brewMessage)")
+            reporter.info(String(localized: "Not checked for a newer zerobrew: \(error.brewMessage)", bundle: #bundle))
             return
         }
         guard let currentVersion else {
-            reporter.info("The installed zerobrew version is unknown, so it isn’t updated.")
+            reporter.info(String(localized: "The installed zerobrew version is unknown, so it isn’t updated.",
+                                 bundle: #bundle))
             return
         }
         guard VersionComparator.isNewer(release.version, than: currentVersion) else {
-            reporter.info("zerobrew \(currentVersion) is the latest version.")
+            reporter.info(String(localized: "zerobrew \(currentVersion) is the latest version.", bundle: #bundle))
             return
         }
         let directory = Self.directory(of: path)
         if Self.isManagedByHomebrew(directory) {
-            reporter.info("zerobrew \(release.version) is available. This copy is managed by Homebrew, so it updates with your Homebrew packages.")
+            reporter.info(String(localized: "zerobrew \(release.version) is available. This copy is managed by Homebrew, so it updates with your Homebrew packages.", bundle: #bundle))
             return
         }
         guard FileManager.default.isWritableFile(atPath: directory.path) else {
-            reporter.info("zerobrew \(release.version) is available, but \(directory.path) isn’t writable.")
+            reporter.info(String(localized: "zerobrew \(release.version) is available, but \(directory.path) isn’t writable.", bundle: #bundle))
             return
         }
-        reporter.phase("Updating zerobrew to \(release.version)")
-        reporter.info("Updating zerobrew from \(currentVersion) to \(release.version).")
+        reporter.phase(String(localized: "Updating zerobrew to \(release.version)", bundle: #bundle))
+        reporter.info(String(localized: "Updating zerobrew from \(currentVersion) to \(release.version).",
+                             bundle: #bundle))
         _ = try await downloadAndInstallBinaries(into: directory, release: release, progressRange: 0.05...0.8,
                                                  reporter: reporter)
     }
@@ -185,7 +193,8 @@ struct ZerobrewInstaller: Sendable {
             do {
                 release = try await GitHubRelease.latest(repository: Self.repository)
             } catch let error where !error.isCancellation {
-                reporter.info("Using zerobrew’s latest download links instead. \(error.brewMessage)")
+                reporter.info(String(localized: "Using zerobrew’s latest download links instead. \(error.brewMessage)",
+                                     bundle: #bundle))
             }
         }
 
@@ -213,7 +222,7 @@ struct ZerobrewInstaller: Sendable {
         for (index, asset) in names.enumerated() {
             let source = try url(for: asset)
             let file = workDir.appending(path: asset)
-            reporter.info("Downloading \(source.absoluteString)")
+            reporter.info(String(localized: "Downloading \(source.absoluteString)", bundle: #bundle))
             let base = completed
             let knownSize = Double(sizes[index])
             try await Downloader.download(from: source, to: file) { written, total in
@@ -228,19 +237,19 @@ struct ZerobrewInstaller: Sendable {
             completed += knownSize
 
             guard let expected = checksums[asset] else {
-                throw BrewError.verificationFailed("Couldn’t verify \(asset) because SHA256SUMS has no entry for it.")
+                throw BrewError.verificationFailed(String(localized: "Couldn’t verify \(asset) because SHA256SUMS has no entry for it.", bundle: #bundle))
             }
             try Downloader.verify(file, sha256: expected, name: asset)
             downloaded.append((Self.binaries[index], file))
         }
-        reporter.info("Checksums match SHA256SUMS.")
+        reporter.info(String(localized: "Checksums match SHA256SUMS.", bundle: #bundle))
 
-        reporter.phase("Installing zerobrew")
+        reporter.phase(String(localized: "Installing zerobrew", bundle: #bundle))
         reporter.progress(progressRange.upperBound)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for (name, file) in downloaded {
             try Self.installExecutable(file, as: directory.appending(path: name))
-            reporter.info("Installed \(directory.appending(path: name).path)")
+            reporter.info(String(localized: "Installed \(directory.appending(path: name).path)", bundle: #bundle))
         }
         return release?.version
     }
@@ -282,7 +291,8 @@ struct ZerobrewInstaller: Sendable {
             let reason = String(cString: strerror(errno))
             try? fm.removeItem(at: staging)
             throw BrewError.commandFailed(command: "install", exitCode: 1,
-                                          message: "Couldn’t replace \(destination.path): \(reason).")
+                                          message: String(localized: "Couldn’t replace \(destination.path): \(reason).",
+                                                          bundle: #bundle))
         }
     }
 }

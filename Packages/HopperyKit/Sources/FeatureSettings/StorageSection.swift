@@ -19,26 +19,26 @@ struct StorageSection: View {
         let state = model.housekeeping
         let isBusy = state.isCleaningUp || state.isRemovingDependencies
 
-        Section("Storage") {
+        Section(localized("Storage")) {
             LabeledContent {
                 HStack(spacing: Theme.Spacing.s) {
                     if state.isCleaningUp {
                         ProgressView()
                             .controlSize(.small)
-                            .accessibilityLabel("Cleaning up")
+                            .accessibilityLabel(localized("Cleaning up"))
                     } else if let bytes = state.reclaimableBytes, bytes > 0 {
                         Text(Formatters.byteSize(bytes))
                             .monospacedDigit()
                             .foregroundStyle(.brewTextSecondary)
-                            .accessibilityLabel("\(Formatters.byteSize(bytes)) can be freed")
+                            .accessibilityLabel(localized("\(Formatters.byteSize(bytes)) can be freed"))
                     }
-                    Button("Clean Up Now") {
+                    Button(localized("Clean Up Now")) {
                         Task { await model.cleanUpNow() }
                     }
                     .disabled(isBusy || !model.canCleanUp)
                 }
             } label: {
-                Text("Old app versions and downloads")
+                Text("Old app versions and downloads", bundle: #bundle)
                 Text(summary(state, now: .now))
             }
 
@@ -52,14 +52,14 @@ struct StorageSection: View {
                         if state.isRemovingDependencies {
                             ProgressView()
                                 .controlSize(.small)
-                                .accessibilityLabel("Removing")
+                                .accessibilityLabel(localized("Removing"))
                         }
-                        Button("Remove…") { isConfirmingRemoval = true }
+                        Button(localized("Remove…")) { isConfirmingRemoval = true }
                             .disabled(isBusy)
                     }
                 } label: {
-                    Text("Command line tools nothing uses")
-                    Text(state.unneededDependencies.englishList)
+                    Text("Command line tools nothing uses", bundle: #bundle)
+                    Text(state.unneededDependencies.sentenceList)
                 }
             }
 
@@ -74,13 +74,14 @@ struct StorageSection: View {
 
     /// "Cleaned up weekly · last 3 days ago, 1.2 GB freed".
     private func summary(_ state: Housekeeping, now: Date) -> String {
-        if state.isCleaningUp { return "Cleaning up…" }
-        guard let last = state.record.lastCleanup else { return "Cleaned up weekly" }
-        let when = "Cleaned up weekly · last \(Formatters.relativeDateInSentence(last.date, now: now))"
+        if state.isCleaningUp { return String(localized: "Cleaning up…", bundle: #bundle) }
+        guard let last = state.record.lastCleanup else { return String(localized: "Cleaned up weekly", bundle: #bundle) }
+        let when = Formatters.relativeDateInSentence(last.date, now: now)
         if let bytes = last.freedBytes, bytes > 0 {
-            return "\(when), \(Formatters.byteSize(bytes)) freed"
+            let freed = Formatters.byteSize(bytes)
+            return String(localized: "Cleaned up weekly · last \(when), \(freed) freed", bundle: #bundle)
         }
-        return when
+        return String(localized: "Cleaned up weekly · last \(when)", bundle: #bundle)
     }
 }
 
@@ -100,17 +101,18 @@ private struct CacheRow: View {
                     if state == .clearing {
                         ProgressView()
                             .controlSize(.small)
-                            .accessibilityLabel("Clearing cache")
+                            .accessibilityLabel(localized("Clearing cache"))
                     }
-                    Button("Clear Cache", action: clear)
+                    Button(localized("Clear Cache"), action: clear)
                         .disabled(state == .clearing)
                 }
             } label: {
-                Text("App info and images")
+                Text("App info and images", bundle: #bundle)
                 Text(detail)
             }
             if case .cleared = state, case .failed(let message) = model.catalogPhase {
-                InlineNotice("Couldn’t load the apps again. \(message)", style: .error)
+                InlineNotice(String(localized: "Couldn’t reload the apps. \(message)", bundle: #bundle),
+                             style: .error)
             }
         }
     }
@@ -118,11 +120,11 @@ private struct CacheRow: View {
     private var detail: String {
         switch state {
         case .idle:
-            "Clear it if apps or icons look out of date."
+            String(localized: "Clear it if apps or icons look out of date.", bundle: #bundle)
         case .clearing:
-            "Clearing…"
+            String(localized: "Clearing…", bundle: #bundle)
         case .cleared(let date):
-            "Cleared \(Formatters.relativeDateInSentence(date))"
+            String(localized: "Cleared \(Formatters.relativeDateInSentence(date))", bundle: #bundle)
         }
     }
 

@@ -19,7 +19,8 @@ enum PackageToken {
               trimmed.unicodeScalars.allSatisfy({ allowed.contains($0) }),
               !trimmed.contains("/") || TapName.ofPackage(trimmed) != nil
         else {
-            throw BrewError.unsupported("Couldn’t use “\(token)” because it isn’t a valid name.")
+            throw BrewError.unsupported(String(localized: "Couldn’t use “\(token)” because it isn’t a valid name.",
+                                               bundle: #bundle))
         }
         return trimmed
     }

@@ -110,14 +110,22 @@ extension HopperyModel {
             }
         }
         let apps = list.entries.count - tools
-        var counts = [Self.count(apps, "app", "apps")]
-        if tools > 0 { counts.append(Self.count(tools, "command line tool", "command line tools")) }
+        var counts = [PackageKind.cask.noun(expert: false).count(apps)]
+        if tools > 0 { counts.append(PackageKind.formula.noun(expert: false).count(tools)) }
+        let what = counts.sentenceList
         let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted,
-                                                  locale: Locale(identifier: "en_US_POSIX"), timeZone: timeZone))
-        let from = origin.map { " from \($0)" } ?? ""
+                                                  locale: AppLocale.display, timeZone: timeZone))
+        let saved = if let origin {
+            String(localized: "\(what) from \(origin), saved by Hoppery on \(day).", bundle: #bundle,
+                   comment: "Saved app list. 1: “3 apps and 2 command line tools”, 2: a Mac’s name, 3: a date.")
+        } else {
+            String(localized: "\(what), saved by Hoppery on \(day).", bundle: #bundle,
+                   comment: "Saved app list. 1: “3 apps and 2 command line tools”, 2: a date.")
+        }
         return list.text(header: [
-            "\(counts.joined(separator: " and "))\(from), saved by Hoppery on \(day).",
-            "To install them on another Mac, open this file there with Hoppery.",
+            saved,
+            String(localized: "To install them on another Mac, open this file there with Hoppery.", bundle: #bundle,
+                   comment: "Second line of a saved app list."),
         ])
     }
 
@@ -130,10 +138,6 @@ extension HopperyModel {
             return value
         }
         return normalized(remote) == normalized(TapReference(name: tap).displayRemote) ? nil : remote
-    }
-
-    private static func count(_ value: Int, _ singular: String, _ plural: String) -> String {
-        "\(value) \(value == 1 ? singular : plural)"
     }
 
     // MARK: Import
@@ -181,7 +185,8 @@ extension HopperyModel {
             // Looked up again: the tap just added is what makes it known.
             let current = planItem(for: item.entry)
             guard app(current.appID) != nil else {
-                result.failures.append("Couldn’t install \(item.name) because its source no longer offers it.")
+                result.failures.append(String(
+                    localized: "Couldn’t install \(item.name) because its source no longer offers it.", bundle: #bundle))
                 continue
             }
             if installed[current.appID] != nil { continue }

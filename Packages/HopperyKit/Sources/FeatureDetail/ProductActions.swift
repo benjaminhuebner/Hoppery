@@ -35,9 +35,9 @@ struct ProductShareButton: View {
     var body: some View {
         ShareLink(item: AppContextMenu.link(for: app), subject: Text(app.name),
                   message: app.displaySubtitle.map { Text($0) }) {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label(localized("Share"), systemImage: "square.and.arrow.up")
         }
-        .help("Share")
+        .help(localized("Share"))
     }
 }
 
@@ -60,8 +60,8 @@ private struct UninstallButton: View {
             .buttonBorderShape(.capsule)
             .controlSize(.large)
             .disabled(isBusy)
-            .help(isBusy ? "\(app.name) is busy" : "Remove \(app.name) from your Mac")
-            .accessibilityLabel("Uninstall \(app.name)…")
+            .help(isBusy ? localized("\(app.name) is busy") : localized("Remove \(app.name) from your Mac"))
+            .accessibilityLabel(localized("Uninstall \(app.name)…"))
         }
     }
 }
@@ -76,7 +76,7 @@ private struct UninstallLabel: View {
             Image(systemName: "trash")
                 .font(.system(size: 12, weight: .semibold))
                 .accessibilityHidden(true)
-            Text("Uninstall…")
+            Text("Uninstall…", bundle: #bundle)
         }
         .font(.system(size: 13, weight: .semibold))
         .lineLimit(1)
@@ -103,18 +103,18 @@ private struct ProductActionsMenu: View {
             && model.managerStatus[.homebrew]?.isInstalled == true
         Menu {
             if canReveal {
-                Button("Show in Finder", systemImage: "folder") {
+                Button(localized("Show in Finder"), systemImage: "folder") {
                     model.revealInFinder(app.id)
                 }
             }
             // A Terminal command is for expert mode; everyone else never sees Homebrew's commands.
             if model.preferences.expertMode, let command = model.commandPreview(.install, for: app.id) {
-                Button("Copy Install Command", systemImage: "doc.on.doc") {
+                Button(localized("Copy Install Command"), systemImage: "doc.on.doc") {
                     Clipboard.copy(command)
                 }
             }
             if let homepage = app.homepage, homepage.isWebURL {
-                Button("Open Website", systemImage: "safari") {
+                Button(localized("Open Website"), systemImage: "safari") {
                     openURL(homepage)
                 }
             }
@@ -124,7 +124,7 @@ private struct ProductActionsMenu: View {
             }
             if canAdopt {
                 Divider()
-                Button("Keep Up to Date with Hoppery", systemImage: "shippingbox") {
+                Button(localized("Keep Up to Date with Hoppery"), systemImage: "shippingbox") {
                     model.adopt(app.id)
                 }
             }
@@ -138,8 +138,8 @@ private struct ProductActionsMenu: View {
         .controlSize(.large)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("More")
-        .accessibilityLabel("More actions for \(app.name)")
+        .help(localized("More"))
+        .accessibilityLabel(localized("More actions for \(app.name)"))
     }
 }
 
@@ -154,11 +154,11 @@ private struct AutomaticUpdatesToggle: View {
             get: { !preferences.autoUpdateExclusions.contains(appID) },
             set: { preferences.setAutoUpdate($0, for: appID) }
         )) {
-            Label("Automatic Updates", systemImage: "arrow.triangle.2.circlepath")
+            Label(localized("Automatic Updates"), systemImage: "arrow.triangle.2.circlepath")
         }
         .disabled(!preferences.autoUpdateApps)
         if !preferences.autoUpdateApps {
-            Text("Automatic updates are off in Settings")
+            Text("Automatic updates are off in Settings", bundle: #bundle)
         }
     }
 }

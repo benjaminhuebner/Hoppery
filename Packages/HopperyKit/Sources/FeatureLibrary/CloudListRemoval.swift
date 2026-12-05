@@ -27,17 +27,17 @@ private struct CloudListRemovalAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(
-            "Remove the List of “\(mac?.name ?? "")” from iCloud?",
+            Text("Remove the List of “\(mac?.name ?? "")” from iCloud?", bundle: #bundle),
             isPresented: Binding(get: { mac != nil }, set: { if !$0 { mac = nil } }),
             presenting: mac
         ) { mac in
-            Button("Remove", role: .destructive) {
+            Button(localized("Remove"), role: .destructive) {
                 model.removeAppListFromICloud(mac.id)
                 onRemoved()
             }
-            Button("Cancel", role: .cancel) {}
+            Button(localized("Cancel"), role: .cancel) {}
         } message: { mac in
-            Text("\(mac.name) keeps its apps. If Hoppery still runs there, it adds its list again.")
+            Text("The apps on \(mac.name) stay installed. If Hoppery still runs on that Mac, it adds the list again.", bundle: #bundle)
         }
     }
 }

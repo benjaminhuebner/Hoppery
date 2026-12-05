@@ -33,17 +33,23 @@ public struct ConsoleCommand: Sendable, Hashable {
         public var message: String {
             switch self {
             case .empty:
-                "Type a brew or zb command."
+                String(localized: "Type a brew or zb command.", bundle: #bundle)
             case .unknownProgram(let name):
-                "The console runs brew and zb commands, not “\(name)”."
+                String(localized: "The console runs brew and zb commands, not “\(name)”.", bundle: #bundle,
+                       comment: "%@ is the program the person typed.")
             case .sudo:
-                "The console doesn’t run sudo. Commands that need administrator rights ask for your password themselves."
+                String(
+                    localized: "The console doesn’t run sudo. Commands that need administrator rights ask for your password themselves.",
+                    bundle: #bundle)
             case .shellSyntax(let character):
-                "The console runs one command at a time, without pipes, redirects or variables (“\(character)”). Put the character in quotes to pass it on."
+                String(
+                    localized: "The console runs one command at a time, without pipes, redirects or variables (“\(String(character))”). Put the character in quotes to pass it on.",
+                    bundle: #bundle, comment: "%@ is a character such as | or >.")
             case .unbalancedQuote:
-                "A quote isn’t closed."
+                String(localized: "A quote isn’t closed.", bundle: #bundle)
             case .needsTerminal(let command):
-                "“\(command)” needs a terminal. Run it in Terminal instead."
+                String(localized: "“\(command)” needs a terminal. Run it in Terminal instead.", bundle: #bundle,
+                       comment: "%@ is a command such as brew edit.")
             }
         }
     }

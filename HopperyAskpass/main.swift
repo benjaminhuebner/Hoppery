@@ -46,7 +46,8 @@ dialog.executableURL = script
 var environment = ProcessInfo.processInfo.environment
 environment[AskpassHelper.sudoPIDVariable] = String(sudoProcess)
 if keptPasswordFailed {
-    environment[AskpassHelper.messageVariable] = "Your Mac password has changed. Enter it once more, and Hoppery remembers it."
+    environment[AskpassHelper.messageVariable] =
+        String(localized: "Your Mac password has changed. Enter it once more, and Hoppery remembers it.")
 }
 dialog.environment = environment
 let output = Pipe()

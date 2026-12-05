@@ -62,8 +62,8 @@ public struct ScreenshotGallery: View {
                     }
                     .buttonStyle(.plain)
                     .pointerStyle(.zoomIn)
-                    .accessibilityLabel("Screenshot \(position + 1) of \(urls.count)")
-                    .accessibilityHint("Opens a larger view")
+                    .accessibilityLabel(localized("Screenshot \(position + 1) of \(urls.count)"))
+                    .accessibilityHint(localized("Opens a larger view"))
                 }
             }
             .scrollTargetLayout()
@@ -347,9 +347,11 @@ private struct ScreenshotViewer: View {
             pages
                 .overlay {
                     HStack {
-                        arrow("chevron.left", label: "Previous", enabled: index > 0) { step(-1) }
+                        arrow("chevron.left", label: String(localized: "Previous", bundle: #bundle),
+                              enabled: index > 0) { step(-1) }
                         Spacer()
-                        arrow("chevron.right", label: "Next", enabled: index < urls.count - 1) { step(1) }
+                        arrow("chevron.right", label: String(localized: "Next", bundle: #bundle),
+                              enabled: index < urls.count - 1) { step(1) }
                     }
                     .padding(.horizontal, 20)
                 }
@@ -378,13 +380,13 @@ private struct ScreenshotViewer: View {
         }
         // ⌘W as a key: a view's shortcut wins over the menu's, also while the responder isn't first.
         .background {
-            Button("Close Screenshots", action: onClose)
+            Button(localized("Close Screenshots"), action: onClose)
                 .keyboardShortcut("w", modifiers: .command)
                 .hidden()
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
-        .accessibilityLabel("Screenshots")
+        .accessibilityLabel(localized("Screenshots"))
         .onAppear {
             withAnimation(Theme.Motion.resolve(Theme.Motion.smooth, reduceMotion: reduceMotion)) { isIn = true }
         }
@@ -395,18 +397,20 @@ private struct ScreenshotViewer: View {
     private var topBar: some View {
         ZStack {
             if urls.count > 1 {
-                Text(verbatim: "\(index + 1) of \(urls.count)")
+                Text("\(index + 1) of \(urls.count)", bundle: #bundle,
+                     comment: "The shown screenshot and how many there are, above the screenshot viewer.")
                     .font(.system(size: 13, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel("Screenshot \(index + 1) of \(urls.count)")
+                    .accessibilityLabel(localized("Screenshot \(index + 1) of \(urls.count)"))
             }
             HStack {
                 Spacer()
                 // It stands under the window's title bar, which would take its clicks.
-                GlassCircleButton(systemImage: "xmark", label: "Close", diameter: 32, symbolSize: 13, action: onClose)
+                GlassCircleButton(systemImage: "xmark", label: String(localized: "Close", bundle: #bundle),
+                                  diameter: 32, symbolSize: 13, action: onClose)
                     .clickableUnderTitleBar(onClose)
-                    .help("Close (Esc)")
+                    .help(localized("Close (Esc)"))
                     .keyboardShortcut(.cancelAction)
             }
             .padding(.trailing, 16)
@@ -425,7 +429,7 @@ private struct ScreenshotViewer: View {
                             .containerRelativeFrame(.horizontal)
                             .id(url)
                             .accessibilityElement(children: .contain)
-                            .accessibilityLabel("Screenshot \(position + 1) of \(urls.count)")
+                            .accessibilityLabel(localized("Screenshot \(position + 1) of \(urls.count)"))
                     }
                 }
                 .scrollTargetLayout()
@@ -463,7 +467,7 @@ private struct ScreenshotViewer: View {
                     }
                     .frame(maxWidth: image.size.width * 2, maxHeight: image.size.height * 2)
                     .contextMenu {
-                        Button("Copy Image") {
+                        Button(localized("Copy Image")) {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.writeObjects([image])
                         }
@@ -479,7 +483,7 @@ private struct ScreenshotViewer: View {
                         .font(.system(size: 28, weight: .regular))
                         .foregroundStyle(.tertiary)
                         .accessibilityHidden(true)
-                    Text("This screenshot couldn’t be loaded.")
+                    Text("This screenshot couldn’t be loaded.", bundle: #bundle)
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                 }
@@ -532,7 +536,7 @@ private struct ThumbnailStrip: View {
                         StripThumbnail(
                             source: source(for: url),
                             isOn: position == index,
-                            label: "Screenshot \(position + 1) of \(urls.count)"
+                            label: String(localized: "Screenshot \(position + 1) of \(urls.count)", bundle: #bundle)
                         ) { select(url) }
                         .id(url)
                     }

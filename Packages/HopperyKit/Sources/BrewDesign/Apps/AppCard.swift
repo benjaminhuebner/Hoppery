@@ -52,7 +52,7 @@ public struct AppCard: View {
             // Not a system button: grids make these cards while they scroll (`RowLinkStyle`).
             .rowLinkStyle()
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Shows details")
+            .accessibilityHint(localized("Shows details"))
             GetButton(app: app)
         }
         .padding(.vertical, 2)

@@ -234,17 +234,21 @@ public struct TapTrustRequest: Hashable, Sendable, Identifiable {
 /// The failure message for an untrusted tap, and its inverse. The model turns such a failure into a question
 /// (`HopperyModel.askAboutUntrustedTaps()`), so the message is built and read in one place.
 public enum TapTrust {
-    private static let prefix = "Couldn’t use the developer’s source "
-    private static let suffix = " because it isn’t trusted yet. Choose Try Again to trust it."
-
     public static func refusal(tap: String) -> String {
-        prefix + tap + suffix
+        String(
+            localized: "Couldn’t use the developer’s source \(tap) because it isn’t trusted yet. Choose Try Again to trust it.",
+            bundle: #bundle, comment: "%@ is a source’s name (user/repository); Try Again is a button.")
     }
 
     /// The tap a `refusal(tap:)` message names, or nil for any other message.
     public static func tap(inRefusal message: String) -> String? {
-        guard message.hasPrefix(prefix), message.hasSuffix(suffix) else { return nil }
-        let tap = String(message.dropFirst(prefix.count).dropLast(suffix.count))
+        // The localized text before and after the name.
+        let parts = refusal(tap: marker).components(separatedBy: marker)
+        guard parts.count == 2, message.count > parts[0].count + parts[1].count,
+              message.hasPrefix(parts[0]), message.hasSuffix(parts[1]) else { return nil }
+        let tap = String(message.dropFirst(parts[0].count).dropLast(parts[1].count))
         return TapName.isValid(tap) ? tap : nil
     }
+
+    private static let marker = "\u{FFFC}"
 }

@@ -8,16 +8,12 @@
 import BrewCore
 import Foundation
 
-/// Display formatting, always with `Formatters.locale` (US conventions) so an `en_DE` system doesn't put "11,9K"
-/// into English sentences; the user's clock and first weekday are kept. Pure functions, safe from any context.
+/// Display formatting, always with `Formatters.locale`: US conventions in English, so an `en_DE` system doesn't put
+/// "11,9K" into English sentences, and the shown language's own elsewhere. Pure functions, safe from any context.
 nonisolated public enum Formatters {
-    /// The display locale: English, US number/date patterns, the user's hour cycle and first weekday.
-    public static let locale: Locale = {
-        var components = Locale.Components(languageCode: .english, languageRegion: .unitedStates)
-        components.hourCycle = Locale.current.hourCycle
-        components.firstDayOfWeek = Locale.current.firstDayOfWeek
-        return Locale(components: components)
-    }()
+    /// The display locale: US patterns in English, the user's own region in other languages (`AppLocale`), with the
+    /// user's hour cycle and first weekday.
+    public static let locale = AppLocale.display
 
     // MARK: Numbers
 
@@ -50,7 +46,8 @@ nonisolated public enum Formatters {
 
     /// "2 of 6", for progress through a batch (Update All).
     public static func progressCount(_ done: Int, of total: Int) -> String {
-        "\(count(done)) of \(count(total))"
+        String(localized: "\(count(done)) of \(count(total))", bundle: #bundle,
+               comment: "Progress through a batch of updates: the first number is done, the second the total.")
     }
 
     // MARK: Dates
@@ -65,7 +62,7 @@ nonisolated public enum Formatters {
         date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale))
     }
 
-    /// Relative time in English: `"Just now"`, `"5 min ago"`, `"3 hours ago"`, `"Yesterday"`, `"Last week"`,
+    /// Relative time: `"Just now"`, `"5 min ago"`, `"3 hours ago"`, `"Yesterday"`, `"Last week"`,
     /// and the absolute date (`"Jun 12, 2025"`) after 30 days.
     public static func relativeDate(_ date: Date, now: Date = .now) -> String {
         let seconds = now.timeIntervalSince(date)
@@ -79,22 +76,30 @@ nonisolated public enum Formatters {
     /// the last 30 days; `relativeDate` switches to the absolute date after that.
     public static func relativePhrase(_ date: Date, now: Date = .now) -> String {
         let seconds = now.timeIntervalSince(date)
-        if seconds >= 0, seconds < 60 { return "just now" }
-        if seconds >= 60, seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
+        if seconds >= 0, seconds < 60 {
+            return String(localized: "just now", bundle: #bundle, comment: "A time in the middle of a sentence.")
+        }
+        if seconds >= 60, seconds < 3600 {
+            return String(localized: "\(Int(seconds / 60)) min ago", bundle: #bundle,
+                          comment: "A time in the middle of a sentence, in minutes.")
+        }
         return date.formatted(.relative(presentation: .named, unitsStyle: .wide).locale(locale))
     }
 
     /// A relative date in the middle of a sentence: `"just now"`, `"5 min ago"`, `"yesterday"`, and after 30 days
     /// `"on Jun 12, 2025"` ("Last checked on Jun 12, 2025").
     public static func relativeDateInSentence(_ date: Date, now: Date = .now) -> String {
-        now.timeIntervalSince(date) >= 30 * 86_400 ? "on \(Self.date(date))" : relativePhrase(date, now: now)
+        guard now.timeIntervalSince(date) >= 30 * 86_400 else { return relativePhrase(date, now: now) }
+        return String(localized: "on \(Self.date(date))", bundle: #bundle,
+                      comment: "A date in the middle of a sentence, as in “Last checked on Jun 12, 2025”.")
     }
 
     /// "Last checked 5 min ago", "Last checked just now", "Not checked yet".
     public static func lastChecked(_ date: Date?, now: Date = .now) -> String {
-        guard let date else { return "Not checked yet" }
+        guard let date else { return String(localized: "Not checked yet", bundle: #bundle) }
         // A stamp a moment after `now` still reads "just now".
-        return "Last checked \(relativeDateInSentence(min(date, now), now: now))"
+        return String(localized: "Last checked \(relativeDateInSentence(min(date, now), now: now))", bundle: #bundle,
+                      comment: "The variable is a relative time such as “5 min ago”, “yesterday” or “on Jun 12, 2025”.")
     }
 
     // MARK: Paths

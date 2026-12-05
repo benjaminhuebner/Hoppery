@@ -2,6 +2,16 @@
   "id": "cask:microsoft-edge",
   "subtitle": "Web browser",
   "description": "Microsoft Edge is a browser built on Chromium. It runs Chrome extensions, syncs with a Microsoft account and adds vertical tabs, collections, a built-in PDF reader and Copilot in the sidebar.\n\nWith a work or school account it applies your organization’s policies and signs you in to Microsoft 365 services.",
+  "localizations": {
+    "de": {
+      "subtitle": "Webbrowser",
+      "description": "Microsoft Edge ist ein Browser auf Chromium-Basis. Er führt Chrome-Erweiterungen aus, synchronisiert mit einem Microsoft-Konto und bietet vertikale Tabs, Sammlungen, einen integrierten PDF-Reader und Copilot in der Seitenleiste.\n\nMit einem Geschäfts-, Schul- oder Unikonto wendet Edge die Richtlinien deiner Organisation an und meldet dich bei den Diensten von Microsoft 365 an."
+    },
+    "fr": {
+      "subtitle": "Navigateur web",
+      "description": "Microsoft Edge est un navigateur construit sur Chromium. Il prend en charge les extensions Chrome, se synchronise avec un compte Microsoft et ajoute les onglets verticaux, les collections, un lecteur PDF intégré et Copilot dans la barre latérale.\n\nAvec un compte professionnel ou scolaire, il applique les règles de votre organisation et vous connecte aux services Microsoft 365."
+    }
+  },
   "categories": [
     "browsers"
   ],

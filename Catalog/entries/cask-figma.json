@@ -2,6 +2,16 @@
   "id": "cask:figma",
   "subtitle": "Collaborative interface design",
   "description": "Figma is a design tool for interfaces, prototypes and design systems, where a team can edit the same file at the same time. The desktop app adds local font access and native windows on top of the web version.\n\nIt includes FigJam for whiteboarding and Dev Mode for handing designs to developers. It needs a Figma account.",
+  "localizations": {
+    "de": {
+      "subtitle": "Interfacedesign im Team",
+      "description": "Figma ist ein Designtool für Interfaces, Prototypen und Designsysteme, in dem ein Team gleichzeitig an derselben Datei arbeiten kann. Die Desktop-App ergänzt die Webversion um lokalen Zugriff auf Schriften und native Fenster.\n\nFigJam für Whiteboards und Dev Mode für die Übergabe an Entwickler sind enthalten. Voraussetzung ist ein Figma-Konto."
+    },
+    "fr": {
+      "subtitle": "Design d’interfaces en équipe",
+      "description": "Figma est un outil de design pour les interfaces, les prototypes et les design systems, où une équipe peut modifier le même fichier en même temps. Par rapport à la version web, l’app de bureau ajoute l’accès aux polices locales et des fenêtres natives.\n\nFigma comprend FigJam pour le tableau blanc et le Dev Mode pour transmettre les maquettes aux développeurs. Un compte Figma est nécessaire."
+    }
+  },
   "categories": [
     "design"
   ],

@@ -17,13 +17,15 @@ struct NewAppsView: View {
     @State private var groups = Memo<CatalogStamp, [DayGroup]>()
 
     var body: some View {
-        CatalogGate(title: "Just Added") {
+        let title = String(localized: "Just Added", bundle: #bundle)
+        CatalogGate(title: title) {
             // `newApps` filters and sorts the whole catalog, and the grouping walks it once: once per catalog version.
             let days = groups(CatalogStamp(model)) { DayGroup.make(model.newApps(limit: 120)) }
-            StorePage(title: "Just Added", subtitle: "The newest apps on Homebrew") {
+            StorePage(title: title, subtitle: String(localized: "The newest apps on Homebrew", bundle: #bundle)) {
                 if days.isEmpty {
-                    EmptyStateView("Nothing New Yet", systemImage: "calendar",
-                                   message: "New apps appear here as Homebrew adds them.")
+                    EmptyStateView(String(localized: "Nothing New Yet", bundle: #bundle), systemImage: "calendar",
+                                   message: String(localized: "New apps appear here as Homebrew adds them.",
+                                                   bundle: #bundle))
                 } else {
                     ForEach(Array(days.enumerated()), id: \.element.id) { index, group in
                         DaySection(group: group)

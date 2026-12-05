@@ -15,11 +15,11 @@ enum SettingsTab: String {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .updates: "Updates"
-        case .permissions: "Permissions"
-        case .sources: "Sources"
-        case .advanced: "Advanced"
+        case .general: String(localized: "General", bundle: #bundle)
+        case .updates: String(localized: "Updates", bundle: #bundle)
+        case .permissions: String(localized: "Permissions", bundle: #bundle)
+        case .sources: String(localized: "Sources", bundle: #bundle)
+        case .advanced: String(localized: "Advanced", bundle: #bundle)
         }
     }
 

@@ -2,6 +2,16 @@
   "id": "formula:awscli",
   "subtitle": "Command line for AWS",
   "description": "The AWS CLI is Amazon’s official command line interface for Amazon Web Services. It covers nearly every AWS service, from S3 and EC2 to Lambda and IAM, and is common in scripts and CI pipelines.\n\nSet up credentials with aws configure, or sign in through IAM Identity Center with aws sso login. This installs version 2.",
+  "localizations": {
+    "de": {
+      "subtitle": "Befehlszeile für AWS",
+      "description": "Die AWS CLI ist die offizielle Befehlszeilenschnittstelle von Amazon für Amazon Web Services. Die CLI deckt fast jeden AWS-Dienst ab, darunter S3, EC2, Lambda und IAM, und ist in Skripten und CI-Pipelines verbreitet.\n\nZugangsdaten richtest du mit aws configure ein, oder du meldest dich mit aws sso login über IAM Identity Center an. Installiert wird Version 2."
+    },
+    "fr": {
+      "subtitle": "Ligne de commande pour AWS",
+      "description": "L’AWS CLI est l’interface en ligne de commande officielle d’Amazon pour Amazon Web Services. Elle couvre presque tous les services AWS, de S3 et EC2 à Lambda et IAM, et elle est courante dans les scripts et les pipelines de CI.\n\nConfigurez vos identifiants avec aws configure, ou connectez-vous via IAM Identity Center avec aws sso login. C’est la version 2 qui est installée."
+    }
+  },
   "categories": [
     "networking",
     "developer-tools"

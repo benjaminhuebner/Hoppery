@@ -65,10 +65,10 @@ public struct UninstallConfirmation: View {
                         set: { value in withBrewAnimation(Theme.Motion.smooth) { removeData = value } }
                     )) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Also move app data to the Trash")
+                            Text("Also move app data to the Trash", bundle: #bundle)
                                 .font(Theme.Typography.body)
                                 .foregroundStyle(.brewTextPrimary)
-                            Text("Settings and caches it keeps on your Mac.")
+                            Text("Settings and caches it keeps on your Mac.", bundle: #bundle)
                                 .secondaryText()
                         }
                     }
@@ -94,11 +94,11 @@ public struct UninstallConfirmation: View {
 
             HStack(spacing: Theme.Spacing.s) {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(localized("Cancel"), role: .cancel) { dismiss() }
                     .pillButton(.neutral, size: .large)
                     .keyboardShortcut(.cancelAction)
                 // Never the default button: Return must not remove an app.
-                Button("Uninstall", role: .destructive) { uninstall(removable, wantsData: wantsData) }
+                Button(localized("Uninstall"), role: .destructive) { uninstall(removable, wantsData: wantsData) }
                     .pillButton(.destructive, size: .large)
                     .disabled(removable.isEmpty || (wantsData && !scan.isDone))
             }
@@ -116,21 +116,26 @@ public struct UninstallConfirmation: View {
     // MARK: Wording
 
     private func title(_ apps: [CatalogApp]) -> String {
-        apps.count == 1 ? "Uninstall \(apps[0].name)?" : "Uninstall \(apps.count) Apps?"
+        apps.count == 1
+            ? String(localized: "Uninstall \(apps[0].name)?", bundle: #bundle)
+            : String(localized: "Uninstall \(apps.count) Apps?", bundle: #bundle)
     }
 
     private func explanation(_ apps: [CatalogApp]) -> String {
-        guard !apps.isEmpty else { return "These apps aren’t installed anymore." }
+        guard !apps.isEmpty else { return String(localized: "These apps aren’t installed anymore.", bundle: #bundle) }
         if apps.count > 1 {
-            let names = apps.map(\.name).englishList
-            return "\(names) will be removed from your Mac."
+            let names = apps.map(\.name).sentenceList
+            return String(localized: "\(names) will be removed from your Mac.", bundle: #bundle)
         }
         let app = apps[0]
         if let installed = model.installedPackage(for: app.id) {
-            let others = model.uninstallsAsCommandLineTool(app) ? " Other tools that use it may stop working." : ""
-            return model.removalSentence(for: app, installed: installed) + others
+            let sentence = model.removalSentence(for: app, installed: installed)
+            guard model.uninstallsAsCommandLineTool(app) else { return sentence }
+            let others = String(localized: "Other tools that depend on it may stop working.", bundle: #bundle)
+            return sentence + " " + others
         }
-        return "\(app.name) was installed without Hoppery. It will be moved to the Trash."
+        return String(localized: "\(app.name) was installed without Hoppery. It will be moved to the Trash.",
+                      bundle: #bundle)
     }
 
     // MARK: Rules
@@ -168,8 +173,11 @@ public struct UninstallConfirmation: View {
             }
         }
         if !failed.isEmpty {
-            let names = failed.englishList
-            model.showBanner("\(names) \(failed.count == 1 ? "isn’t" : "aren’t") installed anymore", kind: .info)
+            let names = failed.sentenceList
+            let message = failed.count == 1
+                ? String(localized: "\(names) isn’t installed anymore", bundle: #bundle)
+                : String(localized: "\(names) aren’t installed anymore", bundle: #bundle)
+            model.showBanner(message, kind: .info)
         }
         dismiss()
     }
@@ -224,13 +232,13 @@ private struct DataSummary: View {
         case .idle, .scanning:
             HStack(spacing: Theme.Spacing.s) {
                 ProgressView().controlSize(.small)
-                Text("Looking for app data…").secondaryText()
+                Text("Looking for app data…", bundle: #bundle).secondaryText()
             }
             .frame(minHeight: 20)
         case .done(let results):
             let items = apps.flatMap { results[$0.id]?.items ?? [] }
             if items.isEmpty {
-                Text("No app data found. Only the app is removed.")
+                Text("No app data found. Only the app is removed.", bundle: #bundle)
                     .secondaryText()
             } else {
                 let chosen = items.filter { selection.contains($0.id) }
@@ -241,7 +249,7 @@ private struct DataSummary: View {
                             .secondaryText()
                             .monospacedDigit()
                         Spacer(minLength: Theme.Spacing.s)
-                        Button(showsItems ? "Hide Items" : "Show Items") {
+                        Button(showsItems ? localized("Hide Items") : localized("Show Items")) {
                             withBrewAnimation(Theme.Motion.smooth) { showsItems.toggle() }
                         }
                         .buttonStyle(.brewText)
@@ -256,9 +264,14 @@ private struct DataSummary: View {
     }
 
     private func summary(count: Int, of total: Int, size: Int64) -> String {
-        let items = LibraryFormat.count(count, "item", "items")
-        let base = count == total ? items : "\(items) of \(Formatters.count(total))"
-        return size > 0 ? "\(base) selected · \(Formatters.byteSize(size))" : "\(base) selected"
+        let selected = if count == total {
+            String(localized: "\(count) items selected", bundle: #bundle)
+        } else if total == 1 {
+            String(localized: "\(count) of 1 item selected", bundle: #bundle)
+        } else {
+            String(localized: "\(count) of \(total) items selected", bundle: #bundle)
+        }
+        return size > 0 ? "\(selected) · \(Formatters.byteSize(size))" : selected
     }
 }
 
@@ -319,7 +332,7 @@ private struct ItemRow: View {
         }
         .toggleStyle(.checkbox)
         .help(isUnclear
-              ? "Maybe not \(appName)’s own. \(item.url.path)"
+              ? String(localized: "May not belong to \(appName). \(item.url.path)", bundle: #bundle)
               : item.url.path)
     }
 }

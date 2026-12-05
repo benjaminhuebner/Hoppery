@@ -16,8 +16,8 @@ nonisolated enum StoreText {
         let day = calendar.startOfDay(for: date)
         let days = calendar.dateComponents([.day], from: day, to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
-        case ..<1: return "Today"
-        case 1: return "Yesterday"
+        case ..<1: return String(localized: "Today", bundle: #bundle)
+        case 1: return String(localized: "Yesterday", bundle: #bundle)
         case ..<30: return Formatters.relativeDate(day, now: now)
         default:
             return monthDay(date, wide: false, now: now, calendar: calendar)
@@ -30,8 +30,8 @@ nonisolated enum StoreText {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
                                            to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
-        case ..<1: return "Today"
-        case 1: return "Yesterday"
+        case ..<1: return String(localized: "Today", bundle: #bundle)
+        case 1: return String(localized: "Yesterday", bundle: #bundle)
         case 2...6:
             var style = Date.FormatStyle(locale: Formatters.locale, calendar: calendar).weekday(.wide)
             style.timeZone = calendar.timeZone

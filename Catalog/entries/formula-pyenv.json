@@ -2,6 +2,16 @@
   "id": "formula:pyenv",
   "subtitle": "Switch Python versions",
   "description": "pyenv installs several versions of Python side by side and switches between them globally, per shell or per project with a .python-version file. It builds Python from source, so you can pick exact versions, including older releases.\n\nIt works through shims on your PATH and suits developers who maintain projects on different Python versions.",
+  "localizations": {
+    "de": {
+      "subtitle": "Python-Versionen wechseln",
+      "description": "pyenv installiert mehrere Python-Versionen nebeneinander und wechselt zwischen ihnen, global, pro Shell oder pro Projekt mit einer Datei .python-version. Es baut Python aus dem Quellcode, sodass du genaue Versionen wählen kannst, auch ältere.\n\npyenv arbeitet über Shims in deinem PATH und eignet sich für Entwickler, die Projekte mit unterschiedlichen Python-Versionen pflegen."
+    },
+    "fr": {
+      "subtitle": "Changer de version de Python",
+      "description": "pyenv installe plusieurs versions de Python côte à côte et passe de l’une à l’autre globalement, par shell ou par projet avec un fichier .python-version. Il compile Python à partir des sources : vous pouvez donc choisir une version précise, y compris d’anciennes versions.\n\npyenv fonctionne grâce à des shims placés dans votre PATH et convient aux développeurs qui maintiennent des projets sous différentes versions de Python."
+    }
+  },
   "categories": [
     "languages"
   ],

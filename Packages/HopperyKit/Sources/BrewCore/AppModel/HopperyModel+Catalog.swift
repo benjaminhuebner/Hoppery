@@ -59,7 +59,8 @@ extension HopperyModel {
             if snapshot.isEmpty {
                 catalogPhase = .failed(error.brewMessage)
             } else {
-                showBanner("Couldn’t load the latest apps. \(error.brewMessage)", kind: .problem)
+                showBanner(String(localized: "Couldn’t load the latest apps. \(error.brewMessage)", bundle: #bundle,
+                                  comment: "%@ is the reason."), kind: .problem)
             }
         }
     }

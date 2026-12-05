@@ -52,27 +52,32 @@ public final class AppListTransfer {
     /// Asks where to save this Mac's list of apps, starting in iCloud Drive when it's there, and writes it.
     public func exportApps(model: HopperyModel) async {
         guard !model.exportedAppList().entries.isEmpty else {
-            model.showBanner("There are no apps to save yet.", kind: .info)
+            model.showBanner(String(localized: "There are no apps to save yet.", bundle: #bundle), kind: .info)
             return
         }
         let origin = MacIdentity.name
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.hopperyAppList]
-        panel.nameFieldStringValue = origin.map { "My Apps from \($0)" } ?? "My Apps"
+        panel.nameFieldStringValue = origin.map { String(localized: "My Apps from \($0)", bundle: #bundle) }
+            ?? String(localized: "My Apps", bundle: #bundle)
         panel.canCreateDirectories = true
         panel.isExtensionHidden = false
         panel.message = model.preferences.expertMode
-            ? "Open this list with Hoppery on your new Mac. Homebrew reads it too: brew bundle --file <list>."
-            : "Save it where your new Mac can find it, such as iCloud Drive, or send it with AirDrop. Then open it there with Hoppery."
+            ? String(localized: "Open this list with Hoppery on your new Mac. Homebrew reads it too: brew bundle --file <list>.",
+                     bundle: #bundle)
+            : String(localized: "Save it somewhere you can reach from your new Mac, such as iCloud Drive, or send it with AirDrop. Then open it there with Hoppery.",
+                     bundle: #bundle)
         if let iCloudDrive = Self.iCloudDrive { panel.directoryURL = iCloudDrive }
         guard await Self.run(panel) == .OK, let url = panel.url else { return }
 
         let text = model.appListFile(origin: origin)
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
-            model.showBanner("Saved “\(url.deletingPathExtension().lastPathComponent)” for your other Mac", kind: .done)
+            let name = url.deletingPathExtension().lastPathComponent
+            model.showBanner(String(localized: "Saved “\(name)” for your other Mac", bundle: #bundle), kind: .done)
         } catch {
-            model.showBanner("Couldn’t save the list. \(error.localizedDescription)", kind: .problem)
+            let reason = error.localizedDescription
+            model.showBanner(String(localized: "Couldn’t save the list. \(reason)", bundle: #bundle), kind: .problem)
         }
     }
 
@@ -85,8 +90,8 @@ public final class AppListTransfer {
         panel.allowedContentTypes = model.preferences.expertMode ? [.hopperyAppList, .plainText, .data] : [.hopperyAppList, .plainText]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "Choose the list of apps you saved on your other Mac."
-        panel.prompt = "Open"
+        panel.message = String(localized: "Choose the list of apps you saved on your other Mac.", bundle: #bundle)
+        panel.prompt = String(localized: "Open", bundle: #bundle)
         guard await Self.run(panel) == .OK, let url = panel.url else { return }
         open(url, model: model)
     }
@@ -95,12 +100,14 @@ public final class AppListTransfer {
     public func open(_ url: URL, model: HopperyModel) {
         let name = url.deletingPathExtension().lastPathComponent
         guard let text = Self.read(url) else {
-            model.showBanner("“\(url.lastPathComponent)” isn’t an app list", kind: .problem)
+            model.showBanner(String(localized: "“\(url.lastPathComponent)” isn’t an app list", bundle: #bundle),
+                             kind: .problem)
             return
         }
         let list = AppList(parsing: text)
         guard !list.entries.isEmpty else {
-            model.showBanner("“\(name)” has no apps Hoppery can install", kind: .info)
+            model.showBanner(String(localized: "“\(name)” has no apps Hoppery can install", bundle: #bundle),
+                             kind: .info)
             return
         }
         opened = OpenedList(list: list, name: name)

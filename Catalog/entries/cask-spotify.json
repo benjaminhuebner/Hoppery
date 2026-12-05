@@ -2,6 +2,16 @@
   "id": "cask:spotify",
   "subtitle": "Music and podcasts",
   "description": "Spotify streams music, podcasts and audiobooks. The desktop app has playlists, lyrics, a queue and Spotify Connect for controlling playback on speakers, phones and other devices.\n\nIt needs a Spotify account.",
+  "localizations": {
+    "de": {
+      "subtitle": "Musik und Podcasts",
+      "description": "Spotify streamt Musik, Podcasts und Hörbücher. Die Desktop-App bietet Playlists, Songtexte, eine Warteschlange und Spotify Connect, mit dem du die Wiedergabe auf Lautsprechern, Smartphones und anderen Geräten steuerst.\n\nVoraussetzung ist ein Spotify-Konto."
+    },
+    "fr": {
+      "subtitle": "Musique et podcasts",
+      "description": "Spotify diffuse en streaming de la musique, des podcasts et des livres audio. L’app de bureau comprend des playlists, les paroles, une file d’attente et Spotify Connect, pour contrôler la lecture sur des enceintes, des téléphones et d’autres appareils.\n\nUn compte Spotify est nécessaire."
+    }
+  },
   "categories": [
     "music-audio",
     "entertainment"

@@ -71,7 +71,9 @@ struct CatalogGate<Placeholder: View, Content: View>: View {
 extension CatalogGate where Placeholder == LoadingStateView {
     /// A gate whose loading placeholder is one of the standard layouts.
     init(title: String, loading layout: LoadingStateView.Layout = .list(rows: 8), @ViewBuilder content: () -> Content) {
-        self.init(title: title, placeholder: { LoadingStateView("Loading apps…", layout: layout) }, content: content)
+        self.init(title: title, placeholder: {
+            LoadingStateView(String(localized: "Loading apps…", bundle: #bundle), layout: layout)
+        }, content: content)
     }
 }
 
@@ -82,7 +84,7 @@ struct CatalogErrorView: View {
     @EnvironmentModel private var model
 
     var body: some View {
-        ErrorStateView(title: "Couldn’t Load Apps", message: message) {
+        ErrorStateView(title: String(localized: "Couldn’t Load Apps", bundle: #bundle), message: message) {
             await model.refreshCatalog(policy: .reload)
         }
     }
@@ -107,13 +109,13 @@ private struct NoVisibleAppsView: View {
 
         VStack {
             if isWaiting {
-                LoadingStateView("Loading apps…", layout: .list(rows: 6))
+                LoadingStateView(String(localized: "Loading apps…", bundle: #bundle), layout: .list(rows: 6))
                     .padding(Theme.Spacing.pageMargin)
                 Spacer(minLength: 0)
             } else {
                 ErrorStateView(
-                    title: "No Apps to Show",
-                    message: "Check your internet connection and try again."
+                    title: String(localized: "No Apps to Show", bundle: #bundle),
+                    message: String(localized: "Check your internet connection and try again.", bundle: #bundle)
                 ) {
                     await model.refreshCatalog(policy: .reload)
                 }

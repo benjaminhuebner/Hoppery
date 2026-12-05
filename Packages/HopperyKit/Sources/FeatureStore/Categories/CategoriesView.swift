@@ -33,14 +33,15 @@ public struct CategoriesView: View {
     private var subtitle: String {
         switch kind {
         case .cask:
-            return "Choose the categories the sidebar shows."
+            return String(localized: "Choose the categories the sidebar shows.", bundle: #bundle)
         case .formula:
             guard let installer = model.storeFormulaInstaller else {
-                return "Homebrew isn’t set up yet, so formulae can’t be installed."
+                return String(localized: "Homebrew isn’t set up yet, so formulae can’t be installed.", bundle: #bundle)
             }
             return installer.kind == .zerobrew
-                ? "Programs you use in Terminal. New ones install with zerobrew."
-                : "Programs you use in Terminal. Choose the categories the sidebar shows."
+                ? String(localized: "Programs you use in Terminal. New ones install with zerobrew.", bundle: #bundle)
+                : String(localized: "Programs you use in Terminal. Choose the categories the sidebar shows.",
+                         bundle: #bundle)
         }
     }
 }
@@ -58,10 +59,12 @@ private struct CategoryGrid: View {
                 // Expert mode was just turned on: the formulae arrive with the catalog being rebuilt.
                 FormulaeLoading()
             } else {
+                let noun = model.preferences.noun(for: kind).plural
                 EmptyStateView(
-                    "No Categories",
+                    String(localized: "No Categories", bundle: #bundle),
                     systemImage: "square.grid.2x2",
-                    message: "Categories appear when \(model.preferences.noun(for: kind).plural) are available."
+                    message: String(localized: "Categories appear when \(noun) are available.", bundle: #bundle,
+                                    comment: "The variable is “apps”, “command line tools”, “casks” or “formulae”.")
                 )
             }
         } else {

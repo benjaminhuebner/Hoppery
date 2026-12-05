@@ -2,6 +2,16 @@
   "id": "cask:upscayl",
   "subtitle": "Upscale images with AI",
   "description": "Upscayl enlarges low-resolution images with AI upscaling models that run locally on your GPU. You can process single images or whole folders, choose between models for photos and digital art and add your own models.",
+  "localizations": {
+    "de": {
+      "subtitle": "Bilder mit KI vergrößern",
+      "description": "Upscayl vergrößert Bilder mit niedriger Auflösung mithilfe von KI-Upscaling-Modellen, die lokal auf deiner GPU laufen. Du kannst einzelne Bilder oder ganze Ordner verarbeiten, zwischen Modellen für Fotos und digitale Kunst wählen und eigene Modelle hinzufügen."
+    },
+    "fr": {
+      "subtitle": "Agrandir les images avec l’IA",
+      "description": "Upscayl agrandit les images en basse résolution avec des modèles d’IA qui s’exécutent localement sur votre GPU. Vous pouvez traiter une image ou des dossiers entiers, choisir entre des modèles pour les photos et pour l’art numérique, et ajouter vos propres modèles."
+    }
+  },
   "categories": [
     "design",
     "photo-video"

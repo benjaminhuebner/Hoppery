@@ -71,7 +71,7 @@ public struct AppListRow: View {
             // Not `.plain`: see `RowLinkStyle`.
             .rowLinkStyle()
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Shows details")
+            .accessibilityHint(localized("Shows details"))
 
             GetButton(app: app)
         }

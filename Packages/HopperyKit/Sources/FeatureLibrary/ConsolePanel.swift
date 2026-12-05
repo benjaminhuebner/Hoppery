@@ -51,7 +51,8 @@ public struct ConsolePanel: View {
                 ConsoleTextView(entries: journal.entries)
                     .overlay {
                         if journal.entries.isEmpty {
-                            Text("Commands appear here as Hoppery runs them. Type a brew or zb command below.")
+                            Text("Commands appear here as Hoppery runs them. Type a brew or zb command below.",
+                                 bundle: #bundle)
                                 .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                         }
@@ -66,7 +67,7 @@ public struct ConsolePanel: View {
             if isExpanded { resizeHandle }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Console")
+        .accessibilityLabel(localized("Console"))
     }
 
     // MARK: Bar
@@ -80,7 +81,7 @@ public struct ConsolePanel: View {
                 HStack(spacing: 8) {
                     DisclosureChevron(isExpanded: isExpanded)
                         .foregroundStyle(.secondary)
-                    Text("Console")
+                    Text("Console", bundle: #bundle)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                     if let command = journal.running.last {
@@ -93,7 +94,7 @@ public struct ConsolePanel: View {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 10))
                                 .foregroundStyle(.brewWarning)
-                                .accessibilityLabel("Failed")
+                                .accessibilityLabel(localized("Failed"))
                         }
                         commandText(last.line)
                     }
@@ -103,21 +104,22 @@ public struct ConsolePanel: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .help(isExpanded ? "Hide the console (⇧⌘Y)" : "Show the commands Hoppery runs (⇧⌘Y)")
-            .accessibilityLabel(isExpanded ? "Hide Console" : "Show Console")
+            .help(isExpanded ? localized("Hide the console (⇧⌘Y)") : localized("Show the commands Hoppery runs (⇧⌘Y)"))
+            .accessibilityLabel(isExpanded ? localized("Hide Console") : localized("Show Console"))
 
             if isExpanded {
                 Group {
                     Button(action: copyAll) {
-                        Label(didCopy ? "Copied" : "Copy All", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                        Label(didCopy ? localized("Copied") : localized("Copy All"),
+                              systemImage: didCopy ? "checkmark" : "doc.on.doc")
                     }
-                    .help("Copy everything in the console")
+                    .help(localized("Copy everything in the console"))
                     Button {
                         journal.clear()
                     } label: {
-                        Label("Clear", systemImage: "trash")
+                        Label(localized("Clear"), systemImage: "trash")
                     }
-                    .help("Clear the console")
+                    .help(localized("Clear the console"))
                 }
                 .disabled(journal.entries.isEmpty)
                 .labelStyle(.iconOnly)
@@ -235,7 +237,7 @@ private struct ConsolePrompt: View {
                 .font(Theme.Typography.console)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("brew or zb command, e.g. brew info firefox", text: $text)
+            TextField(localized("brew or zb command, e.g. brew info firefox"), text: $text)
                 .textFieldStyle(.plain)
                 .font(Theme.Typography.console)
                 .autocorrectionDisabled()
@@ -249,17 +251,17 @@ private struct ConsolePrompt: View {
                     recall(older: false)
                     return .handled
                 }
-                .accessibilityLabel("Command")
-                .help("Runs brew and zb commands. Return runs the command; ↑ and ↓ go through earlier ones.")
+                .accessibilityLabel(localized("Command"))
+                .help(localized("Runs brew and zb commands. Return runs the command; ↑ and ↓ go through earlier ones."))
             if model.consoleCommand != nil {
                 ProgressView()
                     .controlSize(.mini)
                     .accessibilityHidden(true)
-                Button("Stop") { model.stopConsoleCommand() }
+                Button(localized("Stop")) { model.stopConsoleCommand() }
                     .buttonStyle(.borderless)
                     .controlSize(.small)
                     .keyboardShortcut(".", modifiers: .command)
-                    .help("Stop the command (⌘.)")
+                    .help(localized("Stop the command (⌘.)"))
             }
         }
         .padding(.horizontal, 12)
@@ -325,7 +327,7 @@ private struct ConsoleTextView: NSViewRepresentable {
         textView.isAutomaticLinkDetectionEnabled = false
         textView.usesFindBar = true
         textView.isIncrementalSearchingEnabled = true
-        textView.setAccessibilityLabel("Console output")
+        textView.setAccessibilityLabel(String(localized: "Console output", bundle: #bundle))
         return scrollView
     }
 

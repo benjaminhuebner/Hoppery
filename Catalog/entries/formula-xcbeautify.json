@@ -2,6 +2,16 @@
   "id": "formula:xcbeautify",
   "subtitle": "Readable xcodebuild output",
   "description": "xcbeautify turns the verbose output of xcodebuild and swift build into short, colored lines, so errors and test failures are easy to spot. Pipe your build into it, for example xcodebuild test | xcbeautify.\n\nIt can write JUnit reports and GitHub Actions annotations for CI, and it is written in Swift.",
+  "localizations": {
+    "de": {
+      "subtitle": "Lesbare Ausgabe von xcodebuild",
+      "description": "xcbeautify macht aus der ausführlichen Ausgabe von xcodebuild und swift build kurze, farbige Zeilen, sodass Fehler und fehlgeschlagene Tests leicht auffallen. Leite deinen Build per Pipe hinein, zum Beispiel xcodebuild test | xcbeautify.\n\nxcbeautify kann für die CI JUnit-Berichte und Annotationen für GitHub Actions erzeugen und ist in Swift geschrieben."
+    },
+    "fr": {
+      "subtitle": "Sortie de xcodebuild lisible",
+      "description": "xcbeautify transforme la sortie verbeuse de xcodebuild et de swift build en lignes courtes et colorées, où les erreurs et les tests en échec se repèrent facilement. Envoyez-lui votre build par un pipe, par exemple xcodebuild test | xcbeautify.\n\nIl peut produire des rapports JUnit et des annotations GitHub Actions pour la CI. Il est écrit en Swift."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

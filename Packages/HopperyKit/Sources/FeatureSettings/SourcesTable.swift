@@ -36,15 +36,15 @@ public struct SourcesView: View {
             .sorted(using: sortOrder)
 
         VStack(alignment: .leading, spacing: 0) {
-            PageHeader(title: "Developer Sources") {
-                Button("Add Source…") { isAddingSource = true }
+            PageHeader(title: String(localized: "Developer Sources", bundle: #bundle)) {
+                Button(localized("Add Source…")) { isAddingSource = true }
                     .pillButton(.neutral, size: .large)
-                    .help("Add a Homebrew tap")
+                    .help(localized("Add a Homebrew tap"))
             }
             ControlRow {
                 EmptyView()
             } trailing: {
-                FilterField("Filter", text: $filter)
+                FilterField(String(localized: "Filter", bundle: #bundle), text: $filter)
                     .frame(width: 200)
             }
             .padding(.top, Theme.Spacing.headerGap)
@@ -54,7 +54,7 @@ public struct SourcesView: View {
             let onOtherMacs = model.sourcesOnOtherMacs
             if !onOtherMacs.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("On Your Other Macs")
+                    Text("On Your Other Macs", bundle: #bundle)
                         .font(Theme.Typography.rowTitle)
                         .padding(.bottom, Theme.Spacing.xs)
                     ForEach(onOtherMacs) { source in
@@ -71,7 +71,7 @@ public struct SourcesView: View {
         .padding(.horizontal, Theme.Spacing.pageMargin)
         .padding(.top, Theme.Spacing.pageTop)
         .padding(.bottom, Theme.Spacing.xl)
-        .navigationTitle("Developer Sources")
+        .navigationTitle(localized("Developer Sources"))
         .toolbar(removing: .title)
         // Also picks up a source added in Terminal a moment ago; otherwise the list is read every 15 minutes.
         .task { await model.refreshTaps() }
@@ -80,30 +80,33 @@ public struct SourcesView: View {
         .confirmationDialog(removalTitle, isPresented: Binding(
             get: { !pendingRemoval.isEmpty }, set: { if !$0 { pendingRemoval = [] } }
         )) {
-            Button("Remove", role: .destructive) {
+            Button(localized("Remove"), role: .destructive) {
                 let names = pendingRemoval
                 pendingRemoval = []
                 run(names) { try await model.removeTap($0) }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
-            Text(pendingRemoval.count == 1 ? "Its apps disappear from Hoppery." : "Their apps disappear from Hoppery.")
+            pendingRemoval.count == 1
+                ? Text("Its apps disappear from Hoppery.", bundle: #bundle)
+                : Text("Their apps disappear from Hoppery.", bundle: #bundle)
         }
-        .confirmationDialog("Trust “\(pendingTrust ?? "")”?", isPresented: Binding(
+        .confirmationDialog(Text("Trust “\(pendingTrust ?? "")”?", bundle: #bundle), isPresented: Binding(
             get: { pendingTrust != nil }, set: { if !$0 { pendingTrust = nil } }
         )) {
-            Button("Trust") {
+            Button(localized("Trust")) {
                 if let name = pendingTrust { run([name]) { try await model.trustTap($0) } }
                 pendingTrust = nil
             }
-            Button("Cancel", role: .cancel) {}
+            Button(localized("Cancel"), role: .cancel) {}
         } message: {
-            Text("Nobody reviewed it. Its apps could do anything on your Mac. Trust it only if you know who publishes it.")
+            Text("Nobody reviewed it. Its apps could do anything on your Mac. Trust it only if you know who publishes it.",
+                 bundle: #bundle)
         }
-        .alert("Can’t Be Removed Yet", isPresented: Binding(
+        .alert(Text("Can’t Be Removed Yet", bundle: #bundle), isPresented: Binding(
             get: { removalBlocker != nil }, set: { if !$0 { removalBlocker = nil } }
         )) {
-            Button("OK", role: .cancel) {}
+            Button(localized("OK"), role: .cancel) {}
         } message: {
             Text(removalBlocker ?? "")
         }
@@ -111,11 +114,20 @@ public struct SourcesView: View {
 
     // MARK: Table
 
+    /// The Trusted column as wide as its header in the shown language ("Approuvée" needs more than "Trusted"); the
+    /// source column gives up that width, so the ideals still add up to the same.
+    private static let trustedWidth: CGFloat = {
+        let header = String(localized: "Trusted", bundle: #bundle) as NSString
+        let width = header.size(withAttributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)]).width
+        return max(56, (width + 24).rounded(.up))
+    }()
+    private static let sourceWidth = max(140, 158 - (trustedWidth - 56))
+
     /// The ideal column widths add up to what fits the narrowest window: on macOS 26 a `Table` starts every column at
     /// least at its ideal width. No background of its own: in dark mode the table view painted a lighter panel.
     private func table(_ items: [SourceItem]) -> some View {
         Table(items, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn("Source", value: \.name) { item in
+            TableColumn(localized("Source"), value: \.name) { item in
                 HStack(spacing: Theme.Spacing.s) {
                     SourceAvatar(tap: item.tap, size: 22)
                     Text(verbatim: item.name)
@@ -124,59 +136,59 @@ public struct SourcesView: View {
                     if working.contains(item.name) {
                         ProgressView()
                             .controlSize(.small)
-                            .accessibilityLabel("Working on \(item.name)")
+                            .accessibilityLabel(localized("Working on \(item.name)"))
                     }
                 }
             }
-            .width(min: 140, ideal: 158)
-            TableColumn("Trusted", value: \.trustSortKey) { item in
-                Text(item.tap.isTrusted ? "Yes" : "No")
+            .width(min: 140, ideal: Self.sourceWidth)
+            TableColumn(localized("Trusted"), value: \.trustSortKey) { item in
+                (item.tap.isTrusted ? Text("Yes", bundle: #bundle) : Text("No", bundle: #bundle))
                     .foregroundStyle(item.tap.isTrusted ? Color.brewTextPrimary : Color.brewTextSecondary)
             }
-            .width(min: 52, ideal: 56)
-            TableColumn("Casks", value: \.casks) { item in
+            .width(min: 52, ideal: Self.trustedWidth)
+            TableColumn(localized("Casks"), value: \.casks) { item in
                 Text(verbatim: "\(item.casks)")
                     .monospacedDigit()
                     .foregroundStyle(item.casks == 0 ? Color.brewTextSecondary : Color.brewTextPrimary)
             }
             .width(min: 40, ideal: 44)
             .alignment(.numeric)
-            TableColumn("Formulae", value: \.formulae) { item in
+            TableColumn(localized("Formulae"), value: \.formulae) { item in
                 Text(verbatim: "\(item.formulae)")
                     .monospacedDigit()
                     .foregroundStyle(item.formulae == 0 ? Color.brewTextSecondary : Color.brewTextPrimary)
             }
             .width(min: 56, ideal: 60)
             .alignment(.numeric)
-            TableColumn("Last Change", value: \.lastChangeSortKey) { item in
+            TableColumn(localized("Last Change"), value: \.lastChangeSortKey) { item in
                 Text(item.lastChangeText ?? "—")
                     .lineLimit(1)
                     .foregroundStyle(item.lastChangeText == nil ? Color.brewTextSecondary : Color.brewTextPrimary)
             }
             .width(min: 90, ideal: 100)
-            TableColumn("") { item in
+            TableColumn(Text(verbatim: "")) { item in
                 // Trailing-aligned by its frame, not a Spacer, whose gaps squeezed the button's title in narrow
                 // windows.
                 HStack(spacing: Theme.Spacing.s) {
                     if item.casks + item.formulae > 0 {
                         // Explicitly bezeled: inside a table cell the default style turns borderless and reads as
                         // disabled text.
-                        Button("Show Apps") { model.requestTapApps(item.name) }
+                        Button(localized("Show Apps")) { model.requestTapApps(item.name) }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .fixedSize()
-                            .accessibilityLabel("Show apps from \(item.name)")
+                            .accessibilityLabel(localized("Show apps from \(item.name)"))
                     }
                     Menu {
                         menuItems(for: [item.name])
                     } label: {
-                        Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+                        Label(localized("More"), systemImage: "ellipsis.circle").labelStyle(.iconOnly)
                     }
                     .menuStyle(.button)
                     .buttonStyle(.borderless)
                     .menuIndicator(.hidden)
                     .fixedSize()
-                    .accessibilityLabel("More options for \(item.name)")
+                    .accessibilityLabel(localized("More options for \(item.name)"))
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -205,11 +217,11 @@ public struct SourcesView: View {
     private func emptyState(isEmpty: Bool, hasSources: Bool) -> some View {
         if !hasSources {
             ContentUnavailableView {
-                Label("No Developer Sources", systemImage: "shippingbox")
+                Label(localized("No Developer Sources"), systemImage: "shippingbox")
             } description: {
-                Text("Add one a developer gave you.")
+                Text("Add one a developer gave you.", bundle: #bundle)
             } actions: {
-                Button("Add Source…") { isAddingSource = true }
+                Button(localized("Add Source…")) { isAddingSource = true }
             }
         } else if isEmpty {
             ContentUnavailableView.search(text: filter)
@@ -219,9 +231,9 @@ public struct SourcesView: View {
     /// "6 sources", or "2 of 6 sources" while filtering, then a failure if one happened.
     private func footer(shown: Int, total: Int) -> some View {
         HStack(spacing: Theme.Spacing.s) {
-            Text(filter.isEmpty || shown == total
-                 ? (total == 1 ? "1 source" : "\(total) sources")
-                 : "\(shown) of \(total) sources")
+            (filter.isEmpty || shown == total
+                ? Text("\(total) sources", bundle: #bundle)
+                : Text("\(shown) of \(total) sources", bundle: #bundle))
                 .monospacedDigit()
             if let failure {
                 Text(failure)
@@ -240,25 +252,28 @@ public struct SourcesView: View {
     private func menuItems(for names: [String]) -> some View {
         let taps = names.compactMap { name in model.taps.first { $0.name == name } }
         if taps.count == 1, let tap = taps.first {
-            Button("Show Apps") { model.requestTapApps(tap.name) }
+            Button(localized("Show Apps")) { model.requestTapApps(tap.name) }
             if let page = tap.webURL {
-                Button("Open Repository") { NSWorkspace.shared.open(page) }
+                Button(localized("Open Repository")) { NSWorkspace.shared.open(page) }
             }
-            Button("Copy Tap Name") { Clipboard.copy(tap.name) }
+            Button(localized("Copy Tap Name")) { Clipboard.copy(tap.name) }
             Divider()
             if !tap.isTrusted {
-                Button("Trust…") { pendingTrust = tap.name }
+                Button(localized("Trust…")) { pendingTrust = tap.name }
             }
         }
         if !taps.isEmpty {
-            Button(taps.count == 1 ? "Remove…" : "Remove \(taps.count) Sources…", role: .destructive) {
+            Button(taps.count == 1 ? localized("Remove…") : localized("Remove \(taps.count) Sources…"),
+                   role: .destructive) {
                 askToRemove(taps.map(\.name))
             }
         }
     }
 
     private var removalTitle: String {
-        pendingRemoval.count == 1 ? "Remove “\(pendingRemoval[0])”?" : "Remove \(pendingRemoval.count) sources?"
+        pendingRemoval.count == 1
+            ? String(localized: "Remove “\(pendingRemoval[0])”?", bundle: #bundle)
+            : String(localized: "Remove \(pendingRemoval.count) Sources?", bundle: #bundle)
     }
 
     private func askToRemove(_ names: [String]) {

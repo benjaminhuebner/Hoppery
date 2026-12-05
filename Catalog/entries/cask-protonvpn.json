@@ -2,6 +2,16 @@
   "id": "cask:protonvpn",
   "subtitle": "Encrypt your internet traffic",
   "description": "Proton VPN encrypts your internet connection and routes it through servers in many countries. It includes a kill switch, Secure Core routing through privacy-friendly countries and NetShield, which blocks ads, trackers and malware domains.\n\nIt comes from the Swiss company behind Proton Mail.",
+  "localizations": {
+    "de": {
+      "subtitle": "Internetverkehr verschlüsseln",
+      "description": "Proton VPN verschlüsselt deine Internetverbindung und leitet sie über Server in vielen Ländern. Dazu gehören ein Kill Switch, Secure Core mit Routing über datenschutzfreundliche Länder und NetShield, das Werbung, Tracker und Malware-Domains blockiert.\n\nProton VPN stammt vom Schweizer Unternehmen hinter Proton Mail."
+    },
+    "fr": {
+      "subtitle": "Chiffrer le trafic Internet",
+      "description": "Proton VPN chiffre votre connexion Internet et la fait passer par des serveurs situés dans de nombreux pays. Il comprend un kill switch, le routage Secure Core par des pays respectueux de la vie privée et NetShield, qui bloque les publicités, les traqueurs et les domaines malveillants.\n\nIl vient de l’entreprise suisse à l’origine de Proton Mail."
+    }
+  },
   "categories": [
     "security",
     "networking"

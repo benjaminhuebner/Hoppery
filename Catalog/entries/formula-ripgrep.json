@@ -2,6 +2,16 @@
   "id": "formula:ripgrep",
   "subtitle": "Search text in files",
   "description": "ripgrep (rg) searches file contents recursively for a regular expression. It respects .gitignore, skips hidden and binary files by default and is usually faster than grep and similar tools.\n\nIt is written in Rust, and editors including Visual Studio Code use it for project-wide search.",
+  "localizations": {
+    "de": {
+      "subtitle": "Text in Dateien suchen",
+      "description": "ripgrep (rg) durchsucht Dateiinhalte rekursiv nach einem regulären Ausdruck. Es beachtet .gitignore, überspringt standardmäßig ausgeblendete Dateien und Binärdateien und ist meist schneller als grep und ähnliche Tools.\n\nripgrep ist in Rust geschrieben, und Editoren wie Visual Studio Code nutzen es für die projektweite Suche."
+    },
+    "fr": {
+      "subtitle": "Chercher dans les fichiers",
+      "description": "ripgrep (rg) cherche une expression régulière dans le contenu des fichiers, de façon récursive. Il tient compte de .gitignore, saute par défaut les fichiers cachés et binaires, et il est en général plus rapide que grep et les outils du même genre.\n\nIl est écrit en Rust, et des éditeurs, dont Visual Studio Code, s’en servent pour chercher dans tout un projet."
+    }
+  },
   "categories": [
     "shell",
     "developer-tools"

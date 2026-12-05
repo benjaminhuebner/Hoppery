@@ -16,9 +16,12 @@ import Synchronization
 public enum AskpassHelper {
     static let appBundleIdentifier = "com.benjaminhuebner.Hoppery"
     static let dialogTitle = "Hoppery"
-    static let dialogMessage = "Hoppery needs your Mac password to continue."
+    static let dialogMessage = String(localized: "Hoppery needs your Mac password to continue.", bundle: #bundle)
     /// Shown when sudo asks again because the password was wrong.
-    static let retryMessage = "That password wasn’t accepted. Enter your Mac password again."
+    static let retryMessage = String(localized: "That password wasn’t accepted. Enter your Mac password again.",
+                                     bundle: #bundle)
+    static let cancelButton = String(localized: "Cancel", bundle: #bundle)
+    static let okButton = String(localized: "OK", bundle: #bundle)
 
     /// Environment variables `hoppery-askpass` sets when it runs this script: the `sudo` process the markers are
     /// named after (the script's own parent is then `hoppery-askpass`), and the first dialog's text.
@@ -178,9 +181,9 @@ public enum AskpassHelper {
               withTitle: \(jsString(dialogTitle)),
               defaultAnswer: '',
               hiddenAnswer: true,
-              buttons: ['Cancel', 'OK'],
-              defaultButton: 'OK',
-              cancelButton: 'Cancel',
+              buttons: [\(jsString(cancelButton)), \(jsString(okButton))],
+              defaultButton: \(jsString(okButton)),
+              cancelButton: \(jsString(cancelButton)),
               withIcon: icon ? Path(icon) : 'caution'
             })
             // Touched after OK, so sudo's next call (same PID, after a wrong password) shows the retry message.

@@ -2,6 +2,16 @@
   "id": "cask:iterm2",
   "subtitle": "Terminal with split panes",
   "description": "iTerm2 is a long-standing replacement for Apple’s Terminal. It adds split panes, a hotkey window, search with regular expressions, autocomplete, instant replay of earlier output and shell integration that marks commands and their results.\n\nIt is configured through profiles. A Python API lets you script and extend it.",
+  "localizations": {
+    "de": {
+      "subtitle": "Terminal mit Fensterteilung",
+      "description": "iTerm2 gibt es seit vielen Jahren als Ersatz für das Terminal von Apple. Es bietet zusätzlich geteilte Bereiche, ein Hotkey-Fenster, Suche mit regulären Ausdrücken, Autovervollständigung, Instant Replay früherer Ausgaben und eine Shell-Integration, die Befehle und ihre Ergebnisse markiert.\n\niTerm2 wird über Profile konfiguriert. Mit einer Python-API kannst du es per Skript steuern und erweitern."
+    },
+    "fr": {
+      "subtitle": "Terminal avec sous-fenêtres",
+      "description": "iTerm2 remplace depuis longtemps l’app Terminal d’Apple. Il ajoute les sous-fenêtres, une fenêtre appelée par raccourci clavier, la recherche par expressions régulières, la saisie semi-automatique, la relecture instantanée de la sortie précédente et une intégration au shell qui marque les commandes et leurs résultats.\n\nIl se configure par profils. Une API Python vous permet de l’automatiser et de l’étendre par des scripts."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

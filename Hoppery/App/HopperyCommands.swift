@@ -75,7 +75,7 @@ struct HopperyCommands: Commands {
         CommandGroup(replacing: .help) {
             Button("Copy Support Information") {
                 Clipboard.copy(model.supportInformation())
-                model.showBanner("Support information copied", kind: .done)
+                model.showBanner(String(localized: "Support information copied"), kind: .done)
             }
         }
 

@@ -2,6 +2,16 @@
   "id": "formula:ffmpeg",
   "subtitle": "Convert audio and video",
   "description": "FFmpeg converts, records, streams and filters audio and video in almost any format. One command can change containers, re-encode with codecs such as H.264, HEVC, AV1 and Opus, cut clips, extract audio or scale video.\n\nMany media apps use its libraries internally.",
+  "localizations": {
+    "de": {
+      "subtitle": "Audio und Video konvertieren",
+      "description": "FFmpeg konvertiert, nimmt auf, streamt und filtert Audio und Video in fast jedem Format. Ein einziger Befehl kann den Container wechseln, mit Codecs wie H.264, HEVC, AV1 und Opus neu kodieren, Clips schneiden, Audio extrahieren oder Video skalieren.\n\nViele Medien-Apps nutzen intern die Bibliotheken von FFmpeg."
+    },
+    "fr": {
+      "subtitle": "Convertir l’audio et la vidéo",
+      "description": "FFmpeg convertit, enregistre, diffuse et filtre l’audio et la vidéo dans presque tous les formats. Une commande peut changer de conteneur, réencoder avec des codecs comme H.264, HEVC, AV1 et Opus, découper des séquences, extraire l’audio ou redimensionner une vidéo.\n\nDe nombreuses apps multimédias utilisent ses bibliothèques en interne."
+    }
+  },
   "categories": [
     "media"
   ],

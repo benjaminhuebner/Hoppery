@@ -2,6 +2,16 @@
   "id": "cask:moonlight",
   "subtitle": "Stream games from your PC",
   "description": "Moonlight streams games from a gaming PC to your Mac over your local network or the internet. It connects to a host running Sunshine or NVIDIA GameStream and supports up to 4K, HDR, high frame rates and game controllers.\n\nIt is available on many other platforms too.",
+  "localizations": {
+    "de": {
+      "subtitle": "Spiele vom PC streamen",
+      "description": "Moonlight streamt Spiele von einem Gaming-PC über dein lokales Netzwerk oder das Internet auf deinen Mac. Die App verbindet sich mit einem Host, auf dem Sunshine oder NVIDIA GameStream läuft, und unterstützt bis zu 4K, HDR, hohe Bildraten und Gamecontroller.\n\nMoonlight gibt es auch für viele andere Plattformen."
+    },
+    "fr": {
+      "subtitle": "Jeux de votre PC en streaming",
+      "description": "Moonlight diffuse en streaming les jeux d’un PC de jeu vers votre Mac, sur votre réseau local ou par Internet. Il se connecte à un hôte qui exécute Sunshine ou NVIDIA GameStream et prend en charge une définition jusqu’à 4K, le HDR, des fréquences d’images élevées et les manettes de jeu.\n\nIl existe aussi sur de nombreuses autres plateformes."
+    }
+  },
   "categories": [
     "games",
     "entertainment"

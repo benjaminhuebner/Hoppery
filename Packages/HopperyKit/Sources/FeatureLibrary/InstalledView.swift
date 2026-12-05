@@ -68,8 +68,8 @@ public struct InstalledView: View {
         .alternatingRowBackgrounds(.disabled)
         .safeAreaPadding(.horizontal, ListPage.scrollPadding)
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .scrollingToolbarTitle("Installed")
-        .libraryPageTitle("Installed")
+        .scrollingToolbarTitle(String(localized: "Installed", bundle: #bundle))
+        .libraryPageTitle(String(localized: "Installed", bundle: #bundle))
         .onCopyCommand {
             let names = visibleSelection.compactMap { model.app($0)?.name }.sorted()
             return names.isEmpty ? [] : [NSItemProvider(object: names.joined(separator: "\n") as NSString)]
@@ -114,10 +114,10 @@ public struct InstalledView: View {
 
     private func header(showsFilter: Bool) -> some View {
         let refreshing = model.isRefreshingInstalled && model.hasLoadedInstalled
-        return PageHeader(title: "Installed") {
+        return PageHeader(title: String(localized: "Installed", bundle: #bundle)) {
             RefreshingIndicator(isShown: refreshing)
             if showsFilter {
-                FilterField("Filter", text: $query)
+                FilterField(String(localized: "Filter", bundle: #bundle), text: $query)
                     .frame(width: 200)
             }
         }
@@ -145,18 +145,19 @@ public struct InstalledView: View {
         } else if all.isEmpty {
             // The notice above says why nothing is listed; "No Apps Installed" under it would contradict it.
             if model.activeBlocker == nil {
-                EmptyStateView("No Apps Installed", systemImage: "square.and.arrow.down",
-                               message: "Apps you get in Hoppery appear here.")
+                EmptyStateView(String(localized: "No Apps Installed", bundle: #bundle),
+                               systemImage: "square.and.arrow.down",
+                               message: String(localized: "Apps you get in Hoppery appear here.", bundle: #bundle))
                     .modifier(EmptyRow())
             }
         } else if let side, !all.contains(where: { $0.app.listedKind == side }) {
-            let noun = model.preferences.noun(for: side).pluralTitle
-            EmptyStateView("No \(noun) Installed", systemImage: "square.and.arrow.down",
-                           message: "\(noun) you get in Hoppery appear here.")
+            let empty = Self.emptySide(model.preferences.noun(for: side).variant)
+            EmptyStateView(empty.title, systemImage: "square.and.arrow.down", message: empty.message)
                 .modifier(EmptyRow())
         } else if rows.isEmpty {
-            EmptyStateView("No Matches", systemImage: "magnifyingglass",
-                           message: "No installed app matches “\(query.trimmingCharacters(in: .whitespaces))”.")
+            let filter = query.trimmingCharacters(in: .whitespaces)
+            EmptyStateView(String(localized: "No Matches", bundle: #bundle), systemImage: "magnifyingglass",
+                           message: String(localized: "No installed app matches “\(filter)”.", bundle: #bundle))
                 .modifier(EmptyRow())
         } else {
             let sections = groups.sections
@@ -228,6 +229,24 @@ public struct InstalledView: View {
         let removable = ids.filter { model.activeOperation(for: $0) == nil }
         guard !removable.isEmpty else { return }
         uninstallRequest = UninstallRequest(appIDs: removable)
+    }
+
+    /// The empty state of one side of the Casks | Formulae switch.
+    private static func emptySide(_ variant: KindNoun.Variant) -> (title: String, message: String) {
+        switch variant {
+        case .apps:
+            (String(localized: "No Apps Installed", bundle: #bundle),
+             String(localized: "Apps you get in Hoppery appear here.", bundle: #bundle))
+        case .casks:
+            (String(localized: "No Casks Installed", bundle: #bundle),
+             String(localized: "Casks you get in Hoppery appear here.", bundle: #bundle))
+        case .commandLineTools:
+            (String(localized: "No Command Line Tools Installed", bundle: #bundle),
+             String(localized: "Command line tools you get in Hoppery appear here.", bundle: #bundle))
+        case .formulae:
+            (String(localized: "No Formulae Installed", bundle: #bundle),
+             String(localized: "Formulae you get in Hoppery appear here.", bundle: #bundle))
+        }
     }
 }
 
@@ -314,8 +333,8 @@ private struct RefreshingIndicator: View {
         ProgressView()
             .controlSize(.small)
             .opacity(isShown ? 1 : 0)
-            .help("Refreshing")
-            .accessibilityLabel("Refreshing")
+            .help(localized("Refreshing"))
+            .accessibilityLabel(localized("Refreshing"))
             .accessibilityHidden(!isShown)
     }
 }
@@ -338,15 +357,15 @@ private struct InstalledCleanupLine: View {
             switch state {
             case .cleaning:
                 ProgressView().controlSize(.small)
-                Text("Cleaning up…").secondaryText()
+                Text("Cleaning up…", bundle: #bundle).secondaryText()
             case .reclaimable(let bytes):
-                Text("Old versions and downloads use \(Formatters.byteSize(bytes))")
+                Text("Old versions and downloads use \(Formatters.byteSize(bytes))", bundle: #bundle)
                     .secondaryText()
                     .monospacedDigit()
-                Button("Clean Up") { Task { await model.cleanUpNow() } }
+                Button(localized("Clean Up")) { Task { await model.cleanUpNow() } }
                     .pillButton(.neutral)
                     .disabled(!model.canCleanUp)
-                    .help("Removes old versions and downloads you no longer need")
+                    .help(localized("Removes old versions and downloads you no longer need"))
             }
             Spacer(minLength: 0)
         }

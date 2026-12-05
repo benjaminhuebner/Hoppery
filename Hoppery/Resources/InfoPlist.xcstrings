@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Hoppery App List" : {
+      "comment" : "Document type name and its UTType description (Config/Info.plist).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery-App-Liste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste d’apps Hoppery"
+          }
+        }
+      }
+    },
+    "NSAppleEventsUsageDescription" : {
+      "comment" : "Privacy - AppleEvents Sending Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery bittet System Events, die Anmeldeobjekte einer App zu entfernen, wenn du sie vollständig deinstallierst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hoppery asks System Events to remove an app’s login items when you uninstall it completely."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery demande à System Events de supprimer les éléments d’ouverture d’une app lorsque vous la désinstallez complètement."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -15,9 +15,10 @@ public enum AdminRunner {
     public static let askpassMessageVariable = "HOPPERY_ASKPASS_MESSAGE"
 
     /// The failure line after sudo refused three wrong passwords ("sudo: 3 incorrect password attempts").
-    public static let passwordNotAccepted = "Your password wasn’t accepted. Try again."
+    public static let passwordNotAccepted = String(localized: "Your password wasn’t accepted. Try again.",
+                                                   bundle: #bundle)
     /// The failure line when a root script failed without a message of Hoppery's own.
-    public static let stepFailed = "Couldn’t finish this step. Try again."
+    public static let stepFailed = String(localized: "Couldn’t finish this step. Try again.", bundle: #bundle)
 
     private static let askpassProvider = Mutex<(@Sendable () -> URL?)?>(nil)
 
@@ -42,7 +43,9 @@ public enum AdminRunner {
             }
         }
         guard PrivilegedAccess.isInteractive else {
-            throw BrewError.unsupported("Couldn’t finish in the background because this step needs your password. It runs when you open Hoppery.")
+            throw BrewError.unsupported(String(
+                localized: "Couldn’t finish in the background because this step needs your password. It runs when you open Hoppery.",
+                bundle: #bundle))
         }
         if let askpass = askpassProvider.withLock({ $0 })?() {
             return try await runWithSudo(script, askpass: askpass, prompt: prompt, reporter: reporter)
@@ -68,7 +71,7 @@ public enum AdminRunner {
     private static func failure(_ result: ProcessResult, reporter: OperationReporter) -> BrewError {
         let errors = result.stderr.split(whereSeparator: \.isNewline).map(String.init)
         errors.forEach { reporter.output($0, stream: .stderr) }
-        return .commandFailed(command: "administrator command", exitCode: result.exitCode,
+        return .commandFailed(command: commandName, exitCode: result.exitCode,
                               message: failureMessage(errorLines: errors), detail: result.lastErrorLine)
     }
 
@@ -92,7 +95,7 @@ public enum AdminRunner {
         if status == 0 { return reply.output ?? "" }
         let errors = (reply.errorOutput ?? "").split(whereSeparator: \.isNewline).map(String.init)
         errors.forEach { reporter.output($0, stream: .stderr) }
-        throw BrewError.commandFailed(command: "administrator command", exitCode: status,
+        throw BrewError.commandFailed(command: commandName, exitCode: status,
                                       message: failureMessage(errorLines: errors),
                                       detail: errors.last { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
     }
@@ -104,8 +107,14 @@ public enum AdminRunner {
         if lines.contains(where: { $0.localizedCaseInsensitiveContains("incorrect password attempt") }) {
             return passwordNotAccepted
         }
-        if let last = lines.last, last.hasPrefix("Couldn’t") { return last }
+        if let last = lines.last, last.hasPrefix("Couldn’t") { return PrivilegedHelper.shownFailure(last) ?? last }
         return stepFailed
+    }
+
+    /// A root script as the program that failed, at the start of expert mode's technical line.
+    private static var commandName: String {
+        String(localized: "administrator command", bundle: #bundle,
+               comment: "Program name at the start of a technical error line: “%@ exited with 1: …”.")
     }
 
     /// osascript ends a failed `do shell script` with " (<status>)"; a dismissed password dialog ends with "(-128)".

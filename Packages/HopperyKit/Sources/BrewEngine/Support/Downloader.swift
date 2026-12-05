@@ -60,19 +60,21 @@ enum Downloader {
 
     private static func failure(_ error: URLError) -> any Error {
         if error.code == .cancelled { return CancellationError() }
-        return BrewError.network("Couldn’t download it. \(error.brewMessage)")
+        return BrewError.network(String(localized: "Couldn’t download it. \(error.brewMessage)", bundle: #bundle))
     }
 
     static func httpError(_ response: HTTPURLResponse, url: URL) -> BrewError {
         if (response.statusCode == 403 || response.statusCode == 429), url.host() == "api.github.com" {
-            return .network("Couldn’t reach GitHub right now. Try again in a few minutes.")
+            return .network(String(localized: "Couldn’t reach GitHub right now. Try again in a few minutes.",
+                                   bundle: #bundle))
         }
         // The status code and URL go to the console, not into the user-facing message.
         CommandJournal.note("\(url.absoluteString) answered HTTP \(response.statusCode).")
         if response.statusCode == 404 {
-            return .notFound("the download")
+            return .notFound(String(localized: "the download", bundle: #bundle))
         }
-        return .network("Couldn’t download it because the server isn’t answering. Try again later.")
+        return .network(String(localized: "Couldn’t download it because the server isn’t answering. Try again later.",
+                               bundle: #bundle))
     }
 
     /// Throws `BrewError.verificationFailed` unless the file's SHA-256 equals `expected` (hex, any case).
@@ -80,7 +82,8 @@ enum Downloader {
         let actual = try FileDigest.sha256Hex(of: file)
         guard actual == expected.lowercased() else {
             CommandJournal.note("\(name): SHA-256 \(actual.prefix(12))… doesn’t match \(expected.lowercased().prefix(12))….")
-            throw BrewError.verificationFailed("Couldn’t verify the download. Try again.")
+            throw BrewError.verificationFailed(String(localized: "Couldn’t verify the download. Try again.",
+                                                      bundle: #bundle))
         }
     }
 

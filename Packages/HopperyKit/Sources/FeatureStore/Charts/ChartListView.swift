@@ -30,7 +30,8 @@ struct ChartListView: View {
         CatalogGate(title: title) {
             ChartPage(
                 title: title,
-                subtitle: kind == .trending ? "Apps more people are getting right now" : nil,
+                subtitle: kind == .trending
+                    ? String(localized: "Apps installed more often than usual this month", bundle: #bundle) : nil,
                 kind: kind,
                 period: $period,
                 showsPeriodControl: kind.supportsPeriods && !isHidden
@@ -67,7 +68,8 @@ private struct ChartPage: View {
         if showsPeriodControl {
             StorePage(title: title, subtitle: subtitle, controls: {
                 ControlRow {
-                    ChipTabs("Period", selection: $period, options: ChartPeriod.allCases) { $0.title }
+                    ChipTabs(String(localized: "Period", bundle: #bundle), selection: $period,
+                             options: ChartPeriod.allCases) { $0.title }
                 }
             }, content: {
                 content(entries, period: shownPeriod)
@@ -141,10 +143,20 @@ private struct PeriodFallbackNote: View {
     @EnvironmentModel private var model
 
     var body: some View {
-        if isFallingBack {
-            Label("The \(requested.span) couldn’t be loaded. This shows the past 30 days.", systemImage: "info.circle")
+        if isFallingBack, let note {
+            Label(note, systemImage: "info.circle")
                 .secondaryText()
                 .padding(.bottom, Theme.Spacing.m)
+        }
+    }
+
+    private var note: String? {
+        switch requested {
+        case .days30: nil
+        case .days90:
+            String(localized: "The past 90 days couldn’t be loaded. This shows the past 30 days.", bundle: #bundle)
+        case .days365:
+            String(localized: "The past year couldn’t be loaded. This shows the past 30 days.", bundle: #bundle)
         }
     }
 
@@ -168,7 +180,9 @@ struct ChartEmptyState: View {
         let hasStatistics = model.snapshot.analytics[kind]?[period]?.isEmpty == false
         Group {
             if kind == .topFormulae && !model.preferences.showCommandLineTools {
-                ExpertModeRequiredState("This chart ranks command line tools, which are part of expert mode.")
+                ExpertModeRequiredState(String(
+                    localized: "This chart ranks command line tools, which are part of expert mode.", bundle: #bundle
+                ))
             } else if kind == .topFormulae && model.isLoadingFormulae {
                 // Expert mode was just turned on; the formulae's statistics arrive with their index.
                 FormulaeLoading()
@@ -177,7 +191,8 @@ struct ChartEmptyState: View {
                 // offers everything ranked here, is always on.
                 LoadingStateView(layout: .list(rows: 6))
             } else {
-                ErrorStateView(title: "Can’t Load Charts", message: failureMessage) {
+                ErrorStateView(title: String(localized: "Couldn’t Load Charts", bundle: #bundle),
+                               message: failureMessage) {
                     await model.refreshCatalog(policy: .reload)
                 }
             }
@@ -189,9 +204,20 @@ struct ChartEmptyState: View {
     private var failureMessage: String {
         let others = ChartPeriod.allCases.filter { $0 != period }
         let othersLoaded = kind.supportsPeriods && others.contains { model.snapshot.analytics[kind]?[$0] != nil }
-        return othersLoaded
-            ? "The \(period.span) couldn’t be loaded. Check your internet connection and try again."
-            : "Check your internet connection and try again."
+        guard othersLoaded else {
+            return String(localized: "Check your internet connection and try again.", bundle: #bundle)
+        }
+        return switch period {
+        case .days30:
+            String(localized: "The past 30 days couldn’t be loaded. Check your internet connection and try again.",
+                   bundle: #bundle)
+        case .days90:
+            String(localized: "The past 90 days couldn’t be loaded. Check your internet connection and try again.",
+                   bundle: #bundle)
+        case .days365:
+            String(localized: "The past year couldn’t be loaded. Check your internet connection and try again.",
+                   bundle: #bundle)
+        }
     }
 }
 

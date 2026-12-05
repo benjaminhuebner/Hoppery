@@ -2,6 +2,16 @@
   "id": "cask:linearmouse",
   "subtitle": "Fine-tune mouse and trackpad",
   "description": "LinearMouse customizes how your mouse and trackpad behave. You can reverse scrolling for the mouse only, turn off pointer acceleration, set speed and scrolling per device and remap mouse buttons.\n\nIt lives in the menu bar.",
+  "localizations": {
+    "de": {
+      "subtitle": "Maus und Trackpad anpassen",
+      "description": "LinearMouse passt an, wie sich Maus und Trackpad verhalten. Du kannst die Scrollrichtung nur für die Maus umkehren, die Zeigerbeschleunigung ausschalten, Geschwindigkeit und Scrollen pro Gerät festlegen und Maustasten neu belegen.\n\nLinearMouse läuft in der Menüleiste."
+    },
+    "fr": {
+      "subtitle": "Peaufiner souris et trackpad",
+      "description": "LinearMouse personnalise le comportement de votre souris et de votre trackpad. Vous pouvez inverser le défilement pour la souris seulement, désactiver l’accélération du pointeur, régler la vitesse et le défilement appareil par appareil et réaffecter les boutons de la souris.\n\nIl fonctionne depuis la barre des menus."
+    }
+  },
   "categories": [
     "utilities"
   ],

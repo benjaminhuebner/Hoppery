@@ -139,17 +139,22 @@ public struct LiveSelfUninstaller: SelfUninstalling {
             }
         }
         guard await keychainHasPassword(files.passwordKeychain) else { return }
-        try await runAsAdministrator(files.removePasswordScript, "Hoppery wants to remove the password its helper saved.")
+        try await runAsAdministrator(files.removePasswordScript,
+                                     String(localized: "Hoppery wants to remove the password its helper saved.",
+                                            bundle: #bundle))
         if await keychainHasPassword(files.passwordKeychain) {
-            throw BrewError.unsupported("Couldn’t remove the saved password.")
+            throw BrewError.unsupported(String(localized: "Couldn’t remove the saved password.", bundle: #bundle))
         }
     }
 
     private func removeTouchID() async throws {
         guard hopperyAddedTouchID() else { return }
-        try await runAsAdministrator(TouchIDSudo.disableScript, "Hoppery wants to remove the Touch ID setting it added.")
+        try await runAsAdministrator(TouchIDSudo.disableScript,
+                                     String(localized: "Hoppery wants to remove the Touch ID setting it added.",
+                                            bundle: #bundle))
         if hopperyAddedTouchID() {
-            throw BrewError.unsupported("Couldn’t remove the Touch ID setting Hoppery added.")
+            throw BrewError.unsupported(String(localized: "Couldn’t remove the Touch ID setting Hoppery added.",
+                                               bundle: #bundle))
         }
     }
 
@@ -161,7 +166,8 @@ public struct LiveSelfUninstaller: SelfUninstalling {
                 try moveToTrash(url)
             } catch {
                 // macOS's own reason would say the same sentence again ("“x” couldn’t be moved to the Trash …").
-                throw BrewError.unsupported("Couldn’t move Hoppery’s data to the Trash. Try again.")
+                throw BrewError.unsupported(String(localized: "Couldn’t move Hoppery’s data to the Trash. Try again.",
+                                                   bundle: #bundle))
             }
         }
         removePreferences(HopperyFiles.preferencesDomain)
@@ -169,7 +175,8 @@ public struct LiveSelfUninstaller: SelfUninstalling {
             do {
                 try FileManager.default.removeItem(at: url)
             } catch {
-                throw BrewError.unsupported("Couldn’t delete Hoppery’s data. Try again.")
+                throw BrewError.unsupported(String(localized: "Couldn’t delete Hoppery’s data. Try again.",
+                                                   bundle: #bundle))
             }
         }
     }
@@ -202,13 +209,18 @@ public struct LiveSelfUninstaller: SelfUninstalling {
         let bundle = Bundle.main
         let app = bundle.bundleURL
         guard bundle.bundleIdentifier == HopperyCode.appIdentifier, app.pathExtension == "app" else {
-            throw BrewError.unsupported("Couldn’t find Hoppery to move it to the Trash. Drag it from your Applications folder to the Trash instead.")
+            throw BrewError.unsupported(String(
+                localized: "Couldn’t find Hoppery to move it to the Trash. Drag it from your Applications folder to the Trash instead.",
+                bundle: #bundle))
         }
         guard exists(app) else { return }
         do {
             _ = try await NSWorkspace.shared.recycle([app])
         } catch {
-            throw BrewError.unsupported("Couldn’t move Hoppery to the Trash. Drag it from the \(app.deletingLastPathComponent().lastPathComponent) folder to the Trash instead.")
+            let folder = FileManager.default.displayName(atPath: app.deletingLastPathComponent().path)
+            throw BrewError.unsupported(String(
+                localized: "Couldn’t move Hoppery to the Trash. Drag it from the \(folder) folder to the Trash instead.",
+                bundle: #bundle, comment: "%@ is a folder’s name, such as Applications."))
         }
     }
 }

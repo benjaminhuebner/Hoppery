@@ -231,30 +231,33 @@ public struct GetButton: View {
     private func helpText(for face: GetFace) -> String {
         switch face {
         case .get(enabled: false):
-            "Requires \(model.missingManager(for: app)?.displayName ?? "a package manager")"
-        case .queued, .pouring: "Cancel"
+            if let manager = model.missingManager(for: app)?.displayName {
+                String(localized: "Requires \(manager)", bundle: #bundle,
+                       comment: "Tooltip of a disabled Get button; the variable is Homebrew or zerobrew.")
+            } else {
+                String(localized: "Requires a package manager", bundle: #bundle)
+            }
+        case .queued, .pouring: String(localized: "Cancel", bundle: #bundle)
         default: ""
         }
     }
 
     private func accessibilityLabel(for face: GetFace) -> String {
         switch face {
-        case .get: "Get \(app.name)"
-        case .open: "Open \(app.name)"
-        case .update: "Update \(app.name)"
-        case .installed: "\(app.name) is installed"
-        case .queued: "\(app.name) is waiting. Cancel"
-        case .pouring: "\(app.name) is in progress. Cancel"
-        case .full: "\(app.name) is installed"
-        case .draining: "Get \(app.name)"
+        case .get, .draining: String(localized: "Get \(app.name)", bundle: #bundle)
+        case .open: String(localized: "Open \(app.name)", bundle: #bundle)
+        case .update: String(localized: "Update \(app.name)", bundle: #bundle)
+        case .installed, .full: String(localized: "\(app.name) is installed", bundle: #bundle)
+        case .queued: String(localized: "\(app.name) is waiting. Cancel", bundle: #bundle)
+        case .pouring: String(localized: "\(app.name) is in progress. Cancel", bundle: #bundle)
         }
     }
 
     private func accessibilityValue(for face: GetFace) -> String {
         switch face {
         case .pouring(let progress?): Formatters.percent(progress)
-        case .pouring(nil): "In progress"
-        case .get(enabled: false): "Unavailable"
+        case .pouring(nil): String(localized: "In progress", bundle: #bundle)
+        case .get(enabled: false): String(localized: "Unavailable", bundle: #bundle)
         default: ""
         }
     }

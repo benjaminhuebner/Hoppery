@@ -223,7 +223,7 @@ public struct LeftoverScanner: LeftoverService {
 
     public func moveToTrash(_ items: [LeftoverItem], bundleIdentifier: String?, appName: String,
                             reporter: OperationReporter) async throws {
-        reporter.phase("Moving to the Trash")
+        reporter.phase(String(localized: "Moving to the Trash", bundle: #bundle))
         let owner = Self.owner(bundleIdentifier: bundleIdentifier, appName: appName)
         var user: [URL] = []
         var admin: [URL] = []
@@ -242,15 +242,16 @@ public struct LeftoverScanner: LeftoverService {
                 if match.requiresAdmin || item.requiresAdmin { admin.append(match.url) } else { user.append(match.url) }
             } catch {
                 rejected.append(error.brewMessage)
-                reporter.info("Skipped: \(error.brewMessage)")
+                reporter.info(String(localized: "Skipped: \(error.brewMessage)", bundle: #bundle))
             }
         }
 
         try await trashMover.trash(userItems: user.removingNested(path: \.path), adminItems: admin,
-                                   prompt: "Hoppery wants to move the app’s files to the Trash.", reporter: reporter)
+                                   prompt: String(localized: "Hoppery wants to move the app’s files to the Trash.",
+                                                  bundle: #bundle), reporter: reporter)
         if !rejected.isEmpty {
             // Why each one was skipped is in the output ("Skipped: …"), not in the failure line.
-            throw BrewError.unsupported("Couldn’t move some files to the Trash.")
+            throw BrewError.unsupported(String(localized: "Couldn’t move some files to the Trash.", bundle: #bundle))
         }
     }
 

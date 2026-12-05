@@ -2,6 +2,16 @@
   "id": "cask:obsidian",
   "subtitle": "Notes in plain Markdown files",
   "description": "Obsidian is a note-taking app that works on a folder of plain Markdown files on your disk. Links between notes, backlinks and a graph view help you build a personal knowledge base, and thousands of community plugins and themes extend it.",
+  "localizations": {
+    "de": {
+      "subtitle": "Notizen als Markdown-Dateien",
+      "description": "Obsidian ist eine Notiz-App, die mit einem Ordner einfacher Markdown-Dateien auf deiner Festplatte arbeitet. Links zwischen Notizen, Backlinks und eine Graphansicht helfen dir, eine persönliche Wissensdatenbank aufzubauen, und Tausende Plug-ins und Themes aus der Community erweitern die App."
+    },
+    "fr": {
+      "subtitle": "Notes en fichiers Markdown",
+      "description": "Obsidian est une app de prise de notes qui travaille sur un dossier de simples fichiers Markdown, sur votre disque. Les liens entre notes, les rétroliens et une vue en graphe vous aident à bâtir une base de connaissances personnelle, et des milliers de modules et de thèmes de la communauté l’étendent."
+    }
+  },
   "categories": [
     "writing",
     "productivity"

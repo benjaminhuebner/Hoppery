@@ -32,7 +32,7 @@ struct Sidebar: View {
             ForEach(contents.kinds, id: \.self) { kind in
                 Section {
                     pinnedRows(of: kind)
-                    row(.categories(kind), title: "All Categories")
+                    row(.categories(kind), title: String(localized: "All Categories"))
                 } header: {
                     SidebarHeading(SidebarItem.categories(kind).title(expert: contents.isExpert))
                 }
@@ -42,7 +42,7 @@ struct Sidebar: View {
                     row(item, badge: item == .updates ? model.pendingUpdates.count : 0)
                 }
             } header: {
-                SidebarHeading("My Apps")
+                SidebarHeading(String(localized: "My Apps"))
             }
         }
         .listStyle(.sidebar)

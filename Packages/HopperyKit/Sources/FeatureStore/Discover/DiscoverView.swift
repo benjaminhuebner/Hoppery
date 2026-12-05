@@ -14,7 +14,7 @@ public struct DiscoverView: View {
     public init() {}
 
     public var body: some View {
-        CatalogGate(title: "Discover") {
+        CatalogGate(title: String(localized: "Discover", bundle: #bundle)) {
             DiscoverPlaceholder()
         } content: {
             DiscoverPage()
@@ -57,7 +57,7 @@ private struct DiscoverPlaceholder: View {
             if value > 0 { width = value }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Loading apps")
+        .accessibilityLabel(localized("Loading apps"))
     }
 }
 

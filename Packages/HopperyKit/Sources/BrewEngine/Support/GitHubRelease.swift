@@ -54,7 +54,8 @@ struct GitHubRelease: Decodable, Sendable, Hashable {
         do {
             return try JSONDecoder.brew.decode(GitHubRelease.self, from: data)
         } catch {
-            throw BrewError.network("Couldn’t read the latest version from GitHub. Try again later.")
+            throw BrewError.network(String(localized: "Couldn’t read the latest version from GitHub. Try again later.",
+                                           bundle: #bundle))
         }
     }
 }

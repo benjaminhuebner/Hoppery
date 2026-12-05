@@ -21,7 +21,7 @@ struct UpdatesHeader: View {
 
     var body: some View {
         LiveDate { now in
-            PageHeader(title: "Updates", subtitle: Self.statusLine(
+            PageHeader(title: String(localized: "Updates", bundle: #bundle), subtitle: Self.statusLine(
                 automaticUpdates: model.preferences.autoUpdateApps,
                 lastChecked: model.preferences.lastUpdateCheck,
                 now: now
@@ -39,7 +39,9 @@ struct UpdatesHeader: View {
     /// "Automatic updates are on · Last checked 5 min ago". It keeps the last date while a check runs: the button says
     /// "Checking…".
     private static func statusLine(automaticUpdates: Bool, lastChecked: Date?, now: Date) -> String {
-        let automatic = automaticUpdates ? "Automatic updates are on" : "Automatic updates are off"
+        let automatic = automaticUpdates
+            ? String(localized: "Automatic updates are on", bundle: #bundle)
+            : String(localized: "Automatic updates are off", bundle: #bundle)
         return "\(automatic) · \(Formatters.lastChecked(lastChecked, now: now))"
     }
 }
@@ -58,8 +60,8 @@ private struct CheckForUpdatesButton: View {
                     .accessibilityHidden(true)
                 // As wide as "Check for Updates" either way, so the pill doesn't shift while it checks.
                 ZStack {
-                    Text("Check for Updates").hidden()
-                    Text(checking ? "Checking…" : "Check for Updates")
+                    Text("Check for Updates", bundle: #bundle).hidden()
+                    Text(checking ? "Checking…" : "Check for Updates", bundle: #bundle)
                         .contentTransition(.opacity)
                 }
             }
@@ -84,9 +86,9 @@ private struct UpdateAllControl: View {
 
     private static func updateAllHelp(count: Int) -> String {
         switch count {
-        case 0: "All updates are in progress"
-        case 1: "Install the update"
-        default: "Install all \(count) updates"
+        case 0: String(localized: "All updates are in progress", bundle: #bundle)
+        case 1: String(localized: "Install the update", bundle: #bundle)
+        default: String(localized: "Install all \(count) updates", bundle: #bundle)
         }
     }
 
@@ -94,12 +96,16 @@ private struct UpdateAllControl: View {
         let activeUpdates = model.activeOperations.filter { $0.kind == .update }
         let isComplete = !batch.isEmpty && batch.allSatisfy(\.isFinished)
 
-        ZStack {
+        PillWidth(minWidth: Self.width) {
+            // Hidden, it gives the width: a longer translation of "Update All" widens the pill and its progress pill.
+            Button {} label: { Text("Update All", bundle: #bundle) }
+                .pillButton(.primary, size: .large)
+                .hidden()
             if batch.isEmpty {
                 Button {
                     start()
                 } label: {
-                    Text("Update All")
+                    Text("Update All", bundle: #bundle)
                         .frame(maxWidth: .infinity)
                 }
                 .pillButton(.primary, size: .large)
@@ -109,7 +115,7 @@ private struct UpdateAllControl: View {
             } else {
                 BatchPill(operations: batch)
                     .contextMenu {
-                        Button("Stop Remaining Updates") {
+                        Button(localized("Stop Remaining Updates")) {
                             for operation in batch where !operation.isFinished { model.cancel(operation) }
                         }
                         .disabled(isComplete)
@@ -117,7 +123,6 @@ private struct UpdateAllControl: View {
                     .transition(.opacity)
             }
         }
-        .frame(width: Self.width)
         .brewAnimation(Theme.Motion.smooth, value: batch.isEmpty)
         .onChange(of: activeUpdates.map(\.id), initial: true) { _, _ in
             // A run started elsewhere: show its progress once there's nothing left for Update All to start.
@@ -137,6 +142,23 @@ private struct UpdateAllControl: View {
         let operations = updatable.compactMap { model.update($0) }
         guard !operations.isEmpty else { return }
         withBrewAnimation(Theme.Motion.smooth) { batch = operations }
+    }
+}
+
+/// As wide as its first subview at its natural width, and at least `minWidth`; every subview gets that width.
+private struct PillWidth: Layout {
+    var minWidth: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let template = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        return CGSize(width: max(minWidth, template.width), height: template.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                          proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+        }
     }
 }
 
@@ -160,8 +182,8 @@ private struct BatchPill: View {
         }
         .brewAnimation(Theme.Motion.liquid, value: level)
         .brewAnimation(Theme.Motion.snappy, value: done)
-        .help(done < total ? "Updating \(LibraryFormat.count(total, "app", "apps"))" : "Updates finished")
-        .accessibilityLabel("Updating all apps")
+        .help(done < total ? localized("Updating \(total) apps") : localized("Updates finished"))
+        .accessibilityLabel(localized("Updating all apps"))
         .accessibilityValue(Formatters.progressCount(done, of: total))
     }
 }

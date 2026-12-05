@@ -156,9 +156,22 @@ struct EnrichmentService: Sendable {
             }
         }
         if wantsDescription, result.longDescription == nil, let readmeRepository, case .found(let text, let base)? = readme {
-            result.readmeDescription = ReadmeDescription.markdown(
-                from: text, base: base, names: [app.name, readmeRepository.name, app.token]
-            )
+            let names = [app.name, readmeRepository.name, app.token]
+            // A translation in the language Hoppery shows, when the repository has a whole one.
+            let display = AppLocale.display
+            switch await LocalizedReadme.find(for: readmeRepository, main: (text, base), target: display.language,
+                                              region: display.region, github: github, session: session) {
+            case .found(let translated, let translatedBase):
+                result.readmeDescription = ReadmeDescription.markdown(from: translated, base: translatedBase, names: names)
+            case .unavailable:
+                isComplete = false
+            case .none:
+                break
+            }
+            if result.readmeDescription == nil {
+                result.readmeDescription = ReadmeDescription.markdown(
+                    from: LocalizedReadme.strippingTranslationNotes(text), base: base, names: names)
+            }
         }
 
         switch githubOutcome {
@@ -277,8 +290,11 @@ struct EnrichmentService: Sendable {
 
     // MARK: Cache
 
+    /// One file per app and language: the description may be a README's translation.
     private func fileURL(_ id: AppID) -> URL {
-        directory.appending(path: id.rawValue.sha256Hex.prefix(32) + ".json")
+        let language = AppLocale.display.language.languageCode?.identifier ?? "en"
+        let key = language == "en" ? id.rawValue : "\(id.rawValue)#\(language)"
+        return directory.appending(path: key.sha256Hex.prefix(32) + ".json")
     }
 
     /// The entry on disk, when it has this version's format and is no older than `maxAge`.

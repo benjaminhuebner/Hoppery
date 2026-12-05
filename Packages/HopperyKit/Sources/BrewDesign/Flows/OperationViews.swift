@@ -47,12 +47,21 @@ public struct OperationProgressView: View {
                         .contentShape(.circle)
                 }
                 .buttonStyle(.plain)
-                .help("Cancel")
-                .accessibilityLabel("Cancel \(operation.kind.verb.lowercased()) \(operation.title)")
+                .help(localized("Cancel"))
+                .accessibilityLabel(cancelLabel)
                 .transition(.opacity)
             }
         }
         .brewAnimation(Theme.Motion.smooth, value: operation.isFinished)
+    }
+
+    private var cancelLabel: LocalizedStringResource {
+        let title = operation.title
+        return switch operation.kind {
+        case .install, .bootstrap: localized("Cancel installing \(title)")
+        case .update, .maintenance: localized("Cancel updating \(title)")
+        case .uninstall: localized("Cancel removing \(title)")
+        }
     }
 
     private var summary: some View {
@@ -100,13 +109,13 @@ private struct StatusLine: View {
             case .failed(let message):
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.brewDanger)
-                    .accessibilityLabel("Failed")
+                    .accessibilityLabel(localized("Failed"))
                 Text(message)
                     .textSelection(.enabled)
             case .cancelled:
-                Text("Cancelled")
+                Text("Cancelled", bundle: #bundle)
             case .queued:
-                Text("Waiting")
+                Text("Waiting", bundle: #bundle)
             case .running:
                 // The verb until the first phase ("Downloading", "Verifying") arrives.
                 Text(operation.reportedPhase ?? operation.kind.verb)
@@ -120,7 +129,18 @@ private struct StatusLine: View {
 
     private func succeededText(now: Date) -> String {
         guard let date = operation.finishedAt else { return operation.kind.pastTense }
-        return "\(operation.kind.pastTense) \(Formatters.relativeDateInSentence(date, now: now))"
+        let when = Formatters.relativeDateInSentence(date, now: now)
+        return switch operation.kind {
+        case .install, .bootstrap:
+            String(localized: "Installed \(when)", bundle: #bundle,
+                   comment: "The variable is a relative time such as “5 min ago”, “yesterday” or “on Jun 12, 2025”.")
+        case .update, .maintenance:
+            String(localized: "Updated \(when)", bundle: #bundle,
+                   comment: "The variable is a relative time such as “5 min ago”, “yesterday” or “on Jun 12, 2025”.")
+        case .uninstall:
+            String(localized: "Removed \(when)", bundle: #bundle,
+                   comment: "The variable is a relative time such as “5 min ago”, “yesterday” or “on Jun 12, 2025”.")
+        }
     }
 }
 
@@ -173,18 +193,19 @@ public struct ConsoleView: View {
 
     private var header: some View {
         HStack(spacing: Theme.Spacing.s) {
-            Text("Output").groupLabel()
+            Text("Output", bundle: #bundle, comment: "Heading of a command’s output.").groupLabel()
             Spacer()
             Button {
                 copyLog()
             } label: {
-                Label(didCopy ? "Copied" : "Copy Log", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                Label(didCopy ? localized("Copied") : localized("Copy Log"),
+                      systemImage: didCopy ? "checkmark" : "doc.on.doc")
                     .labelStyle(.titleAndIcon)
                     .contentTransition(.opacity)
             }
             .buttonStyle(.brewText)
             .disabled(operation.log.isEmpty)
-            .help("Copy the full log")
+            .help(localized("Copy the full log"))
         }
         .padding(.horizontal, Theme.Spacing.m)
         .padding(.top, Theme.Spacing.m)
@@ -195,7 +216,7 @@ public struct ConsoleView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 2) {
                 if operation.log.isEmpty {
-                    Text(operation.isFinished ? "No output" : "Waiting for output…")
+                    Text(operation.isFinished ? localized("No output") : localized("Waiting for output…"))
                         .font(Theme.Typography.console)
                         .foregroundStyle(.brewTextSecondary)
                 }

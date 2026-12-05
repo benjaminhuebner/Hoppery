@@ -2,6 +2,16 @@
   "id": "cask:google-chrome",
   "subtitle": "Browser with Google sync",
   "description": "Chrome is Google’s web browser, built on the Chromium project. Signing in with a Google account syncs bookmarks, passwords, history and open tabs across devices, and the Chrome Web Store offers a large catalog of extensions.\n\nIt includes Google Password Manager, page translation and Safe Browsing warnings for malicious sites.",
+  "localizations": {
+    "de": {
+      "subtitle": "Browser mit Google-Sync",
+      "description": "Chrome ist der Webbrowser von Google und basiert auf dem Chromium-Projekt. Wenn du dich mit einem Google-Konto anmeldest, werden Lesezeichen, Passwörter, Verlauf und offene Tabs zwischen Geräten synchronisiert. Im Chrome Web Store gibt es eine große Auswahl an Erweiterungen.\n\nDer Google Passwortmanager, die Übersetzung von Webseiten und Safe-Browsing-Warnungen vor schädlichen Websites sind integriert."
+    },
+    "fr": {
+      "subtitle": "Navigateur synchronisé par Google",
+      "description": "Chrome est le navigateur web de Google, construit sur le projet Chromium. Quand vous vous connectez avec un compte Google, les favoris, les mots de passe, l’historique et les onglets ouverts se synchronisent entre vos appareils, et le Chrome Web Store propose un vaste catalogue d’extensions.\n\nIl comprend le Gestionnaire de mots de passe de Google, la traduction des pages et les alertes de la Navigation sécurisée contre les sites malveillants."
+    }
+  },
   "categories": [
     "browsers"
   ],

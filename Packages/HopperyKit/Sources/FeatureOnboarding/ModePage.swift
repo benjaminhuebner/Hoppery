@@ -25,22 +25,24 @@ struct ModeStep: View {
         let isExpert = model.preferences.expertMode
 
         VStack(alignment: .leading, spacing: 0) {
-            StepHeader("How Do You Want to Use Hoppery?", lead: "You can switch anytime in Settings.")
+            StepHeader(String(localized: "How Do You Want to Use Hoppery?", bundle: #bundle),
+                       lead: String(localized: "You can switch anytime in Settings.", bundle: #bundle))
 
             Grid(alignment: .topLeading, horizontalSpacing: Theme.Spacing.m, verticalSpacing: Theme.Spacing.m) {
                 GridRow {
                     ChoiceCard(
-                        title: "Standard",
-                        detail: "Apps only, without technical details.",
+                        title: String(localized: "Standard", bundle: #bundle),
+                        detail: String(localized: "Apps only, without technical details.", bundle: #bundle),
                         systemImage: "square.grid.2x2",
-                        badge: "Recommended",
+                        badge: String(localized: "Recommended", bundle: #bundle),
                         isSelected: !isExpert
                     ) { choose(expert: false) }
                     .frame(width: Self.cardWidth)
                     .frame(maxHeight: .infinity)
                     ChoiceCard(
-                        title: "Expert",
-                        detail: "Adds command line tools and shows the commands Hoppery runs.",
+                        title: String(localized: "Expert", bundle: #bundle),
+                        detail: String(localized: "Adds command line tools and shows the commands Hoppery runs.",
+                                       bundle: #bundle),
                         systemImage: "terminal",
                         isSelected: isExpert
                     ) { choose(expert: true) }
@@ -85,11 +87,11 @@ private struct ZerobrewOption: View {
         )) {
             // Each line at its own width: the checkbox measures a wrapping label by its first line.
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                Text("Also use zerobrew (beta)")
+                Text("Also use zerobrew (beta)", bundle: #bundle)
                     .font(OnboardingFont.body)
                     .foregroundStyle(OnboardingColor.text)
                     .fixedSize()
-                Text("Installs command line tools faster.")
+                Text("Installs command line tools faster.", bundle: #bundle)
                     .font(OnboardingFont.small)
                     .foregroundStyle(OnboardingColor.text2)
                     .fixedSize()

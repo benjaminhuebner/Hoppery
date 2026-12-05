@@ -2,6 +2,16 @@
   "id": "cask:balenaetcher",
   "subtitle": "Flash OS images to USB",
   "description": "Etcher writes operating system images to SD cards and USB drives in three steps: choose an image, choose a drive, flash. It verifies the result afterwards and hides your system drives to prevent accidental overwrites.",
+  "localizations": {
+    "de": {
+      "subtitle": "OS-Images auf USB schreiben",
+      "description": "Etcher schreibt Betriebssystem-Images in drei Schritten auf SD-Karten und USB-Laufwerke: Image wählen, Laufwerk wählen, flashen. Danach prüft Etcher das Ergebnis. Deine Systemlaufwerke blendet es aus, damit du sie nicht versehentlich überschreibst."
+    },
+    "fr": {
+      "subtitle": "Écrire une image système sur USB",
+      "description": "Etcher écrit des images de système d’exploitation sur des cartes SD et des clés USB en trois étapes : choisir une image, choisir un support, lancer l’écriture. Il vérifie ensuite le résultat et masque vos disques système pour éviter de les écraser par erreur."
+    }
+  },
   "categories": [
     "utilities"
   ],

@@ -2,6 +2,16 @@
   "id": "cask:tailscale-app",
   "subtitle": "Mesh VPN built on WireGuard",
   "description": "Tailscale connects your computers, servers and phones into a private network, called a tailnet, so they can reach each other directly from anywhere. Connections are encrypted with WireGuard, and you sign in with an existing identity provider such as Google, Microsoft or GitHub.\n\nThe app lives in the menu bar, where you can switch networks, choose an exit node or send files with Taildrop.",
+  "localizations": {
+    "de": {
+      "subtitle": "Mesh-VPN auf WireGuard-Basis",
+      "description": "Tailscale verbindet deine Computer, Server und Smartphones zu einem privaten Netzwerk, dem sogenannten Tailnet, sodass sie einander von überall direkt erreichen. Verbindungen sind mit WireGuard verschlüsselt, und du meldest dich über einen bestehenden Identitätsanbieter wie Google, Microsoft oder GitHub an.\n\nDie App läuft in der Menüleiste. Dort wechselst du Netzwerke, wählst einen Exit-Node oder sendest Dateien mit Taildrop."
+    },
+    "fr": {
+      "subtitle": "VPN maillé reposant sur WireGuard",
+      "description": "Tailscale relie vos ordinateurs, serveurs et téléphones dans un réseau privé, appelé tailnet, pour qu’ils puissent se joindre directement de n’importe où. Les connexions sont chiffrées avec WireGuard, et vous ouvrez une session avec un fournisseur d’identité que vous utilisez déjà, comme Google, Microsoft ou GitHub.\n\nL’app se trouve dans la barre des menus : vous pouvez y changer de réseau, choisir un nœud de sortie ou envoyer des fichiers avec Taildrop."
+    }
+  },
   "categories": [
     "networking",
     "security"

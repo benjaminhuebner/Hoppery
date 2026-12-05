@@ -2,6 +2,16 @@
   "id": "cask:ollama-app",
   "subtitle": "Run language models locally",
   "description": "Ollama downloads and runs open large language models such as Llama, Gemma, Qwen, DeepSeek and gpt-oss on your own Mac. The app includes a chat window and runs a local server with an API that other apps and tools can use.\n\nModels run on your hardware, so prompts stay on your Mac unless you choose one of Ollama’s cloud models.",
+  "localizations": {
+    "de": {
+      "subtitle": "Sprachmodelle lokal ausführen",
+      "description": "Ollama lädt offene große Sprachmodelle wie Llama, Gemma, Qwen, DeepSeek und gpt-oss und führt sie auf deinem eigenen Mac aus. Die App hat ein Chatfenster und betreibt einen lokalen Server mit einer API, die andere Apps und Tools nutzen können.\n\nDie Modelle laufen auf deiner Hardware, deine Prompts bleiben also auf deinem Mac, sofern du kein Cloud-Modell von Ollama wählst."
+    },
+    "fr": {
+      "subtitle": "Modèles de langage en local",
+      "description": "Ollama télécharge et exécute sur votre propre Mac de grands modèles de langage ouverts comme Llama, Gemma, Qwen, DeepSeek et gpt-oss. L’app comprend une fenêtre de discussion et fait tourner un serveur local dont l’API peut servir à d’autres apps et outils.\n\nLes modèles s’exécutent sur votre matériel, si bien que vos prompts restent sur votre Mac, sauf si vous choisissez l’un des modèles cloud d’Ollama."
+    }
+  },
   "categories": [
     "ai",
     "developer-tools"

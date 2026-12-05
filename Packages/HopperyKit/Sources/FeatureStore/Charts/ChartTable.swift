@@ -26,16 +26,18 @@ enum ChartMetric: Hashable {
 
     var title: String {
         switch self {
-        case .installs: "Downloads"
-        case .growth: "Growth"
+        case .installs: String(localized: "Downloads", bundle: #bundle, comment: "A chart’s column heading.")
+        case .growth: String(localized: "Growth", bundle: #bundle, comment: "A chart’s column heading.")
         case .none: ""
         }
     }
 
     var help: String {
         switch self {
-        case .installs(let period): "Downloads in the \(period.span)"
-        case .growth: "How much faster than usual it’s installed this month. The order also weighs how many install it."
+        case .installs(let period): period.downloadsHelp
+        case .growth:
+            String(localized: "How much more often than usual it’s been installed this month. The order also takes the number of installs into account.",
+                   bundle: #bundle)
         case .none: ""
         }
     }
@@ -75,8 +77,8 @@ private struct ChartColumnHeader: View {
         VStack(spacing: 0) {
             ChartColumnsLayout(showsMetric: metric != .none) {
                 label("#")
-                label("Name")
-                label("Category")
+                label(String(localized: "Name", bundle: #bundle, comment: "A chart’s column heading."))
+                label(String(localized: "Category", bundle: #bundle, comment: "A chart’s column heading."))
                     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                     .clipped()
                 if metric == .none {
@@ -141,7 +143,7 @@ private struct ChartRow: View {
                 // Not a system button: see `RowLinkStyle`.
                 .rowLinkStyle()
                 .accessibilityLabel(accessibilityLabel)
-                .accessibilityHint("Shows details")
+                .accessibilityHint(localized("Shows details"))
             }
 
             if showsSeparator {
@@ -198,7 +200,7 @@ private struct ChartRow: View {
 
     /// "24,310 downloads".
     private var downloads: String {
-        Formatters.count(entry.count) + (entry.count == 1 ? " download" : " downloads")
+        String(localized: "\(entry.count) downloads", bundle: #bundle, locale: Formatters.locale)
     }
 
     /// "1, Firefox, Browsers, 24,310 downloads": the cells are hidden from VoiceOver, the link reads the row. Growth
@@ -209,7 +211,8 @@ private struct ChartRow: View {
             parts.append(category.title)
         }
         if metric == .growth, let growth = entry.growth {
-            parts.append("\(Formatters.growth(growth)) this month")
+            parts.append(String(localized: "\(Formatters.growth(growth)) this month", bundle: #bundle,
+                                comment: "A chart’s growth figure such as “+80%”, for VoiceOver."))
         }
         if metric != .none {
             parts.append(downloads)

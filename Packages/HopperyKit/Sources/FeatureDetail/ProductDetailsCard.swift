@@ -33,21 +33,21 @@ struct ProductDetailsCard: View {
         let expert = model.preferences.expertMode
         let showsSources = expert || ProductSources.matters(for: app)
         VStack(alignment: .leading, spacing: Theme.Spacing.titleGap) {
-            Text("Details").sectionTitle()
+            Text("Details", bundle: #bundle).sectionTitle()
 
             VStack(alignment: .leading, spacing: 0) {
                 DividedRows {
                     // The developer stands in the header too; here it's the first fact, linked to their apps.
                     if let name = developer.name {
-                        DetailRow("Developer") {
+                        DetailRow(localized("Developer")) {
                             if developer.linksDeveloper {
                                 NavigationLink(value: StoreRoute.developer(name)) {
                                     Text(name)
                                         .lineLimit(2)
                                 }
                                 .buttonStyle(.brewText)
-                                .accessibilityLabel("Developer: \(name)")
-                                .accessibilityHint("Shows more apps from \(name)")
+                                .accessibilityLabel(localized("Developer: \(name)"))
+                                .accessibilityHint(localized("Shows more apps from \(name)"))
                             } else {
                                 Text(name)
                             }
@@ -55,36 +55,36 @@ struct ProductDetailsCard: View {
                     }
                     // Every category the app is in (at most three), each linked to its page.
                     if !app.categories.isEmpty {
-                        DetailRow(app.categories.count == 1 ? "Category" : "Categories") {
+                        DetailRow(app.categories.count == 1 ? localized("Category") : localized("Categories")) {
                             ForEach(app.categories.prefix(3)) { category in
                                 NavigationLink(value: StoreRoute.category(category, kind: app.listedKind)) {
                                     Text(category.title)
                                         .lineLimit(1)
                                 }
                                 .buttonStyle(.brewText)
-                                .accessibilityHint("Shows more apps in \(category.title)")
+                                .accessibilityHint(localized("Shows more apps in \(category.title)"))
                             }
                         }
                     }
                     if let appStoreURL {
-                        DetailRow("Mac App Store") {
+                        DetailRow(localized("Mac App Store")) {
                             Button {
                                 openURL(appStoreURL)
                             } label: {
                                 HStack(spacing: 3) {
-                                    Text("View in App Store")
+                                    Text("View in App Store", bundle: #bundle)
                                     Image(systemName: "arrow.up.forward")
                                         .font(.system(size: 10, weight: .semibold))
                                         .accessibilityHidden(true)
                                 }
                             }
                             .buttonStyle(.brewText)
-                            .help("Opens \(app.name) in the App Store")
-                            .accessibilityHint("Opens the App Store")
+                            .help(localized("Opens \(app.name) in the App Store"))
+                            .accessibilityHint(localized("Opens the App Store"))
                         }
                     }
                     if let homepage = app.homepage {
-                        DetailRow("Website") {
+                        DetailRow(localized("Website")) {
                             GoldLink(homepage.displayHost, destination: homepage)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -92,7 +92,7 @@ struct ProductDetailsCard: View {
                     }
                     // The technical facts are for expert mode.
                     if expert, let githubRepository {
-                        DetailRow("Source Code") {
+                        DetailRow(localized("Source Code")) {
                             GoldLink(Self.repositoryName(githubRepository), destination: githubRepository)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -102,15 +102,15 @@ struct ProductDetailsCard: View {
                         }
                     } else if expert, app.isOpenSource == true, !hasLicenseFact {
                         // With a license, the facts row says "Open source" under it already.
-                        DetailRow("Source Code") { Text("Open source") }
+                        DetailRow(localized("Source Code")) { Text("Open source", bundle: #bundle) }
                     }
                     // The facts row has the license; only one it had to shorten ("MIT or Apache…", the first of two)
                     // is spelled out here. "GPL-3.0+" for "GPL-3.0-or-later" says the same and isn't repeated.
                     if expert, let license = trimmedLicense, ProductMetrics.shortLicenseLeavesOut(license) {
-                        DetailRow("License") { Text(license) }
+                        DetailRow(localized("License")) { Text(license) }
                     }
                     if expert {
-                        DetailRow("Package") {
+                        DetailRow(localized("Package")) {
                             Text(verbatim: packageText)
                                 .font(Theme.Typography.code)
                                 .foregroundStyle(.brewTextPrimary)
@@ -118,7 +118,7 @@ struct ProductDetailsCard: View {
                         }
                     }
                     if expert, let added = app.addedDate {
-                        DetailRow("Added to Homebrew") {
+                        DetailRow(localized("Added to Homebrew")) {
                             Text(Formatters.date(added))
                         }
                     }
@@ -147,7 +147,9 @@ struct ProductDetailsCard: View {
 
     private var starsText: String? {
         guard let githubStars, githubStars > 0 else { return nil }
-        return githubStars == 1 ? "1 star on GitHub" : "\(Formatters.compactCount(githubStars)) stars on GitHub"
+        return githubStars == 1
+            ? String(localized: "1 star on GitHub", bundle: #bundle)
+            : String(localized: "\(Formatters.compactCount(githubStars)) stars on GitHub", bundle: #bundle)
     }
 
     /// "exelban/stats" from `https://github.com/exelban/stats`.
@@ -167,10 +169,10 @@ struct ProductDetailsCard: View {
 /// One fact of the Details column: the label (secondary) on the left, the value on the right. A value of several
 /// lines is right-aligned line by line.
 private struct DetailRow<Value: View>: View {
-    private let label: String
+    private let label: LocalizedStringResource
     private let value: Value
 
-    init(_ label: String, @ViewBuilder value: () -> Value) {
+    init(_ label: LocalizedStringResource, @ViewBuilder value: () -> Value) {
         self.label = label
         self.value = value()
     }
@@ -239,21 +241,22 @@ private struct ProductSources: View {
         let others = app.offers.filter { $0.id != primaryID }
 
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            InfoCell("Source") {
+            InfoCell(localized("Source")) {
                 if let primary {
                     OfferRow(app: app, offer: primary, installedSource: installed?.sourceID, isPrimary: true,
                              expertMode: expertMode)
                 } else if let installed {
                     Text(model.sourceName(of: installed.sourceID))
                 } else {
-                    Text("None of your sources offers this app.")
+                    Text("None of your sources offers this app.", bundle: #bundle)
                         .secondaryText()
                 }
             }
             if !others.isEmpty {
                 // Which source a new install uses is a tooltip, not a paragraph in the side column. Expert mode has no
                 // Sources pane in Settings: its sources are on the Homebrew page.
-                InfoCell("Also available from", help: ProductSourcesText.firstSource(expertMode: expertMode)) {
+                InfoCell(localized("Also available from"),
+                         help: ProductSourcesText.firstSource(expertMode: expertMode)) {
                     VStack(alignment: .leading, spacing: Theme.Spacing.rowGap) {
                         ForEach(others) { offer in
                             OfferRow(app: app, offer: offer, installedSource: installed?.sourceID, isPrimary: false,
@@ -263,7 +266,8 @@ private struct ProductSources: View {
                     .padding(.top, 2)
                 }
             } else if expertMode, let primary, skipsZerobrew(for: primary) {
-                Text("zerobrew installs formulae and casks that are only command line programs, so this one comes from Homebrew.")
+                Text("zerobrew installs formulae and casks that are only command line programs, so this one comes from Homebrew.",
+                     bundle: #bundle)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -299,23 +303,23 @@ private struct OfferRow: View {
                     .rowTitle()
                     .lineLimit(1)
                 if expertMode, let version = offer.version {
-                    Text("Version \(Formatters.version(version))")
+                    Text("Version \(Formatters.version(version))", bundle: #bundle)
                         .secondaryText()
                         .lineLimit(1)
                 }
             }
             Spacer(minLength: Theme.Spacing.s)
             if installedSource == offer.sourceID {
-                Text("Installed").secondaryText()
+                Text("Installed", bundle: #bundle).secondaryText()
             } else if !isPrimary {
                 let unavailable = unavailableReason
-                Button("Install") {
+                Button(localized("Install")) {
                     model.install(app.id, using: offer)
                 }
                 .pillButton(.neutral)
                 .disabled(unavailable != nil)
-                .help(unavailable ?? "Installs \(app.name) with \(offer.sourceName)")
-                .accessibilityLabel("Install from \(offer.sourceName)")
+                .help(unavailable ?? String(localized: "Installs \(app.name) with \(offer.sourceName)", bundle: #bundle))
+                .accessibilityLabel(localized("Install from \(offer.sourceName)"))
             }
         }
         .accessibilityElement(children: .contain)
@@ -323,16 +327,20 @@ private struct OfferRow: View {
 
     private var unavailableReason: String? {
         if model.activeOperation(for: app.id) != nil {
-            return "\(app.name) is busy"
+            return String(localized: "\(app.name) is busy", bundle: #bundle)
         }
         if let installedSource {
-            return "\(app.name) is already installed from \(model.sourceName(of: installedSource)). Uninstall it first to switch sources."
+            let source = model.sourceName(of: installedSource)
+            return String(
+                localized: "\(app.name) is already installed from \(source). Uninstall it first to switch sources.",
+                bundle: #bundle
+            )
         }
         if model.externallyInstalled[app.id] != nil {
-            return "\(app.name) is already in your Applications folder."
+            return String(localized: "\(app.name) is already in your Applications folder.", bundle: #bundle)
         }
         if model.managerStatus[offer.sourceKind] == .unknown {
-            return "Checking for \(offer.sourceKind.displayName)…"
+            return String(localized: "Checking for \(offer.sourceKind.displayName)…", bundle: #bundle)
         }
         if model.managerStatus[offer.sourceKind]?.isInstalled != true {
             return ProductSourcesText.requires(offer.sourceKind.displayName, expertMode: expertMode)
@@ -347,15 +355,15 @@ enum ProductSourcesText {
     /// "Requires zerobrew. Install it in Settings → Sources." / "… on the Homebrew page."
     static func requires(_ manager: String, expertMode: Bool) -> String {
         expertMode
-            ? "Requires \(manager). Install it on the Homebrew page."
-            : "Requires \(manager). Install it in Settings → Sources."
+            ? String(localized: "Requires \(manager). Install it on the Homebrew page.", bundle: #bundle)
+            : String(localized: "Requires \(manager). Install it in Settings → Sources.", bundle: #bundle)
     }
 
     /// Which source a new install uses.
     static func firstSource(expertMode: Bool) -> String {
         expertMode
-            ? "Hoppery uses the first source on the Homebrew page."
-            : "Hoppery uses the first source in Settings → Sources."
+            ? String(localized: "Hoppery uses the first source on the Homebrew page.", bundle: #bundle)
+            : String(localized: "Hoppery uses the first source in Settings → Sources.", bundle: #bundle)
     }
 }
 

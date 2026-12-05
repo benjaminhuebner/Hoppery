@@ -111,7 +111,7 @@ final class UpgradeOutputRouter: Sendable {
             case .waiting:
                 guard !state.lanes[index].cancelHonored else { return false }
                 state.lanes[index].cancelHonored = true
-                state.lanes[index].reporter.phase("Cancelling")
+                state.lanes[index].reporter.phase(BrewOutputParser.Phase.cancelling)
                 if state.stopped { return false }
                 if state.sawSection {
                     // Between or during installs: the next section start is the next safe moment.
@@ -223,7 +223,7 @@ fileprivate extension UpgradeOutputRouter.State {
         if let index { lanes[index].stage = .installing }
         // Their downloads are done; Homebrew installs them in turn.
         for other in lanes.indices where lanes[other].stage == .waiting && !lanes[other].cancelHonored {
-            lanes[other].reporter.phase("Waiting to install")
+            lanes[other].reporter.phase(BrewOutputParser.Phase.waitingToInstall)
         }
         return false
     }
@@ -231,7 +231,7 @@ fileprivate extension UpgradeOutputRouter.State {
     mutating func endSection() {
         for index in lanes.indices where lanes[index].stage == .installing {
             lanes[index].stage = .done
-            lanes[index].reporter.phase("Finishing")
+            lanes[index].reporter.phase(BrewOutputParser.Phase.finishing)
             // Its install steps ran through without an error for it.
             markFinished(index)
         }

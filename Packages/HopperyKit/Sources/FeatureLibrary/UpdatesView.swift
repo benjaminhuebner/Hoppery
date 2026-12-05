@@ -42,7 +42,7 @@ public struct UpdatesView: View {
         let showsUpdateAll = !updatable.isEmpty || !batch.isEmpty
             || model.activeOperations.contains(where: { $0.kind == .update && isShown($0.appID.flatMap { model.app($0) }) })
 
-        PageScroll(title: "Updates") {
+        PageScroll(title: String(localized: "Updates", bundle: #bundle)) {
             UpdatesHeader(showsUpdateAll: showsUpdateAll, updatable: updatable, batch: $batch)
                 .padding(.bottom, notices.isEmpty || switchesKind ? Theme.Spacing.headerGap : NoticeCard.spacing)
 
@@ -182,7 +182,7 @@ private struct RecentlyUpdated: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LibrarySectionHeader("Recently Updated")
+            LibrarySectionHeader(String(localized: "Recently Updated", bundle: #bundle))
                 .padding(.bottom, Theme.Spacing.groupHeaderGap)
             LiveDate(interval: .seconds(60)) { now in
                 VStack(alignment: .leading, spacing: 0) {
@@ -208,7 +208,8 @@ private struct RecentlyUpdated: View {
         if let version = model.installedPackage(for: item.app.id)?.installedVersion {
             parts.append(Formatters.version(version))
         }
-        parts.append("Updated \(Formatters.relativeDateInSentence(item.date, now: now))")
+        let updated = Formatters.relativeDateInSentence(item.date, now: now)
+        parts.append(String(localized: "Updated \(updated)", bundle: #bundle))
         return parts.joined(separator: " · ")
     }
 }
@@ -225,9 +226,10 @@ private struct AppManagementCard: View {
     var body: some View {
         NoticeCard(
             symbol: "lock.app.dashed",
-            title: "Hoppery needs permission to update apps",
-            message: "Turn on Hoppery under Privacy & Security → App Management, then try again.",
-            action: (title: "Open System Settings", run: {
+            title: String(localized: "Hoppery needs permission to update apps", bundle: #bundle),
+            message: String(localized: "Turn on Hoppery under Privacy & Security → App Management, then try again.",
+                            bundle: #bundle),
+            action: (title: String(localized: "Open System Settings", bundle: #bundle), run: {
                 openedSettings = true
                 model.openAppManagementSettings()
             })
@@ -248,11 +250,12 @@ private struct CheckFailureCard: View {
     var body: some View {
         NoticeCard(
             symbol: "exclamationmark.triangle.fill",
-            title: "Some updates may be missing",
-            message: "Check your internet connection, then try again.",
+            title: String(localized: "Some updates may be missing", bundle: #bundle),
+            message: String(localized: "Check your internet connection, then try again.", bundle: #bundle),
             failure: failure,
             isWorking: model.isCheckingForUpdates,
-            action: (title: "Try Again", run: { Task { await model.checkForUpdates() } })
+            action: (title: String(localized: "Try Again", bundle: #bundle),
+                     run: { Task { await model.checkForUpdates() } })
         )
     }
 }

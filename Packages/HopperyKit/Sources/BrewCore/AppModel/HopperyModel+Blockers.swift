@@ -84,7 +84,8 @@ extension HopperyModel {
         guard blocker(for: request.manager) == nil else {
             switch request.blocker {
             case .xcodeLicense:
-                return "Couldn’t accept the agreement. Open Xcode once, agree there, then try again."
+                return String(localized: "Couldn’t accept the agreement. Open Xcode once, agree there, then try again.",
+                              bundle: #bundle, comment: "Xcode’s license agreement.")
             }
         }
         return nil

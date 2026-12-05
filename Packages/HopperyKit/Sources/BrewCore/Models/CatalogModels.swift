@@ -122,9 +122,9 @@ public enum ChartPeriod: String, Codable, Sendable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .days30: "30 Days"
-        case .days90: "90 Days"
-        case .days365: "Year"
+        case .days30: String(localized: "30 Days", bundle: #bundle, comment: "Chart period.")
+        case .days90: String(localized: "90 Days", bundle: #bundle, comment: "Chart period.")
+        case .days365: String(localized: "Year", bundle: #bundle, comment: "Chart period: the last 365 days.")
         }
     }
 }
@@ -158,8 +158,13 @@ public enum ChartKind: String, Codable, Sendable, CaseIterable, Identifiable {
     /// "Top Apps" ("Top Casks" in expert mode), "Top Formulae", "Trending".
     public func title(expert: Bool) -> String {
         switch self {
-        case .topCasks, .topFormulae: "Top \(packageKind.noun(expert: expert).pluralTitle)"
-        case .trending: "Trending"
+        case .topCasks:
+            expert ? String(localized: "Top Casks", bundle: #bundle, comment: "Chart, expert mode.")
+                : String(localized: "Top Apps", bundle: #bundle, comment: "Chart.")
+        case .topFormulae:
+            expert ? String(localized: "Top Formulae", bundle: #bundle, comment: "Chart, expert mode.")
+                : String(localized: "Top Command Line Tools", bundle: #bundle, comment: "Chart.")
+        case .trending: String(localized: "Trending", bundle: #bundle, comment: "Chart of the apps that grow fastest.")
         }
     }
 }
@@ -198,13 +203,16 @@ public struct EditorialCollection: Hashable, Codable, Sendable, Identifiable {
     public var appIDs: [AppID]
     /// Only show when command line tools are enabled.
     public var requiresFormulae: Bool
+    /// Translations of `title` and `subtitle`, keyed by language.
+    public var localizations: [String: CuratedText]?
 
-    public init(id: String, title: String, subtitle: String? = nil, appIDs: [AppID], requiresFormulae: Bool = false) {
+    public init(id: String, title: String, subtitle: String? = nil, appIDs: [AppID], requiresFormulae: Bool = false,
+                localizations: [String: CuratedText]? = nil) {
         self.id = id; self.title = title; self.subtitle = subtitle; self.appIDs = appIDs
-        self.requiresFormulae = requiresFormulae
+        self.requiresFormulae = requiresFormulae; self.localizations = localizations
     }
 
-    enum CodingKeys: String, CodingKey { case id, title, subtitle, appIDs = "apps", requiresFormulae }
+    enum CodingKeys: String, CodingKey { case id, title, subtitle, appIDs = "apps", requiresFormulae, localizations }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -213,6 +221,7 @@ public struct EditorialCollection: Hashable, Codable, Sendable, Identifiable {
         subtitle = try c.decodeIfPresent(String.self, forKey: .subtitle)
         appIDs = try c.decodeIfPresent([AppID].self, forKey: .appIDs) ?? []
         requiresFormulae = try c.decodeIfPresent(Bool.self, forKey: .requiresFormulae) ?? false
+        localizations = try c.decodeIfPresent([String: CuratedText].self, forKey: .localizations)
     }
 }
 
@@ -231,13 +240,19 @@ public struct FeaturedStory: Hashable, Codable, Sendable, Identifiable {
     /// Optional hex color for the story, e.g. "#2B4C7E".
     public var tint: String?
     public var requiresFormulae: Bool
+    /// Translations of `eyebrow`, `title` and `body`, keyed by language.
+    public var localizations: [String: CuratedText]?
 
-    public init(id: String, eyebrow: String, title: String, body: String? = nil, appIDs: [AppID], imageURL: URL? = nil, tint: String? = nil, requiresFormulae: Bool = false) {
+    public init(id: String, eyebrow: String, title: String, body: String? = nil, appIDs: [AppID], imageURL: URL? = nil, tint: String? = nil, requiresFormulae: Bool = false,
+                localizations: [String: CuratedText]? = nil) {
         self.id = id; self.eyebrow = eyebrow; self.title = title; self.body = body; self.appIDs = appIDs
         self.imageURL = imageURL; self.tint = tint; self.requiresFormulae = requiresFormulae
+        self.localizations = localizations
     }
 
-    enum CodingKeys: String, CodingKey { case id, eyebrow, title, body, appIDs = "apps", imageURL, tint, requiresFormulae }
+    enum CodingKeys: String, CodingKey {
+        case id, eyebrow, title, body, appIDs = "apps", imageURL, tint, requiresFormulae, localizations
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -249,6 +264,7 @@ public struct FeaturedStory: Hashable, Codable, Sendable, Identifiable {
         imageURL = try c.decodeIfPresent(URL.self, forKey: .imageURL)
         tint = try c.decodeIfPresent(String.self, forKey: .tint)
         requiresFormulae = try c.decodeIfPresent(Bool.self, forKey: .requiresFormulae) ?? false
+        localizations = try c.decodeIfPresent([String: CuratedText].self, forKey: .localizations)
     }
 }
 

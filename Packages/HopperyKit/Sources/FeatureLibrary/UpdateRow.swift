@@ -58,9 +58,9 @@ struct UpdateRow: View {
                     }
                     .rowLinkStyle()
                     .accessibilityElement(children: .combine)
-                    .accessibilityHint("Shows details")
+                    .accessibilityHint(localized("Shows details"))
                     if let failure {
-                        FailureLine(message: "\(failurePrefix(for: .update)) \(failure)", lineLimit: 2)
+                        FailureLine(message: failureLine(.update, failure), lineLimit: 2)
                     }
                     notesArea(notes)
                 }
@@ -70,9 +70,9 @@ struct UpdateRow: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     GetButton(app: app)
                     if isManual {
-                        Text("Manual")
+                        Text("Manual", bundle: #bundle)
                             .secondaryText()
-                            .help("Left out of automatic updates")
+                            .help(localized("Left out of automatic updates"))
                     }
                 }
                 .padding(.top, 4)
@@ -89,7 +89,7 @@ struct UpdateRow: View {
             AppContextMenu(app: app)
             if !(app.autoUpdates && !model.preferences.includeSelfUpdatingApps) {
                 Divider()
-                Toggle("Update Automatically", isOn: Binding(
+                Toggle(localized("Update Automatically"), isOn: Binding(
                     get: { !isManual },
                     set: { on in withBrewAnimation(Theme.Motion.snappy) { model.preferences.setAutoUpdate(on, for: app.id) } }
                 ))
@@ -117,16 +117,16 @@ struct UpdateRow: View {
                     fact(model.sourceName(of: update.sourceID))
                 }
                 if update.isSelfUpdating {
-                    fact("Updates itself")
-                        .help("\(app.name) can also update itself. It is listed here because Settings → Updates includes apps that update themselves.")
+                    fact(String(localized: "Updates itself", bundle: #bundle))
+                        .help(localized("\(app.name) can also update itself. It’s listed here because “Include apps that update themselves” is on in Settings → Updates."))
                 }
                 // Held for a password: Homebrew updates while the helper can't answer `sudo`.
                 if update.needsAdministrator && (update.requiresApproval || !model.helperAnswersSudo) {
-                    fact("Asks for your password")
-                        .help("\(app.name) asks for your password to update, so automatic updates skip it.")
+                    fact(String(localized: "Asks for your password", bundle: #bundle))
+                        .help(localized("\(app.name) asks for your password to update, so automatic updates skip it."))
                 } else if update.requiresApproval {
-                    fact("Major update")
-                        .help("Automatic updates skip major updates. Choose Update to install it.")
+                    fact(String(localized: "Major update", bundle: #bundle))
+                        .help(localized("Automatic updates skip major updates. Click Update to install this one."))
                 }
             }
             if model.preferences.expertMode, let command = model.commandPreview(.upgrade, for: app.id) {
@@ -150,16 +150,16 @@ struct UpdateRow: View {
     @ViewBuilder
     private func notesArea(_ notes: ReleaseNotes.Cleaned?) -> some View {
         if let notes, let link = ReleaseNotes.onlyLink(notes.full) {
-            Button("Release Notes") { openURL(link) }
+            Button(localized("Release Notes")) { openURL(link) }
                 .buttonStyle(.brewText)
                 .help(link.absoluteString)
         } else if let notes {
             HStack(alignment: .lastTextBaseline, spacing: Theme.Spacing.m) {
                 TruncationAwareText(text: notes.excerpt, lineLimit: 2, isTruncated: $isTruncated)
                 if isTruncated {
-                    Button("More") { showsNotes = true }
+                    Button(localized("More")) { showsNotes = true }
                         .buttonStyle(.brewText)
-                        .accessibilityLabel("Show all release notes")
+                        .accessibilityLabel(localized("Show all release notes"))
                         .popover(isPresented: $showsNotes, arrowEdge: .bottom) {
                             ReleaseNotesPopover(app: app, version: update.availableVersion, text: notes.full)
                         }

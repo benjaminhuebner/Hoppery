@@ -14,7 +14,7 @@ import Foundation
 enum HomebrewLock {
     /// The phase shown while waiting for another Homebrew process. Without an ellipsis, like every phase: the views
     /// add one.
-    static let waitingPhase = "Waiting for another update"
+    static let waitingPhase = String(localized: "Waiting for another update", bundle: #bundle)
 
     /// Whether `text` (one line or a whole output) contains one of the errors above.
     static func isLockError(_ text: String) -> Bool {
@@ -110,7 +110,7 @@ extension HomebrewBackend {
                                                      otherLines: outcome.parser.recentLines, tool: .homebrew),
                    await repairAfterFailure(reporter: reporter) {
                     repaired = true
-                    reporter.info("Hoppery repaired Homebrew and tries again.")
+                    reporter.info(String(localized: "Hoppery repaired Homebrew and tries again.", bundle: #bundle))
                     continue
                 }
                 throw outcome.parser.failure(exitCode: outcome.result.exitCode, command: command.shortDisplayString,
@@ -126,7 +126,7 @@ extension HomebrewBackend {
     static func reportWaiting(_ reporter: OperationReporter, firstTime: Bool) {
         reporter.phase(HomebrewLock.waitingPhase)
         if firstTime {
-            reporter.info("Another Homebrew process is busy. Hoppery waits for it to finish and tries again.")
+            reporter.info(String(localized: "Another Homebrew process is busy. Hoppery waits for it to finish and tries again.", bundle: #bundle))
         }
     }
 }

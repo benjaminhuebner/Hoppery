@@ -30,7 +30,7 @@ struct SourceRow: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.brewTextTertiary)
                     .frame(width: Theme.Spacing.l)
-                    .help("Drag to change the order. The source highest in the list wins.")
+                    .help(localized("Drag to change the order. If more than one source offers an app, Hoppery uses the one highest in the list."))
                     .accessibilityHidden(true)
             }
             SourceIcon(kind: source.kind, size: Theme.IconSize.row)
@@ -49,7 +49,7 @@ struct SourceRow: View {
             Spacer(minLength: Theme.Spacing.s)
             ManagerActionButton(kind: source.kind)
             if source.canBeTurnedOff {
-                Toggle("Use \(source.name)", isOn: Binding(
+                Toggle(localized("Use \(source.name)"), isOn: Binding(
                     get: { source.isEnabled },
                     set: { model.setSource(source.id, enabled: $0) }
                 ))
@@ -57,14 +57,15 @@ struct SourceRow: View {
                 .controlSize(.small)
                 .labelsHidden()
                 .goldSwitch()
-                .help(source.isEnabled ? "Turn off \(source.name)" : "Turn on \(source.name)")
+                .help(source.isEnabled ? localized("Turn off \(source.name)") : localized("Turn on \(source.name)"))
             }
             if canReorder {
                 moreMenu
             }
         }
         .padding(.vertical, Theme.Spacing.xxs)
-        .help(ifAny: source.canBeTurnedOff ? nil : "Hoppery installs Mac apps with \(source.name), so it stays on.")
+        .help(ifAny: source.canBeTurnedOff
+            ? nil : String(localized: "Hoppery installs Mac apps with \(source.name), so it stays on.", bundle: #bundle))
         .contextMenu { menuItems }
         .modifier(MoveActions(isEnabled: canReorder, move: move(by:)))
     }
@@ -75,21 +76,31 @@ struct SourceRow: View {
         var parts: [String] = []
         let status = model.managerStatus[source.kind]
         if status == .unknown {
-            parts.append("Checking…")
+            parts.append(String(localized: "Checking…", bundle: #bundle))
         } else if let status, !status.isInstalled {
-            parts.append("Not installed")
+            parts.append(String(localized: "Not installed", bundle: #bundle))
         } else {
-            parts.append(source.kind == .homebrew ? "Built in · reviewed by Homebrew" : "Faster installs of command line tools")
+            parts.append(source.kind == .homebrew
+                ? String(localized: "Built in · reviewed by Homebrew", bundle: #bundle)
+                : String(localized: "Faster installs of command line tools", bundle: #bundle))
         }
-        if source.kind == .zerobrew { parts.append("Beta") }
-        if !source.isEnabled { parts.append("Off") }
+        if source.kind == .zerobrew { parts.append(String(localized: "Beta", bundle: #bundle)) }
+        if !source.isEnabled { parts.append(String(localized: "Off", bundle: #bundle)) }
         return parts.joined(separator: " · ")
     }
 
     private var accessibilityLabel: String {
-        let required = source.canBeTurnedOff ? "" : ", required"
-        return canReorder ? "Priority \(position) of \(count), \(source.name), \(subtitle)\(required)"
-            : "\(source.name), \(subtitle)\(required)"
+        let name = source.name
+        switch (canReorder, source.canBeTurnedOff) {
+        case (true, true):
+            return String(localized: "Priority \(position) of \(count), \(name), \(subtitle)", bundle: #bundle)
+        case (true, false):
+            return String(localized: "Priority \(position) of \(count), \(name), \(subtitle), required", bundle: #bundle)
+        case (false, true):
+            return "\(name), \(subtitle)"
+        case (false, false):
+            return String(localized: "\(name), \(subtitle), required", bundle: #bundle)
+        }
     }
 
     // MARK: Controls
@@ -98,7 +109,7 @@ struct SourceRow: View {
         Menu {
             menuItems
         } label: {
-            Label("More", systemImage: "ellipsis.circle")
+            Label(localized("More"), systemImage: "ellipsis.circle")
                 .labelStyle(.iconOnly)
         }
         .menuStyle(.button)
@@ -106,21 +117,21 @@ struct SourceRow: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .foregroundStyle(.brewTextSecondary)
-        .help("More")
-        .accessibilityLabel("More options for \(source.name)")
+        .help(localized("More"))
+        .accessibilityLabel(localized("More options for \(source.name)"))
     }
 
     @ViewBuilder
     private var menuItems: some View {
         if canReorder {
-            Button("Move Up") { move(by: -1) }
+            Button(localized("Move Up")) { move(by: -1) }
                 .disabled(position <= 1)
-            Button("Move Down") { move(by: 1) }
+            Button(localized("Move Down")) { move(by: 1) }
                 .disabled(position >= count)
             Divider()
         }
         if let homepage = source.homepage, homepage.isWebURL {
-            Button("Open Website") { NSWorkspace.shared.open(homepage) }
+            Button(localized("Open Website")) { NSWorkspace.shared.open(homepage) }
         }
     }
 
@@ -139,8 +150,8 @@ private struct MoveActions: ViewModifier {
     func body(content: Content) -> some View {
         if isEnabled {
             content
-                .accessibilityAction(named: "Move Up") { move(-1) }
-                .accessibilityAction(named: "Move Down") { move(1) }
+                .accessibilityAction(named: localized("Move Up")) { move(-1) }
+                .accessibilityAction(named: localized("Move Down")) { move(1) }
         } else {
             content
         }

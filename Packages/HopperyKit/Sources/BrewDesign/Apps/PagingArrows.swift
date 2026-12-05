@@ -97,11 +97,11 @@ struct HoverPagingArrows: View {
     var body: some View {
         HStack {
             if isHovered, canGoBack {
-                arrow("chevron.left", label: "Previous") { go(-1) }
+                arrow("chevron.left", label: String(localized: "Previous", bundle: #bundle)) { go(-1) }
             }
             Spacer()
             if isHovered, canGoForward {
-                arrow("chevron.right", label: "Next") { go(1) }
+                arrow("chevron.right", label: String(localized: "Next", bundle: #bundle)) { go(1) }
             }
         }
         .animation(Theme.Motion.hover, value: isHovered)

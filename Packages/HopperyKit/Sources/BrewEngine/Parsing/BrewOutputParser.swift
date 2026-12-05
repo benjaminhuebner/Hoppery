@@ -36,6 +36,28 @@ struct BrewOutputParser: Sendable {
     /// Share of the progress bar used by downloads.
     static let downloadShare = 0.85
 
+    /// Phase names as operations show them, without an ellipsis (the views add one).
+    enum Phase {
+        static let downloading = String(localized: "Downloading", bundle: #bundle)
+        static let verifying = String(localized: "Verifying", bundle: #bundle)
+        static let extracting = String(localized: "Extracting", bundle: #bundle)
+        static let unpacking = String(localized: "Unpacking", bundle: #bundle)
+        static let settingUp = String(localized: "Setting up", bundle: #bundle)
+        static let removing = String(localized: "Removing", bundle: #bundle)
+        static let installing = String(localized: "Installing", bundle: #bundle)
+        static let quittingApp = String(localized: "Quitting app", bundle: #bundle)
+        static let removingAppData = String(localized: "Removing app data", bundle: #bundle)
+        static let cleaningUp = String(localized: "Cleaning up", bundle: #bundle)
+        static let preparing = String(localized: "Preparing", bundle: #bundle)
+        static let installingDependencies = String(localized: "Installing what it needs", bundle: #bundle)
+        static let movingToApplications = String(localized: "Moving to Applications", bundle: #bundle)
+        static let finishing = String(localized: "Finishing", bundle: #bundle)
+        static let checkingForUpdates = String(localized: "Checking for updates", bundle: #bundle)
+        static let settingUpZerobrew = String(localized: "Setting up zerobrew", bundle: #bundle)
+        static let waitingToInstall = String(localized: "Waiting to install", bundle: #bundle)
+        static let cancelling = String(localized: "Cancelling", bundle: #bundle)
+    }
+
     let tool: Tool
     let activity: Activity
     private(set) var phase: String?
@@ -167,11 +189,11 @@ struct BrewOutputParser: Sendable {
         let active = items.values.filter { $0.counts && !$0.finished && $0.stage != .done }
         guard let stage = active.map(\.stage).min() else { return nil }
         switch (tool, stage) {
-        case (_, .downloading): return "Downloading"
-        case (_, .verifying): return "Verifying"
-        case (.homebrew, .unpacking): return "Extracting"
-        case (_, .unpacking): return "Unpacking"
-        case (_, .linking), (_, .postInstall): return "Setting up"
+        case (_, .downloading): return Phase.downloading
+        case (_, .verifying): return Phase.verifying
+        case (.homebrew, .unpacking): return Phase.extracting
+        case (_, .unpacking): return Phase.unpacking
+        case (_, .linking), (_, .postInstall): return Phase.settingUp
         case (_, .done): return nil
         }
     }
@@ -204,12 +226,12 @@ struct BrewOutputParser: Sendable {
         }
         if activity == .maintenance { return }
         if line.hasPrefix("Fetching:") {
-            setPhase("Downloading", into: &events)
+            setPhase(Phase.downloading, into: &events)
             return
         }
         // Formula uninstall: "Uninstalling /opt/homebrew/Cellar/jq/1.8.1... (24 files, 1.4MB)"
         if heading == nil, line.hasPrefix("Uninstalling /") {
-            advance(to: 0.9, phase: "Removing", into: &events)
+            advance(to: 0.9, phase: Phase.removing, into: &events)
             return
         }
         guard let heading else { return }
@@ -219,7 +241,7 @@ struct BrewOutputParser: Sendable {
         if activity != .uninstall, heading.hasPrefix("Pouring"), let expectedPours {
             pours += 1
             let fraction = Double(min(pours, expectedPours)) / Double(expectedPours)
-            advance(to: 0.86 + 0.1 * fraction, phase: "Installing", into: &events)
+            advance(to: 0.86 + 0.1 * fraction, phase: Phase.installing, into: &events)
             return
         }
         if let (phase, floor) = Self.brewHeadingPhase(heading, activity: activity) {
@@ -240,42 +262,42 @@ struct BrewOutputParser: Sendable {
         func starts(_ prefix: String) -> Bool { heading.hasPrefix(prefix) }
 
         if activity == .uninstall {
-            if starts("Quitting application") { return ("Quitting app", 0.15) }
-            if starts("Uninstalling") { return ("Removing", 0.3) }
-            if starts("Backing") { return ("Removing", 0.4) }
-            if starts("Zapping") { return ("Removing app data", 0.7) }
+            if starts("Quitting application") { return (Phase.quittingApp, 0.15) }
+            if starts("Uninstalling") { return (Phase.removing, 0.3) }
+            if starts("Backing") { return (Phase.removing, 0.4) }
+            if starts("Zapping") { return (Phase.removingAppData, 0.7) }
             if starts("Trashing files") || starts("Removing files") || starts("Removing directories") {
-                return ("Removing app data", 0.75)
+                return (Phase.removingAppData, 0.75)
             }
-            if starts("Unlinking") || starts("Removing") { return ("Removing", 0.5) }
-            if starts("Purging files") { return ("Cleaning up", 0.9) }
+            if starts("Unlinking") || starts("Removing") { return (Phase.removing, 0.5) }
+            if starts("Purging files") { return (Phase.cleaningUp, 0.9) }
             return nil
         }
 
         if starts("Downloading Homebrew API data") || starts("Auto-updating Homebrew") || starts("Updating Homebrew") {
-            return ("Preparing", nil)
+            return (Phase.preparing, nil)
         }
         if heading.range(of: #"^Upgrading \d+ outdated"#, options: .regularExpression) != nil {
-            return ("Preparing", nil)
+            return (Phase.preparing, nil)
         }
-        if starts("Fetching") || starts("Downloading") { return ("Downloading", nil) }
-        if starts("Verifying") { return ("Verifying", 0.86) }
+        if starts("Fetching") || starts("Downloading") { return (Phase.downloading, nil) }
+        if starts("Verifying") { return (Phase.verifying, 0.86) }
         if starts("Installing dependencies") || heading.range(of: #"^Installing \S+ dependenc"#, options: .regularExpression) != nil {
-            return ("Installing what it needs", 0.86)
+            return (Phase.installingDependencies, 0.86)
         }
-        if starts("Quitting application") { return ("Quitting app", nil) }
+        if starts("Quitting application") { return (Phase.quittingApp, nil) }
         if starts("Running installer for") || starts("Installing") || starts("Pouring") || starts("Upgrading") {
-            return ("Installing", 0.88)
+            return (Phase.installing, 0.88)
         }
         if starts("Backing") || starts("Removing App") || starts("Uninstalling") || starts("Unlinking") {
-            return ("Installing", 0.9)
+            return (Phase.installing, 0.9)
         }
-        if starts("Moving App") { return ("Moving to Applications", 0.93) }
-        if starts("Moving") { return ("Installing", 0.93) }
-        if starts("Linking") { return ("Setting up", 0.94) }
+        if starts("Moving App") { return (Phase.movingToApplications, 0.93) }
+        if starts("Moving") { return (Phase.installing, 0.93) }
+        if starts("Linking") { return (Phase.settingUp, 0.94) }
         if starts("Purging files") || starts("Running `brew cleanup") || starts("`brew cleanup` has not been run")
             || starts("Caveats") || starts("Summary") {
-            return ("Finishing", 0.97)
+            return (Phase.finishing, 0.97)
         }
         return nil
     }
@@ -286,24 +308,24 @@ struct BrewOutputParser: Sendable {
 
         if starts("Installed ") || starts("Upgraded ") || starts("Initialization complete")
             || starts("Refreshed the formula index") || starts("All packages are up to date") {
-            if activity != .maintenance { advance(to: 0.99, phase: "Finishing", into: &events) }
+            if activity != .maintenance { advance(to: 0.99, phase: Phase.finishing, into: &events) }
         } else if starts("Resolving dependencies") {
             if let count = Self.firstInteger(in: heading) { expectedPackages = count }
-            setPhase("Preparing", into: &events)
+            setPhase(Phase.preparing, into: &events)
         } else if starts("Downloading and installing") {
-            setPhase("Downloading", into: &events)
+            setPhase(Phase.downloading, into: &events)
         } else if starts("Installing casks") {
-            advance(to: 0.5, phase: "Installing", into: &events)
+            advance(to: 0.5, phase: Phase.installing, into: &events)
         } else if starts("Installing") {
-            setPhase("Preparing", into: &events)
+            setPhase(Phase.preparing, into: &events)
         } else if starts("Checking for outdated") {
-            setPhase("Checking for updates", into: &events)
+            setPhase(Phase.checkingForUpdates, into: &events)
         } else if starts("Upgrading") {
-            setPhase("Downloading", into: &events)
+            setPhase(Phase.downloading, into: &events)
         } else if starts("Uninstalling") {
-            advance(to: 0.5, phase: "Removing", into: &events)
+            advance(to: 0.5, phase: Phase.removing, into: &events)
         } else if starts("Initializing zerobrew") {
-            setPhase("Setting up zerobrew", into: &events)
+            setPhase(Phase.settingUpZerobrew, into: &events)
         }
     }
 

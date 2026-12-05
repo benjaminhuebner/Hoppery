@@ -173,16 +173,18 @@ public struct OnboardingView: View {
     private var footer: some View {
         let steps = flow.steps
         let action = flow.permissionAction(model)
-        return ZStack {
-            HStack(spacing: Theme.Spacing.m) {
+        return FooterLayout(spacing: Theme.Spacing.m) {
+            HStack(spacing: 0) {
                 if !flow.isFirstStep {
-                    Button("Back") { flow.goBack() }
+                    Button(localized("Back")) { flow.goBack() }
                         .capsuleButton()
                         .keyboardShortcut("[", modifiers: .command)
-                        .help("Go back (⌘[)")
+                        .help(localized("Go back (⌘[)"))
                         .transition(.opacity)
                 }
-                Spacer(minLength: 0)
+            }
+            StepDots(count: steps.count, current: steps.firstIndex(of: flow.step) ?? 0)
+            HStack(spacing: 0) {
                 if let action {
                     Button {
                         flow.performPermissionAction(model)
@@ -207,7 +209,6 @@ public struct OnboardingView: View {
                     .id(continueTitle)
                 }
             }
-            StepDots(count: steps.count, current: steps.firstIndex(of: flow.step) ?? 0)
         }
         .padding(.horizontal, OnboardingMetrics.contentMargin)
         .padding(.bottom, OnboardingMetrics.footerBottom)
@@ -218,8 +219,10 @@ public struct OnboardingView: View {
 
     /// "Start Using Hoppery" on the last page; while something still installs there, "Setting Up…".
     private var continueTitle: String {
-        guard flow.isLastStep else { return "Continue" }
-        return flow.canContinue(model) ? "Start Using Hoppery" : "Setting Up…"
+        guard flow.isLastStep else { return String(localized: "Continue", bundle: #bundle) }
+        return flow.canContinue(model)
+            ? String(localized: "Start Using Hoppery", bundle: #bundle)
+            : String(localized: "Setting Up…", bundle: #bundle)
     }
 
     /// - Parameter mac: the other Mac whose apps the user chose to look at on the last page; its list opens once
@@ -255,6 +258,33 @@ private struct StepTransition: Transition {
     }
 }
 
+/// The footer's row: the leading part, the dots and the trailing part. The dots sit in the middle unless a long
+/// trailing button (a translated "Open System Settings") would reach them; then they move left, keeping `spacing`.
+private struct FooterLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let width = proposal.width ?? sizes.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(sizes.count - 1, 0))
+        return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 3 else { return }
+        let leading = subviews[0].sizeThatFits(.unspecified)
+        let dots = subviews[1].sizeThatFits(.unspecified)
+        let trailing = subviews[2].sizeThatFits(.unspecified)
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(leading))
+        subviews[2].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,
+                          proposal: ProposedViewSize(trailing))
+        let centered = bounds.midX - dots.width / 2
+        let latest = bounds.maxX - trailing.width - spacing - dots.width
+        let earliest = bounds.minX + leading.width + (leading.width > 0 ? spacing : 0)
+        subviews[1].place(at: CGPoint(x: max(min(centered, latest), earliest), y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(dots))
+    }
+}
+
 /// Where the user is: one 7-point dot per step, the current one in the accent color. Not clickable, because a step
 /// may need something done before the next one.
 private struct StepDots: View {
@@ -270,7 +300,7 @@ private struct StepDots: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(current + 1) of \(count)")
+        .accessibilityLabel(localized("Step \(current + 1) of \(count)"))
     }
 }
 

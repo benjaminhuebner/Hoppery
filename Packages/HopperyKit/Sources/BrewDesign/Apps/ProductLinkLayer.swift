@@ -23,6 +23,6 @@ public struct ProductLinkLayer: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(app.name)
-        .accessibilityHint("Shows details")
+        .accessibilityHint(localized("Shows details"))
     }
 }

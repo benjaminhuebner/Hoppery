@@ -63,19 +63,26 @@ struct ManagerStatusLines: View {
 
     private func line(for status: BackendStatus) -> String? {
         // Installed, but it can't run: that matters more than the version.
-        if case .xcodeLicense? = status.blocker { return "Waiting for the Xcode license agreement" }
-        let available = model.managerUpdates[kind].map { "\(Formatters.version($0)) available" }
+        if case .xcodeLicense? = status.blocker {
+            return String(localized: "Waiting for the Xcode license agreement", bundle: #bundle)
+        }
+        let available = model.managerUpdates[kind].map {
+            String(localized: "\(Formatters.version($0)) available", bundle: #bundle)
+        }
         switch style {
         case .actionable:
             return available
         case .path:
             return nil
         case .version:
-            var parts: [String] = [status.version.map { "Version \(Formatters.version($0))" } ?? "Installed"]
+            var parts: [String] = [
+                status.version.map { String(localized: "Version \(Formatters.version($0))", bundle: #bundle) }
+                    ?? String(localized: "Installed", bundle: #bundle)
+            ]
             if let available {
                 parts.append(available)
             } else if let updated = model.lastManagerUpdate(kind) {
-                parts.append("Updated \(Formatters.relativeDateInSentence(updated))")
+                parts.append(String(localized: "Updated \(Formatters.relativeDateInSentence(updated))", bundle: #bundle))
             }
             return parts.joined(separator: " · ")
         }
@@ -111,17 +118,17 @@ struct ManagerActionButton: View {
             } else if status == .unknown {
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("Checking \(kind.displayName)")
+                    .accessibilityLabel(localized("Checking \(kind.displayName)"))
             } else if status.isInstalled {
                 if offersUpdate, let version = model.managerUpdates[kind] {
-                    Button("Update") { model.updateManager(kind) }
+                    Button(localized("Update")) { model.updateManager(kind) }
                         .help(updateHelp(to: version))
-                        .accessibilityLabel("Update \(kind.displayName) to \(Formatters.version(version))")
+                        .accessibilityLabel(localized("Update \(kind.displayName) to \(Formatters.version(version))"))
                 }
             } else {
-                Button("Install") { model.installManager(kind) }
-                    .help("Install \(kind.displayName) on this Mac")
-                    .accessibilityLabel("Install \(kind.displayName)")
+                Button(localized("Install")) { model.installManager(kind) }
+                    .help(localized("Install \(kind.displayName) on this Mac"))
+                    .accessibilityLabel(localized("Install \(kind.displayName)"))
             }
         }
         .brewAnimation(Theme.Motion.smooth, value: activeOperation?.id)
@@ -134,9 +141,9 @@ struct ManagerActionButton: View {
     private func updateHelp(to version: String) -> String {
         let target = "\(kind.displayName) \(Formatters.version(version))"
         switch (kind, model.preferences.expertMode) {
-        case (.homebrew, true): return "Installs \(target) with brew update"
-        case (_, true): return "Installs \(target), then runs zb update"
-        default: return "Installs \(target)"
+        case (.homebrew, true): return String(localized: "Installs \(target) with brew update", bundle: #bundle)
+        case (_, true): return String(localized: "Installs \(target), then runs zb update", bundle: #bundle)
+        default: return String(localized: "Installs \(target)", bundle: #bundle)
         }
     }
 }
@@ -149,10 +156,10 @@ struct ManagerPathMenuItems: View {
 
     var body: some View {
         if let path = model.managerStatus[kind]?.executablePath {
-            Button("Show in Finder") {
+            Button(localized("Show in Finder")) {
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
             }
-            Button("Copy Path") { Clipboard.copy(path) }
+            Button(localized("Copy Path")) { Clipboard.copy(path) }
         }
     }
 }

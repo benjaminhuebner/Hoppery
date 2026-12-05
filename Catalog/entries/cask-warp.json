@@ -1,7 +1,17 @@
 {
   "id": "cask:warp",
   "subtitle": "Terminal with built-in agents",
-  "description": "Warp is a terminal written in Rust that groups each command and its output into blocks you can select, copy and share. It has an editor-style input, command search and a built-in coding agent, and you can run other agents such as Claude Code or Codex inside it.\n\nThe client source is published on GitHub, mostly under the AGPL. AI features need a Warp account.",
+  "description": "Warp is a terminal written in Rust that groups each command and its output into blocks you can select, copy and share. It has an editor-style input, command search and a built-in coding agent, and you can run other agents such as Claude Code or Codex inside it.\n\nAI features need a Warp account.",
+  "localizations": {
+    "de": {
+      "subtitle": "Terminal mit eingebauten Agenten",
+      "description": "Warp ist ein in Rust geschriebenes Terminal, das jeden Befehl und seine Ausgabe zu Blöcken zusammenfasst, die du auswählen, kopieren und teilen kannst. Es hat eine Eingabe wie in einem Editor, eine Befehlssuche und einen integrierten Coding-Agenten, und du kannst darin auch andere Agenten wie Claude Code oder Codex ausführen.\n\nFür KI-Funktionen brauchst du ein Warp-Konto."
+    },
+    "fr": {
+      "subtitle": "Terminal avec agents intégrés",
+      "description": "Warp est un terminal écrit en Rust qui regroupe chaque commande et sa sortie dans un bloc que vous pouvez sélectionner, copier et partager. Il comprend une saisie de type éditeur, une recherche de commandes et un agent de codage intégré, et d’autres agents comme Claude Code ou Codex peuvent y tourner.\n\nLes fonctions d’IA nécessitent un compte Warp."
+    }
+  },
   "categories": [
     "developer-tools",
     "ai"

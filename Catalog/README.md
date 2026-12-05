@@ -139,6 +139,39 @@ The checker can't catch everything. Also avoid: claims you can't verify, compari
 Y" constructions, and filler such as "whether you're a beginner or a pro". When unsure, say less. Use the
 typographic apostrophe (’).
 
+## Translations
+
+Every text a reader sees can carry translations beside the English, as `localizations.<language>` with the same field
+names. An entry translates `subtitle`, `description` and `editorsNote`, a story `eyebrow`, `title` and `body`, a
+collection `title` and `subtitle`. The app shows the translation for the language it runs in and the English for
+any field without one.
+
+```json
+{
+  "id": "cask:rectangle",
+  "subtitle": "Snap windows with keys or drag",
+  "description": "Rectangle moves and resizes windows …",
+  "localizations": {
+    "de": {
+      "subtitle": "Fenster per Tastatur oder Ziehen anordnen",
+      "description": "Rectangle verschiebt Fenster …"
+    }
+  },
+  "categories": ["utilities", "menu-bar"]
+}
+```
+
+Languages the build accepts: `de`, `fr`. A translation says the same as the English, nothing more. The copy rules
+below hold for it too, with longer limits: subtitle 34 characters, description 1,100, editor's note 400, story title
+60, collection title 48 and subtitle 90. When you change an English text, change its translations in the same edit.
+
+- German uses „ “ quotes and no apostrophe before a genitive s, and none of these words or their forms:
+  leistungsstark, nahtlos, mühelos, revolutionär, bahnbrechend, entfesseln, All-in-One, maßgeschneidert, ganzheitlich,
+  einzigartig, spannend, Gamechanger, „auf das nächste Level“.
+- French uses « » quotes with a no-break space (U+00A0) inside, a no-break space before : ; ?, the apostrophe ’, and
+  none of these words or their forms: puissant, révolutionnaire, sans effort, sans accroc, tout-en-un, incontournable,
+  de pointe, booster, ultime, « changer la donne », « niveau supérieur ».
+
 ## Editorial
 
 `editorial.json` has two arrays. App lists use the key `apps`, matching the coding keys of `EditorialCollection`

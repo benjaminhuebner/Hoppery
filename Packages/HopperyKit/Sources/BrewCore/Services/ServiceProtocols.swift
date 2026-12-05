@@ -114,12 +114,14 @@ extension PackageBackend {
 
     public func runConsoleCommand(_ arguments: [String],
                                   onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32 {
-        throw BrewError.unsupported("\(kind.displayName) doesn’t run commands from the console.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) doesn’t run commands from the console.",
+                                           bundle: #bundle))
     }
 
     /// Managers without blockers have nothing to resolve.
     public func resolve(_ blocker: BackendBlocker, reporter: OperationReporter) async throws {
-        throw BrewError.unsupported("\(kind.displayName) has nothing to resolve here.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) has nothing to resolve here.",
+                                           bundle: #bundle))
     }
 
     /// Managers without taps have none.
@@ -128,15 +130,15 @@ extension PackageBackend {
     public func untrustedTap(of token: String, kind: PackageKind) async -> String? { nil }
 
     public func addTap(_ tap: TapReference, reporter: OperationReporter) async throws {
-        throw BrewError.unsupported("\(kind.displayName) can’t add taps.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) can’t add sources.", bundle: #bundle))
     }
 
     public func removeTap(_ name: String, reporter: OperationReporter) async throws {
-        throw BrewError.unsupported("\(kind.displayName) can’t remove taps.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) can’t remove sources.", bundle: #bundle))
     }
 
     public func trustTap(_ name: String, reporter: OperationReporter) async throws {
-        throw BrewError.unsupported("\(kind.displayName) has no taps to trust.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) has no sources to trust.", bundle: #bundle))
     }
 
     /// Managers that can't tell report nothing, so no Update button appears for them.
@@ -150,7 +152,8 @@ extension PackageBackend {
     public func unneededDependencies() async throws -> [String] { [] }
 
     public func removeDependencies(_ names: [String], reporter: OperationReporter) async throws -> CleanupResult {
-        throw BrewError.unsupported("\(kind.displayName) doesn’t remove dependencies on their own.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) doesn’t remove dependencies on their own.",
+                                           bundle: #bundle))
     }
 
     public func checkHealth(_ request: HealthCheckRequest, reporter: OperationReporter) async -> HealthReport? { nil }
@@ -158,7 +161,7 @@ extension PackageBackend {
     public func takeHealthReport() -> HealthReport? { nil }
 
     public func resolveNotice(_ notice: HomebrewNotice, reporter: OperationReporter) async throws -> HealthReport? {
-        throw BrewError.unsupported("\(kind.displayName) can’t do that.")
+        throw BrewError.unsupported(String(localized: "\(kind.displayName) doesn’t support this.", bundle: #bundle))
     }
 
     /// One after another with `upgrade(token:kind:reporter:)`. A cancel stops the item that runs (with the usual

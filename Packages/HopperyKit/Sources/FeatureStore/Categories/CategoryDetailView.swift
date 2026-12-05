@@ -17,9 +17,9 @@ enum CategorySort: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .popular: "Most Popular"
-        case .name: "Name"
-        case .newest: "Recently Added"
+        case .popular: String(localized: "Most Popular", bundle: #bundle, comment: "A sort order.")
+        case .name: String(localized: "Name", bundle: #bundle, comment: "A sort order.")
+        case .newest: String(localized: "Recently Added", bundle: #bundle, comment: "A sort order.")
         }
     }
 }
@@ -67,14 +67,16 @@ struct CategoryDetailView: View {
                     if !top.isEmpty {
                         // The hero features the next most popular apps first, so it doesn't repeat Top Apps.
                         let rest = Array(popular.dropFirst(Self.panelCount))
-                        CategoryTopRow(category: category, title: "Top \(noun.titleForm(for: top.count))",
+                        let topTitle = Self.topTitle(noun.variant, count: top.count)
+                        CategoryTopRow(category: category, title: topTitle,
                                        top: top, heroCandidates: rest + top.map(\.app))
                             .onPreferenceChange(RankedPanelShownApps.self) { shownTop = $0 }
                         SectionDivider()
                     }
-                    SectionHeader("All \(noun.pluralTitle)") {
+                    let allTitle = Self.allTitle(noun.variant)
+                    SectionHeader(allTitle) {
                         if total > 1 {
-                            Picker("Sort by", selection: $sort) {
+                            Picker(localized("Sort by"), selection: $sort) {
                                 ForEach(CategorySort.allCases) { sort in
                                     Text(sort.title).tag(sort)
                                 }
@@ -151,6 +153,31 @@ struct CategoryDetailView: View {
         }
     }
 
+    /// "Top Apps" over the first apps, "Top App" over one. Two strings, as the number itself isn't shown.
+    private static func topTitle(_ variant: KindNoun.Variant, count: Int) -> String {
+        let one = count == 1
+        return switch variant {
+        case .apps:
+            one ? String(localized: "Top App", bundle: #bundle) : String(localized: "Top Apps", bundle: #bundle)
+        case .casks:
+            one ? String(localized: "Top Cask", bundle: #bundle) : String(localized: "Top Casks", bundle: #bundle)
+        case .commandLineTools:
+            one ? String(localized: "Top Command Line Tool", bundle: #bundle)
+                : String(localized: "Top Command Line Tools", bundle: #bundle)
+        case .formulae:
+            one ? String(localized: "Top Formula", bundle: #bundle) : String(localized: "Top Formulae", bundle: #bundle)
+        }
+    }
+
+    private static func allTitle(_ variant: KindNoun.Variant) -> String {
+        switch variant {
+        case .apps: String(localized: "All Apps", bundle: #bundle)
+        case .casks: String(localized: "All Casks", bundle: #bundle)
+        case .commandLineTools: String(localized: "All Command Line Tools", bundle: #bundle)
+        case .formulae: String(localized: "All Formulae", bundle: #bundle)
+        }
+    }
+
     private func subtitle(total: Int, noun: KindNoun) -> String {
         // "0 formulae" would contradict the loading rows below while the formulae are still being added.
         if total == 0, kind == .formula, model.isLoadingFormulae { return noun.pluralTitle }
@@ -189,16 +216,27 @@ private struct CategoryEmptyState: View {
 
     var body: some View {
         if kind == .formula && !model.preferences.showCommandLineTools {
-            ExpertModeRequiredState("This category lists command line tools, which are part of expert mode.")
+            ExpertModeRequiredState(String(
+                localized: "This category lists command line tools, which are part of expert mode.", bundle: #bundle
+            ))
         } else if kind == .formula && model.isLoadingFormulae {
             // Expert mode was just turned on; the category fills in once the formula index is merged.
             FormulaeLoading()
         } else {
             EmptyStateView(
-                "No \(model.preferences.noun(for: kind).pluralTitle) Yet",
+                Self.emptyTitle(model.preferences.noun(for: kind).variant),
                 systemImage: "square.grid.2x2",
-                message: "This category is empty right now."
+                message: String(localized: "This category is empty right now.", bundle: #bundle)
             )
+        }
+    }
+
+    private static func emptyTitle(_ variant: KindNoun.Variant) -> String {
+        switch variant {
+        case .apps: String(localized: "No Apps Yet", bundle: #bundle)
+        case .casks: String(localized: "No Casks Yet", bundle: #bundle)
+        case .commandLineTools: String(localized: "No Command Line Tools Yet", bundle: #bundle)
+        case .formulae: String(localized: "No Formulae Yet", bundle: #bundle)
         }
     }
 }

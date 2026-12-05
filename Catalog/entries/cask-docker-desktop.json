@@ -2,6 +2,16 @@
   "id": "cask:docker-desktop",
   "subtitle": "Build and run containers",
   "description": "Docker Desktop installs the Docker Engine, the docker CLI, Compose and an optional Kubernetes cluster inside a lightweight Linux virtual machine, and adds a dashboard for containers, images and volumes.\n\nUse it to run the same containers locally that you deploy to servers.",
+  "localizations": {
+    "de": {
+      "subtitle": "Container bauen und ausführen",
+      "description": "Docker Desktop installiert die Docker Engine, die docker-CLI, Compose und optional einen Kubernetes-Cluster in einer schlanken virtuellen Linux-Maschine und ergänzt ein Dashboard für Container, Images und Volumes.\n\nDamit führst du lokal dieselben Container aus, die du auf Servern bereitstellst."
+    },
+    "fr": {
+      "subtitle": "Créer et lancer des conteneurs",
+      "description": "Docker Desktop installe Docker Engine, l’outil en ligne de commande docker, Compose et, en option, un cluster Kubernetes dans une machine virtuelle Linux légère, et ajoute un tableau de bord pour les conteneurs, les images et les volumes.\n\nIl sert à faire tourner en local les conteneurs que vous déployez aussi sur vos serveurs."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

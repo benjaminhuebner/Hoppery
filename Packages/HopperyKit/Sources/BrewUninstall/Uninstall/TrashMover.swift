@@ -38,13 +38,13 @@ struct TrashMover: Sendable {
                 if FileProbe.isSymbolicLink(path) {
                     // A link carries no data; removing it can never touch its target.
                     try fm.removeItem(atPath: path)
-                    reporter.info("Removed link \(path)")
+                    reporter.info(String(localized: "Removed link \(path)", bundle: #bundle))
                 } else if Self.isManagedContainer(url) {
                     try trashContents(ofContainer: url)
-                    reporter.info("Moved to the Trash: what was in \(path)")
+                    reporter.info(String(localized: "Moved to the Trash: what was in \(path)", bundle: #bundle))
                 } else {
                     try fm.trashItem(at: url, resultingItemURL: nil)
-                    reporter.info("Moved to the Trash: \(path)")
+                    reporter.info(String(localized: "Moved to the Trash: \(path)", bundle: #bundle))
                 }
                 outcome.trashed.append(url)
             } catch where FileErrors.isPermissionDenied(error) && !Self.isManagedContainer(url) {
@@ -148,6 +148,7 @@ struct TrashMover: Sendable {
         try Task.checkCancellation()
         var outcome = trashAsUser(userItems, reporter: reporter)
         var adminFailure: String?
+        var scriptFailure: String?
         let privileged = adminItems.filter { FileProbe.exists($0.path) } + outcome.needsAdmin
         if !privileged.isEmpty {
             let lines = adminScript(for: privileged)
@@ -156,16 +157,17 @@ struct TrashMover: Sendable {
                 try await AdminRunner.run(lines.joined(separator: "\n"), prompt: prompt, reporter: reporter)
             } catch {
                 if error.isCancellation { throw error }
-                adminFailure = error.brewMessage
+                scriptFailure = Self.scriptFailure(error.brewMessage)
+                adminFailure = scriptFailure ?? error.brewMessage
             }
             for url in privileged where !FileProbe.exists(url.path) {
-                reporter.info("Moved to the Trash: \(url.path)")
+                reporter.info(String(localized: "Moved to the Trash: \(url.path)", bundle: #bundle))
             }
             for url in privileged where FileProbe.exists(url.path) {
                 // The root script's own line names the item and says why (`trashFunction`); a refused password or
                 // anything else says it for all of them.
-                let own = adminFailure.flatMap { $0.hasPrefix("Couldn’t move “") ? $0 : nil }
-                outcome.failures.append(own ?? "Couldn’t move “\(url.lastPathComponent)” to the Trash. Try again.")
+                outcome.failures.append(scriptFailure ?? String(
+                    localized: "Couldn’t move “\(url.lastPathComponent)” to the Trash. Try again.", bundle: #bundle))
             }
         }
         if let message = Self.failureMessage(outcome, adminFailure: adminFailure) {
@@ -173,11 +175,31 @@ struct TrashMover: Sendable {
         }
     }
 
+    /// A failure line of `trashFunction` as the user reads it (the script prints English), or nil for any other line.
+    static func scriptFailure(_ line: String) -> String? {
+        guard line.hasPrefix("Couldn’t move “") else { return nil }
+        guard let match = line.firstMatch(of: #/^Couldn’t move “(.+)” to the Trash because (.+)\. Try again\.$/#) else {
+            return line
+        }
+        let name = String(match.output.1)
+        switch match.output.2 {
+        case "it changed after Hoppery checked it":
+            return String(localized: "Couldn’t move “\(name)” to the Trash because it changed after Hoppery checked it. Try again.", bundle: #bundle)
+        case "the Trash folder changed after Hoppery checked it":
+            return String(localized: "Couldn’t move “\(name)” to the Trash because the Trash folder changed after Hoppery checked it. Try again.", bundle: #bundle)
+        case "something with its name is already there":
+            return String(localized: "Couldn’t move “\(name)” to the Trash because something with its name is already there. Try again.", bundle: #bundle)
+        default:
+            return line
+        }
+    }
+
     /// One failure line for everything that stayed: an item's own line when only one did, otherwise one summary
     /// ("Couldn’t move 5 items to the Trash.") with the next step once. Nil when nothing failed.
     static func failureMessage(_ outcome: UserOutcome, adminFailure: String?) -> String? {
         let nextStep = outcome.blockedByMacOS ? FileErrors.appManagementStep
-            : adminFailure == AdminRunner.passwordNotAccepted ? AdminRunner.passwordNotAccepted : "Try again."
+            : adminFailure == AdminRunner.passwordNotAccepted ? AdminRunner.passwordNotAccepted
+            : String(localized: "Try again.", bundle: #bundle)
         switch outcome.failures.count {
         case 0:
             return adminFailure
@@ -185,7 +207,8 @@ struct TrashMover: Sendable {
             // A refused password is the reason, not the item.
             return adminFailure == AdminRunner.passwordNotAccepted ? adminFailure : outcome.failures[0]
         default:
-            return "Couldn’t move \(outcome.failures.count) items to the Trash. \(nextStep)"
+            return String(localized: "Couldn’t move \(outcome.failures.count) items to the Trash. \(nextStep)",
+                          bundle: #bundle)
         }
     }
 

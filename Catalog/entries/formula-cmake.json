@@ -2,6 +2,16 @@
   "id": "formula:cmake",
   "subtitle": "Cross-platform build system",
   "description": "CMake generates build files for C and C++ projects from a CMakeLists.txt description. It can produce Makefiles, Ninja files or Xcode projects, locate libraries and compilers, and run tests with CTest.\n\nMany C and C++ projects build with it, so you often need it when compiling software from source.",
+  "localizations": {
+    "de": {
+      "subtitle": "Plattformübergreifende Builds",
+      "description": "CMake erzeugt aus einer Beschreibung in CMakeLists.txt Build-Dateien für C- und C++-Projekte. Es kann Makefiles, Ninja-Dateien oder Xcode-Projekte schreiben, Bibliotheken und Compiler finden und Tests mit CTest ausführen.\n\nViele C- und C++-Projekte werden damit gebaut, deshalb brauchst du CMake oft, wenn du Software aus dem Quellcode kompilierst."
+    },
+    "fr": {
+      "subtitle": "Système de build multiplateforme",
+      "description": "CMake génère les fichiers de build des projets C et C++ à partir d’une description dans un fichier CMakeLists.txt. Il peut produire des Makefiles, des fichiers Ninja ou des projets Xcode, trouver les bibliothèques et les compilateurs, et lancer des tests avec CTest.\n\nDe nombreux projets C et C++ l’utilisent pour leur build : il est donc souvent nécessaire quand vous compilez un logiciel à partir des sources."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

@@ -105,7 +105,7 @@ struct ErrorMappingTests {
             "You can override this and force removal with:",
             "  brew uninstall --ignore-dependencies local-transmission-zip",
         ], token: "local-transmission-zip")
-        #expect(message(error) == "Couldn’t remove it because with-depends-on-cask needs it. Remove it first.")
+        #expect(message(error) == "Couldn’t remove it because with-depends-on-cask needs it. Remove with-depends-on-cask first.")
     }
 
     @Test("A formula other packages depend on names them, by their short names")
@@ -212,7 +212,7 @@ struct ErrorMappingTests {
         #expect(error == .commandFailed(command: "brew install --cask firefox", exitCode: 1,
                                         message: "Couldn’t install it. Try again.",
                                         detail: "firefox: something unexpected happened"))
-        #expect(error.technicalDescription == "brew install --cask firefox exited with 1: firefox: something unexpected happened")
+        #expect(error.technicalDescription == "brew install --cask firefox exited with code 1: firefox: something unexpected happened")
 
         // The verb comes from what the parser was doing, or from the command when nobody says.
         var upgrade = BrewOutputParser(tool: .homebrew, action: .upgrade)

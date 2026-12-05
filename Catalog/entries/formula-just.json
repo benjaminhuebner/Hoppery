@@ -2,6 +2,16 @@
   "id": "formula:just",
   "subtitle": "Command runner for projects",
   "description": "just runs project-specific commands, called recipes, from a justfile in your repository. Unlike make it is not a build system: recipes take arguments, can use any shell or language and list themselves with just --list.\n\nIt is written in Rust and works on macOS, Linux and Windows.",
+  "localizations": {
+    "de": {
+      "subtitle": "Projektbefehle ausführen",
+      "description": "just führt projektspezifische Befehle, sogenannte Rezepte, aus einer justfile in deinem Repository aus. Anders als make ist es kein Build-System: Rezepte nehmen Argumente entgegen, können jede Shell oder Sprache nutzen und listen sich mit just --list selbst auf.\n\njust ist in Rust geschrieben und läuft unter macOS, Linux und Windows."
+    },
+    "fr": {
+      "subtitle": "Lanceur de commandes de projet",
+      "description": "just lance les commandes propres à un projet, appelées recettes, depuis un fichier justfile placé dans votre dépôt. Contrairement à make, ce n’est pas un système de build : les recettes acceptent des arguments, peuvent utiliser n’importe quel shell ou langage, et just --list en affiche la liste.\n\nÉcrit en Rust, il fonctionne sous macOS, Linux et Windows."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

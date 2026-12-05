@@ -225,7 +225,7 @@ import Testing
         await model.wait(for: [op])
         // The package is gone; only the leftovers stayed.
         #expect(op.state == .succeeded)
-        #expect(op.log.contains { $0.text.hasPrefix("Skipped: the administrator prompt") })
+        #expect(op.log.contains { $0.text.hasPrefix("The administrator prompt was cancelled") })
         #expect(op.log.contains { $0.text == leftover.path })
     }
 

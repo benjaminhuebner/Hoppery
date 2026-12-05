@@ -21,13 +21,18 @@ public enum AppManagementStatus: Sendable, Hashable {
     case cannotTell
 
     /// The failure message shown when macOS refused to change an app (`BrewOutputParser`).
-    public static let refusalMessage =
-        "Couldn’t make the change because macOS blocked it. Allow Hoppery in System Settings → Privacy & Security → App Management, then try again."
+    public static let refusalMessage = String(
+        localized: "Couldn’t make the change because macOS blocked it. Allow Hoppery in System Settings → Privacy & Security → App Management, then try again.",
+        bundle: #bundle)
 
     /// Whether an operation's failure message is macOS refusing to change an app.
     public static func isRefusal(_ message: String) -> Bool {
-        message.contains("App Management")
+        message.contains("App Management") || message.contains(paneName)
     }
+
+    /// The settings pane's name as the failure messages write it.
+    private static let paneName = String(localized: "App Management", bundle: #bundle,
+                                         comment: "The pane in System Settings → Privacy & Security.")
 }
 
 /// Checks the App Management permission, which has no API, by opening a file inside another developer's app for

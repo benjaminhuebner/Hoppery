@@ -1,7 +1,17 @@
 {
   "id": "formula:mole",
-  "subtitle": "Clean and optimize your Mac",
-  "description": "Mole is a command line toolkit, run as mo, for keeping a Mac tidy. It removes caches, logs and leftovers, uninstalls apps along with their launch agents and preferences, analyzes disk usage in an interactive view and shows live system stats.\n\nA separate Mole app with a graphical interface is available from the developer’s site.",
+  "subtitle": "Mac cleanup from the terminal",
+  "description": "Mole is a command line toolkit, run as mo, for keeping a Mac tidy. It removes caches, logs and leftovers, uninstalls apps along with their launch agents and preferences, analyzes disk usage in an interactive view and shows live system stats.",
+  "localizations": {
+    "de": {
+      "subtitle": "Den Mac im Terminal aufräumen",
+      "description": "Mole ist ein Befehlszeilen-Toolkit, mit dem du einen Mac aufgeräumt hältst. Du rufst es mit mo auf. Es entfernt Caches, Protokolle und Reste, deinstalliert Apps samt ihren Launch Agents und Einstellungen, analysiert die Speicherbelegung in einer interaktiven Ansicht und zeigt Systemwerte in Echtzeit."
+    },
+    "fr": {
+      "subtitle": "Nettoyer le Mac dans le terminal",
+      "description": "Mole est une boîte à outils en ligne de commande, lancée avec mo, pour garder un Mac en ordre. Elle supprime les caches, les journaux et les fichiers résiduels, désinstalle les apps avec leurs agents de lancement et leurs préférences, analyse l’occupation du disque dans une vue interactive et affiche en direct les statistiques du système."
+    }
+  },
   "categories": [
     "utilities",
     "shell"

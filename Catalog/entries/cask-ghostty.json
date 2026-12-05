@@ -1,7 +1,17 @@
 {
   "id": "cask:ghostty",
   "subtitle": "Native Mac terminal",
-  "description": "Ghostty is a terminal emulator that uses native macOS interface elements for tabs, splits and windows and renders text on the GPU with Metal. It works well out of the box and is configured through a plain text file.\n\nIt also runs on Linux.",
+  "description": "Ghostty is a terminal emulator that uses native macOS interface elements for tabs, splits and windows and renders text on the GPU with Metal. It needs no configuration to get started, and settings go in a plain text file.\n\nIt also runs on Linux.",
+  "localizations": {
+    "de": {
+      "subtitle": "Natives Mac-Terminal",
+      "description": "Ghostty ist ein Terminalemulator, der für Tabs, geteilte Bereiche und Fenster die nativen Bedienelemente von macOS nutzt und Text mit Metal auf der GPU rendert. Ghostty funktioniert ohne vorherige Konfiguration, und Einstellungen stehen in einer einfachen Textdatei.\n\nGhostty läuft auch unter Linux."
+    },
+    "fr": {
+      "subtitle": "Terminal natif pour Mac",
+      "description": "Ghostty est un émulateur de terminal qui utilise les éléments d’interface natifs de macOS pour les onglets, les sous-fenêtres et les fenêtres, et fait le rendu du texte sur le GPU avec Metal. Il n’a besoin d’aucune configuration pour démarrer, et les réglages se trouvent dans un simple fichier texte.\n\nIl existe aussi pour Linux."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

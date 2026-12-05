@@ -29,19 +29,22 @@ public enum BrewError: Error, LocalizedError, Sendable, Equatable {
     public var errorDescription: String? {
         switch self {
         case .managerNotInstalled(let kind):
-            "Couldn’t continue because \(kind.displayName) isn’t installed."
+            String(localized: "Couldn’t continue because \(kind.displayName) isn’t installed.", bundle: #bundle,
+                   comment: "%@ is Homebrew or zerobrew.")
         case .noSourceAvailable(let name):
-            "Couldn’t install \(name) because no source that offers it is turned on."
+            String(localized: "Couldn’t install \(name) because no source that offers it is turned on.",
+                   bundle: #bundle, comment: "%@ is an app’s name.")
         case .commandFailed(_, _, let message, _):
             message
         case .launchFailed:
-            "Couldn’t start a program Hoppery needs. Try again."
+            String(localized: "Couldn’t start a program Hoppery needs. Try again.", bundle: #bundle)
         case .timedOut:
-            "Couldn’t finish because it took too long. Try again."
+            String(localized: "Couldn’t finish because it took too long. Try again.", bundle: #bundle)
         case .userCancelled:
-            "Cancelled."
+            Self.cancelled
         case .passwordRequired:
-            "Couldn’t continue without your password. Try again while Hoppery is open."
+            String(localized: "Couldn’t continue without your password. Try again while Hoppery is open.",
+                   bundle: #bundle)
         case .network(let message):
             message
         case .verificationFailed(let message):
@@ -49,21 +52,30 @@ public enum BrewError: Error, LocalizedError, Sendable, Equatable {
         case .unsupported(let message):
             message
         case .notFound(let what):
-            "Couldn’t find \(what). Try again later."
+            String(localized: "Couldn’t find \(what). Try again later.", bundle: #bundle,
+                   comment: "%@ is a noun phrase such as “Hoppery’s helper” or “the download”.")
         case .blocked(.xcodeLicense):
-            "Couldn’t continue because Xcode’s license agreement isn’t accepted on this Mac yet."
+            String(localized: "Couldn’t continue because Xcode’s license agreement isn’t accepted on this Mac yet.",
+                   bundle: #bundle)
         }
+    }
+
+    static var cancelled: String {
+        String(localized: "Cancelled.", bundle: #bundle, comment: "An install, update or removal was stopped.")
     }
 
     /// Full technical detail, shown in expert mode (the operation's output and the console).
     public var technicalDescription: String {
         switch self {
         case .commandFailed(let command, let code, let message, let detail):
-            "\(command) exited with \(code): \(detail ?? message)"
+            String(localized: "\(command) exited with code \(code): \(detail ?? message)", bundle: #bundle,
+                   comment: "Expert mode. 1: a command line or program, 2: its exit status, 3: its error.")
         case .launchFailed(let command, let reason):
-            "Couldn’t run \(command): \(reason)"
+            String(localized: "Couldn’t run \(command): \(reason)", bundle: #bundle,
+                   comment: "Expert mode. 1: a command line, 2: macOS’s reason.")
         case .timedOut(let command):
-            "\(command) took too long and was stopped."
+            String(localized: "\(command) took too long and was stopped.", bundle: #bundle,
+                   comment: "Expert mode. %@ is a command line or “Hoppery’s helper”.")
         default:
             errorDescription ?? String(describing: self)
         }
@@ -73,13 +85,16 @@ public enum BrewError: Error, LocalizedError, Sendable, Equatable {
 extension Error {
     /// A short, human message for any error.
     public var brewMessage: String {
-        if let brew = self as? BrewError { return brew.errorDescription ?? "Couldn’t finish. Try again." }
-        if self is CancellationError { return "Cancelled." }
+        if let brew = self as? BrewError {
+            return brew.errorDescription ?? String(localized: "Couldn’t finish. Try again.", bundle: #bundle)
+        }
+        if self is CancellationError { return BrewError.cancelled }
         if let url = self as? URLError {
             switch url.code {
-            case .notConnectedToInternet: return "You’re offline."
-            case .timedOut: return "The server took too long to respond."
-            case .cannotFindHost, .cannotConnectToHost: return "The server couldn’t be reached."
+            case .notConnectedToInternet: return String(localized: "You’re offline.", bundle: #bundle)
+            case .timedOut: return String(localized: "The server took too long to respond.", bundle: #bundle)
+            case .cannotFindHost, .cannotConnectToHost:
+                return String(localized: "The server couldn’t be reached.", bundle: #bundle)
             default: return url.localizedDescription
             }
         }

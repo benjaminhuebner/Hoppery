@@ -2,6 +2,16 @@
   "id": "cask:lm-studio",
   "subtitle": "Run local AI models",
   "description": "LM Studio lets you discover, download and chat with open language models on your own computer. It runs models with Apple’s MLX on Apple silicon and with llama.cpp for GGUF files, and it can serve them through a local OpenAI-compatible API.\n\nPrompts and documents stay on your Mac.",
+  "localizations": {
+    "de": {
+      "subtitle": "Lokale KI-Modelle ausführen",
+      "description": "Mit LM Studio findest und lädst du offene Sprachmodelle und chattest mit ihnen auf deinem eigenen Computer. Auf Macs mit Apple Chip nutzt LM Studio MLX von Apple, für GGUF-Dateien llama.cpp, und es kann die Modelle über eine lokale, OpenAI-kompatible API bereitstellen.\n\nPrompts und Dokumente bleiben auf deinem Mac."
+    },
+    "fr": {
+      "subtitle": "Modèles d’IA en local",
+      "description": "LM Studio sert à trouver et télécharger des modèles de langage ouverts, puis à discuter avec eux sur votre propre ordinateur. Il exécute les modèles avec MLX d’Apple sur les Mac avec puce Apple et avec llama.cpp pour les fichiers GGUF, et peut les mettre à disposition via une API locale compatible avec OpenAI.\n\nLes prompts et les documents restent sur votre Mac."
+    }
+  },
   "categories": [
     "ai",
     "developer-tools"

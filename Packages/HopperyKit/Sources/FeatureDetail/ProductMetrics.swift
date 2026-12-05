@@ -24,6 +24,8 @@ struct ProductMetrics: View {
 
     @EnvironmentModel private var model
 
+    private static let runningMajorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+
     private struct Fact: Identifiable {
         let label: String
         let value: String
@@ -58,34 +60,43 @@ struct ProductMetrics: View {
         var facts: [Fact] = []
         let expert = model.preferences.expertMode
         if let installs = app.installs30d, installs > 0 {
-            facts.append(Fact(label: "Downloads", value: Formatters.compactCount(installs), caption: "This month"))
+            facts.append(Fact(label: String(localized: "Downloads", bundle: #bundle),
+                              value: Formatters.compactCount(installs),
+                              caption: String(localized: "This month", bundle: #bundle)))
         }
         if expert, let chartRank {
-            facts.append(Fact(label: "Chart", value: "#\(chartRank)", caption: ChartKind.top(app.listedKind).title(expert: true)))
+            facts.append(Fact(label: String(localized: "Chart", bundle: #bundle),
+                              value: String(localized: "#\(chartRank)", bundle: #bundle),
+                              caption: ChartKind.top(app.listedKind).title(expert: true)))
         }
         if let version = versionValue {
-            facts.append(Fact(label: "Version", value: version, caption: versionCaption))
+            facts.append(Fact(label: String(localized: "Version", bundle: #bundle), value: version,
+                              caption: versionCaption))
         }
         if let sizeBytes {
-            facts.append(Fact(label: "Size", value: Formatters.byteSize(sizeBytes)))
+            facts.append(Fact(label: String(localized: "Size", bundle: #bundle), value: Formatters.byteSize(sizeBytes)))
         } else if reservesSize {
-            facts.append(Fact(label: "Size", value: "—"))
+            facts.append(Fact(label: String(localized: "Size", bundle: #bundle), value: "—"))
         }
         // What macOS it needs: for everyone only when this Mac is too old (Hoppery itself needs macOS 26, so
         // "macOS 12 or later" would always be true); expert mode always.
         if let requires = MacOSRequirement.version(for: app.minimumSystemVersion) {
             let isUnmet = MacOSRequirement.isUnmet(requires)
             if isUnmet || expert {
-                facts.append(Fact(label: "Requires", value: "macOS \(requires)",
-                                  caption: isUnmet ? "Newer than this Mac" : "or later"))
+                facts.append(Fact(label: String(localized: "Requires", bundle: #bundle), value: "macOS \(requires)",
+                                  caption: isUnmet ? String(localized: "This Mac has macOS \(Self.runningMajorVersion)",
+                                                            bundle: #bundle)
+                                      : String(localized: "or later", bundle: #bundle)))
             }
         }
         if expert, let license = app.license?.trimmingCharacters(in: .whitespaces), !license.isEmpty {
-            facts.append(Fact(label: "License", value: Self.shortLicense(license),
-                              caption: app.isOpenSource == true ? "Open source" : nil))
+            let caption = app.isOpenSource == true ? String(localized: "Open source", bundle: #bundle) : nil
+            facts.append(Fact(label: String(localized: "License", bundle: #bundle), value: Self.shortLicense(license),
+                              caption: caption))
         }
         if expert, let kind {
-            facts.append(Fact(label: "Kind", value: kind.value, caption: kind.caption))
+            facts.append(Fact(label: String(localized: "Kind", bundle: #bundle), value: kind.value,
+                              caption: kind.caption))
         }
         return facts
     }
@@ -123,10 +134,12 @@ struct ProductMetrics: View {
     private var versionCaption: String? {
         if let package = model.installedPackage(for: app.id), let update = model.updates[app.id],
            let installed = update.installedVersion ?? package.installedVersion {
-            return "You have \(Formatters.version(installed))"
+            return String(localized: "You have \(Formatters.version(installed))", bundle: #bundle)
         }
-        if app.autoUpdates, !model.preferences.includeSelfUpdatingApps { return "Updates itself" }
-        if model.installedPackage(for: app.id) != nil { return "Installed" }
+        if app.autoUpdates, !model.preferences.includeSelfUpdatingApps {
+            return String(localized: "Updates itself", bundle: #bundle)
+        }
+        if model.installedPackage(for: app.id) != nil { return String(localized: "Installed", bundle: #bundle) }
         if let releaseDate { return Formatters.relativeDate(releaseDate) }
         return nil
     }
@@ -138,7 +151,10 @@ struct ProductMetrics: View {
         let packageKind = model.installedPackage(for: app.id)?.kind
             ?? (model.effectiveOffer(for: app) ?? app.preferredOffer)?.kind
         guard let packageKind else { return nil }
-        return (packageKind.noun(expert: true).title, app.isCommandLine ? "Command line" : "Mac app")
+        let caption = app.isCommandLine
+            ? String(localized: "Command line", bundle: #bundle)
+            : String(localized: "Mac app", bundle: #bundle)
+        return (packageKind.noun(expert: true).title, caption)
     }
 }
 

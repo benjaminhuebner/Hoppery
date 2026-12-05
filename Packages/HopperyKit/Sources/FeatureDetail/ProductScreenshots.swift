@@ -49,8 +49,8 @@ struct ProductScreenshots: View {
                 }
                 .buttonStyle(.plain)
                 .pointerStyle(.zoomIn)
-                .accessibilityLabel("Screenshot of \(app.name)")
-                .accessibilityHint("Opens a larger view")
+                .accessibilityLabel(localized("Screenshot of \(app.name)"))
+                .accessibilityHint(localized("Opens a larger view"))
                 .frame(maxWidth: Self.singleMaxWidth, alignment: .leading)
                 .padding(.horizontal, Theme.Spacing.pageMargin)
             } else {
@@ -58,7 +58,7 @@ struct ProductScreenshots: View {
             }
             if urls.contains(where: Self.isAppStoreImage) {
                 // The Mac App Store page itself is linked once, in Details.
-                Text("Screenshots from the Mac App Store")
+                Text("Screenshots from the Mac App Store", bundle: #bundle)
                     .secondaryText()
                     .padding(.horizontal, Theme.Spacing.pageMargin)
             }

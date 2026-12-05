@@ -15,7 +15,7 @@ import SwiftUI
 struct ToolbarSearch: ViewModifier {
     @Binding var text: String
 
-    static let prompt = "Search apps"
+    static var prompt: String { String(localized: "Search apps") }
 
     func body(content: Content) -> some View {
         content

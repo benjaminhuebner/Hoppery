@@ -59,8 +59,8 @@ struct ProductBanner: View {
         .buttonStyle(.plain)
         .pointerStyle(.zoomIn)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width.value = $0 }
-        .accessibilityLabel("Screenshot of \(appName)")
-        .accessibilityHint("Opens a larger view")
+        .accessibilityLabel(localized("Screenshot of \(appName)"))
+        .accessibilityHint(localized("Opens a larger view"))
     }
 
     /// Landscape (a cropped portrait shot is a sliver of its middle) and large enough not to look soft.

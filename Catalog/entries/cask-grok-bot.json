@@ -1,7 +1,17 @@
 {
   "id": "cask:grok-bot",
-  "subtitle": "AI teammates for your work",
-  "description": "Grok Bot from xAI provides AI teammates that sign in to your team’s tools, work in Slack alongside people and take projects from start to finish, checking in when they need approval.\n\nEach bot has its own computer to work on, and you can add more bots as the work grows. Grok Bot is aimed at teams and businesses.",
+  "subtitle": "AI agents that work in Slack",
+  "description": "Grok Bot provides AI teammates that sign in to your team’s tools, work in Slack alongside people and take projects from start to finish, checking in when they need approval.\n\nEach bot has its own computer to work on, and you can add more bots when you need them. Grok Bot is aimed at teams and businesses.",
+  "localizations": {
+    "de": {
+      "subtitle": "KI-Agenten, die in Slack arbeiten",
+      "description": "Grok Bot stellt KI-Teammitglieder bereit, die sich bei den Tools deines Teams anmelden, in Slack mit Menschen zusammenarbeiten und Projekte von Anfang bis Ende erledigen. Wenn sie eine Freigabe brauchen, fragen sie nach.\n\nJeder Bot arbeitet an einem eigenen Computer, und bei Bedarf fügst du weitere Bots hinzu. Grok Bot richtet sich an Teams und Unternehmen."
+    },
+    "fr": {
+      "subtitle": "Agents IA travaillant dans Slack",
+      "description": "Grok Bot fournit des coéquipiers IA qui se connectent aux outils de votre équipe, travaillent dans Slack aux côtés de vos collègues et mènent des projets du début à la fin, en vous consultant quand ils ont besoin d’une validation.\n\nChaque bot a son propre ordinateur pour travailler, et vous pouvez ajouter des bots selon vos besoins. Grok Bot s’adresse aux équipes et aux entreprises."
+    }
+  },
   "categories": [
     "ai",
     "business"

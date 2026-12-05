@@ -58,9 +58,9 @@ public struct AppListImportSheet: View {
             isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
             presenting: confirmation
         ) { confirmation in
-            Button("Add and Install") { start(confirmation.items) }
+            Button(localized("Add and Install")) { start(confirmation.items) }
                 .keyboardShortcut(.defaultAction)
-            Button("Cancel", role: .cancel) {}
+            Button(localized("Cancel"), role: .cancel) {}
         } message: { confirmation in
             Text(confirmation.message)
         }
@@ -81,7 +81,8 @@ public struct AppListImportSheet: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(opened.cloudMac.map { "Install Apps from \($0.name)" } ?? "Install Apps from Your Other Mac")
+                Text(opened.cloudMac.map { String(localized: "Install Apps from \($0.name)", bundle: #bundle) }
+                     ?? String(localized: "Install Apps from Your Other Mac", bundle: #bundle))
                     .panelTitle()
                     .fixedSize(horizontal: false, vertical: true)
                 Text(summary(plan))
@@ -117,13 +118,14 @@ public struct AppListImportSheet: View {
             }
             .cardChrome()
         } else if case .failed(let message) = model.catalogPhase {
-            ErrorStateView(title: "Couldn’t Load Apps", message: message) {
+            ErrorStateView(title: String(localized: "Couldn’t Load Apps", bundle: #bundle), message: message) {
                 await model.refreshCatalog(policy: .reload)
             }
             .frame(maxWidth: .infinity, minHeight: 200)
             .cardChrome()
         } else {
-            LoadingStateView("Loading the apps on this list", layout: .list(rows: 4))
+            LoadingStateView(String(localized: "Loading the apps on this list", bundle: #bundle),
+                             layout: .list(rows: 4))
                 .padding(Theme.Spacing.l)
                 .frame(height: 4 * Self.rowHeight + Theme.Spacing.s, alignment: .top)
                 .clipped()
@@ -147,14 +149,14 @@ public struct AppListImportSheet: View {
         let chosen = choosable.filter(isChosen)
         return HStack(spacing: Theme.Spacing.m) {
             Toggle(sources: choosable.map(choice), isOn: \.self) {
-                Text("Select All")
+                Text("Select All", bundle: #bundle)
                     .font(Theme.Typography.body)
                     .foregroundStyle(.brewTextPrimary)
             }
             .toggleStyle(.checkbox)
             .disabled(choosable.isEmpty)
             Spacer(minLength: Theme.Spacing.m)
-            Text("\(Formatters.count(chosen.count)) of \(Formatters.count(choosable.count)) selected")
+            Text("\(Formatters.count(chosen.count)) of \(Formatters.count(choosable.count)) selected", bundle: #bundle)
                 .secondaryText()
                 .monospacedDigit()
                 .contentTransition(.numericText(value: Double(chosen.count)))
@@ -180,8 +182,9 @@ public struct AppListImportSheet: View {
                     ManagerNote(kind: kind)
                 }
                 if needsExpertMode {
-                    NoteLine(text: "Command line tools are part of expert mode.", systemImage: "terminal") {
-                        Button("Turn On Expert Mode") { model.setExpertMode(true) }
+                    NoteLine(text: String(localized: "Command line tools are part of expert mode.", bundle: #bundle),
+                             systemImage: "terminal") {
+                        Button(localized("Turn On Expert Mode")) { model.setExpertMode(true) }
                             .pillButton(.neutral)
                     }
                 }
@@ -199,23 +202,23 @@ public struct AppListImportSheet: View {
     private func footer(plan: [AppListPlanItem], chosen: [AppListPlanItem]) -> some View {
         HStack(spacing: Theme.Spacing.s) {
             if let mac = opened.cloudMac {
-                Button("Remove from iCloud…") { macToRemove = mac }
+                Button(localized("Remove from iCloud…")) { macToRemove = mac }
                     .buttonStyle(.brewText(.secondary))
-                    .help("Remove this Mac’s list from iCloud, for example after you sold it")
+                    .help(localized("Remove this list from iCloud, for example after you’ve sold that Mac"))
             }
             if isStarting {
                 ProgressView()
                     .controlSize(.small)
                     .padding(.leading, Theme.Spacing.s)
-                    .accessibilityLabel("Starting the installs")
+                    .accessibilityLabel(localized("Starting the installs"))
             }
             Spacer()
             if chosen.isEmpty, !started.isEmpty || plan.allSatisfy({ $0.status == .installed }) {
-                Button("Done") { dismiss() }
+                Button(localized("Done")) { dismiss() }
                     .pillButton(.primary, size: .large)
                     .keyboardShortcut(.defaultAction)
             } else {
-                Button(started.isEmpty ? "Cancel" : "Done", role: .cancel) { dismiss() }
+                Button(started.isEmpty ? localized("Cancel") : localized("Done"), role: .cancel) { dismiss() }
                     .pillButton(.neutral, size: .large)
                     .keyboardShortcut(.cancelAction)
                 Button(installTitle(chosen)) { install(chosen) }
@@ -279,27 +282,35 @@ public struct AppListImportSheet: View {
         let isAllInstalled = model.isReadyForAppList && plan.allSatisfy { $0.status == .installed }
         if let mac = opened.cloudMac {
             let updated = Formatters.relativeDateInSentence(mac.updatedAt)
-            guard model.isReadyForAppList else { return "Its list was updated \(updated)." }
-            if isAllInstalled {
-                return started.isEmpty ? "Everything on \(mac.name) is already on this Mac."
-                    : "Everything on \(mac.name) is on this Mac now."
+            guard model.isReadyForAppList else {
+                return String(localized: "Its list was updated \(updated).", bundle: #bundle)
             }
-            return "Choose the apps you want on this Mac. Its list was updated \(updated)."
+            if isAllInstalled {
+                return started.isEmpty
+                    ? String(localized: "Everything on \(mac.name) is already on this Mac.", bundle: #bundle)
+                    : String(localized: "Everything on \(mac.name) is on this Mac now.", bundle: #bundle)
+            }
+            return String(localized: "Choose the apps you want on this Mac. Its list was updated \(updated).",
+                          bundle: #bundle)
         }
         if isAllInstalled {
-            return started.isEmpty ? "Everything on this list is already on this Mac."
-                : "Everything on this list is on this Mac now."
+            return started.isEmpty
+                ? String(localized: "Everything on this list is already on this Mac.", bundle: #bundle)
+                : String(localized: "Everything on this list is on this Mac now.", bundle: #bundle)
         }
-        return "Choose the apps you want on this Mac."
+        return String(localized: "Choose the apps you want on this Mac.", bundle: #bundle)
     }
 
     private func installTitle(_ chosen: [AppListPlanItem]) -> String {
-        guard !chosen.isEmpty else { return "Install" }
+        guard !chosen.isEmpty else { return String(localized: "Install", bundle: #bundle) }
         let nouns = PackageKind.allCases
             .filter { kind in chosen.contains { $0.listedKind == kind } }
             .map(model.preferences.noun(for:))
-        if nouns.count == 1 { return "Install \(nouns[0].titleCount(chosen.count))" }
-        return "Install \(Formatters.count(chosen.count)) \(nouns.map(\.pluralTitle).joined(separator: " and "))"
+        if nouns.count == 1 {
+            return String(localized: "Install \(nouns[0].titleCount(chosen.count))", bundle: #bundle)
+        }
+        let kinds = nouns.map(\.pluralTitle).sentenceList
+        return String(localized: "Install \(Formatters.count(chosen.count)) \(kinds)", bundle: #bundle)
     }
 
     private static func missingManagers(_ plan: [AppListPlanItem]) -> [SourceKind] {
@@ -334,13 +345,24 @@ private struct Confirmation: Identifiable {
 
     var title: String {
         let taps = taps
-        return taps.count == 1 ? "Add and Trust “\(taps[0].tap)”?" : "Add and Trust \(taps.count) Sources?"
+        return taps.count == 1
+            ? String(localized: "Add and Trust “\(taps[0].tap)”?", bundle: #bundle)
+            : String(localized: "Add and Trust \(taps.count) Sources?", bundle: #bundle)
     }
 
     var message: String {
-        let what = namesTaps ? "a tap nobody reviewed" : "a developer’s source nobody reviewed"
-        return taps.map { tap in
-            "\(tap.names.englishList) \(tap.names.count == 1 ? "comes" : "come") from \(tap.tap), \(what). Adding it also trusts it, so Hoppery can install anything from it."
+        taps.map { tap in
+            let names = tap.names.sentenceList
+            return switch (namesTaps, tap.names.count == 1) {
+            case (true, true):
+                String(localized: "\(names) comes from \(tap.tap), a tap nobody reviewed. Adding it also marks it as trusted, so Hoppery can install anything from it.", bundle: #bundle)
+            case (true, false):
+                String(localized: "\(names) come from \(tap.tap), a tap nobody reviewed. Adding it also marks it as trusted, so Hoppery can install anything from it.", bundle: #bundle)
+            case (false, true):
+                String(localized: "\(names) comes from \(tap.tap), a developer’s source nobody reviewed. Adding it also marks it as trusted, so Hoppery can install anything from it.", bundle: #bundle)
+            case (false, false):
+                String(localized: "\(names) come from \(tap.tap), a developer’s source nobody reviewed. Adding it also marks it as trusted, so Hoppery can install anything from it.", bundle: #bundle)
+            }
         }
         .joined(separator: "\n\n")
     }
@@ -380,7 +402,7 @@ private struct ListRow: View {
                         .rowTitle()
                         .lineLimit(1)
                     if let failure {
-                        Text("Couldn’t install: \(failure)")
+                        Text("Couldn’t install: \(failure)", bundle: #bundle)
                             .font(Theme.Typography.secondary)
                             .foregroundStyle(.brewDanger)
                             .lineLimit(1)
@@ -449,7 +471,9 @@ private struct ListRow: View {
     private func detail(_ app: CatalogApp?) -> String {
         switch item.status {
         case .needsTap(let tap):
-            return model.preferences.expertMode ? "From \(tap)" : "From a developer’s source"
+            return model.preferences.expertMode
+                ? String(localized: "From \(tap)", bundle: #bundle)
+                : String(localized: "From a developer’s source", bundle: #bundle)
         default:
             return app?.displaySubtitle ?? model.preferences.noun(for: item.listedKind).title
         }
@@ -458,12 +482,14 @@ private struct ListRow: View {
     private var statusText: String? {
         switch item.status {
         case .available, .needsTap: nil
-        case .installed: "Installed"
-        case .installing: "Installing…"
-        case .checking: "Checking…"
-        case .needsManager(let kind): "Needs \(kind.displayName)"
-        case .needsExpertMode: "Expert mode only"
-        case .notAvailable, .notInHoppery: "Not available"
+        case .installed:
+            String(localized: "Installed (outcome)", defaultValue: "Installed", bundle: #bundle,
+                   comment: "What happened to one app or tool; not the Installed page.")
+        case .installing: String(localized: "Installing…", bundle: #bundle)
+        case .checking: String(localized: "Checking…", bundle: #bundle)
+        case .needsManager(let kind): String(localized: "Needs \(kind.displayName)", bundle: #bundle)
+        case .needsExpertMode: String(localized: "Expert mode only", bundle: #bundle)
+        case .notAvailable, .notInHoppery: String(localized: "Not available", bundle: #bundle)
         }
     }
 
@@ -472,11 +498,15 @@ private struct ListRow: View {
         case .needsManager(let kind):
             // Expert mode has no Sources pane in Settings: the managers are on the Homebrew page.
             model.preferences.expertMode
-                ? "\(kind.displayName) installs this. Install it below, or on the Homebrew page."
-                : "\(kind.displayName) installs this. Install it below, or in Settings → Sources."
-        case .needsExpertMode: "Command line tools are part of expert mode. Turn it on to install this one."
-        case .notAvailable: "None of the sources on this Mac can install it."
-        case .notInHoppery: "None of Hoppery’s sources offers it."
+                ? String(localized: "This needs \(kind.displayName). Install it below, or on the Homebrew page.",
+                         bundle: #bundle)
+                : String(localized: "This needs \(kind.displayName). Install it below, or in Settings → Sources.",
+                         bundle: #bundle)
+        case .needsExpertMode:
+            String(localized: "Command line tools are part of expert mode. Turn it on to install this one.",
+                   bundle: #bundle)
+        case .notAvailable: String(localized: "None of the sources on this Mac can install it.", bundle: #bundle)
+        case .notInHoppery: String(localized: "None of Hoppery’s sources offers it.", bundle: #bundle)
         default: nil
         }
     }
@@ -532,8 +562,10 @@ private struct ManagerNote: View {
 
     var body: some View {
         let installing = model.activeOperations.contains { $0.kind == .bootstrap && $0.sourceID == kind.sourceID }
-        NoteLine(text: "Some apps on this list need \(kind.displayName).", systemImage: "shippingbox") {
-            Button(installing ? "Installing \(kind.displayName)…" : "Install \(kind.displayName)") {
+        NoteLine(text: String(localized: "Some apps on this list need \(kind.displayName).", bundle: #bundle),
+                 systemImage: "shippingbox") {
+            Button(installing ? localized("Installing \(kind.displayName)…")
+                              : localized("Install \(kind.displayName)")) {
                 model.installManager(kind)
             }
             .pillButton(.neutral)

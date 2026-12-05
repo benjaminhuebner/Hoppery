@@ -2,6 +2,16 @@
   "id": "formula:git",
   "subtitle": "Distributed version control",
   "description": "Git tracks changes to files and lets many people work on the same project through branches, merges and remote repositories. It is the version control system behind GitHub, GitLab and most software projects.\n\nmacOS includes an older Git with the Xcode Command Line Tools. This installs the latest release.",
+  "localizations": {
+    "de": {
+      "subtitle": "Verteilte Versionskontrolle",
+      "description": "Git verfolgt Änderungen an Dateien und lässt viele Menschen über Branches, Merges und entfernte Repositorys am selben Projekt arbeiten. Git ist das Versionskontrollsystem hinter GitHub, GitLab und den meisten Softwareprojekten.\n\nmacOS bringt mit den Xcode Command Line Tools ein älteres Git mit. Homebrew installiert die neueste Version."
+    },
+    "fr": {
+      "subtitle": "Gestion de versions distribuée",
+      "description": "Git suit les modifications des fichiers et permet à de nombreuses personnes de travailler sur le même projet grâce aux branches, aux fusions et aux dépôts distants. C’est le système de gestion de versions sur lequel reposent GitHub, GitLab et la plupart des projets logiciels.\n\nmacOS inclut une version plus ancienne de Git avec les outils de ligne de commande de Xcode. Vous installez ici la dernière version."
+    }
+  },
   "categories": [
     "developer-tools"
   ],

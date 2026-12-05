@@ -30,6 +30,6 @@ extension HopperyModel {
 /// Placeholder rows while the formulae are being added to the catalog (`isLoadingFormulae`).
 struct FormulaeLoading: View {
     var body: some View {
-        LoadingStateView("Loading formulae…", layout: .list(rows: 5))
+        LoadingStateView(String(localized: "Loading formulae…", bundle: #bundle), layout: .list(rows: 5))
     }
 }

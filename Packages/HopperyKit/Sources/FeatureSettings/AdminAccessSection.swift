@@ -28,7 +28,7 @@ struct AdminAccessSection: View {
                     .selectionDisabled(!TouchIDSudo.isAvailable && mode != .touchID)
                 Text(AdminAccess.password.title).tag(AdminAccess.password)
             } label: {
-                Text("When an app needs your password")
+                Text("When an app needs your password", bundle: #bundle)
                 Text(explanation(for: mode))
             }
             .pickerStyle(.radioGroup)
@@ -51,8 +51,8 @@ struct AdminAccessSection: View {
 
     private func explanation(for mode: AdminAccess) -> String {
         switch mode {
-        case .helper: "Hoppery’s helper does it, also while Hoppery is closed."
-        case .touchID, .password: "Some updates then wait until you open Hoppery."
+        case .helper: String(localized: "Hoppery’s helper does it, also while Hoppery is closed.", bundle: #bundle)
+        case .touchID, .password: String(localized: "Some updates then wait until you open Hoppery.", bundle: #bundle)
         }
     }
 
@@ -85,13 +85,13 @@ private struct HelperStatusRow: View {
         LabeledContent {
             switch (status, model.helperHasPassword) {
             case (.requiresApproval?, _), (.enabled?, nil):
-                Button("Open System Settings") { model.openLoginItemsSettings() }
+                Button(localized("Open System Settings")) { model.openLoginItemsSettings() }
             case (.notRegistered?, _):
-                Button("Set Up") { Task { await model.registerHelper() } }
+                Button(localized("Set Up")) { Task { await model.registerHelper() } }
             case (.enabled?, false?):
-                Button("Enter Password…") { asksForPassword = true }
+                Button(localized("Enter Password…")) { asksForPassword = true }
             case (.enabled?, true?):
-                Button("Change Password…") { asksForPassword = true }
+                Button(localized("Change Password…")) { asksForPassword = true }
             default:
                 EmptyView()
             }
@@ -114,23 +114,23 @@ private struct HelperStatusRow: View {
 
     private func title(_ status: BackgroundItemStatus?) -> String {
         switch (status, model.helperHasPassword) {
-        case (.enabled?, true?): "Ready"
-        case (.enabled?, false?): "Enter your password once"
-        case (.enabled?, nil): "The helper doesn’t answer"
-        case (.requiresApproval?, _): "Allow Hoppery in System Settings"
-        case (.unavailable?, _): "Not available in this copy"
-        default: "Not set up"
+        case (.enabled?, true?): String(localized: "Ready", bundle: #bundle)
+        case (.enabled?, false?): String(localized: "Enter your password once", bundle: #bundle)
+        case (.enabled?, nil): String(localized: "The helper isn’t responding", bundle: #bundle)
+        case (.requiresApproval?, _): String(localized: "Allow Hoppery in System Settings", bundle: #bundle)
+        case (.unavailable?, _): String(localized: "Not available in this copy", bundle: #bundle)
+        default: String(localized: "Not set up", bundle: #bundle)
         }
     }
 
     private func detail(_ status: BackgroundItemStatus?) -> String? {
         switch (status, model.helperHasPassword) {
         case (.enabled?, true?): nil
-        case (.enabled?, false?): "The helper keeps it where only macOS can read it."
-        case (.enabled?, nil): "Turn Hoppery off and on in Login Items & Extensions."
-        case (.requiresApproval?, _): "Turn it on in Login Items & Extensions."
-        case (.unavailable?, _): "Hoppery asks for your password instead."
-        default: "Hoppery asks for your password until then."
+        case (.enabled?, false?): String(localized: "The helper keeps it where only macOS can read it.", bundle: #bundle)
+        case (.enabled?, nil): String(localized: "Turn Hoppery off and on in Login Items & Extensions.", bundle: #bundle)
+        case (.requiresApproval?, _): String(localized: "Turn it on in Login Items & Extensions.", bundle: #bundle)
+        case (.unavailable?, _): String(localized: "Hoppery asks for your password instead.", bundle: #bundle)
+        default: String(localized: "Hoppery asks for your password until then.", bundle: #bundle)
         }
     }
 }

@@ -15,14 +15,17 @@ struct LibrarySectionHeader<Icon: View, Trailing: View>: View {
     let title: String
     var count: Int?
     var subtitle: String?
+    /// The subtitle one part per line, shown where it doesn't fit on one.
+    var subtitleLines: [String]?
     @ViewBuilder let icon: Icon
     @ViewBuilder let trailing: Trailing
 
-    init(_ title: String, count: Int? = nil, subtitle: String? = nil, @ViewBuilder icon: () -> Icon,
-         @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: String, count: Int? = nil, subtitle: String? = nil, subtitleLines: [String]? = nil,
+         @ViewBuilder icon: () -> Icon, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.count = count
         self.subtitle = subtitle
+        self.subtitleLines = subtitleLines
         self.icon = icon()
         self.trailing = trailing()
     }
@@ -49,16 +52,31 @@ struct LibrarySectionHeader<Icon: View, Trailing: View>: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(subtitle)
-                        .font(Theme.Typography.secondary)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    ViewThatFits(in: .horizontal) {
+                        Self.subtitleText(subtitle)
+                        if let subtitleLines {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(Array(subtitleLines.enumerated()), id: \.offset) { _, line in
+                                    Self.subtitleText(line)
+                                }
+                            }
+                        }
+                    }
                 }
             }
             Spacer(minLength: Theme.Spacing.m)
+            // The controls keep their width: a longer translation wraps the subtitle, never a button.
             trailing
+                .fixedSize()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private static func subtitleText(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.Typography.secondary)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
     }
 }
 
@@ -88,7 +106,8 @@ struct LibraryKindSwitch: View {
 
     var body: some View {
         ControlRow {
-            ChipTabs("Show", selection: $kind, options: PackageKind.allCases) { kind in
+            ChipTabs(String(localized: "Show", bundle: #bundle), selection: $kind,
+                     options: PackageKind.allCases) { kind in
                 let noun = model.preferences.noun(for: kind).pluralTitle
                 let count = counts[kind] ?? 0
                 return count > 0 ? "\(noun) \(Formatters.count(count))" : noun

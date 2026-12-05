@@ -23,11 +23,12 @@ struct UninstallSheet: View {
             UninstallForm(app: app, removeDataByDefault: model.preferences.removeDataByDefault)
         } else {
             VStack(spacing: Theme.Spacing.l) {
-                EmptyStateView("App Not Found", systemImage: "questionmark.app.dashed",
-                               message: "This app isn’t installed anymore.")
+                EmptyStateView(String(localized: "App Not Found", bundle: #bundle),
+                               systemImage: "questionmark.app.dashed",
+                               message: String(localized: "This app isn’t installed anymore.", bundle: #bundle))
                 HStack {
                     Spacer()
-                    Button("Close") { dismiss() }
+                    Button(localized("Close")) { dismiss() }
                         .pillButton(.neutral, size: .large)
                         .keyboardShortcut(.cancelAction)
                 }
@@ -67,7 +68,7 @@ private struct UninstallForm: View {
             HStack(alignment: .top, spacing: Theme.Spacing.l) {
                 AppIconView(app: app, size: 56)
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text("Uninstall \(app.name)?")
+                    Text("Uninstall \(app.name)?", bundle: #bundle)
                         .panelTitle()
                     Text(explanation(installed: installed))
                         .font(Theme.Typography.body)
@@ -90,7 +91,7 @@ private struct UninstallForm: View {
 
             if model.preferences.expertMode, let command = expertCommand(cleanup: cleanup) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Command").groupLabel()
+                    Text("Command", bundle: #bundle).groupLabel()
                     Text(verbatim: "$ \(command)")
                         .font(Theme.Typography.code)
                         .foregroundStyle(.brewTextPrimary)
@@ -105,11 +106,11 @@ private struct UninstallForm: View {
 
             HStack(spacing: Theme.Spacing.m) {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(localized("Cancel"), role: .cancel) { dismiss() }
                     .pillButton(.neutral, size: .large)
                     .keyboardShortcut(.cancelAction)
                 // Destructive, so never the default button: Return doesn't remove an app.
-                Button("Uninstall", role: .destructive) {
+                Button(localized("Uninstall"), role: .destructive) {
                     uninstall(cleanup: cleanup)
                 }
                 .pillButton(.destructive, size: .large)
@@ -140,12 +141,14 @@ private struct UninstallForm: View {
     private func explanation(installed: InstalledPackage?) -> String {
         if let installed {
             let sentence = model.removalSentence(for: app, installed: installed)
-            return isCommandLine ? sentence + " Other tools that depend on it may stop working." : sentence
+            guard isCommandLine else { return sentence }
+            let others = String(localized: "Other tools that depend on it may stop working.", bundle: #bundle)
+            return sentence + " " + others
         }
         if model.installState(for: app.id) == .installedExternally {
-            return "\(app.name) will be moved to the Trash."
+            return String(localized: "\(app.name) will be moved to the Trash.", bundle: #bundle)
         }
-        return "\(app.name) isn’t installed."
+        return String(localized: "\(app.name) isn’t installed.", bundle: #bundle)
     }
 
     private var packageCleanup: Bool {
@@ -187,7 +190,7 @@ private struct UninstallForm: View {
         // Nil also means the removal waits for the answer about a blocked package manager (Xcode's license): the
         // sheet asking it is up, and the removal runs once it's answered. That isn't a failure.
         if operation == nil, model.blockerRequest == nil {
-            model.showBanner("\(app.name) isn’t installed anymore", kind: .info)
+            model.showBanner(String(localized: "\(app.name) isn’t installed anymore", bundle: #bundle), kind: .info)
         }
         dismiss()
     }
@@ -203,7 +206,8 @@ struct PackageCleanupInfo {
     let mayDeletePermanently: Bool
 
     var alsoRuns: String {
-        "\(sourceName) also removes files it lists for \(appName). Some are deleted permanently."
+        String(localized: "\(sourceName) also removes files it lists for \(appName). Some are deleted permanently.",
+               bundle: #bundle)
     }
 }
 

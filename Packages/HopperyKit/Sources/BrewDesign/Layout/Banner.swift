@@ -50,8 +50,8 @@ struct BannerView: View {
                     .contentShape(.circle)
             }
             .buttonStyle(.borderless)
-            .help("Dismiss")
-            .accessibilityLabel("Dismiss")
+            .help(localized("Dismiss"))
+            .accessibilityLabel(localized("Dismiss"))
         }
         .padding(.vertical, 10)
         .padding(.leading, 14)

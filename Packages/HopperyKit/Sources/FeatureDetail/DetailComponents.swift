@@ -67,18 +67,18 @@ struct ExpandableText: View {
             }
             .modifier(BoxedText(isBoxed: isBoxed))
             if isTruncated, !isExpanded {
-                Button("More") {
+                Button(localized("More")) {
                     withBrewAnimation { isExpanded = true }
                 }
                 .buttonStyle(.brewText)
-                .accessibilityLabel("Show more")
+                .accessibilityLabel(localized("Show more"))
             } else if isExpanded, fullHeight > Self.lessThreshold {
                 // A long text (a README) can be folded again instead of scrolled past.
-                Button("Less") {
+                Button(localized("Less")) {
                     withBrewAnimation { isExpanded = false }
                 }
                 .buttonStyle(.brewText)
-                .accessibilityLabel("Show less")
+                .accessibilityLabel(localized("Show less"))
             }
         }
         .frame(maxWidth: isBoxed ? .infinity : ProductLayout.textWidth, alignment: .leading)

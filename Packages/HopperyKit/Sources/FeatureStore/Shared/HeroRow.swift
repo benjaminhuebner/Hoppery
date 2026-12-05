@@ -91,14 +91,14 @@ struct HeroSlot: View {
                     .aspectRatio(HeroRowLayout.aspectRatio, contentMode: .fit)
                     .padding(.bottom, Self.footerHeight)
                     .transition(.opacity)
-                    .accessibilityLabel("Loading featured apps…")
+                    .accessibilityLabel(localized("Loading featured apps…"))
             case .carousel(let items):
                 // One page has no dots; its footer stays empty so the height doesn't change when pages are added.
                 HeroCarousel(items: items, aspectRatio: HeroRowLayout.aspectRatio)
                     .padding(.bottom, items.count > 1 ? 0 : Self.footerHeight)
                     .transition(.opacity)
                     .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Featured")
+                    .accessibilityLabel(localized("Featured"))
             case .fallback(let app):
                 IconHeroCard(app: app)
                     .padding(.bottom, Self.footerHeight)

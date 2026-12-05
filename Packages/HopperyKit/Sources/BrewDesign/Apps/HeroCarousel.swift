@@ -111,7 +111,7 @@ private struct PageDots: View {
                 }
                 .buttonStyle(PageDotStyle(isCurrent: index == current))
                 .help(names[index])
-                .accessibilityLabel("Show \(names[index])")
+                .accessibilityLabel(localized("Show \(names[index])"))
                 .accessibilityAddTraits(index == current ? .isSelected : [])
             }
         }

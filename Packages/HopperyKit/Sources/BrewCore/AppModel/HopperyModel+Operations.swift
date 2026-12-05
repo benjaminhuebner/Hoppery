@@ -21,8 +21,13 @@ extension HopperyModel {
         if let existing = activeOperation(for: id) { return existing }
         guard let offer = chosenOffer ?? installOffer(for: app) else {
             if let missing = missingManager(for: app) {
-                let place = preferences.expertMode ? "on the Homebrew page" : "in Settings → Sources"
-                showBanner("\(app.name) needs \(missing.displayName). Install it \(place).", kind: .problem)
+                let manager = missing.displayName
+                showBanner(preferences.expertMode
+                           ? String(localized: "\(app.name) needs \(manager). Install it on the Homebrew page.",
+                                    bundle: #bundle, comment: "1: an app, 2: Homebrew or zerobrew.")
+                           : String(localized: "\(app.name) needs \(manager). Install it in Settings → Sources.",
+                                    bundle: #bundle, comment: "1: an app, 2: Homebrew or zerobrew."),
+                           kind: .problem)
             } else {
                 showBanner(BrewError.noSourceAvailable(app.name).brewMessage, kind: .problem)
             }
@@ -137,7 +142,7 @@ extension HopperyModel {
             let op = BrewOperation(kind: .uninstall, title: app.name, appID: id, sourceID: nil)
             let items = [LeftoverItem(url: url, kind: .other)] + leftovers
             enqueue(op, lane: .files) { reporter in
-                reporter.phase("Moving to Trash")
+                reporter.phase(String(localized: "Moving to the Trash", bundle: #bundle, comment: "Status of an app."))
                 try await leftoverService.moveToTrash(items, bundleIdentifier: app.bundleIdentifier, appName: app.name,
                                                       reporter: reporter)
             } completion: { [weak self] op in
@@ -264,11 +269,20 @@ extension HopperyModel {
     /// What uninstalling an installed package does, in one sentence; expert mode names the package manager.
     public func removalSentence(for app: CatalogApp, installed package: InstalledPackage) -> String {
         // Drivers and plug-ins (BlackHole, a font) aren't in Applications.
-        let place = !uninstallsAsCommandLineTool(app) && (package.appPath != nil || canOpen(app.id))
-            ? "your Applications folder" : "your Mac"
-        return preferences.expertMode
-            ? "\(sourceName(of: package.sourceID)) removes \(app.name) from \(place)."
-            : "\(app.name) will be removed from \(place)."
+        let inApplications = !uninstallsAsCommandLineTool(app) && (package.appPath != nil || canOpen(app.id))
+        let source = sourceName(of: package.sourceID), name = app.name
+        return switch (preferences.expertMode, inApplications) {
+        case (true, true):
+            String(localized: "\(source) removes \(name) from your Applications folder.", bundle: #bundle,
+                   comment: "1: Homebrew or zerobrew, 2: an app.")
+        case (true, false):
+            String(localized: "\(source) removes \(name) from your Mac.", bundle: #bundle,
+                   comment: "1: Homebrew or zerobrew, 2: an app or command line tool.")
+        case (false, true):
+            String(localized: "\(name) will be removed from your Applications folder.", bundle: #bundle)
+        case (false, false):
+            String(localized: "\(name) will be removed from your Mac.", bundle: #bundle)
+        }
     }
 
     // MARK: - Detail extras
@@ -414,13 +428,17 @@ extension HopperyModel {
                                        appName: String, reporter: OperationReporter) async throws {
         let existing = items.filter { FileManager.default.fileExists(atPath: $0.url.path) }
         guard !existing.isEmpty else { return }
-        reporter.phase("Removing app data")
+        reporter.phase(String(localized: "Removing app data", bundle: #bundle, comment: "Status of an app."))
         do {
             try await service.moveToTrash(existing, bundleIdentifier: bundleIdentifier, appName: appName, reporter: reporter)
         } catch where (error as? BrewError) == .userCancelled && !Task.isCancelled {
             let stayed = existing.filter { FileManager.default.fileExists(atPath: $0.url.path) }
-            reporter.info("Skipped: the administrator prompt for the selected app data was cancelled"
-                + (stayed.isEmpty ? "." : ". Not moved to the Trash:"))
+            reporter.info(stayed.isEmpty
+                ? String(localized: "The administrator prompt was cancelled, so the selected app data wasn’t moved to the Trash.",
+                         bundle: #bundle)
+                : String(
+                    localized: "The administrator prompt was cancelled, so these items weren’t moved to the Trash:",
+                    bundle: #bundle, comment: "Followed by lines with the items’ paths."))
             for item in stayed { reporter.info(item.url.path) }
         }
     }

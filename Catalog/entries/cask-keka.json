@@ -2,6 +2,16 @@
   "id": "cask:keka",
   "subtitle": "Compress and extract archives",
   "description": "Keka creates and extracts archives in many formats, including 7z, ZIP, TAR, GZIP and XZ, and extracts RAR, ISO and others. Drag files onto its window or Dock icon, protect archives with AES-256 passwords and split large archives into parts.",
+  "localizations": {
+    "de": {
+      "subtitle": "Archive packen und entpacken",
+      "description": "Keka erstellt und entpackt Archive in vielen Formaten, darunter 7z, ZIP, TAR, GZIP und XZ, und entpackt RAR, ISO und weitere. Ziehe Dateien auf das Fenster oder das Dock-Symbol, schütze Archive mit AES-256-Passwörtern und zerlege große Archive in mehrere Teile."
+    },
+    "fr": {
+      "subtitle": "Compresser et décompresser",
+      "description": "Keka crée et extrait des archives dans de nombreux formats, dont 7z, ZIP, TAR, GZIP et XZ, et sait aussi extraire les RAR, ISO et autres. Faites glisser des fichiers sur sa fenêtre ou sur son icône dans le Dock, protégez les archives par un mot de passe AES-256 et découpez les grosses archives en plusieurs parties."
+    }
+  },
   "categories": [
     "utilities"
   ],

@@ -52,8 +52,10 @@ enum OperationRetry {
         }
         // A start that waits for the answer about a blocked manager (the sheet is up) hasn't failed.
         if !started, model.bannerMessage == nil, model.blockerRequest == nil {
-            model.showBanner("\(operation.title) couldn’t start again. Its source may not be available right now.",
-                             kind: .problem)
+            model.showBanner(String(
+                localized: "Couldn’t try \(operation.title) again. Its source may not be available right now.",
+                bundle: #bundle
+            ), kind: .problem)
         }
     }
 
@@ -75,9 +77,9 @@ struct RetryButton: View {
 
     var body: some View {
         if operation.kind == .uninstall, let id = operation.appID {
-            Button("Try Again…") { uninstallAgain(id) }
+            Button(localized("Try Again…")) { uninstallAgain(id) }
         } else {
-            Button("Try Again") { OperationRetry.retry(operation, model: model) }
+            Button(localized("Try Again")) { OperationRetry.retry(operation, model: model) }
         }
     }
 }

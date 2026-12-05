@@ -24,9 +24,12 @@ public enum AdminAccess: String, Codable, Sendable, CaseIterable, Identifiable {
     /// The option's name in Settings → Permissions ("When an app needs your password").
     public var title: String {
         switch self {
-        case .helper: "Don’t ask me"
-        case .touchID: "Ask with Touch ID"
-        case .password: "Ask for my password"
+        case .helper: String(localized: "Don’t ask me", bundle: #bundle,
+                             comment: "Option for when an app needs the administrator password: the helper answers.")
+        case .touchID: String(localized: "Ask with Touch ID", bundle: #bundle,
+                              comment: "Option for when an app needs the administrator password.")
+        case .password: String(localized: "Ask for my password", bundle: #bundle,
+                               comment: "Option for when an app needs the administrator password.")
         }
     }
 }

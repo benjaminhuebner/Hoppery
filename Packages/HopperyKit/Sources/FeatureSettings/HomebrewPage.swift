@@ -111,10 +111,17 @@ private struct HomebrewHeader: View {
 
     /// "Version 7.0.15 · Updated 2 days ago". The path is in the Homebrew row.
     private func summary(_ status: BackendStatus) -> String {
-        guard status.isInstalled else { return status == .unknown ? "Checking…" : "Not installed" }
-        var parts: [String] = [status.version.map { "Version \(Formatters.version($0))" } ?? "Installed"]
+        guard status.isInstalled else {
+            return status == .unknown
+                ? String(localized: "Checking…", bundle: #bundle)
+                : String(localized: "Not installed", bundle: #bundle)
+        }
+        var parts: [String] = [
+            status.version.map { String(localized: "Version \(Formatters.version($0))", bundle: #bundle) }
+                ?? String(localized: "Installed", bundle: #bundle)
+        ]
         if let updated = model.lastManagerUpdate(.homebrew) {
-            parts.append("Updated \(Formatters.relativeDateInSentence(updated))")
+            parts.append(String(localized: "Updated \(Formatters.relativeDateInSentence(updated))", bundle: #bundle))
         }
         return parts.joined(separator: " · ")
     }
@@ -135,21 +142,21 @@ private struct HomebrewUpdateButton: View {
                     HStack(spacing: Theme.Spacing.s) {
                         ProgressView()
                             .controlSize(.small)
-                        Text("Updating…")
+                        Text("Updating…", bundle: #bundle)
                     }
                 }
                 .pillButton(newer == nil ? .neutral : .primary, size: .large)
                 .disabled(true)
             } else if let newer {
-                Button("Update to \(Formatters.version(newer))") { model.updateManager(.homebrew) }
+                Button(localized("Update to \(Formatters.version(newer))")) { model.updateManager(.homebrew) }
                     .pillButton(.primary, size: .large)
             } else {
-                Button("Update Homebrew") { model.updateManager(.homebrew) }
+                Button(localized("Update Homebrew")) { model.updateManager(.homebrew) }
                     .pillButton(.neutral, size: .large)
             }
         }
         .disabled(!status.isUsable)
-        .help("Runs brew update")
+        .help(localized("Runs brew update"))
     }
 }
 
@@ -276,7 +283,8 @@ private struct HomebrewGroup: View {
     var body: some View {
         @Bindable var preferences = model.preferences
         let state = model.housekeeping
-        PageGroup(title: "Homebrew", kind: .homebrew, tag: "Required", footer: AutoUpdateRow.footer) {
+        PageGroup(title: "Homebrew", kind: .homebrew, tag: String(localized: "Required", bundle: #bundle),
+                  footer: AutoUpdateRow.footer) {
             if !state.isCheckingHealth, let notice = model.visibleHomebrewNotice {
                 HomebrewNoticeCard(notice: notice, embedded: true)
                 PageRow(checkedTitle(state), indented: true) {
@@ -289,15 +297,16 @@ private struct HomebrewGroup: View {
                     symbol(state)
                 } detail: {
                     if !state.isCheckingHealth, let checked = state.record.lastHealthCheck {
-                        Text("Checked \(Formatters.relativeDateInSentence(checked))").secondaryText()
+                        Text("Checked \(Formatters.relativeDateInSentence(checked))", bundle: #bundle).secondaryText()
                     }
                 } trailing: {
                     checkNowButton(state)
                 }
             }
-            UpkeepSwitchRow(title: "Check health daily", command: "brew doctor --json", isOn: $preferences.dailyHealthCheck)
+            UpkeepSwitchRow(title: String(localized: "Check health daily", bundle: #bundle),
+                            command: "brew doctor --json", isOn: $preferences.dailyHealthCheck)
             AutoUpdateRow(kind: .homebrew, isOn: $preferences.autoUpdateHomebrew, isEnabled: true)
-            PageRow("Location", regular: true) {
+            PageRow(String(localized: "Location", bundle: #bundle), regular: true) {
                 EmptyView()
             } detail: {
                 ManagerStatusLines(kind: .homebrew, style: .path)
@@ -309,28 +318,32 @@ private struct HomebrewGroup: View {
                 ManagerPathMenuItems(kind: .homebrew)
                 if let homepage = model.source(SourceKind.homebrew.sourceID)?.homepage, homepage.isWebURL {
                     Divider()
-                    Button("Open Website") { NSWorkspace.shared.open(homepage) }
+                    Button(localized("Open Website")) { NSWorkspace.shared.open(homepage) }
                 }
             }
         }
     }
 
     private func checkNowButton(_ state: Housekeeping) -> some View {
-        Button("Check Now") { Task { await model.checkHealthNow() } }
+        Button(localized("Check Now")) { Task { await model.checkHealthNow() } }
             .disabled(state.isCheckingHealth)
     }
 
     /// Under a notice: never "No problems found".
     private func checkedTitle(_ state: Housekeeping) -> String {
-        guard let checked = state.record.lastHealthCheck else { return "Not checked yet" }
-        return "Checked \(Formatters.relativeDateInSentence(checked))"
+        guard let checked = state.record.lastHealthCheck else {
+            return String(localized: "Not checked yet", bundle: #bundle)
+        }
+        return String(localized: "Checked \(Formatters.relativeDateInSentence(checked))", bundle: #bundle)
     }
 
     private func title(_ state: Housekeeping) -> String {
-        if state.isCheckingHealth { return "Checking…" }
-        guard state.record.lastHealthCheck != nil else { return "Not checked yet" }
+        if state.isCheckingHealth { return String(localized: "Checking…", bundle: #bundle) }
+        guard state.record.lastHealthCheck != nil else { return String(localized: "Not checked yet", bundle: #bundle) }
         // A hidden notice is still a finding: don't call that "no problems".
-        return state.record.notices.isEmpty ? "No problems found" : "Nothing needs your attention"
+        return state.record.notices.isEmpty
+            ? String(localized: "No problems found", bundle: #bundle)
+            : String(localized: "Nothing needs your attention", bundle: #bundle)
     }
 
     @ViewBuilder
@@ -338,7 +351,7 @@ private struct HomebrewGroup: View {
         if state.isCheckingHealth {
             ProgressView()
                 .controlSize(.small)
-                .accessibilityLabel("Checking")
+                .accessibilityLabel(localized("Checking"))
         } else {
             Image(systemName: state.record.lastHealthCheck == nil ? "questionmark.circle" : "checkmark.circle.fill")
                 .font(.system(size: 20))
@@ -357,9 +370,10 @@ private struct ZerobrewGroup: View {
         @Bindable var preferences = model.preferences
         let zerobrew = model.source(SourceKind.zerobrew.sourceID)
         let isOn = zerobrew?.isEnabled == true
-        PageGroup(title: "zerobrew", kind: .zerobrew, tag: "Beta",
-                  footer: "zerobrew installs formulae and casks that are only command line programs. Mac apps always come from Homebrew.") {
-            PageRow("Use zerobrew") {
+        PageGroup(title: "zerobrew", kind: .zerobrew, tag: String(localized: "Beta", bundle: #bundle),
+                  footer: String(localized: "zerobrew installs formulae and casks that are only command line programs. Mac apps always come from Homebrew.",
+                                 bundle: #bundle)) {
+            PageRow(String(localized: "Use zerobrew", bundle: #bundle)) {
                 EmptyView()
             } detail: {
                 ManagerStatusLines(kind: .zerobrew, style: .version)
@@ -367,7 +381,7 @@ private struct ZerobrewGroup: View {
                 HStack(spacing: Theme.Spacing.m) {
                     ManagerActionButton(kind: .zerobrew)
                     if let zerobrew {
-                        Toggle("Use zerobrew", isOn: Binding(
+                        Toggle(localized("Use zerobrew"), isOn: Binding(
                             get: { zerobrew.isEnabled },
                             set: { on in withBrewAnimation(Theme.Motion.smooth) { model.setSource(zerobrew.id, enabled: on) } }
                         ))
@@ -382,7 +396,7 @@ private struct ZerobrewGroup: View {
             if let zerobrew {
                 preferredRow(zerobrew, isEnabled: isOn)
             }
-            PageRow("Location", regular: true) {
+            PageRow(String(localized: "Location", bundle: #bundle), regular: true) {
                 EmptyView()
             } detail: {
                 ManagerStatusLines(kind: .zerobrew, style: .path)
@@ -395,15 +409,15 @@ private struct ZerobrewGroup: View {
 
     /// The order of the two sources, as a pop-up.
     private func preferredRow(_ zerobrew: PackageSource, isEnabled: Bool) -> some View {
-        PageRow("Preferred for formulae", regular: true) {
+        PageRow(String(localized: "Preferred for formulae", bundle: #bundle), regular: true) {
             EmptyView()
         } trailing: {
-            Picker("Preferred for formulae", selection: Binding(
+            Picker(localized("Preferred for formulae"), selection: Binding(
                 get: { model.shownSources.first?.kind ?? .homebrew },
                 set: { move(zerobrew, toFront: $0 == .zerobrew) }
             )) {
-                Text("zerobrew").tag(SourceKind.zerobrew)
-                Text("Homebrew").tag(SourceKind.homebrew)
+                Text(verbatim: "zerobrew").tag(SourceKind.zerobrew)
+                Text(verbatim: "Homebrew").tag(SourceKind.homebrew)
             }
             .pickerStyle(.menu)
             .labelsHidden()
@@ -426,19 +440,21 @@ private struct AutoUpdateRow: View {
     @Binding var isOn: Bool
     let isEnabled: Bool
 
-    static let footer = "Automatic updates run about once a day, also while Hoppery is closed."
+    static var footer: String {
+        String(localized: "Automatic updates run about once a day, also while Hoppery is closed.", bundle: #bundle)
+    }
 
     var body: some View {
-        PageRow("Update automatically", regular: true) {
+        PageRow(String(localized: "Update automatically", bundle: #bundle), regular: true) {
             EmptyView()
         } trailing: {
-            Toggle("Update \(kind.displayName) automatically", isOn: $isOn)
+            Toggle(localized("Update \(kind.displayName) automatically"), isOn: $isOn)
                 .toggleStyle(.switch)
                 .labelsHidden()
                 .controlSize(.small)
                 .goldSwitch()
         }
-        .help("About once a day, also while Hoppery is closed")
+        .help(localized("About once a day, also while Hoppery is closed"))
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.45)
     }
@@ -471,11 +487,11 @@ private struct SourcesSummaryGroup: View {
 
     var body: some View {
         let taps = model.taps
-        PageGroup(title: "Sources", trailing: {
-            NavigationLink("Manage Sources…", value: StoreRoute.sources)
+        PageGroup(title: String(localized: "Sources", bundle: #bundle), trailing: {
+            NavigationLink(localized("Manage Sources…"), value: StoreRoute.sources)
                 .buttonStyle(.brewText)
         }) {
-            PageRow("Homebrew Casks and Formulae") {
+            PageRow(String(localized: "Homebrew Casks and Formulae", bundle: #bundle)) {
                 SourceIcon(kind: .homebrew, size: HomebrewPageMetrics.rowIcon)
                     .accessibilityHidden(true)
             } detail: {
@@ -483,7 +499,9 @@ private struct SourcesSummaryGroup: View {
                 Text(builtInDetail).secondaryText().lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             NavigationLink(value: StoreRoute.sources) {
-                PageRow(taps.isEmpty ? "No developer sources" : (taps.count == 1 ? "1 developer source" : "\(taps.count) developer sources")) {
+                PageRow(taps.isEmpty
+                        ? String(localized: "No developer sources", bundle: #bundle)
+                        : String(localized: "\(taps.count) developer sources", bundle: #bundle)) {
                     Image(systemName: "shippingbox")
                         .font(.system(size: 18))
                         .foregroundStyle(.brewTextSecondary)
@@ -504,24 +522,26 @@ private struct SourcesSummaryGroup: View {
 
     /// "Reviewed by Homebrew · 4,185 casks and 7,950 formulae".
     private var builtInDetail: String {
-        "Reviewed by Homebrew · " + Self.counts(casks: model.homebrewPackageCount(of: .cask),
-                                                formulae: model.homebrewPackageCount(of: .formula))
+        let counts = Self.counts(casks: model.homebrewPackageCount(of: .cask),
+                                 formulae: model.homebrewPackageCount(of: .formula))
+        return String(localized: "Reviewed by Homebrew · \(counts)", bundle: #bundle)
     }
 
     /// "4 casks and 20 formulae": expert mode's words.
     private static func counts(casks: Int, formulae: Int) -> String {
-        "\(PackageKind.cask.noun(expert: true).count(casks)) and \(PackageKind.formula.noun(expert: true).count(formulae))"
+        let casks = PackageKind.cask.noun(expert: true).count(casks)
+        let formulae = PackageKind.formula.noun(expert: true).count(formulae)
+        return String(localized: "\(casks) and \(formulae)", bundle: #bundle,
+                      comment: "Counts of Homebrew packages, such as “4 casks and 20 formulae”.")
     }
 
     /// "4 casks and 20 formulae · last change 2 hours ago".
     private func detail(_ taps: [HomebrewTap]) -> String {
-        guard !taps.isEmpty else { return "Add one a developer gave you" }
-        var line = Self.counts(casks: taps.reduce(0) { $0 + $1.caskTokens.count },
-                               formulae: taps.reduce(0) { $0 + $1.formulaNames.count })
-        if let last = taps.compactMap(\.lastChange).max() {
-            line += " · last change \(Formatters.relativeDateInSentence(last))"
-        }
-        return line
+        guard !taps.isEmpty else { return String(localized: "Add one a developer gave you", bundle: #bundle) }
+        let counts = Self.counts(casks: taps.reduce(0) { $0 + $1.caskTokens.count },
+                                 formulae: taps.reduce(0) { $0 + $1.formulaNames.count })
+        guard let last = taps.compactMap(\.lastChange).max() else { return counts }
+        return String(localized: "\(counts) · last change \(Formatters.relativeDateInSentence(last))", bundle: #bundle)
     }
 }
 
@@ -548,43 +568,47 @@ private struct StorageGroup: View {
         @Bindable var preferences = model.preferences
         let state = model.housekeeping
         let isBusy = state.isCleaningUp || state.isRemovingDependencies
-        PageGroup(title: "Storage") {
-            PageRow("Old versions and downloads") {
+        PageGroup(title: String(localized: "Storage", bundle: #bundle)) {
+            PageRow(String(localized: "Old versions and downloads", bundle: #bundle)) {
                 EmptyView()
             } detail: {
                 Text(cleanupDetail(state)).secondaryText().lineLimit(1)
             } trailing: {
                 HStack(spacing: Theme.Spacing.s) {
-                    if state.isCleaningUp { ProgressView().controlSize(.small).accessibilityLabel("Cleaning up") }
-                    Button("Clean Up Now") { Task { await model.cleanUpNow() } }
+                    if state.isCleaningUp {
+                        ProgressView().controlSize(.small).accessibilityLabel(localized("Cleaning up"))
+                    }
+                    Button(localized("Clean Up Now")) { Task { await model.cleanUpNow() } }
                         .disabled(isBusy || !model.canCleanUp)
                 }
             }
-            UpkeepSwitchRow(title: "Clean up weekly and after updates", command: "brew cleanup · zb gc",
-                            isOn: $preferences.autoCleanup)
+            UpkeepSwitchRow(title: String(localized: "Clean up weekly and after updates", bundle: #bundle),
+                            command: "brew cleanup · zb gc", isOn: $preferences.autoCleanup)
             if !state.unneededDependencies.isEmpty {
-                PageRow("Formulae nothing uses") {
+                PageRow(String(localized: "Formulae nothing uses", bundle: #bundle)) {
                     EmptyView()
                 } detail: {
-                    Text(state.unneededDependencies.englishList)
+                    Text(state.unneededDependencies.sentenceList)
                         .secondaryText()
                         .lineLimit(2)
                 } trailing: {
                     HStack(spacing: Theme.Spacing.s) {
-                        if state.isRemovingDependencies { ProgressView().controlSize(.small).accessibilityLabel("Removing") }
-                        Button("Remove…") { isConfirmingRemoval = true }
+                        if state.isRemovingDependencies {
+                            ProgressView().controlSize(.small).accessibilityLabel(localized("Removing"))
+                        }
+                        Button(localized("Remove…")) { isConfirmingRemoval = true }
                             .disabled(isBusy)
                     }
                 }
             }
-            PageRow("Hoppery’s cache") {
+            PageRow(String(localized: "Hoppery’s cache", bundle: #bundle)) {
                 EmptyView()
             } detail: {
                 Text(cacheDetail).secondaryText()
             } trailing: {
                 HStack(spacing: Theme.Spacing.s) {
-                    if isClearing { ProgressView().controlSize(.small).accessibilityLabel("Clearing") }
-                    Button("Clear Cache", action: clearCache).disabled(isClearing)
+                    if isClearing { ProgressView().controlSize(.small).accessibilityLabel(localized("Clearing")) }
+                    Button(localized("Clear Cache"), action: clearCache).disabled(isClearing)
                 }
             }
             if let failure = state.failure {
@@ -602,19 +626,23 @@ private struct StorageGroup: View {
 
     /// "667 MB can be freed · cleaned up 3 days ago", "Cleaned up 3 days ago", "Not cleaned up yet", "Cleaning up…".
     private func cleanupDetail(_ state: Housekeeping) -> String {
-        if state.isCleaningUp { return "Cleaning up…" }
+        if state.isCleaningUp { return String(localized: "Cleaning up…", bundle: #bundle) }
         let last = state.record.lastCleanup.map { Formatters.relativeDateInSentence($0.date) }
         if let bytes = state.reclaimableBytes, bytes > 0 {
-            let freeable = "\(Formatters.byteSize(bytes)) can be freed"
-            return last.map { "\(freeable) · cleaned up \($0)" } ?? freeable
+            let size = Formatters.byteSize(bytes)
+            guard let last else { return String(localized: "\(size) can be freed", bundle: #bundle) }
+            return String(localized: "\(size) can be freed · cleaned up \(last)", bundle: #bundle)
         }
-        return last.map { "Cleaned up \($0)" } ?? "Not cleaned up yet"
+        guard let last else { return String(localized: "Not cleaned up yet", bundle: #bundle) }
+        return String(localized: "Cleaned up \(last)", bundle: #bundle)
     }
 
     private var cacheDetail: String {
-        if isClearing { return "Clearing…" }
-        if let clearedAt { return "Cleared \(Formatters.relativeDateInSentence(clearedAt))" }
-        return "App info and images"
+        if isClearing { return String(localized: "Clearing…", bundle: #bundle) }
+        if let clearedAt {
+            return String(localized: "Cleared \(Formatters.relativeDateInSentence(clearedAt))", bundle: #bundle)
+        }
+        return String(localized: "App info and images", bundle: #bundle)
     }
 
     private func clearCache() {

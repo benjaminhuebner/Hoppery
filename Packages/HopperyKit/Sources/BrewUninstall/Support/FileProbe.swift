@@ -36,10 +36,10 @@ enum FileErrors {
     }
 
     /// What to do when macOS blocked a change (`EPERM`), said once per failure line.
-    static let appManagementStep = "Allow Hoppery in System Settings → Privacy & Security → App Management, then try again."
+    static let appManagementStep = String(localized: "Allow Hoppery in System Settings → Privacy & Security → App Management, then try again.", bundle: #bundle)
 
     /// What to do when macOS kept Hoppery out of another app's data.
-    static let appDataStep = "Allow it in Hoppery’s Settings → Permissions → Remove app data, then try again."
+    static let appDataStep = String(localized: "Allow it in Hoppery’s Settings → Permissions → Remove app data, then try again.", bundle: #bundle)
 
     /// Why `path` couldn't be moved to the Trash, by its name only (no folder path in the failure line). macOS's own
     /// text ("“x” couldn’t be moved to the Trash because …") would say the same sentence again; the caller writes it
@@ -48,12 +48,12 @@ enum FileErrors {
         let name = (path as NSString).lastPathComponent
         if TrashMover.isManagedContainer(URL(fileURLWithPath: path)) {
             // Another app's data (its container): macOS decides by "data from other apps", not by App Management.
-            return .unsupported("Couldn’t move the data in “\(name)” to the Trash because macOS blocked it. \(appDataStep)")
+            return .unsupported(String(localized: "Couldn’t move the data in “\(name)” to the Trash because macOS blocked it. \(appDataStep)", bundle: #bundle))
         }
         if isOperationNotPermitted(error) {
-            return .unsupported("Couldn’t move “\(name)” to the Trash because macOS blocked it. \(appManagementStep)")
+            return .unsupported(String(localized: "Couldn’t move “\(name)” to the Trash because macOS blocked it. \(appManagementStep)", bundle: #bundle))
         }
-        return .unsupported("Couldn’t move “\(name)” to the Trash. Try again, or drag it to the Trash in Finder.")
+        return .unsupported(String(localized: "Couldn’t move “\(name)” to the Trash. Try again, or drag it to the Trash in Finder.", bundle: #bundle))
     }
 }
 
