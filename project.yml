@@ -56,7 +56,6 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
-        HOPPERY_API_BASE_URL: "https://hoppery-api.benjaminhuebner.com"
         # LSHandlerRank for .hoppery app lists (Config/Info.plist).
         HOPPERY_DOCUMENT_HANDLER_RANK: Owner
         INFOPLIST_KEY_CFBundleDisplayName: Hoppery

@@ -48,7 +48,7 @@ A thin app target (`Hoppery/`) composes the local Swift package `Packages/Hopper
 | Module | Content |
 |---|---|
 | `BrewCore` | Models, service contracts, the observable app model, process runner |
-| `BrewCatalog` | Homebrew JSON API and analytics, curated catalog, taps, product page extras |
+| `BrewCatalog` | Homebrew JSON API and analytics, the Hoppery API, taps, product page extras |
 | `BrewEngine` | Homebrew and zerobrew backends, their installers, output parsing |
 | `BrewUninstall` | Finding an app's leftovers and moving them to the Trash |
 | `BrewHelper` | The privileged helper's side: who may ask what, kept passwords, running as root |
@@ -56,13 +56,14 @@ A thin app target (`Hoppery/`) composes the local Swift package `Packages/Hopper
 | `Feature*` | Store, product page, library, onboarding and settings UIs |
 
 `HopperyAgent` (updates while the app is closed), `HopperyHelper` (the root helper) and `hoppery-askpass` are small
-programs inside the app bundle. The curated catalog lives in `Catalog/` ([Catalog/README.md](Catalog/README.md)).
+programs inside the app bundle.
 
 ## Data sources
 
 - Homebrew JSON API and analytics: <https://formulae.brew.sh>
 - App icons, categories and bundle identifiers: [CaskFlow](https://github.com/alielsokary/CaskFlow) (MIT)
-- Curated descriptions and editorial content: `Catalog/`, bundled with the app as a fallback
+- Descriptions, categories and the editorial selection for Discover: the Hoppery API
+  (<https://hoppery.benjaminhuebner.com/api/v1>), with a copy in the app for offline use (`Scripts/update-seed.sh`)
 - Product page extras: Mac App Store lookup by bundle identifier, GitHub repository data, homepage preview images
 - The Homebrew and zerobrew logos are the projects' own (from <https://brew.sh> and
   <https://github.com/zerobrewhq/zerobrew>) and only name the package manager

@@ -9,7 +9,7 @@ import BrewCore
 import Foundation
 import Synchronization
 
-/// The production `CatalogService`: Homebrew API and analytics, the curated catalog (bundled seed as fallback),
+/// The production `CatalogService`: Homebrew API and analytics, the Hoppery API (bundled copy as fallback),
 /// CaskFlow data and local third-party taps, merged into one snapshot. Downloads are cached normalized with their
 /// ETag/Last-Modified, so `.cachedOnly` launches skip re-parsing 20+ MB of JSON and refreshes are cheap 304s.
 public final class LiveCatalogService: CatalogService, DownloadSizeService {
@@ -28,7 +28,7 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
     private let appStore: AppStoreLookup
     private let enrichmentService: EnrichmentService
     private let downloadSizes: DownloadSizeProbe
-    private let seedLoader: @Sendable () -> CuratedCatalog?
+    private let seedLoader: @Sendable () -> APISeed
 
     private struct MergeHints {
         var downloadURLs: [AppID: URL] = [:]
@@ -40,10 +40,10 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
 
     public convenience init(cacheDirectory: URL = ShellEnvironment.cachesDirectory.appending(path: "Catalog"),
                             session: URLSession = .brewCatalog) {
-        self.init(cacheDirectory: cacheDirectory, session: session, seed: { SeedCatalog.bundled })
+        self.init(cacheDirectory: cacheDirectory, session: session, seed: { APISeed.bundled })
     }
 
-    init(cacheDirectory: URL, session: URLSession, seed: @escaping @Sendable () -> CuratedCatalog?) {
+    init(cacheDirectory: URL, session: URLSession, seed: @escaping @Sendable () -> APISeed) {
         let store = CatalogDiskStore(directory: cacheDirectory)
         store.ensureDirectory()
         http = CatalogHTTPClient(session: session, store: store)
@@ -178,23 +178,22 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
         }
     }
 
-    /// The remote curated catalog, or the bundled seed when the remote one is unavailable or older, with its texts
-    /// in the language Hoppery shows (the cache keeps every language).
+    /// The Hoppery API's files, each the newer of the downloaded and the bundled copy, as the curated catalog with its
+    /// texts in the language Hoppery shows (the cache keeps every language).
     private func loadCurated(base: URL, policy: CachePolicy) async -> CuratedCatalog {
-        let remote = try? await http.load(curatedResource(base: base), policy: policy)
+        async let casks = try? http.load(apiResource(APICasks.self, "casks", base: base, timeout: 30), policy: policy)
+        async let formulae = try? http.load(apiResource(APIFormulae.self, "formulae", base: base), policy: policy)
+        async let discover = try? http.load(apiResource(APIDiscover.self, "discover", base: base), policy: policy)
         let seed = seedLoader()
-        return Self.newest(remote, seed).localized(to: AppLocale.display.language)
+        let catalog = await APICatalog.curated(casks: Self.newer(casks, seed.casks, \.updatedAt),
+                                               formulae: Self.newer(formulae, seed.formulae, \.updatedAt),
+                                               discover: Self.newer(discover, seed.discover, \.updatedAt), now: .now)
+        return catalog.localized(to: AppLocale.display.language)
     }
 
-    private static func newest(_ remote: CuratedCatalog?, _ seed: CuratedCatalog?) -> CuratedCatalog {
-        switch (remote, seed) {
-        case let (remote?, seed?):
-            if let seedDate = seed.generatedAt, let remoteDate = remote.generatedAt, seedDate > remoteDate { return seed }
-            return remote
-        case let (remote?, nil): return remote
-        case let (nil, seed?): return seed
-        case (nil, nil): return .empty
-        }
+    private static func newer<Value>(_ remote: Value?, _ seed: Value?, _ date: KeyPath<Value, Date>) -> Value? {
+        guard let remote, let seed else { return remote ?? seed }
+        return seed[keyPath: date] > remote[keyPath: date] ? seed : remote
     }
 
     // MARK: Resources
@@ -222,11 +221,12 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
         }
     }
 
-    private func curatedResource(base: URL) -> CachedResource<CuratedCatalog> {
-        let url = HopperyAPI.catalogURL(base: base)
-        return CachedResource(key: "curated-\(url.absoluteString.sha256Hex.prefix(12))-v2", url: url,
-                              maxAge: MaxAge.curated, timeout: 20) {
-            try JSONDecoder.brew.decode(CuratedCatalog.self, from: $0)
+    private func apiResource<Value: Codable & Sendable>(_ type: Value.Type, _ name: String, base: URL,
+                                                        timeout: TimeInterval = 20) -> CachedResource<Value> {
+        let url = HopperyAPI.fileURL(name, base: base)
+        return CachedResource(key: "api-\(name)-\(url.absoluteString.sha256Hex.prefix(12))-v1", url: url,
+                              maxAge: MaxAge.curated, timeout: timeout) {
+            try JSONDecoder.brew.decode(Value.self, from: $0)
         }
     }
 
@@ -243,19 +243,4 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
             try CaskFlow.decodeAddedDates($0)
         }
     }
-}
-
-/// The curated catalog shipped inside the app (`Resources/SeedCatalog.json`), used offline and on first launch.
-enum SeedCatalog {
-    /// Decoded once per launch.
-    static let bundled: CuratedCatalog? = {
-        guard let url = Bundle.module.url(forResource: "SeedCatalog", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        do {
-            return try JSONDecoder.brew.decode(CuratedCatalog.self, from: data)
-        } catch {
-            catalogLog.error("Bundled SeedCatalog.json is unreadable: \(String(describing: error), privacy: .public)")
-            return nil
-        }
-    }()
 }

@@ -28,6 +28,26 @@ public enum HopperyCode {
         return team(of: staticCode)
     }()
 
+    /// Where the running app really is. Opened from a download in place, it runs from a random read-only copy (App
+    /// Translocation) that can't be moved or trashed and is gone after it quits; this is the copy it came from.
+    public static var appBundleURL: URL {
+        originalURL(ofTranslocated: Bundle.main.bundleURL) ?? Bundle.main.bundleURL
+    }
+
+    /// The original of a translocated `url`; nil when it isn't translocated. Security exports these two calls without
+    /// a header, so they are looked up at run time.
+    static func originalURL(ofTranslocated url: URL) -> URL? {
+        typealias IsTranslocated = @convention(c) (CFURL, UnsafeMutablePointer<Bool>, UnsafeMutableRawPointer?) -> DarwinBoolean
+        typealias OriginalPath = @convention(c) (CFURL, UnsafeMutableRawPointer?) -> Unmanaged<CFURL>?
+        guard let security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY),
+              let isSymbol = dlsym(security, "SecTranslocateIsTranslocatedURL"),
+              let originalSymbol = dlsym(security, "SecTranslocateCreateOriginalPathForURL") else { return nil }
+        var translocated = false
+        guard unsafeBitCast(isSymbol, to: IsTranslocated.self)(url as CFURL, &translocated, nil).boolValue, translocated,
+              let original = unsafeBitCast(originalSymbol, to: OriginalPath.self)(url as CFURL, nil) else { return nil }
+        return original.takeRetainedValue() as URL
+    }
+
     /// The team that signed `code`; nil for Apple's own, ad-hoc signed and unsigned code.
     static func team(of code: SecStaticCode) -> String? {
         var info: CFDictionary?

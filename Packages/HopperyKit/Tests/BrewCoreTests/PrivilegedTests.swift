@@ -77,6 +77,13 @@ struct PrivilegedHelperClientTests {
         #expect(HopperyCode.signingIdentifier(ofProcess: getpid(), team: "A1B2C3D4E5", among: parts) == nil)
         #expect(HopperyCode.signingIdentifier(ofProcess: -1, team: "A1B2C3D4E5", among: parts) == nil)
     }
+
+    /// A copy that isn't translocated is where it is; the lookup must not invent another place for it.
+    @Test func untranslocatedBundleKeepsItsPlace() {
+        #expect(HopperyCode.originalURL(ofTranslocated: URL(fileURLWithPath: "/System/Applications/Calculator.app")) == nil)
+        #expect(HopperyCode.originalURL(ofTranslocated: Bundle.main.bundleURL) == nil)
+        #expect(HopperyCode.appBundleURL == Bundle.main.bundleURL)
+    }
 }
 
 @Suite("Scripts in their own process group")

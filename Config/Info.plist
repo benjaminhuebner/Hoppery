@@ -2,15 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Catalog API for this build; `-Hoppery.apiBaseURL` overrides it during development. -->
-	<key>HopperyAPIBaseURL</key>
-	<string>$(HOPPERY_API_BASE_URL)</string>
-	<!-- Plain http only to servers on this Mac (a local development API). -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
+	<!-- Never under Rosetta on Apple silicon: Homebrew started from a translated process reads the Intel variant of casks. -->
+	<key>LSRequiresNativeExecution</key>
+	<true/>
 	<!-- App lists saved with Export My Apps…: plain text that `brew bundle --file` can also read. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>

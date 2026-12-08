@@ -9,8 +9,7 @@ import BrewCore
 import Foundation
 import Testing
 
-/// The curated texts in `Catalog/` never talk about prices or licenses. Reads the sources the seed is built from, so
-/// a new entry with "It is free and open source" fails here before it reaches `SeedCatalog.json`.
+/// The texts of the Hoppery API that ship with the app (`Resources/Seed*.json`) never talk about prices or licenses.
 @Suite("Catalog copy has no price or license words")
 struct CatalogCopyTests {
     /// One text a person reads, and where it comes from.
@@ -20,17 +19,17 @@ struct CatalogCopyTests {
         var text: String
     }
 
-    /// `#filePath` is `<repo>/Packages/HopperyKit/Tests/BrewCatalogTests/CatalogCopyTests.swift`.
-    static let catalogFolder: URL = {
+    /// `#filePath` is `<package>/Tests/BrewCatalogTests/CatalogCopyTests.swift`.
+    static let resources: URL = {
         var url = URL(filePath: #filePath)
-        for _ in 0..<5 { url.deleteLastPathComponent() }
-        return url.appending(path: "Catalog", directoryHint: .isDirectory)
+        for _ in 0..<3 { url.deleteLastPathComponent() }
+        return url.appending(path: "Sources/BrewCatalog/Resources", directoryHint: .isDirectory)
     }()
 
     @Test func noCuratedTextMentionsOpenSourcePricesOrLicenses() throws {
         let texts = try Self.catalogTexts()
-        #expect(texts.contains { $0.file.hasPrefix("entries/") }, "no entries found in \(Self.catalogFolder.path)")
-        #expect(texts.contains { $0.file == "editorial.json" }, "no editorial texts found")
+        #expect(texts.contains { $0.file == "SeedCasks.json" }, "no cask texts found in \(Self.resources.path)")
+        #expect(texts.contains { $0.file == "SeedDiscover.json" }, "no Discover texts found")
         for copy in texts {
             for phrase in Self.forbiddenPhrases(in: copy.text) {
                 Issue.record("\(copy.file) \(copy.field): “\(phrase)” in “\(copy.text)”")
@@ -93,68 +92,72 @@ struct CatalogCopyTests {
         }
     }
 
-    /// Every text of `Catalog/entries/*.json` and `Catalog/editorial.json` that reaches a person.
+    /// Every English text of the bundled API files that reaches a person.
     static func catalogTexts() throws -> [CopyText] {
-        let entriesFolder = catalogFolder.appending(path: "entries", directoryHint: .isDirectory)
-        let files = try FileManager.default.contentsOfDirectory(at: entriesFolder, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "json" }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        func load<Value: Decodable>(_ type: Value.Type, _ file: String) throws -> Value {
+            try JSONDecoder.brew.decode(type, from: Data(contentsOf: resources.appending(path: file)))
+        }
         var texts: [CopyText] = []
-        for url in files {
-            let entry = try JSONDecoder.brew.decode(EntryText.self, from: Data(contentsOf: url))
-            let file = "entries/\(url.lastPathComponent)"
-            let fields: [(String, String?)] = [
-                ("name", entry.name), ("subtitle", entry.subtitle), ("description", entry.description),
-                ("editorsNote", entry.editorsNote),
-            ]
-            for case let (field, text?) in fields { texts.append(CopyText(file: file, field: field, text: text)) }
-            for (index, tag) in (entry.tags ?? []).enumerated() {
-                texts.append(CopyText(file: file, field: "tags[\(index)]", text: tag))
+        func add(_ file: String, _ field: String, _ text: String?) {
+            if let text { texts.append(CopyText(file: file, field: field, text: text)) }
+        }
+        let packages = try [("SeedCasks.json", load(Packages.self, "SeedCasks.json").casks ?? []),
+                            ("SeedFormulae.json", load(Packages.self, "SeedFormulae.json").formulae ?? [])]
+        for (file, list) in packages {
+            for package in list {
+                let id = package.token ?? package.name ?? "?"
+                add(file, "\(id).displayName", package.displayName)
+                add(file, "\(id).subtitle", package.subtitle?["en"])
+                add(file, "\(id).description", package.description?["en"])
+                add(file, "\(id).editorsNote", package.editorsNote?["en"])
+                for (index, tag) in (package.tags ?? []).enumerated() { add(file, "\(id).tags[\(index)]", tag) }
             }
         }
-
-        let editorial = try JSONDecoder.brew.decode(
-            EditorialText.self, from: Data(contentsOf: catalogFolder.appending(path: "editorial.json")))
-        for story in editorial.stories {
-            let fields: [(String, String?)] = [("eyebrow", story.eyebrow), ("title", story.title), ("body", story.body)]
-            for case let (field, text?) in fields {
-                texts.append(CopyText(file: "editorial.json", field: "stories[\(story.id)].\(field)", text: text))
+        let discover = try load(Discover.self, "SeedDiscover.json")
+        for item in discover.featured {
+            for (field, text) in [("label", item.label), ("title", item.title), ("reason", item.reason)] {
+                add("SeedDiscover.json", "featured[\(item.app)].\(field)", text["en"])
             }
         }
-        for collection in editorial.collections {
-            let fields: [(String, String?)] = [("title", collection.title), ("subtitle", collection.subtitle)]
-            for case let (field, text?) in fields {
-                texts.append(CopyText(file: "editorial.json", field: "collections[\(collection.id)].\(field)", text: text))
-            }
+        for collection in discover.collections {
+            add("SeedDiscover.json", "collections[\(collection.id)].title", collection.title["en"])
+            add("SeedDiscover.json", "collections[\(collection.id)].subtitle", collection.subtitle?["en"])
         }
         return texts
     }
 
-    /// The fields of a curated entry that a person reads (`CuratedEntry`; workflow `_` keys are never shown).
-    private struct EntryText: Decodable {
-        var name: String?
-        var subtitle: String?
-        var description: String?
-        var editorsNote: String?
-        var tags: [String]?
+    /// The fields of `casks.json` and `formulae.json` that a person reads.
+    private struct Packages: Decodable {
+        struct Package: Decodable {
+            var token: String?
+            var name: String?
+            var displayName: String?
+            var subtitle: [String: String]?
+            var description: [String: String]?
+            var editorsNote: [String: String]?
+            var tags: [String]?
+        }
+
+        var casks: [Package]?
+        var formulae: [Package]?
     }
 
-    /// The texts of Discover's stories and collections (`FeaturedStory`, `EditorialCollection`).
-    private struct EditorialText: Decodable {
-        struct Story: Decodable {
-            var id: String
-            var eyebrow: String?
-            var title: String?
-            var body: String?
+    /// The texts of `discover.json`.
+    private struct Discover: Decodable {
+        struct Featured: Decodable {
+            var app: String
+            var label: [String: String]
+            var title: [String: String]
+            var reason: [String: String]
         }
 
         struct Collection: Decodable {
             var id: String
-            var title: String?
-            var subtitle: String?
+            var title: [String: String]
+            var subtitle: [String: String]?
         }
 
-        var stories: [Story]
+        var featured: [Featured]
         var collections: [Collection]
     }
 }

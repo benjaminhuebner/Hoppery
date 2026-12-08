@@ -115,10 +115,14 @@ struct CatalogServiceTests {
     @Test func loadsMergesAndServesFromCacheOffline() async throws {
         let directory = temporaryDirectory()
         let log = RequestLog()
-        let seed = CuratedCatalog(
-            generatedAt: Date(timeIntervalSince1970: 1_700_000_000),
-            apps: ["cask:rectangle": CuratedEntry(subtitle: "Snap windows with keys or drag")],
-            stories: [FeaturedStory(id: "s", eyebrow: "NEW", title: "Windows", appIDs: [.cask("rectangle")])])
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let seed = APISeed(
+            casks: APICasks(updatedAt: date, casks: [APIPackage(token: "rectangle",
+                                                                subtitle: ["en": "Snap windows with keys or drag"])]),
+            discover: APIDiscover(updatedAt: date, edition: "2026-12-07", featured: [
+                .init(app: .cask("rectangle"), kind: "new", label: ["en": "NEW ON HOMEBREW"], title: ["en": "Windows"],
+                      reason: ["en": "Snaps windows."], validUntil: .distantFuture),
+            ], collections: []))
         let service = LiveCatalogService(cacheDirectory: directory, session: StubURLProtocol.session(Self.catalogHandler(log: log)),
                                          seed: { seed })
         let input = Fixtures.input(cli: true)
@@ -131,15 +135,15 @@ struct CatalogServiceTests {
         #expect(firefox.categories == [.browsers])
         #expect(firefox.iconURL == HopperyAPI.caskFlowIconURL(token: "firefox"))
         #expect(snapshot.app(.cask("rectangle"))?.iconURL == nil, "not in CaskFlow's icon list")
-        #expect(snapshot.app(.cask("rectangle"))?.subtitle == "Snap windows with keys or drag", "seed used when the API 404s")
+        #expect(snapshot.app(.cask("rectangle"))?.subtitle == "Snap windows with keys or drag", "bundled copy used when the API 404s")
         #expect(snapshot.app(.cask("rectangle"))?.addedDate != nil)
         #expect(snapshot.app(.cask("thorium-old"))?.id == .cask("thorium-fixture"))
-        #expect(snapshot.stories.map(\.id) == ["s"])
+        #expect(snapshot.stories.map(\.id) == ["2026-12-07-0"])
         #expect(snapshot.analytics[.topFormulae]?[.days30]?.first?.id == .formula("jq"))
-        #expect(log.count(path: "/v1/catalog.json") == 1)
+        #expect(["/casks.json", "/formulae.json", "/discover.json"].map { log.count(path: $0) } == [1, 1, 1])
 
         // A new process, offline: the cache serves everything.
-        let offline = LiveCatalogService(cacheDirectory: directory, session: StubURLProtocol.session { _ in nil }, seed: { nil })
+        let offline = LiveCatalogService(cacheDirectory: directory, session: StubURLProtocol.session { _ in nil }, seed: { .none })
         let cached = try await offline.loadSnapshot(input, policy: .cachedOnly)
         #expect(Set(cached.apps.keys) == Set(snapshot.apps.keys))
         let stale = try await offline.loadSnapshot(input, policy: .reload)
@@ -157,7 +161,7 @@ struct CatalogServiceTests {
 
     @Test func firstLaunchOfflineFailsClearly() async throws {
         let service = LiveCatalogService(cacheDirectory: temporaryDirectory(), session: StubURLProtocol.session { _ in nil },
-                                         seed: { nil })
+                                         seed: { .none })
         let empty = try await service.loadSnapshot(Fixtures.input(), policy: .cachedOnly)
         #expect(empty.isEmpty)
         do {

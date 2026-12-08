@@ -207,7 +207,7 @@ public struct LiveSelfUninstaller: SelfUninstalling {
     /// Moves the running Hoppery.app to the Trash. Only Hoppery's own bundle: never whatever else runs this code.
     static func recycleRunningApp() async throws {
         let bundle = Bundle.main
-        let app = bundle.bundleURL
+        let app = HopperyCode.appBundleURL
         guard bundle.bundleIdentifier == HopperyCode.appIdentifier, app.pathExtension == "app" else {
             throw BrewError.unsupported(String(
                 localized: "Couldn’t find Hoppery to move it to the Trash. Drag it from your Applications folder to the Trash instead.",

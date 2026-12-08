@@ -20,29 +20,6 @@ extension URL {
         host().map { $0.lowercased().hasPrefix("www.") ? String($0.dropFirst(4)) : $0 }
     }
 
-    /// `localhost`, `::1`, or an IPv4 literal in 127.0.0.0/8. Case and the brackets of an IPv6 literal don't count.
-    private static func isLoopbackHostName(_ name: String) -> Bool {
-        let host = name.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
-        if host == "localhost" || host == "::1" { return true }
-        let parts = host.split(separator: ".", omittingEmptySubsequences: false)
-        guard parts.count == 4, parts.first == "127" else { return false }
-        return parts.allSatisfy { part in
-            !part.isEmpty && part.count <= 3 && part.allSatisfy(\.isASCII) && part.allSatisfy(\.isNumber) && (Int(part) ?? 256) <= 255
-        }
-    }
-
-    /// Plain http to this Mac, e.g. the local development API at http://127.0.0.1:8787.
-    private var isLoopbackHTTP: Bool {
-        guard scheme?.lowercased() == "http", let host = host() else { return false }
-        return URL.isLoopbackHostName(host)
-    }
-
-    /// https with a host, or http to this Mac. Traffic to loopback can't be intercepted on the network,
-    /// so local development servers (the Hoppery API) are accepted without TLS.
-    public var isSecureOrLoopback: Bool {
-        isSecureWebURL || isLoopbackHTTP
-    }
-
     /// The host names this Mac or the local network rather than a public server (`isLocalHostName`), read
     /// percent-decoded as the connection would use it.
     public var isLocalHost: Bool {

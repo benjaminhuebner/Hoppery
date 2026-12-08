@@ -228,7 +228,7 @@ struct DownloadSizeTests {
             default: return .notFound
             }
         }
-        let service = LiveCatalogService(cacheDirectory: temporaryDirectory(), session: session, seed: { nil })
+        let service = LiveCatalogService(cacheDirectory: temporaryDirectory(), session: session, seed: { .none })
         let snapshot = try await service.loadSnapshot(Fixtures.input(cli: true), policy: .preferCache)
         let firefox = try #require(snapshot.app(.cask("firefox")))
         #expect(await service.downloadSize(for: firefox) == 142_000_000)

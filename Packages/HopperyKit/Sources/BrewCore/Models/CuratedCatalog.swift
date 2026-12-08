@@ -9,8 +9,8 @@ import Foundation
 
 // MARK: - Curated catalog (schema v1)
 //
-// Served at `<base>/v1/catalog.json`, bundled as `SeedCatalog.json`, made by `Tools/catalog-brewer`. Map keys are
-// AppID raw values ("cask:firefox").
+// What the Hoppery API's casks, formulae and Discover files say, in one value (`APICatalog` in BrewCatalog makes it).
+// Map keys are AppID raw values ("cask:firefox").
 
 public struct CuratedCatalog: Codable, Sendable, Hashable {
     public var schemaVersion: Int

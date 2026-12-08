@@ -112,17 +112,19 @@ public struct UpdatesView: View {
     }
 
     /// Successful app updates of this session and those HopperyAgent made while Hoppery was closed, newest first,
-    /// one per app.
+    /// one per app. Command line tools only when they are shown at all, as in the list of updates.
     private func recentlyUpdated(excluding shown: Set<AppID>) -> [RecentUpdateItem] {
         let session = model.operations.reversed().compactMap { operation -> (AppID, Date)? in
             guard operation.kind == .update, operation.state == .succeeded, let id = operation.appID else { return nil }
             return (id, operation.finishedAt ?? .now)
         }
         let background = model.backgroundUpdates.map { ($0.appID, $0.date) }
+        let showsCommandLine = model.preferences.showCommandLineTools
         var seen = Set<AppID>()
         var result: [RecentUpdateItem] = []
         for (id, date) in (session + background).sorted(by: { $0.1 > $1.1 }) {
-            guard !shown.contains(id), seen.insert(id).inserted, let app = model.app(id) else { continue }
+            guard !shown.contains(id), seen.insert(id).inserted, let app = model.app(id),
+                  showsCommandLine || !app.isCommandLine else { continue }
             result.append(RecentUpdateItem(app: app, date: date))
             if result.count >= 12 { break }
         }

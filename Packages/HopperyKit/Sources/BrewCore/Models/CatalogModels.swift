@@ -225,8 +225,8 @@ public struct EditorialCollection: Hashable, Codable, Sendable, Identifiable {
     }
 }
 
-/// An editorial story from the Hoppery catalog. Discover takes its hero apps from the stories, in their order
-/// (`appIDs`); the text and artwork fields mirror the catalog schema and aren't shown anywhere.
+/// An app the Hoppery API features on Discover. The hero takes its apps from the stories, in their order
+/// (`appIDs`); the text and artwork fields mirror the API and aren't shown anywhere.
 public struct FeaturedStory: Hashable, Codable, Sendable, Identifiable {
     public var id: String
     /// Small uppercase label above the title, e.g. "NEW TO HOPPERY", "WORKFLOW".

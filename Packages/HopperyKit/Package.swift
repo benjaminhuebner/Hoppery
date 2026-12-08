@@ -67,6 +67,7 @@ let package = Package(
 
         .testTarget(name: "BrewCoreTests", dependencies: ["BrewCore"]),
         .testTarget(name: "BrewCatalogTests", dependencies: ["BrewCatalog", "BrewCore"]),
+        .testTarget(name: "BrewDesignTests", dependencies: ["BrewDesign"]),
         .testTarget(name: "BrewEngineTests", dependencies: ["BrewEngine", "BrewCore"]),
         .testTarget(name: "BrewUninstallTests", dependencies: ["BrewUninstall", "BrewCore"]),
         .testTarget(name: "BrewHelperTests", dependencies: ["BrewHelper", "BrewCore"]),

@@ -94,9 +94,6 @@ public final class Preferences {
     public var removeDataByDefault: Bool {
         didSet { save(removeDataByDefault, .removeDataByDefault); noteChange(.removeDataByDefault, removeDataByDefault != oldValue) }
     }
-    /// Where the Hoppery API lives. Not a setting in the app: the build decides it (`HopperyAPI.defaultBaseURL`),
-    /// and `defaults write … Hoppery.apiBaseURL` overrides it for development.
-    public let apiBaseURL: URL
     public var lastUpdateCheck: Date? { didSet { save(lastUpdateCheck, .lastUpdateCheck) } }
     public var lastHomebrewUpdate: Date? { didSet { save(lastHomebrewUpdate, .lastHomebrewUpdate) } }
     public var lastZerobrewUpdate: Date? { didSet { save(lastZerobrewUpdate, .lastZerobrewUpdate) } }
@@ -146,7 +143,7 @@ public final class Preferences {
 
     private enum Key: String {
         case hasCompletedOnboarding, expertMode, autoUpdateApps,
-             updateFrequency, includeSelfUpdatingApps, autoUpdateExclusions, removeDataByDefault, apiBaseURL,
+             updateFrequency, includeSelfUpdatingApps, autoUpdateExclusions, removeDataByDefault,
              lastUpdateCheck, pinnedCategories, adminAccess, keepsAppListInICloud, hasOfferedCloudList,
              hasAskedForAppData, autoUpdateHomebrew, autoUpdateZerobrew, autoCleanup, dailyHealthCheck,
              lastHomebrewUpdate, lastZerobrewUpdate, onboardingResumeStep, onboardingResumePlan,
@@ -190,7 +187,6 @@ public final class Preferences {
         autoUpdateExclusions = Set((defaults.stringArray(forKey: Key.autoUpdateExclusions.name) ?? []).map(AppID.init))
         removeDataByDefault = bool(.removeDataByDefault, Default.removeDataByDefault)
         adminAccess = defaults.string(forKey: Key.adminAccess.name).flatMap(AdminAccess.init) ?? Default.adminAccess
-        apiBaseURL = defaults.string(forKey: Key.apiBaseURL.name).flatMap(URL.init(string:)) ?? HopperyAPI.defaultBaseURL
         lastUpdateCheck = defaults.object(forKey: Key.lastUpdateCheck.name) as? Date
         lastHomebrewUpdate = defaults.object(forKey: Key.lastHomebrewUpdate.name) as? Date
         lastZerobrewUpdate = defaults.object(forKey: Key.lastZerobrewUpdate.name) as? Date

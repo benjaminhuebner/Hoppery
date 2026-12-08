@@ -260,7 +260,8 @@ public struct LeftoverScanner: LeftoverService {
     private func applicationsFolder(containing url: URL) -> String? {
         guard url.pathExtension.lowercased() == "app",
               let parent = FileProbe.realPath(url.deletingLastPathComponent().path) else { return nil }
-        if let own = Bundle.main.bundleURL.standardizedFileURL.path.nonBlank, own == url.path { return nil }
+        let own = [Bundle.main.bundleURL, HopperyCode.appBundleURL].map(\.standardizedFileURL.path)
+        if own.contains(url.path) { return nil }
         let roots = ["/Applications", validator.homeDirectory.appending(path: "Applications").path].compactMap(FileProbe.realPath)
         for root in roots {
             if parent == root { return parent }

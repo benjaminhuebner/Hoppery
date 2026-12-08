@@ -7,21 +7,12 @@
 
 import Foundation
 
-/// Endpoints of the Hoppery API, and the CaskFlow addresses the catalog reads besides it.
+/// Addresses of the Hoppery API, and the CaskFlow addresses the catalog reads besides it.
 public enum HopperyAPI {
-    /// Default base URL. A build can point the app elsewhere (e.g. the local development API) with the Info.plist
-    /// key `HopperyAPIBaseURL`, set from the `HOPPERY_API_BASE_URL` build setting.
-    public static let defaultBaseURL: URL = {
-        if let value = Bundle.main.object(forInfoDictionaryKey: "HopperyAPIBaseURL") as? String,
-           !value.isEmpty, !value.contains("$("), let url = URL(string: value), url.isSecureOrLoopback {
-            return url
-        }
-        return productionBaseURL
-    }()
+    public static let baseURL = URL(string: "https://hoppery.benjaminhuebner.com/api/v1")!
 
-    public static let productionBaseURL = URL(string: "https://hoppery-api.benjaminhuebner.com")!
-
-    public static func catalogURL(base: URL) -> URL { base.appending(path: "v1/catalog.json") }
+    /// One of the API's files: `casks`, `formulae` or `discover`.
+    public static func fileURL(_ name: String, base: URL) -> URL { base.appending(path: "\(name).json") }
 
     /// CaskFlow (MIT, https://github.com/alielsokary/CaskFlow): vendor icons extracted from casks.
     public static func caskFlowIconURL(token: String) -> URL {

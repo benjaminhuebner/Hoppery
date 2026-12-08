@@ -122,7 +122,7 @@ struct EnrichmentAndArtworkTests {
             }
         }
         let directory = temporaryDirectory()
-        let service = LiveCatalogService(cacheDirectory: directory, session: session, seed: { nil })
+        let service = LiveCatalogService(cacheDirectory: directory, session: session, seed: { .none })
         let app = CatalogApp(id: .cask("clipper"), kind: .cask, name: "Clipper", summary: "Clipboard manager",
                              homepage: URL(string: "https://clipper.example.com/"), bundleIdentifier: "com.acme.clipper")
         // The GitHub repo comes from the download URL recorded during the merge.
@@ -277,7 +277,7 @@ struct EnrichmentAndArtworkTests {
 
     @Test func enrichmentNeverThrowsOffline() async {
         let service = LiveCatalogService(cacheDirectory: temporaryDirectory(), session: StubURLProtocol.session { _ in nil },
-                                         seed: { nil })
+                                         seed: { .none })
         let app = CatalogApp(id: .cask("x"), kind: .cask, name: "X", homepage: URL(string: "https://github.com/a/b"),
                              bundleIdentifier: "com.example.x")
         #expect(await service.enrichment(for: app) == .empty)

@@ -12,22 +12,21 @@ import Testing
 @Suite struct LoopbackURLTests {
     @Test(arguments: [
         ("https://example.com/catalog.json", true),
-        ("http://127.0.0.1:8787/v1/health", true),
-        ("http://localhost:8787/v1/catalog.json", true),
-        ("http://[::1]:8787/", true),
+        ("https://localhost:8787/api/v1", true),
+        ("http://127.0.0.1:8787/api/v1", false),
+        ("http://localhost:8787/api/v1", false),
+        ("http://[::1]:8787/", false),
         ("http://example.com/catalog.json", false),
-        ("http://127.example.com/", false),
-        ("http://192.168.1.10:8787/", false),
         ("file:///tmp/catalog.json", false),
         ("https:///nohost", false),
     ])
-    func secureOrLoopback(url: String, expected: Bool) throws {
+    func secureWebURL(url: String, expected: Bool) throws {
         let parsed = try #require(URL(string: url))
-        #expect(parsed.isSecureOrLoopback == expected)
+        #expect(parsed.isSecureWebURL == expected)
     }
 
-    @Test func productionURLIsTheFallback() {
-        // The test bundle has no HopperyAPIBaseURL key, so the default is production.
-        #expect(HopperyAPI.defaultBaseURL == HopperyAPI.productionBaseURL)
+    @Test func apiIsServedOverHTTPS() {
+        #expect(HopperyAPI.baseURL.isSecureWebURL)
+        #expect(!HopperyAPI.baseURL.isLocalHost)
     }
 }

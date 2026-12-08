@@ -25,7 +25,7 @@ extension HopperyModel {
             sources: sources,
             managerCapabilities: capabilities,
             includeCommandLineTools: preferences.showCommandLineTools,
-            apiBaseURL: preferences.apiBaseURL,
+            apiBaseURL: HopperyAPI.baseURL,
             tapCatalog: tapCatalog
         )
     }

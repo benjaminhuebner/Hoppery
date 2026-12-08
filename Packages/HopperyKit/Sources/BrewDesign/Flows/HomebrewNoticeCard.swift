@@ -28,7 +28,7 @@ public struct HomebrewNoticeCard: View {
         NoticeCard(
             symbol: symbol,
             title: title,
-            message: message,
+            message: Self.message(for: notice, helperAnswersSudo: model.helperAnswersSudo),
             failure: failure,
             isWorking: model.housekeeping.isResolvingNotice,
             embedded: embedded,
@@ -57,10 +57,16 @@ public struct HomebrewNoticeCard: View {
         }
     }
 
-    private var message: String {
+    /// What the card says. With the helper these two show only after its own attempt failed (Software Update was
+    /// busy), and pressing the button asks for no password.
+    nonisolated static func message(for notice: HomebrewNotice, helperAnswersSudo: Bool) -> String {
         switch notice {
+        case .repairNeedsPermission where helperAnswersSudo:
+            String(localized: "Homebrew’s folders need a repair. Hoppery can do it.", bundle: #bundle)
         case .repairNeedsPermission:
             String(localized: "Homebrew’s folders need a repair. Hoppery can do it with your password.", bundle: #bundle)
+        case .developerToolsMissing where helperAnswersSudo:
+            String(localized: "Apple’s developer tools are missing. Hoppery can install them.", bundle: #bundle)
         case .developerToolsMissing:
             String(localized: "Apple’s developer tools are missing. Hoppery can install them with your password.",
                    bundle: #bundle)

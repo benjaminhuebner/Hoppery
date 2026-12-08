@@ -295,6 +295,22 @@
         }
       }
     },
+    "Apple’s developer tools are missing. Hoppery can install them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Entwicklerwerkzeuge von Apple fehlen. Hoppery kann sie installieren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque les outils de développement d’Apple. Hoppery peut les installer."
+          }
+        }
+      }
+    },
     "Apple’s developer tools need an update" : {
       "localizations" : {
         "de" : {
@@ -789,6 +805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les dossiers de Homebrew doivent être réparés. Hoppery peut s’en charger avec votre mot de passe."
+          }
+        }
+      }
+    },
+    "Homebrew’s folders need a repair. Hoppery can do it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ordner von Homebrew müssen repariert werden. Hoppery kann das erledigen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dossiers de Homebrew doivent être réparés. Hoppery peut s’en charger."
           }
         }
       }

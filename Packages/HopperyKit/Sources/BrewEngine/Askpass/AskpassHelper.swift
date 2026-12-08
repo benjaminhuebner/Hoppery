@@ -101,7 +101,7 @@ public enum AskpassHelper {
 
     /// The running app's bundle, used as the first fallback when Launch Services can't find Hoppery.
     static var currentAppBundlePath: String? {
-        let path = Bundle.main.bundlePath
+        let path = HopperyCode.appBundleURL.path
         return path.hasSuffix(".app") ? path : nil
     }
 

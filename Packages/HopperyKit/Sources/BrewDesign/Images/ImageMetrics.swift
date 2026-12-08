@@ -28,10 +28,19 @@ nonisolated public enum ImageMetrics {
         return orientation >= 5 ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
     }
 
+    // Vision waits for work of its own on Swift's thread pool, so passes run on every pool thread at once never finish
+    // (four lookups on a Mac with four cores). The passes run one after another, outside the pool.
+    private static let visionQueue = DispatchQueue(label: "ImageMetrics.headline")
+
     /// Whether the image has a headline set into it: text with letters taller than 4.5 % of the image (an app's own
     /// interface text is far smaller). Nil when it couldn't tell, never "clean" by default.
-    @concurrent
-    private static func hasHeadline(_ data: Data) async -> Bool? {
+    static func hasHeadline(_ data: Data) async -> Bool? {
+        await withCheckedContinuation { continuation in
+            visionQueue.async { continuation.resume(returning: recognizeHeadline(in: data)) }
+        }
+    }
+
+    private static func recognizeHeadline(in data: Data) -> Bool? {
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let source = CGImageSourceCreateWithData(data as CFData, options),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
