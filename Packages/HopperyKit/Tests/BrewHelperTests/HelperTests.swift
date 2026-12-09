@@ -8,6 +8,7 @@
 @testable import BrewCore
 @testable import BrewHelper
 import Foundation
+import Synchronization
 import Testing
 
 /// A fake process tree: pid → (parent, executable, owner, is Hoppery).
@@ -72,6 +73,19 @@ struct SudoChainTests {
     }
 }
 
+/// Counts the scripts the helper was asked to run.
+private final class ScriptRuns: Sendable {
+    private let count = Mutex(0)
+    var value: Int { count.withLock { $0 } }
+
+    var runner: @Sendable (String) -> HelperRequests.ScriptResult {
+        { [self] _ in
+            count.withLock { $0 += 1 }
+            return .init(status: 0, output: "done", errorOutput: "")
+        }
+    }
+}
+
 /// The requests of one part of Hoppery: `caller` is the identifier its connection is pinned to (`HelperServer`).
 private struct Client {
     let requests: HelperRequests
@@ -102,14 +116,17 @@ struct HelperRequestTests {
     }
 
     @Test func onlyTheAppAndTheAgentRunScripts() {
+        let runs = ScriptRuns()
         for caller in [HopperyCode.appIdentifier, HopperyCode.agentIdentifier] {
-            let reply = requests(caller: caller).handle(.runScript("true"), from: 100, user: 501)
+            let reply = requests(caller: caller, scripts: runs.runner).handle(.runScript("true"), from: 100, user: 501)
             #expect(reply.error == nil && reply.exitCode == 0 && reply.output == "done")
         }
+        #expect(runs.value == 2)
         for caller in [HopperyCode.askpassIdentifier, nil] {
-            let reply = requests(caller: caller).handle(.runScript("true"), from: 500, user: 501)
+            let reply = requests(caller: caller, scripts: runs.runner).handle(.runScript("true"), from: 500, user: 501)
             #expect(reply.error != nil && reply.exitCode == nil)
         }
+        #expect(runs.value == 2, "a refused caller's script never runs")
     }
 
     @Test func aPasswordIsKeptOnlyWhenTheAccountAcceptsIt() throws {
@@ -141,9 +158,35 @@ struct HelperRequestTests {
     }
 
     @Test func onlyTheAppForgetsAndOnlyItsPartsStore() {
-        #expect(requests(caller: HopperyCode.agentIdentifier).handle(.forgetPassword, from: 100, user: 501).error != nil)
-        #expect(requests(caller: HopperyCode.agentIdentifier).handle(.storePassword("right"), from: 100, user: 501).error != nil)
+        let agent = requests(caller: HopperyCode.agentIdentifier)
+        #expect(agent.handle(.storePassword("right"), from: 100, user: 501).error != nil)
+        #expect(keychain.accounts.isEmpty)
+
+        let app = requests(caller: HopperyCode.appIdentifier)
+        #expect(app.handle(.storePassword("right"), from: 100, user: 501).hasPassword == true)
+        #expect(agent.handle(.forgetPassword, from: 100, user: 501).error != nil)
+        #expect(app.handle(.status, from: 100, user: 501).hasPassword == true)
+
         #expect(requests(caller: HopperyCode.askpassIdentifier).handle(.storePassword("right"), from: 500, user: 501).hasPassword == true)
+    }
+
+    /// Uninstall Hoppery: the helper removes every account's kept password, for the app only.
+    @Test func onlyTheAppRemovesEveryPassword() throws {
+        // Two accounts on this Mac kept a password.
+        #expect(requests(caller: HopperyCode.appIdentifier).handle(.storePassword("right"), from: 100, user: 501).hasPassword == true)
+        try PasswordVault(keychain: keychain).store("second", for: 502)
+
+        for caller in [HopperyCode.agentIdentifier, HopperyCode.askpassIdentifier, nil] {
+            #expect(requests(caller: caller).handle(.forgetAllPasswords, from: 100, user: 501).error != nil)
+        }
+        #expect(keychain.accounts == ["501", "502"])
+
+        let reply = requests(caller: HopperyCode.appIdentifier).handle(.forgetAllPasswords, from: 100, user: 501)
+        #expect(reply.error == nil && reply.hasPassword == false)
+        #expect(keychain.accounts.isEmpty)
+
+        // Nothing left: still fine.
+        #expect(requests(caller: HopperyCode.appIdentifier).handle(.forgetAllPasswords, from: 100, user: 501).error == nil)
     }
 }
 
@@ -204,29 +247,47 @@ struct TouchIDSudoTests {
         #expect(!TouchIDSudo.isEnabled(in: ""))
     }
 
-    @Test func scriptsTouchOnlyHopperysLine() throws {
+    /// Runs a script against `file` instead of the real one, without the chown it does as root in the app.
+    private func run(_ script: String, on file: String) {
+        let local = script.replacingOccurrences(of: TouchIDSudo.path, with: file)
+            .replacingOccurrences(of: "/usr/sbin/chown root:wheel", with: "/usr/bin/true")
+        #expect(RootScript.run(local).status == 0, "\(local)")
+    }
+
+    /// A copy of `sudo_local` with `contents` in a folder of its own; `body` gets its path.
+    private func withCopy(_ contents: String, _ body: (String) throws -> Void) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "pam-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appending(path: "sudo_local").path
-        try "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n".write(toFile: file, atomically: true, encoding: .utf8)
+        try contents.write(toFile: file, atomically: true, encoding: .utf8)
+        try body(file)
+    }
 
-        // The scripts run as root in the app; here they run against a copy, without chown.
-        func run(_ script: String) {
-            let local = script.replacingOccurrences(of: TouchIDSudo.path, with: file)
-                .replacingOccurrences(of: "/usr/sbin/chown root:wheel", with: "/usr/bin/true")
-            #expect(RootScript.run(local).status == 0, "\(local)")
+    @Test func scriptsTouchOnlyHopperysLine() throws {
+        try withCopy("#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n") { file in
+            run(TouchIDSudo.enableScript, on: file)
+            var contents = try String(contentsOfFile: file, encoding: .utf8)
+            #expect(contents == "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n\(TouchIDSudo.line)\n")
+            #expect(TouchIDSudo.isEnabled(in: contents))
+
+            run(TouchIDSudo.enableScript, on: file)   // already on: unchanged
+            #expect(try String(contentsOfFile: file, encoding: .utf8) == contents)
+
+            run(TouchIDSudo.disableScript, on: file)
+            contents = try String(contentsOfFile: file, encoding: .utf8)
+            #expect(contents == "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n")
         }
-        run(TouchIDSudo.enableScript)
-        var contents = try String(contentsOfFile: file, encoding: .utf8)
-        #expect(contents == "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n\(TouchIDSudo.line)\n")
-        #expect(TouchIDSudo.isEnabled(in: contents))
+    }
 
-        run(TouchIDSudo.enableScript)   // already on: unchanged
-        #expect(try String(contentsOfFile: file, encoding: .utf8) == contents)
-
-        run(TouchIDSudo.disableScript)
-        contents = try String(contentsOfFile: file, encoding: .utf8)
-        #expect(contents == "#auth sufficient pam_tid.so\nauth optional pam_reattach.so\n")
+    /// Touch ID the user turned on: Hoppery's enable adds nothing and its disable never takes the user's line.
+    @Test func leavesTheUsersOwnLine() throws {
+        try withCopy("auth       sufficient     pam_tid.so\n") { file in
+            let original = try Data(contentsOf: URL(fileURLWithPath: file))
+            run(TouchIDSudo.enableScript, on: file)
+            #expect(try Data(contentsOf: URL(fileURLWithPath: file)) == original)
+            run(TouchIDSudo.disableScript, on: file)
+            #expect(try Data(contentsOf: URL(fileURLWithPath: file)) == original)
+        }
     }
 }

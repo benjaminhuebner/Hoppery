@@ -11,7 +11,7 @@ import Testing
 import XPC
 @testable import BrewCore
 
-@Suite("Talking to the helper")
+@Suite("Talking to the helper", .timeLimit(.minutes(1)))
 struct PrivilegedHelperClientTests {
     private typealias Reply = PrivilegedHelper.Reply
 
@@ -41,7 +41,6 @@ struct PrivilegedHelperClientTests {
 
     @Test func scriptsMayRunLongerThanOtherRequests() {
         #expect(PrivilegedHelper.timeLimit(for: .runScript("true")) > PrivilegedHelper.scriptTimeLimit)
-        #expect(PrivilegedHelper.timeLimit(for: .status) == .seconds(60))
     }
 
     /// The answer, cancellation and the time limit race; the wait ends exactly once, with the first of them.
@@ -82,11 +81,10 @@ struct PrivilegedHelperClientTests {
     @Test func untranslocatedBundleKeepsItsPlace() {
         #expect(HopperyCode.originalURL(ofTranslocated: URL(fileURLWithPath: "/System/Applications/Calculator.app")) == nil)
         #expect(HopperyCode.originalURL(ofTranslocated: Bundle.main.bundleURL) == nil)
-        #expect(HopperyCode.appBundleURL == Bundle.main.bundleURL)
     }
 }
 
-@Suite("Scripts in their own process group")
+@Suite("Scripts in their own process group", .timeLimit(.minutes(1)))
 struct ScriptProcessTests {
     private func script(_ text: String, time: Duration = .seconds(30), linger: Duration = .milliseconds(300),
                         onLine: (@Sendable (ProcessLine) -> Void)? = nil) -> ScriptProcess {

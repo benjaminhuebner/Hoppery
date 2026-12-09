@@ -54,7 +54,7 @@ private struct FakeSystem: SystemIntegrating {
 }
 
 @MainActor
-@Suite("Uninstall Hoppery: order and failures")
+@Suite("Uninstall Hoppery: order and failures", .timeLimit(.minutes(1)))
 struct SelfUninstallRunTests {
     /// The preview model's state, after startup (the scheduler running), with `uninstaller` behind its system.
     private func model(_ uninstaller: FakeUninstaller) -> HopperyModel {
@@ -201,7 +201,7 @@ private struct FakeHome {
     func remove() { try? FileManager.default.removeItem(at: root) }
 }
 
-@Suite("Uninstall Hoppery: what is removed")
+@Suite("Uninstall Hoppery: what is removed", .timeLimit(.minutes(1)))
 struct SelfUninstallRemovalTests {
     @Test func filesAreExactPaths() {
         let files = HopperyFiles(home: URL(fileURLWithPath: "/Users/someone"))
@@ -388,7 +388,9 @@ struct SelfUninstallRemovalTests {
             runAsAdministrator: { _, _ in },
             hopperyAddedTouchID: { true }
         )
-        await #expect(throws: BrewError.self) { try await uninstaller.perform(.touchID) }
+        await #expect(throws: BrewError.unsupported("Couldn’t remove the Touch ID setting Hoppery added.")) {
+            try await uninstaller.perform(.touchID)
+        }
     }
 
     @Test func backgroundItemsAreUnregisteredOnlyWhenRegistered() async throws {

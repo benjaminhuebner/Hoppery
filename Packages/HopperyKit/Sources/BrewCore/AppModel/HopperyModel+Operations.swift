@@ -51,7 +51,7 @@ extension HopperyModel {
 
     @discardableResult
     public func update(_ id: AppID) -> BrewOperation? {
-        guard !isUninstallingHoppery, let pkg = installed[id], let app = app(id) else { return nil }
+        guard !isUninstallingHoppery, !isHopperyItself(id), let pkg = installed[id], let app = app(id) else { return nil }
         if let existing = activeOperation(for: id) { return existing }
         let kind = sourceKind(of: pkg.sourceID)
         if deferWhileBlocked(kind, { [weak self] in _ = self?.update(id) }) { return nil }
@@ -116,6 +116,10 @@ extension HopperyModel {
     @discardableResult
     public func uninstall(_ id: AppID, removeData: Bool, leftovers: [LeftoverItem] = []) -> BrewOperation? {
         guard !isUninstallingHoppery else { return nil }
+        if isHopperyItself(id) {
+            requestSelfUninstall()
+            return nil
+        }
         if let existing = activeOperation(for: id) { return existing }
         let leftoverService = services.leftovers
 
@@ -447,7 +451,11 @@ extension HopperyModel {
     private func isRunning(_ id: AppID) -> Bool {
         let bundleID = installed[id]?.bundleIdentifier ?? app(id)?.bundleIdentifier
         let path = installed[id]?.appPath?.standardizedFileURL.path
-        return NSWorkspace.shared.runningApplications.contains { running in
+        return isAppRunning(bundleID, path)
+    }
+
+    static func isRunningOnThisMac(bundleIdentifier bundleID: String?, path: String?) -> Bool {
+        NSWorkspace.shared.runningApplications.contains { running in
             if let bundleID, running.bundleIdentifier == bundleID { return true }
             if let path, running.bundleURL?.standardizedFileURL.path == path { return true }
             return false

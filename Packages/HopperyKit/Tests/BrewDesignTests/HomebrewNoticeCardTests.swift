@@ -10,21 +10,18 @@
 import Testing
 
 @Suite struct HomebrewNoticeCardTests {
-    /// The button runs through the helper when it keeps the password, so the card mustn't promise a password prompt.
-    @Test func passwordIsMentionedOnlyWithoutTheHelper() {
-        for notice in [HomebrewNotice.developerToolsMissing, .repairNeedsPermission] {
-            let withHelper = HomebrewNoticeCard.message(for: notice, helperAnswersSudo: true)
-            let withoutHelper = HomebrewNoticeCard.message(for: notice, helperAnswersSudo: false)
-            #expect(!withHelper.contains("password"))
-            #expect(withoutHelper.hasSuffix("with your password."))
-        }
-    }
+    /// The notices whose button runs an admin step: the password prompt without the helper.
+    private static let buttonAsksForPassword: Set<HomebrewNotice> = [.repairNeedsPermission, .developerToolsMissing]
 
-    /// The other notices say the same either way.
-    @Test func otherNoticesDontDependOnTheHelper() {
-        for notice in [HomebrewNotice.developerToolsOutdated, .xcodeOutdated, .macOSUnsupported, .intelUnsupported] {
-            #expect(HomebrewNoticeCard.message(for: notice, helperAnswersSudo: true)
-                    == HomebrewNoticeCard.message(for: notice, helperAnswersSudo: false))
-        }
+    /// The button runs through the helper when it keeps the password, so the card mustn't promise a password prompt;
+    /// the other notices say the same either way.
+    @Test(arguments: HomebrewNotice.allCases)
+    func passwordIsNamedOnlyWhereTheButtonAsksForIt(_ notice: HomebrewNotice) {
+        let withHelper = HomebrewNoticeCard.message(for: notice, helperAnswersSudo: true)
+        let withoutHelper = HomebrewNoticeCard.message(for: notice, helperAnswersSudo: false)
+        let asks = Self.buttonAsksForPassword.contains(notice)
+        #expect(!withHelper.contains("password"))
+        #expect(withoutHelper.hasSuffix("with your password.") == asks)
+        if !asks { #expect(withHelper == withoutHelper) }
     }
 }

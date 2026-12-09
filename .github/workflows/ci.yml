@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    # A newer push to a pull request replaces its run; main and a release always finish theirs.
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test the package
+        working-directory: Packages/HopperyKit
+        run: swift test
+
+      # Both configurations: Debug compiles the development launch options, Release the shipped linker settings.
+      - name: Build the app
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --quiet
+          for configuration in Debug Release; do
+            xcodebuild build -project Hoppery.xcodeproj -scheme Hoppery -configuration "$configuration" \
+              -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -quiet
+          done

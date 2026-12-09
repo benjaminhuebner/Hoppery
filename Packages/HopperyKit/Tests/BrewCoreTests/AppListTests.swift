@@ -98,7 +98,7 @@ struct ListCatalog: CatalogService {
 // MARK: - Export, planning, installing
 
 @MainActor
-@Suite struct AppListModelTests {
+@Suite(.timeLimit(.minutes(1))) struct AppListModelTests {
     private let openai = AppID.cask("openai/tools/openai")
 
     private func model(homebrew: any PackageBackend = TapBackend(), catalog: ListCatalog = ListCatalog()) -> HopperyModel {
@@ -241,7 +241,9 @@ struct ListCatalog: CatalogService {
         let result = await model.installFromList([item])
 
         #expect(result.started.isEmpty)
-        #expect(result.failures.count == 1)
+        #expect(result.failures == [
+            "homebrew/cask: Couldn’t add it because Homebrew’s own apps and tools are already in Hoppery.",
+        ])
         #expect(model.operations.isEmpty)
     }
 }

@@ -21,6 +21,13 @@ struct HopperyCommands: Commands {
     var body: some Commands {
         let expert = model.preferences.expertMode
 
+        CommandGroup(replacing: .appInfo) {
+            Button("About Hoppery") { AboutPanel.show() }
+        }
+        CommandGroup(after: .appInfo) {
+            CheckForUpdatesCommand(model: model)
+        }
+
         // Where a Mac app opens and exports documents.
         CommandGroup(replacing: .importExport) {
             Button("Open App List…") {
@@ -71,8 +78,15 @@ struct HopperyCommands: Commands {
                 .keyboardShortcut("q", modifiers: [.command])
         }
 
-        // There is no Help Book, so the system's "Hoppery Help" item goes; the Help menu keeps its search field.
+        // Without a Help Book the system's own item would end in "Help isn't available"; the search field stays.
         CommandGroup(replacing: .help) {
+            Link("Hoppery Help", destination: ProductLinks.guide)
+            Divider()
+            Link("Hoppery Website", destination: ProductLinks.website)
+            Link("Contact Support", destination: ProductLinks.support)
+            Link("Report a Bug", destination: ProductLinks.bugReport(version: AppVersion.display,
+                                                                     system: AppVersion.system))
+            Divider()
             Button("Copy Support Information") {
                 Clipboard.copy(model.supportInformation())
                 model.showBanner(String(localized: "Support information copied"), kind: .done)
@@ -125,6 +139,16 @@ struct HopperyCommands: Commands {
     private static func shortcut(for item: SidebarItem, in destinations: [SidebarItem]) -> KeyEquivalent {
         let position = (destinations.firstIndex(of: item) ?? 0) + 1
         return KeyEquivalent(Character(String(min(position, 9))))
+    }
+}
+
+/// Hoppery → Check for Updates…: a view, so the item follows the updater's state (a command reads it only once).
+private struct CheckForUpdatesCommand: View {
+    let model: HopperyModel
+
+    var body: some View {
+        Button("Check for Updates…") { model.selfUpdater?.checkForUpdates() }
+            .disabled(model.selfUpdater?.canCheckForUpdates != true)
     }
 }
 

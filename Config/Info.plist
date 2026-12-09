@@ -5,6 +5,20 @@
 	<!-- Never under Rosetta on Apple silicon: Homebrew started from a translated process reads the Intel variant of casks. -->
 	<key>LSRequiresNativeExecution</key>
 	<true/>
+	<!-- Sparkle: the feed is attached to the newest GitHub release, signed like every update in it. -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/benjaminhuebner/Hoppery/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>ANcEZL5WMisg7M7wy6Wj6nejyankA9iYVPbzSMl5fzU=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<!-- Like the apps Hoppery installs: checked and updated without asking first (Settings → Updates). -->
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
 	<!-- App lists saved with Export My Apps…: plain text that `brew bundle --file` can also read. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>

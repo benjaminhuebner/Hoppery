@@ -21,11 +21,11 @@ struct UninstallOwnershipTests {
         #expect(!tonearm.ownsName("com.examplecorp.app"))
         #expect(!tonearm.ownsName("Example Labs"))
         #expect(!tonearm.ownsName("A1B2C3D4E5.group.shared"))
-        #expect(tonearm.identifierTokens == ["com.example.tonearm", "com.example"])
     }
 
-    /// Apple's ids and shared code hosts name no vendor; a malformed id names nothing.
+    /// An id names its vendor, except Apple's ids and shared code hosts; a malformed id names nothing.
     @Test(arguments: [
+        ("com.example.tonearm", ["com.example.tonearm", "com.example"]),
         ("com.apple.Safari", ["com.apple.safari"]),
         ("com.github.tool", ["com.github.tool"]),
         ("io.github.someone.tool", ["io.github.someone.tool", "io.github.someone"]),

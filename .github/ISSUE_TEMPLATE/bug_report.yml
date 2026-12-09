@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in Hoppery doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Help → Report a Bug in Hoppery fills in the version and your Mac for you.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what Hoppery did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+  - type: input
+    id: app
+    attributes:
+      label: App or command line tool
+      description: The app it happened with, if any, e.g. firefox or jq.
+  - type: input
+    id: version
+    attributes:
+      label: Hoppery version
+      placeholder: 1.0 (1)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS
+      placeholder: macOS 26.2, Apple silicon
+    validations:
+      required: true
+  - type: textarea
+    id: support-information
+    attributes:
+      label: Support information
+      description: >
+        Help → Copy Support Information in Hoppery copies the versions, settings, sources and recent errors.
+        It holds no passwords, and your home folder appears as ~.
+      render: text

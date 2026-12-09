@@ -137,10 +137,7 @@ struct DownloadSizeTests {
     @Test func aServerTooSlowToAnswerEndsAtTheDeadline() async {
         let log = RequestLog()
         let directory = temporaryDirectory()
-        let probe = Self.probe(log, directory: directory, deadline: 0.2) { _ in
-            Thread.sleep(forTimeInterval: 1)
-            return StubURLProtocol.Response(headers: ["Content-Length": "31000000"])
-        }
+        let probe = Self.probe(log, directory: directory, deadline: 0.2) { _ in .silent }
         let started = ContinuousClock.now
         #expect(await probe.size(of: Self.file) == nil)
         #expect(ContinuousClock.now - started < .seconds(5), "not the request's own timeout")
@@ -151,14 +148,18 @@ struct DownloadSizeTests {
     @Test func concurrentRequestsShareOneProbeAndTheAnswerIsKept() async {
         let log = RequestLog()
         let directory = temporaryDirectory()
+        let gate = StubGate()
         let handler: @Sendable (URLRequest) -> StubURLProtocol.Response? = { _ in
-            Thread.sleep(forTimeInterval: 0.1)
+            gate.wait()
             return StubURLProtocol.Response(headers: ["Content-Length": "64000000"])
         }
         let probe = Self.probe(log, directory: directory, handler)
         async let a = probe.size(of: Self.file)
         async let b = probe.size(of: Self.file)
+        let joined = await eventually { probe.probes.callerCount(Self.file) == 2 }
+        gate.open()
         let sizes = await [a, b]
+        #expect(joined, "both wait for the same probe")
         #expect(sizes == [64_000_000, 64_000_000])
         #expect(log.all.count == 1)
 

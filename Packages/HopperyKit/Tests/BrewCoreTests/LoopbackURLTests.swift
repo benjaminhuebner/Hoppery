@@ -25,6 +25,21 @@ import Testing
         #expect(parsed.isSecureWebURL == expected)
     }
 
+    /// This Mac, the local network and every IP address literal, in any spelling the resolver accepts.
+    @Test(arguments: [
+        "https://localhost/", "https://127.1/", "https://2130706433/", "https://0x7f.1/", "https://LOCALHOST./",
+        "https://x.localhost/", "https://nas.local/", "https://[fe80::1]/", "https://[::1]:8787/", "https://10.0.0.2/",
+    ])
+    func localHosts(url: String) throws {
+        #expect(try #require(URL(string: url)).isLocalHost)
+    }
+
+    /// Public servers by name, also when the name starts like a local one or with digits.
+    @Test(arguments: ["https://example.com/", "https://1password.com/", "https://localhost.example.com/"])
+    func publicHosts(url: String) throws {
+        #expect(try !#require(URL(string: url)).isLocalHost)
+    }
+
     @Test func apiIsServedOverHTTPS() {
         #expect(HopperyAPI.baseURL.isSecureWebURL)
         #expect(!HopperyAPI.baseURL.isLocalHost)

@@ -15,7 +15,7 @@ import Testing
 /// packages done before the run ends, hold the run open until the test releases it, and end packages other than
 /// successfully.
 final class BatchRecordingBackend: PackageBackend {
-    private let base = PreviewBackend(kind: .homebrew)
+    private let base = PreviewBackend(kind: .homebrew, pace: 0)
     private let recordedRuns = Mutex<[[String]]>([])
     let waitsForCancelInFirstRun: Bool
     /// Reported done (`UpgradeControl.reportUpgraded`) as soon as the run starts.
@@ -89,10 +89,10 @@ final class BatchRecordingBackend: PackageBackend {
 }
 
 @MainActor
-@Suite("Homebrew updates started together")
+@Suite("Homebrew updates started together", .timeLimit(.minutes(1)))
 struct UpdateBatchTests {
     private func model(_ backend: BatchRecordingBackend) -> HopperyModel {
-        HopperyModel.previewReplacing(backends: [.homebrew: backend, .zerobrew: PreviewBackend(kind: .zerobrew)])
+        HopperyModel.previewReplacing(backends: [.homebrew: backend, .zerobrew: PreviewBackend(kind: .zerobrew, pace: 0)])
     }
 
     @Test func updateAllRunsHomebrewUpdatesInOneBatch() async {
@@ -129,7 +129,7 @@ struct UpdateBatchTests {
         let model = model(backend)
         let firefox = try #require(model.update(.cask("firefox")))
         let iterm = try #require(model.update(.cask("iterm2")))
-        while backend.runs.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { !backend.runs.isEmpty }
         #expect(firefox.state == .running && iterm.state == .running)
 
         model.cancel(firefox)
@@ -161,7 +161,7 @@ struct UpdateBatchTests {
         let backend = BatchRecordingBackend(waitsForCancelInFirstRun: true)
         let model = model(backend)
         let firefox = try #require(model.update(.cask("firefox")))
-        while backend.runs.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { !backend.runs.isEmpty }
         // The running batch is closed; this one gets its own.
         let iterm = try #require(model.update(.cask("iterm2")))
         #expect(iterm.state == .queued)
@@ -172,15 +172,13 @@ struct UpdateBatchTests {
     }
 
     @Test func backendsWithoutBatchesUpgradeOneByOne() async {
-        let backend = PreviewBackend(kind: .zerobrew)
+        let backend = HousekeepingBackend(kind: .zerobrew)
         let control = UpgradeControl()
         control.cancel("b")
-        let outcomes = await backend.upgrade([UpgradeItem(token: "b", kind: .formula, reporter: .discard)],
+        let outcomes = await backend.upgrade(["a", "b", "c"].map { UpgradeItem(token: $0, kind: .formula, reporter: .discard) },
                                              control: control)
-        guard case .cancelled? = outcomes["b"] else {
-            Issue.record("b should be cancelled")
-            return
-        }
+        #expect(backend.calls.lines == ["upgrade a", "upgrade c"])
+        #expect(outcomes.mapValues { "\($0)" } == ["a": "succeeded", "b": "cancelled", "c": "succeeded"])
     }
 
     // MARK: Finishing early
@@ -190,7 +188,7 @@ struct UpdateBatchTests {
         let model = model(backend)
         let firefox = try #require(model.update(.cask("firefox")))
         let iterm = try #require(model.update(.cask("iterm2")))
-        while firefox.state != .succeeded { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { firefox.state == .succeeded }
         // Firefox is done and no longer listed; iTerm is still being updated in the same run.
         #expect(iterm.state == .running)
         #expect(firefox.progress == 1)
@@ -216,7 +214,7 @@ struct UpdateBatchTests {
         let update = try #require(model.updates[.cask("firefox")])
         let firefox = try #require(model.update(.cask("firefox")))
         let iterm = try #require(model.update(.cask("iterm2")))
-        while firefox.state != .succeeded { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { firefox.state == .succeeded }
         #expect(model.updates[.cask("firefox")] == nil)
 
         backend.release()

@@ -66,6 +66,10 @@ struct UpdatesSettingsView: View {
             if model.preferences.autoUpdateApps {
                 ExcludedAppsSection()
             }
+
+            if let updater = model.selfUpdater {
+                SelfUpdateSection(updater: updater)
+            }
         }
         .formStyle(.grouped)
     }
@@ -74,6 +78,33 @@ struct UpdatesSettingsView: View {
         model.isCheckingForUpdates
             ? String(localized: "Checking…", bundle: #bundle)
             : Formatters.lastChecked(model.preferences.lastUpdateCheck)
+    }
+}
+
+/// Updates of Hoppery itself.
+private struct SelfUpdateSection: View {
+    let updater: any SelfUpdater
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { updater.installsUpdatesAutomatically },
+                set: { updater.installsUpdatesAutomatically = $0 }
+            )) {
+                Text("Update Hoppery automatically", bundle: #bundle)
+                Text("New versions are installed when you quit Hoppery.", bundle: #bundle)
+            }
+            .goldSwitch()
+            LabeledContent {
+                Button(localized("Check Now")) { updater.checkForUpdates() }
+                    .disabled(!updater.canCheckForUpdates)
+            } label: {
+                Text("Version \(AppVersion.display)", bundle: #bundle)
+                Text(Formatters.lastChecked(updater.lastUpdateCheck))
+            }
+        } header: {
+            Text(verbatim: "Hoppery")
+        }
     }
 }
 

@@ -24,6 +24,7 @@ enum Fixtures {
          {"app":["Firefox.app"],"target":"/Applications/Firefox.app"},
          {"command_wrapper":["firefox",{"executable":"$APPDIR/Firefox.app/Contents/MacOS/firefox"}],"target":"$HOMEBREW_PREFIX/bin/firefox"},
          {"zap":[{"trash":["/Library/Logs/DiagnosticReports/firefox_*",
+                           "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/org.mozilla.firefox.sfl*",
                            "~/Library/Application Support/Firefox",
                            "~/Library/Caches/org.mozilla.crashreporter",
                            "~/Library/Caches/org.mozilla.firefox",

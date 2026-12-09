@@ -123,7 +123,10 @@ private struct ProductPage: View {
                     lock: lock,
                     facts: facts.flatMap { $0.key == factsKey ? $0 : nil },
                     onSkipBanner: { url in skipBanner(url) },
-                    onUninstall: { showsUninstall = true }
+                    onUninstall: {
+                        // Hoppery itself goes through Uninstall Hoppery, which also removes its helpers.
+                        if model.isHopperyItself(app.id) { model.requestSelfUninstall() } else { showsUninstall = true }
+                    }
                 )
             }
         }

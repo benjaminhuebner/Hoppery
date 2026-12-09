@@ -121,6 +121,35 @@ struct SystemItemTests {
     }
 }
 
+/// The Trash step takes an app bundle without the path validator only in an Applications folder or one folder below.
+@Suite("App bundles in the Trash step")
+struct AppBundleTrashTests {
+    @Test func appsAnywhereElseGoThroughTheValidator() async throws {
+        let box = try Sandbox()
+        // Links named like apps: whatever the step does, it removes a link and never reaches the real Trash.
+        let target = try box.folder("outside/Tool.app", in: box.root)
+        let deep = try box.folder("Applications/Tools/More").appending(path: "Tool.app")
+        let documents = box.home.appending(path: "Documents/Tool.app")
+        let inApplications = try box.folder("Applications/Tools").appending(path: "Tool.app")
+        for link in [deep, documents, inApplications] {
+            try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+        }
+        let scanner = LeftoverScanner(homeDirectory: box.home, systemLibrary: box.systemLibrary) { _ in false }
+
+        let refused = [deep, documents].map { LeftoverItem(url: $0, kind: .other) }
+        await #expect(throws: BrewError.unsupported("Couldn’t move some files to the Trash.")) {
+            try await scanner.moveToTrash(refused, bundleIdentifier: "com.example.tool", appName: "Tool", reporter: .discard)
+        }
+        #expect(FileProbe.isSymbolicLink(deep.path) && FileProbe.isSymbolicLink(documents.path))
+
+        // One folder below ~/Applications the bundle is taken as it is.
+        try await scanner.moveToTrash([LeftoverItem(url: inApplications, kind: .other)], bundleIdentifier: "com.example.tool",
+                                      appName: "Tool", reporter: .discard)
+        #expect(!FileProbe.exists(inApplications.path))
+        #expect(FileManager.default.fileExists(atPath: target.path))
+    }
+}
+
 /// The root script that moves items into the Trash checks everything again right before each move. Here it runs as
 /// the current user on a sandbox, which exercises the same checks.
 @Suite("Moving to the Trash as root")

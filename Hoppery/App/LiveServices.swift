@@ -27,7 +27,9 @@ extension BrewServices {
             appListCloud: appListCloud
         )
         #if DEBUG
-        if LaunchOptions.safeMode { return SafeMode.wrap(services) }
+        if LaunchOptions.safeMode {
+            return SafeMode.wrap(LaunchOptions.sampleLibrary ? SampleLibrary.wrap(services) : services)
+        }
         #endif
         return services
     }

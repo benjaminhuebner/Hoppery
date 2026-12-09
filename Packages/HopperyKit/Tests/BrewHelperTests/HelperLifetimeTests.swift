@@ -28,11 +28,16 @@ import Testing
         try Data("old, touched".utf8).write(to: file, options: [])
         #expect(!lifetime.wasReplaced)
 
-        // An update puts a new copy at the path (Finder's Replace, ditto, an installer).
-        try FileManager.default.removeItem(at: file)
-        #expect(lifetime.wasReplaced, "gone counts too")
-        try Data("new".utf8).write(to: file)
+        // An update puts a new copy at the path (Finder's Replace, ditto, an installer): written beside it, then
+        // renamed over it.
+        try Data("new".utf8).write(to: file, options: .atomic)
         #expect(lifetime.wasReplaced)
+
+        // Once replaced it stays replaced, so removal is checked by a lifetime that knows the new copy.
+        let removed = HelperLifetime(executable: file.path)
+        #expect(!removed.wasReplaced)
+        try FileManager.default.removeItem(at: file)
+        #expect(removed.wasReplaced, "gone counts too")
     }
 
     @Test func withoutAKnownFileNothingIsReplaced() {

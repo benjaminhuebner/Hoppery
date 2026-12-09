@@ -22,7 +22,7 @@ struct HousekeepingBackend: PackageBackend {
     var refusal: BrewError?
     private let pending = Pending()
 
-    init(kind: SourceKind) { base = PreviewBackend(kind: kind) }
+    init(kind: SourceKind) { base = PreviewBackend(kind: kind, pace: 0) }
 
     var kind: SourceKind { base.kind }
     func detect() async -> BackendStatus { await base.detect() }
@@ -70,8 +70,11 @@ struct HousekeepingBackend: PackageBackend {
 }
 
 @MainActor
-@Suite struct HousekeepingModelTests {
+@Suite(.timeLimit(.minutes(1))) final class HousekeepingModelTests {
+    /// Each test's own record file, removed after the test.
     private let url = FileManager.default.temporaryDirectory.appending(path: "housekeeping-\(UUID().uuidString).json")
+
+    deinit { try? FileManager.default.removeItem(at: url) }
 
     private func model(homebrew: HousekeepingBackend = HousekeepingBackend(kind: .homebrew),
                        zerobrew: HousekeepingBackend = HousekeepingBackend(kind: .zerobrew)) -> HopperyModel {
@@ -95,7 +98,6 @@ struct HousekeepingBackend: PackageBackend {
     }
 
     @Test func cleanupRecordsWhatWasFreedAndKeepsItOnDisk() async {
-        defer { try? FileManager.default.removeItem(at: url) }
         let homebrew = HousekeepingBackend(kind: .homebrew)
         var zerobrew = HousekeepingBackend(kind: .zerobrew)
         zerobrew.cleanup = CleanupResult(freedBytes: nil, removedItems: 0)
@@ -114,7 +116,6 @@ struct HousekeepingBackend: PackageBackend {
     }
 
     @Test func aRefusedCleanupWritesNothingAndStaysDue() async {
-        defer { try? FileManager.default.removeItem(at: url) }
         var homebrew = HousekeepingBackend(kind: .homebrew)
         homebrew.refusal = .unsupported("Safe mode: Hoppery won’t change this Mac.")
         var zerobrew = HousekeepingBackend(kind: .zerobrew)
@@ -141,15 +142,13 @@ struct HousekeepingBackend: PackageBackend {
     }
 
     @Test func thePassChecksHomebrewBeforeUpdatesAndCleansUpAfterThem() async {
-        defer { try? FileManager.default.removeItem(at: url) }
         let homebrew = HousekeepingBackend(kind: .homebrew)
         let zerobrew = HousekeepingBackend(kind: .zerobrew)
         let model = model(homebrew: homebrew, zerobrew: zerobrew)
         model.preferences.lastHomebrewUpdate = .now
         model.preferences.lastZerobrewUpdate = .now
         model.preferences.autoUpdateApps = true
-        // jq (zerobrew) is the update the pass installs; an app the test Mac runs might be held back. Formulae are
-        // updated only in expert mode, where the store has them.
+        // jq is zerobrew's update; formulae are updated only in expert mode, where the store has them.
         model.preferences.expertMode = true
         // Recently cleaned: only the pass's updates make it clean up now.
         model.housekeeping.record.lastCleanupAttempt = .now
@@ -183,7 +182,6 @@ struct HousekeepingBackend: PackageBackend {
     }
 
     @Test func noticesComeFromTheLatestReportAndOnlyThoseWithoutActionCanBeClosed() {
-        defer { try? FileManager.default.removeItem(at: url) }
         let model = model()
         model.applyHealthReport(HealthReport(notices: [.repairNeedsPermission, .macOSUnsupported]))
         #expect(model.visibleHomebrewNotice == .repairNeedsPermission)
@@ -201,7 +199,6 @@ struct HousekeepingBackend: PackageBackend {
     }
 
     @Test func aReadOnlyReportIsShownButNeverWritten() {
-        defer { try? FileManager.default.removeItem(at: url) }
         let model = model()
         model.applyHealthReport(HealthReport(notices: [.repairNeedsPermission], isReadOnly: true))
         #expect(model.visibleHomebrewNotice == .repairNeedsPermission)
@@ -231,7 +228,8 @@ struct HousekeepingBackend: PackageBackend {
         let homebrew = HousekeepingBackend(kind: .homebrew)
         let model = model(homebrew: homebrew)
         await model.refreshStorageEstimate()
-        #expect(model.housekeeping.reclaimableBytes == 666_600_000 * Int64(model.housekeepingManagers.count))
+        // Homebrew's and zerobrew's estimate, both on.
+        #expect(model.housekeeping.reclaimableBytes == 1_333_200_000)
         #expect(model.housekeeping.unneededDependencies.contains("lame"))
         #expect(!homebrew.calls.lines.contains { $0.hasPrefix("remove") })
         await model.removeUnneededDependencies()
@@ -239,7 +237,6 @@ struct HousekeepingBackend: PackageBackend {
     }
 
     @Test func aRecordFromANewerVersionStillLoads() throws {
-        defer { try? FileManager.default.removeItem(at: url) }
         let json = #"{"lastHealthCheck": "2026-10-17T10:00:00Z", "notices": ["repairNeedsPermission", "somethingNew"], "dismissedNotices": []}"#
         try Data(json.utf8).write(to: url)
         let record = HousekeepingRecord.load(from: url)

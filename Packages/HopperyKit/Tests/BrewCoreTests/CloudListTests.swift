@@ -11,7 +11,7 @@ import Testing
 
 /// The lists of the user's Macs in iCloud (`HopperyModel+CloudLists`), with the store in memory.
 @MainActor
-@Suite struct CloudListTests {
+@Suite(.timeLimit(.minutes(1))) struct CloudListTests {
     private static func list(_ id: String, _ entries: [AppList.Entry], updated: Date = .now) -> MacAppList {
         MacAppList(id: id, name: "Mac \(id)", updatedAt: updated, list: AppList(entries: entries).text(header: []))
     }
@@ -111,14 +111,16 @@ import Testing
         #expect(model.preferences.hasOfferedCloudList)
 
         cloud.receive(Self.list("new", [.cask("raycast")]))
-        for _ in 0..<100 where model.otherMacLists.count < 3 { await Task.yield() }
-        #expect(model.otherMacLists.count == 3, "On Other Macs still has every list")
+        await waitUntil { model.otherMacLists.count == 3 }
+        #expect(Set(model.otherMacLists.map(\.id)) == ["new", "air", "studio"], "On Other Macs still has every list")
         #expect(model.cloudListToOffer == nil, "a Mac that shows up later isn't offered either")
         #expect(model.cloudListForOnboarding == nil)
     }
 
-    /// The onboarding's last page offers the list before the onboarding is done; the sheet only afterwards.
-    @Test func theOnboardingOffersItBeforeItIsDoneAndTheSheetNeverAfterwards() {
+    /// The onboarding's last page offers the list before the onboarding is done; the sheet afterwards only when the
+    /// last page didn't show it. Shown there, taken or not, was the offer.
+    @Test(arguments: [(true, String?.none), (false, "old")])
+    func theOnboardingOffersTheListBeforeTheSheet(shownOnLastPage: Bool, offeredAfterwards: String?) {
         let cloud = InMemoryAppListCloud([Self.list("old", [.cask("maccy")])])
         let model = HopperyModel.previewReplacing(appListCloud: cloud)
         model.preferences.hasCompletedOnboarding = false
@@ -126,45 +128,28 @@ import Testing
         #expect(model.cloudListToOffer == nil, "no sheet during the onboarding")
         #expect(model.cloudListForOnboarding?.id == "old")
 
-        // Shown on the last page, taken or not: that was the offer.
-        model.markCloudListsOffered()
+        if shownOnLastPage { model.markCloudListsOffered() }
         model.preferences.hasCompletedOnboarding = true
-        #expect(model.cloudListToOffer == nil)
-        #expect(model.cloudListForOnboarding == nil)
+        #expect(model.cloudListToOffer?.id == offeredAfterwards)
+        #expect(model.cloudListForOnboarding?.id == offeredAfterwards)
     }
 
-    @Test func noOfferBeforeOnboardingIsDone() {
-        let cloud = InMemoryAppListCloud([Self.list("old", [.cask("maccy")])])
-        let model = HopperyModel.previewReplacing(appListCloud: cloud)
-        model.preferences.hasCompletedOnboarding = false
-        model.startCloudLists()
-        #expect(model.cloudListToOffer == nil)
-        model.preferences.hasCompletedOnboarding = true
-        #expect(model.cloudListToOffer?.id == "old")
-    }
-
-    @Test func aListFromAnotherMacArrivesWhileRunning() async {
-        let cloud = InMemoryAppListCloud()
-        let model = HopperyModel.previewReplacing(appListCloud: cloud)
-        model.startCloudLists()
-        #expect(model.otherMacLists.isEmpty)
-        cloud.receive(Self.list("new", [.cask("maccy")]))
-        for _ in 0..<100 where model.otherMacLists.isEmpty { await Task.yield() }
-        #expect(model.otherMacLists.map(\.id) == ["new"])
-    }
-
-    @Test func withoutICloudNothingHappens() {
+    @Test func withoutICloudNothingIsFollowed() {
         let model = HopperyModel.previewReplacing()
         #expect(!model.canKeepAppListsInICloud)
         model.startCloudLists()
-        model.publishAppListToICloud()
-        #expect(model.otherMacLists.isEmpty)
+        #expect(model.cloudListsTask == nil)
+        #expect(model.preferences.onSharedSettingChange == nil)
     }
 
-    @Test func theMacsIDIsStableAndNotTheHardwareUUID() {
-        #expect(MacIdentity.id == MacIdentity.id)
-        #expect(MacIdentity.id.count == 16)
-        #expect(MacIdentity.id.allSatisfy { $0.isHexDigit })
+    @Test func theMacsIDIsAHashOfTheHardwareUUID() {
+        let uuid = "6F1E2D3C-4B5A-4978-8695-A4B3C2D1E0F9", other = "0A1B2C3D-4E5F-4061-8273-9485A6B7C8D9"
+        let id = MacIdentity.id(forPlatformUUID: uuid)
+        #expect(id == MacIdentity.id(forPlatformUUID: uuid), "the same Mac keeps its id")
+        #expect(id != MacIdentity.id(forPlatformUUID: other))
+        #expect(id.count == 16 && id.allSatisfy(\.isHexDigit))
+        #expect(!id.contains(uuid.lowercased().filter(\.isHexDigit).prefix(8)), "the hardware UUID never leaves the Mac")
+        #expect(MacIdentity.id.count == 16 && MacIdentity.id.allSatisfy(\.isHexDigit))
     }
 
     // MARK: Sources
@@ -256,7 +241,8 @@ import Testing
             "somethingNewer": .init(value: .bool(true), changedAt: .now),
             "removeDataByDefault": .init(value: .string("yes"), changedAt: .now),
         ]))
-        let model = HopperyModel.previewReplacing(appListCloud: cloud)
+        let catalog = CountingCatalog()
+        let model = HopperyModel.previewReplacing(catalog: catalog, appListCloud: cloud)
         model.startCloudLists()
 
         #expect(model.preferences.expertMode && model.preferences.showCommandLineTools)
@@ -265,15 +251,16 @@ import Testing
         #expect(model.preferences.autoUpdateExclusions == [.cask("firefox")])
         #expect(!model.preferences.removeDataByDefault)
         // The store is rebuilt, as when the mode is switched here: command line tools show now.
-        #expect(model.snapshotTask != nil)
+        await model.snapshotTask?.value
+        #expect(catalog.snapshotLoads.count == 1)
+        #expect(catalog.inputs.last?.includeCommandLineTools == true)
         #expect(cloud.settings()?.entries["somethingNewer"] != nil)
 
         // Another Mac changes one while Hoppery runs here: it arrives by itself.
         var theirs = try #require(cloud.settings())
         theirs.entries["expertMode"] = .init(value: .bool(false), changedAt: .now.addingTimeInterval(1))
         cloud.receive(theirs)
-        for _ in 0..<200 where model.preferences.expertMode { try await Task.sleep(for: .milliseconds(10)) }
-        #expect(!model.preferences.expertMode)
+        await waitUntil { !model.preferences.expertMode }
     }
 
     @Test func turnedOffNothingIsSharedEitherWay() {

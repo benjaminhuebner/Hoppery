@@ -2149,6 +2149,22 @@
         }
       }
     },
+    "New versions are installed when you quit Hoppery." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Versionen werden installiert, wenn du Hoppery beendest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nouvelles versions sont installées lorsque vous quittez Hoppery."
+          }
+        }
+      }
+    },
     "No" : {
       "localizations" : {
         "de" : {
@@ -3888,6 +3904,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mettre à jour Homebrew"
+          }
+        }
+      }
+    },
+    "Update Hoppery automatically" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppery automatisch aktualisieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour Hoppery automatiquement"
           }
         }
       }

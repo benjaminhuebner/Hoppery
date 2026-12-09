@@ -25,7 +25,9 @@ import SwiftUI
 ///     -debugAppearance light|dark
 ///     -onboardingStep 0…5         shows the onboarding at that step without resetting preferences
 ///     -safeMode YES               read-only backends (`SafeMode`)
+///     -debugUpdater YES           Sparkle checks and installs (`AppUpdater`); otherwise the settings stay in memory
 ///     -safeModeOutcome success    a simulated install finishes instead of being refused
+///     -debugSampleLibrary YES     safe mode: sample apps, updates and app data instead of this Mac's (`SampleLibrary`)
 ///     -debugXcodeLicense YES      Xcode's license counts as not accepted until Agree
 ///     -debugHomebrewNotice permissions|tools|toolsOutdated|xcode|macos|intel   (safe mode)
 ///     -debugAppManagement allowed|notAllowed|cannotTell                        (safe mode)
@@ -61,6 +63,8 @@ enum LaunchOptions {
     static var showsOnboarding: Bool { defaults.object(forKey: "onboardingStep") != nil }
     static var sidebarNeverSettles: Bool { defaults.bool(forKey: "debugSidebarNeverSettles") }
     static var safeMode: Bool { defaults.bool(forKey: "safeMode") }
+    /// Sparkle runs only in Release builds unless this is set.
+    static var usesUpdater: Bool { defaults.bool(forKey: "debugUpdater") }
     static var importAppsPath: String? { defaults.string(forKey: "importApps") }
     static var bannerKind: BannerMessage.Kind? {
         switch defaults.string(forKey: "debugBanner") {
@@ -94,6 +98,7 @@ enum LaunchOptions {
         defaults.object(forKey: "debugAppDataFullDiskAccess") == nil ? nil : defaults.bool(forKey: "debugAppDataFullDiskAccess")
     }
     nonisolated static var debugCloudLists: Bool { defaults.bool(forKey: "debugCloudLists") }
+    nonisolated static var sampleLibrary: Bool { defaults.bool(forKey: "debugSampleLibrary") }
 
     /// Set once the launch actions ran, so reopening the main window doesn't run them again.
     static var didRunLaunchActions = false

@@ -83,6 +83,7 @@ struct HousekeepingTests {
                                                      stderr: "Error: Could not cleanup old kegs! Fix your permissions on:\n  /opt/homebrew/Cellar/node/24.1.0")])
         let result = try await HomebrewBackend(executablePath: fakeTool, executor: partial).cleanUp(automatic: false, reporter: .discard)
         #expect(result?.freedBytes == 1_200_000_000)
+        #expect(refused.unscripted.isEmpty && partial.unscripted.isEmpty)
     }
 
     @Test("The estimate is the dry run's amount")

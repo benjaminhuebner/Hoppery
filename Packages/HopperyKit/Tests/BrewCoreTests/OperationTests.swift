@@ -9,7 +9,7 @@ import Testing
 @testable import BrewCore
 
 @MainActor
-@Suite struct OperationTests {
+@Suite(.timeLimit(.minutes(1))) struct OperationTests {
     @Test func operationProgressOnlyMovesForward() {
         let op = BrewOperation(kind: .install, title: "Raycast", appID: .cask("raycast"))
         op.markRunning()
@@ -44,7 +44,7 @@ import Testing
         #expect(op.log.count == 200)
         #expect(op.log.map(\.text) == (0..<200).map { "line \($0)" })
         reporter.output("late")
-        try? await Task.sleep(for: .milliseconds(50))
+        op.drain()
         #expect(op.log.count == 200)
     }
 }

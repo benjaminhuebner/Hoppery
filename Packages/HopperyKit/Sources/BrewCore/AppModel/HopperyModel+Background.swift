@@ -167,6 +167,8 @@ extension HopperyModel {
 
     /// Reads what HopperyAgent updated while Hoppery was closed.
     func loadBackgroundUpdates() {
+        // A model that keeps nothing on disk (previews, tests, sample data) reads none of this Mac's history either.
+        guard persistence != nil else { return }
         let records = BackgroundUpdateLog.load(since: .now.addingTimeInterval(-7 * 86_400))
         if backgroundUpdates != records { backgroundUpdates = records }
     }

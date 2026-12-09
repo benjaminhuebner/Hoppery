@@ -196,28 +196,30 @@ struct DoctorTests {
     @Test("Without the helper a permission repair waits for Repair…; with it, it runs")
     func administratorRepairWaitsOrRuns() async throws {
         let doctor = try #require(DoctorReport.decode(HousekeepingFixtures.doctor([HousekeepingFixtures.notWritable])))
+        let executor = FakeExecutor([:])
         let waiting = AdministratorRecorder(helper: false, interactive: false)
-        let agent = HomebrewBackend(executablePath: fakeTool, executor: FakeExecutor([:]), administrator: waiting.access)
+        let agent = HomebrewBackend(executablePath: fakeTool, executor: executor, administrator: waiting.access)
         let left = await agent.act(on: doctor, request: HealthCheckRequest(trigger: .scheduled), context: context,
                                    path: fakeTool, reporter: .discard)
         #expect(waiting.ran.isEmpty)
         #expect(left.notices == [.repairNeedsPermission])
 
         let helper = AdministratorRecorder(helper: true, interactive: false)
-        let withHelper = HomebrewBackend(executablePath: fakeTool, executor: FakeExecutor([:]), administrator: helper.access)
+        let withHelper = HomebrewBackend(executablePath: fakeTool, executor: executor, administrator: helper.access)
         let repaired = await withHelper.act(on: doctor, request: HealthCheckRequest(trigger: .scheduled), context: context,
                                             path: fakeTool, reporter: .discard)
-        #expect(helper.ran.count == 1)
+        #expect(helper.ran == ["/usr/sbin/chown -R me /opt/homebrew/share/man /opt/homebrew/share/zsh && /bin/chmod u+w /opt/homebrew/share/man /opt/homebrew/share/zsh"])
         #expect(repaired.notices.isEmpty)
         #expect(repaired.repaired == ["Gave me back Homebrew’s folders"])
 
         let cancelled = AdministratorRecorder(helper: false, interactive: true, failure: .userCancelled)
-        let app = HomebrewBackend(executablePath: fakeTool, executor: FakeExecutor([:]), administrator: cancelled.access)
+        let app = HomebrewBackend(executablePath: fakeTool, executor: executor, administrator: cancelled.access)
         let declined = await app.act(on: doctor, request: HealthCheckRequest(trigger: .requested, allowsAdministratorPrompt: true),
                                      context: context, path: fakeTool, reporter: .discard)
         #expect(cancelled.ran.count == 1)
         #expect(declined.notices == [.repairNeedsPermission])
         #expect(declined.failed.isEmpty)
+        #expect(executor.unscripted.isEmpty)
     }
 
     @Test("Safe mode's read-only check repairs nothing")
@@ -282,9 +284,7 @@ struct DoctorTests {
         let root = AdministratorRecorder(helper: true)
         let installed = await HomebrewBackend(executablePath: fakeTool, executor: installs, administrator: root.access)
             .checkHealth(HealthCheckRequest(trigger: .scheduled), reporter: .discard)
-        #expect(root.ran.count == 1)
-        #expect(root.ran.first?.contains("softwareupdate -i \"$label\"") == true)
-        #expect(root.ran.first?.contains("CommandLineTools.installondemand.in-progress") == true)
+        #expect(root.ran == [DeveloperTools.rootInstallScript])
         #expect(installed?.notices == [.developerToolsMissing])
         #expect(!installs.argumentLines.contains("doctor --json"))
     }

@@ -11,7 +11,7 @@ import Testing
 /// The preview Homebrew on a Mac where Xcode's license agreement isn't accepted until `resolve` ran: detection
 /// reports the blocker, and every query and install fails the way `brew` does.
 struct LicenseBlockedBackend: PackageBackend {
-    let base = PreviewBackend(kind: .homebrew)
+    let base = PreviewBackend(kind: .homebrew, pace: 0)
     let accepted = CallCounter()
     let queries = CallCounter()
 
@@ -63,7 +63,7 @@ struct LicenseBlockedBackend: PackageBackend {
 }
 
 @MainActor
-@Suite struct BlockedManagerTests {
+@Suite(.timeLimit(.minutes(1))) struct BlockedManagerTests {
     private func blockedModel() async -> (HopperyModel, LicenseBlockedBackend) {
         let backend = LicenseBlockedBackend()
         let model = HopperyModel.previewReplacing(backends: [.homebrew: backend, .zerobrew: ScriptedBackend(kind: .zerobrew)])

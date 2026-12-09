@@ -308,7 +308,7 @@ struct BatchUpgradeTests {
         #expect(result.lane("c")?.cancelHonored == true)
     }
 
-    @Test("Cancelling one package stops the process; it ends cancelled, the others interrupted")
+    @Test("Cancelling one package stops the process; it ends cancelled, the others interrupted", .timeLimit(.minutes(1)))
     func cancelStopsTheProcess() async throws {
         let executor = FakeExecutor(script: [
             "info --json=v2 --cask a b c": [.init(output: Self.noCaveats)],
@@ -405,6 +405,9 @@ struct BatchUpgradeTests {
         #expect(HomebrewReinstall.suggestion(in: caveats, token: "libreoffice") == nil)
         #expect(HomebrewReinstall.suggestion(in: ["brew reinstall --cask --force tap/x/old-app"], token: "old-app")
                 == ["reinstall", "--cask", "--force", "old-app"])
+        // Of Homebrew's options only --force is taken over.
+        #expect(HomebrewReinstall.suggestion(in: ["brew reinstall --cask --zap --no-quarantine old-app"], token: "old-app")
+                == ["reinstall", "--cask", "old-app"])
         #expect(HomebrewReinstall.suggestion(in: ["Use `brew upgrade --cask antigravity-cli` instead of `agy update`."],
                                              token: "antigravity-cli") == nil)
     }

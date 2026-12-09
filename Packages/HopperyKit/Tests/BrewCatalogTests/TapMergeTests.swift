@@ -50,27 +50,26 @@ struct TapMergeTests {
     }
 
     /// A cask whose homepage is its own site; only the download is on GitHub.
-    static let smugglerCask = Data(#"""
-    {"formulae":[],"casks":[{"token":"smuggler","full_token":"benjaminhuebner/tap/smuggler","old_tokens":[],"tap":"benjaminhuebner/tap","name":["Smuggler"],"desc":"Utility to remove the quarantine attribute from downloaded files","homepage":"https://smuggler.benjaminhuebner.com/","url":"https://github.com/benjaminhuebner/Smuggler/releases/download/v1.1/Smuggler.dmg","version":"1.1","sha256":"0de01a5b","artifacts":[{"uninstall":[{"quit":"com.benjaminhuebner.Smuggler"}]},{"app":["Smuggler.app"]},{"zap":[{"trash":["~/Library/Caches/com.benjaminhuebner.Smuggler"]}]}],"caveats":null,"depends_on":{"macos":{">=":["26"]}},"auto_updates":true,"deprecated":false,"disabled":false}]}
+    static let exampleCask = Data(#"""
+    {"formulae":[],"casks":[{"token":"example","full_token":"acme/tap/example","old_tokens":[],"tap":"acme/tap","name":["Example"],"desc":"Utility to remove the quarantine attribute from downloaded files","homepage":"https://app.example.com/","url":"https://github.com/acme/example/releases/download/v1.1/Example.dmg","version":"1.1","sha256":"0de01a5b","artifacts":[{"uninstall":[{"quit":"com.acme.Example"}]},{"app":["Example.app"]},{"zap":[{"trash":["~/Library/Caches/com.acme.Example"]}]}],"caveats":null,"depends_on":{"macos":{">=":["26"]}},"auto_updates":true,"deprecated":false,"disabled":false}]}
     """#.utf8)
 
     @Test func aTapPackagesDownloadAddressReachesTheProductPagesLookups() throws {
         var input = Fixtures.input(cli: true)
         input.tapCatalog = Self.tapCatalog
-        input.tapCatalog.taps.append(HomebrewTap(name: "benjaminhuebner/tap", isTrusted: true,
-                                                 caskTokens: ["benjaminhuebner/tap/smuggler"]))
-        input.tapCatalog.details[TapCatalog.detailsKey(tap: "benjaminhuebner/tap", kind: .cask)] = Self.smugglerCask
+        input.tapCatalog.taps.append(HomebrewTap(name: "acme/tap", isTrusted: true, caskTokens: ["acme/tap/example"]))
+        input.tapCatalog.details[TapCatalog.detailsKey(tap: "acme/tap", kind: .cask)] = Self.exampleCask
         let merged = CatalogMerger(input: input, sources: CatalogSources(
             casks: PackageIndex(packages: [], renamed: [:]), formulae: PackageIndex(packages: [], renamed: [:]))).merge()
 
         // Its homepage says nothing about GitHub; the download does.
-        let smuggler = AppID.cask("benjaminhuebner/tap/smuggler")
-        let download = URL(string: "https://github.com/benjaminhuebner/Smuggler/releases/download/v1.1/Smuggler.dmg")
-        #expect(merged.downloadURLs[smuggler] == download)
-        #expect(merged.caskDownloadURLs[smuggler] == download, "the download size is asked there too")
-        let app = try #require(merged.snapshot.app(smuggler))
-        #expect(app.homepage?.host() == "smuggler.benjaminhuebner.com")
-        #expect(app.repository?.absoluteString == "https://github.com/benjaminhuebner/Smuggler")
+        let example = AppID.cask("acme/tap/example")
+        let download = URL(string: "https://github.com/acme/example/releases/download/v1.1/Example.dmg")
+        #expect(merged.downloadURLs[example] == download)
+        #expect(merged.caskDownloadURLs[example] == download, "the download size is asked there too")
+        let app = try #require(merged.snapshot.app(example))
+        #expect(app.homepage?.host() == "app.example.com")
+        #expect(app.repository?.absoluteString == "https://github.com/acme/example")
         #expect(app.autoUpdates)
 
         // A formula's download counts for GitHub, never for a cask's download size.

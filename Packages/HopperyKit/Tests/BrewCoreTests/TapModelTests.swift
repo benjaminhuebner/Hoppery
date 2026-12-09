@@ -20,7 +20,7 @@ final class TapBackend: PackageBackend {
         var catalogReads = 0
     }
     private let state: Mutex<State>
-    private let base = PreviewBackend(kind: .homebrew)
+    private let base = PreviewBackend(kind: .homebrew, pace: 0)
     /// Thrown by `addTap` and `removeTap`, like safe mode's refusal.
     let refusal: BrewError?
     let catalogFailure: BrewError?
@@ -101,7 +101,7 @@ final class TapBackend: PackageBackend {
 }
 
 @MainActor
-@Suite struct TapModelTests {
+@Suite(.timeLimit(.minutes(1))) struct TapModelTests {
     private let openai = AppID.cask("openai/tools/openai")
     private let tart = AppID.formula("openai/tools/tart")
     private let sikarugir = AppID.cask("sikarugir-app/sikarugir/sikarugir")

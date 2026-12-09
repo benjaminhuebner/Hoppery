@@ -15,6 +15,9 @@ enum LocalApps {
 
     /// `[lowercased bundle file name: url]` for /Applications, /Applications/Utilities and ~/Applications.
     static func scan() -> [String: URL] {
+        #if DEBUG
+        if let sample = SampleAppBundles.bundles { return sample }
+        #endif
         let fm = FileManager.default
         let dirs = [
             systemApplications,
@@ -36,6 +39,11 @@ enum LocalApps {
     /// (cask `app` artifacts, e.g. "Firefox.app") found in /Applications or ~/Applications, otherwise the app
     /// LaunchServices knows for `bundleID`.
     static func bundleURL(artifacts: [String], bundleID: String?) -> URL? {
+        #if DEBUG
+        if let sample = SampleAppBundles.bundles {
+            return artifacts.lazy.compactMap { sample[URL(fileURLWithPath: $0).lastPathComponent.lowercased()] }.first
+        }
+        #endif
         for artifact in artifacts {
             let name = URL(fileURLWithPath: artifact).lastPathComponent
             for directory in [systemApplications, userApplications] {
@@ -46,3 +54,11 @@ enum LocalApps {
         return bundleID.flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
     }
 }
+
+#if DEBUG
+/// Debug builds: the app bundles reported in place of this Mac's, keyed like `LocalApps.scan()`. Set once at launch,
+/// before the model first looks, and never changed after.
+public enum SampleAppBundles {
+    nonisolated(unsafe) public static var bundles: [String: URL]?
+}
+#endif

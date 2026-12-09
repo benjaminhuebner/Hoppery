@@ -156,22 +156,23 @@ final class GitHubClient: Sendable {
     }
 
     private let session: URLSession
-    /// Back-off after a 403 that isn't a rate limit (e.g. "Repository access blocked"); GitHub's suggested minimum.
-    private let shortBackoff: TimeInterval
-    private let blockedUntil = Mutex<Date>(.distantPast)
+    private let blockLimit = Mutex<Date>(.distantPast)
     private let limiter = AsyncLimiter(limit: 2)
 
     /// Requests left unused for others; enrichment stops when GitHub reports this many or fewer.
     static let reserve = 10
     /// Releases asked for at once: the version history shows these.
     static let releasesPerPage = 25
+    /// Back-off after a 403 that isn't a rate limit (e.g. "Repository access blocked"); GitHub's suggested minimum.
+    static let shortBackoff: TimeInterval = 60
 
-    init(session: URLSession, shortBackoff: TimeInterval = 60) {
+    init(session: URLSession) {
         self.session = session
-        self.shortBackoff = shortBackoff
     }
 
-    var isBlocked: Bool { blockedUntil.withLock { $0 > .now } }
+    /// No request is made before this date.
+    var blockedUntil: Date { blockLimit.withLock { $0 } }
+    var isBlocked: Bool { blockedUntil > .now }
 
     func info(for repository: GitHubRepository) async -> Outcome {
         guard !isBlocked, let apiURL = repository.apiURL, let html = repository.htmlURL else { return .unavailable }
@@ -259,7 +260,7 @@ final class GitHubClient: Sendable {
             if http.statusCode == 429 || lowOnQuota || http.value(forHTTPHeaderField: "retry-after") != nil {
                 recordLimit(http)
             } else {
-                block(until: .now.addingTimeInterval(shortBackoff))
+                block(until: .now.addingTimeInterval(Self.shortBackoff))
             }
             return .unavailable
         }
@@ -283,7 +284,7 @@ final class GitHubClient: Sendable {
     }
 
     private func block(until date: Date) {
-        blockedUntil.withLock { $0 = max($0, date) }
+        blockLimit.withLock { $0 = max($0, date) }
     }
 
     /// Release notes can be huge (full changelogs); keep the first few thousand characters at a line break.

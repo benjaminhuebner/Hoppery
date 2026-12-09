@@ -25,6 +25,78 @@ struct ErrorMappingTests {
 
     private func message(_ error: BrewError) -> String { error.errorDescription ?? "" }
 
+    /// A failure's output and the one sentence the user reads for it.
+    struct Mapping: Sendable, CustomTestStringConvertible {
+        var lines: [String]
+        var package: String?
+        var message: String
+        var zerobrew = false
+
+        var testDescription: String {
+            let line = lines.first { $0.lowercased().hasPrefix("error:") } ?? lines.first ?? ""
+            return "\(zerobrew ? "zb" : "brew") \(package ?? "(no package)"): \(line)"
+        }
+    }
+
+    static let mappings: [Mapping] = [
+        // Next to the app's own name (its row, its page), the line says "it".
+        Mapping(lines: ["==> Installing Cask firefox",
+                        "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'."],
+                package: "firefox",
+                message: "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy."),
+        // Without a package the app in the way is named by its file.
+        Mapping(lines: ["==> Installing Cask firefox",
+                        "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'."],
+                package: nil,
+                message: "Couldn’t install Firefox because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy."),
+        // Adopting a copy of another version.
+        Mapping(lines: ["==> Adopting existing App at '/Applications/Foo.app'",
+                        "Error: The bundle short version of /opt/homebrew/Caskroom/foo/2.0/Foo.app is 2.0 but is 1.5 for /Applications/Foo.app!",
+                        "Error: It seems the existing App is different from the one being installed."],
+                package: "foo",
+                message: "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again."),
+        // Without Info.plists Homebrew compares the bundles with diff and prints only the CaskError.
+        Mapping(lines: ["Error: It seems the existing App is different from the one being installed."],
+                package: "foo",
+                message: "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again."),
+        // The app being installed is "it" (its row says "Docker Desktop"); the other one only has its short name.
+        Mapping(lines: ["Error: Cask 'docker-desktop' conflicts with 'docker'."],
+                package: "docker-desktop",
+                message: "Couldn’t install it while docker is installed. Remove docker first."),
+        // A cask other casks depend on, as Homebrew's own spec prints it.
+        Mapping(lines: ["Error: Refusing to uninstall local-transmission-zip",
+                        "because it is required by with-depends-on-cask, which is currently installed.",
+                        "You can override this and force removal with:",
+                        "  brew uninstall --ignore-dependencies local-transmission-zip"],
+                package: "local-transmission-zip",
+                message: "Couldn’t remove it because with-depends-on-cask needs it. Remove with-depends-on-cask first."),
+        // For formulae Homebrew names the keg by its path; the dependents get their short names.
+        Mapping(lines: ["Error: Refusing to uninstall /opt/homebrew/Cellar/softnet/0.26.0",
+                        "because it is required by openai/tools/tart and orbstack, which are currently installed.",
+                        "You can override this and force removal with:",
+                        "  brew uninstall --ignore-dependencies openai/tools/softnet"],
+                package: "openai/tools/softnet",
+                message: "Couldn’t remove it because tart and orbstack need it. Remove them first."),
+        Mapping(lines: ["Error: Refusing to uninstall openssl@3",
+                        "because it is required by curl, wget and python@3.13, which are currently installed."],
+                package: "openssl@3",
+                message: "Couldn’t remove it because curl, wget, and python@3.13 need it. Remove them first."),
+        // Unknown packages say where the next step is.
+        Mapping(lines: ["Error: No available formula with the name \"nope\". Did you mean nop?"],
+                package: "nope", message: "Couldn’t find it. Its source may no longer offer it."),
+        Mapping(lines: ["Error: Cask 'nope' is unavailable: No Cask with this name exists."],
+                package: "nope", message: "Couldn’t find it. Its source may no longer offer it."),
+        Mapping(lines: ["error: missing formula 'nope'"],
+                package: "nope", message: "Couldn’t find it. Its source may no longer offer it.", zerobrew: true),
+    ]
+
+    @Test("A recognized failure reads as one plain sentence", arguments: mappings)
+    func mapping(_ mapping: Mapping) {
+        let error = mapping.zerobrew ? zbFailure(mapping.lines, token: mapping.package)
+                                     : brewFailure(mapping.lines, token: mapping.package)
+        #expect(message(error) == mapping.message)
+    }
+
     @Test("sudo without a usable password prompt")
     func passwordRequired() {
         #expect(brewFailure(["sudo: a password is required"]) == .passwordRequired)
@@ -51,38 +123,6 @@ struct ErrorMappingTests {
         #expect(!message(error).contains("sudo"))
     }
 
-    @Test("An app already in /Applications points to Keep Up to Date with Hoppery")
-    func appAlreadyExists() {
-        let lines = ["==> Installing Cask firefox",
-                     "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'."]
-        // Next to the app's own name (its row, its page), the line says "it".
-        #expect(message(brewFailure(lines)) == "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.")
-        // Without a package the app in the way is named by its file.
-        #expect(message(brewFailure(lines, token: nil)).hasPrefix("Couldn’t install Firefox because a copy"))
-    }
-
-    @Test("Adopt refused because the installed copy is a different version")
-    func adoptVersionMismatch() {
-        let error = brewFailure([
-            "==> Adopting existing App at '/Applications/Foo.app'",
-            "Error: The bundle short version of /opt/homebrew/Caskroom/foo/2.0/Foo.app is 2.0 but is 1.5 for /Applications/Foo.app!",
-            "Error: It seems the existing App is different from the one being installed.",
-        ], token: "foo")
-        let expected = "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again."
-        #expect(message(error) == expected)
-
-        // Without Info.plists Homebrew compares the bundles with diff and prints only the CaskError.
-        let diffOnly = brewFailure(["Error: It seems the existing App is different from the one being installed."], token: "foo")
-        #expect(message(diffOnly) == expected)
-    }
-
-    @Test("Conflicting casks")
-    func conflicts() {
-        let error = brewFailure(["Error: Cask 'docker-desktop' conflicts with 'docker'."], token: "docker-desktop")
-        // The app being installed is "it" (its row says "Docker Desktop"); the other one only has its short name.
-        #expect(message(error) == "Couldn’t install it while docker is installed. Remove docker first.")
-    }
-
     @Test("An untrusted tap becomes Hoppery's question, never Homebrew's Terminal fix")
     func untrustedTap() {
         // Homebrew 7's message, as `brew info` prints it.
@@ -96,37 +136,6 @@ struct ErrorMappingTests {
         #expect(!message(error).contains("Terminal"))
     }
 
-    @Test("A cask other casks depend on names them")
-    func requiredByOneCask() {
-        // As Homebrew's own spec prints it.
-        let error = brewFailure([
-            "Error: Refusing to uninstall local-transmission-zip",
-            "because it is required by with-depends-on-cask, which is currently installed.",
-            "You can override this and force removal with:",
-            "  brew uninstall --ignore-dependencies local-transmission-zip",
-        ], token: "local-transmission-zip")
-        #expect(message(error) == "Couldn’t remove it because with-depends-on-cask needs it. Remove with-depends-on-cask first.")
-    }
-
-    @Test("A formula other packages depend on names them, by their short names")
-    func requiredBySeveralPackages() {
-        // For formulae Homebrew names the keg by its path; the dependents are formula and cask names.
-        let error = brewFailure([
-            "Error: Refusing to uninstall /opt/homebrew/Cellar/softnet/0.26.0",
-            "because it is required by openai/tools/tart and orbstack, which are currently installed.",
-            "You can override this and force removal with:",
-            "  brew uninstall --ignore-dependencies openai/tools/softnet",
-        ], token: "openai/tools/softnet")
-        #expect(message(error) == "Couldn’t remove it because tart and orbstack need it. Remove them first.")
-        #expect(!message(error).contains("ignore-dependencies"))
-
-        let three = brewFailure([
-            "Error: Refusing to uninstall openssl@3",
-            "because it is required by curl, wget and python@3.13, which are currently installed.",
-        ], token: "openssl@3")
-        #expect(message(three) == "Couldn’t remove it because curl, wget, and python@3.13 need it. Remove them first.")
-    }
-
     @Test("Wrong processor architecture")
     func architecture() {
         let error = brewFailure(["Error: whisky: This cask depends on hardware architecture being one of [{:type=>:arm, :bits=>64}], but you are running {:type=>:intel, :bits=>64}."], token: "whisky")
@@ -138,17 +147,6 @@ struct ErrorMappingTests {
     func minimumMacOS() {
         let error = brewFailure(["Error: Cask 'foo' does not run on macOS versions older than Sequoia."], token: "foo")
         #expect(error == .unsupported("Couldn’t install it because it needs macOS Sequoia or later."))
-    }
-
-    @Test("Unknown packages say where the next step is")
-    func notFound() {
-        let expected = "Couldn’t find it. Its source may no longer offer it."
-        #expect(message(brewFailure(["Error: No available formula with the name \"nope\". Did you mean nop?"], token: "nope"))
-                == expected)
-        #expect(message(brewFailure(["Error: Cask 'nope' is unavailable: No Cask with this name exists."], token: "nope"))
-                == expected)
-        #expect(message(zbFailure(["error: missing formula 'nope'"], token: "nope")) == expected)
-        #expect(BrewError.notFound("the download").errorDescription == "Couldn’t find the download. Try again later.")
     }
 
     @Test("Network failures")

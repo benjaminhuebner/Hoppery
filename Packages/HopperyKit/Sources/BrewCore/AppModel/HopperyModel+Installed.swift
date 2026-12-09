@@ -177,6 +177,15 @@ extension HopperyModel {
 
     func refreshExternalApps() async {
         let found = await Task.detached(priority: .utility) { LocalApps.scan() }.value
+        let external = Self.externalApps(found: found, artifactIndex: artifactIndex, installed: installed)
+        if external != externallyInstalled { externallyInstalled = external }
+        await refreshOpenable()
+    }
+
+    /// The bundles in `found` (`LocalApps.scan`) that match a cask nothing installed, leaving out a bundle at the
+    /// path an installed package manages (another cask of the same app).
+    nonisolated static func externalApps(found: [String: URL], artifactIndex: [String: AppID],
+                                         installed: [AppID: InstalledPackage]) -> [AppID: URL] {
         var external: [AppID: URL] = [:]
         let managedPaths = Set(installed.values.compactMap { $0.appPath?.standardizedFileURL.path })
         for (name, url) in found {
@@ -184,8 +193,7 @@ extension HopperyModel {
                   !managedPaths.contains(url.standardizedFileURL.path) else { continue }
             external[id] = url
         }
-        if external != externallyInstalled { externallyInstalled = external }
-        await refreshOpenable()
+        return external
     }
 
     /// Resolves which installed apps have a bundle on disk, off the main actor (file system + LaunchServices).

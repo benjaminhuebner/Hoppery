@@ -98,7 +98,12 @@ struct SystemProxyTests {
 
     @Test("Every command's environment gets the proxy only where nothing was set")
     func shellEnvironment() {
-        let environment = ShellEnvironment.base(extra: ["https_proxy": "http://extra:1"])
+        let proxy = ["http_proxy": "http://proxy.example:8080", "https_proxy": "http://proxy.example:8080"]
+        let environment = ShellEnvironment.base(extra: ["https_proxy": "http://extra:1"], proxy: proxy)
         #expect(environment["https_proxy"] == "http://extra:1")
+        // The environment this runs in may set one already; then that one stays.
+        let inherited = ProcessInfo.processInfo.environment
+        let setByHand = inherited["http_proxy"] != nil || inherited["HTTP_PROXY"] != nil
+        #expect(environment["http_proxy"] == (setByHand ? inherited["http_proxy"] : "http://proxy.example:8080"))
     }
 }

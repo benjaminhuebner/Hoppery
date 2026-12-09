@@ -12,7 +12,7 @@ import Testing
 
 /// Hoppery and HopperyAgent never run a scheduled maintenance pass at the same time.
 @MainActor
-@Suite("Maintenance lock")
+@Suite("Maintenance lock", .timeLimit(.minutes(1)))
 struct MaintenanceLockTests {
     private let url = FileManager.default.temporaryDirectory.appending(path: "maintenance-\(UUID().uuidString).lock")
 
@@ -71,7 +71,7 @@ struct MaintenanceLockTests {
 
     @Test func scheduledPassWaitsWhileTheOtherProcessRunsOne() async throws {
         defer { try? FileManager.default.removeItem(at: url) }
-        let model = HopperyModel.preview()
+        let model = HopperyModel.preview(pace: 0)
         model.preferences.lastUpdateCheck = nil
         model.preferences.autoUpdateApps = false
 

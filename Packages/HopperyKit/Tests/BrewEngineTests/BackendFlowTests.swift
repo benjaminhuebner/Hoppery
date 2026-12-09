@@ -16,6 +16,11 @@ struct BackendFlowTests {
     // `/usr/bin/true` stands in for brew/zb so executable lookup succeeds; the fake executor answers.
     let fakeTool = "/usr/bin/true"
 
+    /// A backend that reads no app bundles, so this Mac's apps don't change what `brew outdated` reports.
+    private func homebrew(_ executor: FakeExecutor) -> HomebrewBackend {
+        HomebrewBackend(executablePath: fakeTool, executor: executor, readApp: { _ in nil })
+    }
+
     @Test("Homebrew install runs argv-only in a terminal and reports progress")
     func homebrewInstall() async throws {
         let fake = FakeExecutor([
@@ -24,6 +29,7 @@ struct BackendFlowTests {
         let brew = HomebrewBackend(executablePath: fakeTool, executor: fake)
         let recorder = EventRecorder()
         try await brew.install(token: "rectangle", kind: .cask, reporter: recorder.reporter)
+        #expect(fake.unscripted.isEmpty)
 
         // The first command: Homebrew's own packages skip the trust check.
         let command = try #require(fake.commands.first)
@@ -50,6 +56,17 @@ struct BackendFlowTests {
         #expect(fake.commands.isEmpty)
     }
 
+    @Test("Forgetting a removed app only drops Homebrew's record, with --force")
+    func forgetRemovedApp() async throws {
+        let cask = "example/tap/hoppery"
+        let fake = FakeExecutor(["uninstall --cask --force \(cask)": .init()])
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: fake)
+        try await brew.forgetRemovedApp(token: cask)
+        #expect(fake.argumentLines == ["uninstall --cask --force example/tap/hoppery"])
+        await #expect(throws: BrewError.self) { try await brew.forgetRemovedApp(token: "--zap") }
+        #expect(fake.argumentLines.count == 1)
+    }
+
     @Test("Homebrew uninstall with data uses --zap")
     func homebrewZap() async throws {
         let fake = FakeExecutor([
@@ -70,8 +87,7 @@ struct BackendFlowTests {
             "outdated --json=v2 --greedy-auto-updates": .init(output: Fixtures.brewOutdatedGreedyJSON),
             "info --json=v2 --installed --cask": .init(output: Fixtures.brewInfoInstalledJSON),
         ])
-        let brew = HomebrewBackend(executablePath: fakeTool, executor: fake)
-        let updates = try await brew.outdatedPackages(includeSelfUpdating: true)
+        let updates = try await homebrew(fake).outdatedPackages(includeSelfUpdating: true)
         #expect(Set(fake.argumentLines) == ["outdated --json=v2 --greedy-auto-updates", "info --json=v2 --installed --cask"])
         let outdated = try #require(fake.commands.first { $0.arguments.first == "outdated" })
         #expect(outdated.environment["HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS"] == nil)
@@ -89,7 +105,7 @@ struct BackendFlowTests {
           {"name": "example-app", "installed_versions": ["0.91"], "current_version": "0.92", "pinned": false}
         ]}
         """
-        // No installed app bundles match these, so the real-version filter keeps both.
+        // Without app bundles to read, the real-version filter keeps both.
         let info = """
         {"formulae": [], "casks": [
           {"token": "zoom", "full_token": "zoom", "tap": "homebrew/cask", "installed": "6.5.0",
@@ -104,8 +120,8 @@ struct BackendFlowTests {
             "outdated --json=v2": .init(output: outdated),
             "info --json=v2 --installed --cask": .init(output: info),
         ])
-        let brew = HomebrewBackend(executablePath: fakeTool, executor: fake)
-        let updates = try await brew.outdatedPackages(includeSelfUpdating: false)
+        let updates = try await homebrew(fake).outdatedPackages(includeSelfUpdating: false)
+        #expect(fake.unscripted.isEmpty)
         #expect(updates.map(\.token).sorted() == ["example-app", "zoom"])
         #expect(updates.filter(\.needsAdministrator).map(\.token) == ["zoom"])
         // Only automatic passes hold it back: it isn't an update the user has to approve.
@@ -118,8 +134,7 @@ struct BackendFlowTests {
             "outdated --json=v2": .init(output: #"{"formulae": [], "casks": []}"#),
             "info --json=v2 --installed --cask": .init(output: Fixtures.brewInfoInstalledJSON),
         ])
-        let brew = HomebrewBackend(executablePath: fakeTool, executor: fake)
-        _ = try await brew.outdatedPackages(includeSelfUpdating: false)
+        _ = try await homebrew(fake).outdatedPackages(includeSelfUpdating: false)
         let outdated = try #require(fake.commands.first { $0.arguments.first == "outdated" })
         #expect(outdated.arguments == ["outdated", "--json=v2"])
         #expect(outdated.environment["HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS"] == "1")
@@ -134,7 +149,7 @@ struct BackendFlowTests {
             "outdated --json=v2": .init(exitCode: 1, output: "", stderr: "Error: Refusing to load cask sikarugir from untrusted tap sikarugir-app/sikarugir.\n"),
             "info --json=v2 --installed --cask": .init(output: Fixtures.brewInfoInstalledJSON),
         ])
-        let brew = HomebrewBackend(executablePath: fakeTool, executor: fake)
+        let brew = homebrew(fake)
         let error = await #expect(throws: BrewError.self) {
             _ = try await brew.outdatedPackages(includeSelfUpdating: false)
         }

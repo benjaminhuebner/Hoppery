@@ -44,7 +44,8 @@ struct LocalizationTests {
                         previewDepth = depth <= 0 && line.contains("}") ? nil : depth
                         continue
                     }
-                    guard !trimmed.hasPrefix("//"), line.contains(Self.bareTitle) else { continue }
+                    // Every match has a quote; the plain check spares the slow regex most lines.
+                    guard !trimmed.hasPrefix("//"), line.contains("\""), line.contains(Self.bareTitle) else { continue }
                     let call = line + (index + 1 < lines.count ? lines[index + 1] : "")
                     if call.contains("bundle:") || call.contains("verbatim:") { continue }
                     bare.append("\(module)/\(file.lastPathComponent):\(index + 1): \(trimmed)")

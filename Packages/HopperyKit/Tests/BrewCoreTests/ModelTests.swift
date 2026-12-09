@@ -10,7 +10,7 @@ import Testing
 @testable import BrewCore
 
 @MainActor
-@Suite struct ModelTests {
+@Suite(.timeLimit(.minutes(1))) struct ModelTests {
     @Test func installStateReflectsInstalledAndUpdates() {
         let model = HopperyModel.preview()
         #expect(model.installState(for: .cask("iterm2")) == .updateAvailable(installed: "3.6.4", available: "3.6.6"))
@@ -51,7 +51,7 @@ import Testing
     }
 
     @Test func installRunsThroughLaneAndFinishes() async throws {
-        let model = HopperyModel.preview()
+        let model = HopperyModel.preview(pace: 0)
         let op = try #require(model.install(.cask("raycast")))
         #expect(model.installState(for: .cask("raycast")).isBusy)
         // A second request for the same app returns the running operation.
@@ -63,24 +63,32 @@ import Testing
     }
 
     @Test func operationsInOneLaneRunSerially() async throws {
-        let model = HopperyModel.preview()
+        let installing = Gate()
+        var homebrew = ScriptedBackend(kind: .homebrew)
+        homebrew.installGate = installing
+        let model = HopperyModel.previewReplacing(backends: [.homebrew: homebrew, .zerobrew: ScriptedBackend(kind: .zerobrew)])
         let first = try #require(model.install(.cask("raycast")))
         let second = try #require(model.install(.cask("obsidian")))
-        try await Task.sleep(for: .milliseconds(300))
+        await waitUntil { installing.waiting == 1 }
         #expect(first.state == .running)
         #expect(second.state == .queued)
         second.cancel()
         #expect(second.state == .cancelled)
+        installing.open()
         await model.wait(for: [first, second])
         #expect(first.state == .succeeded)
         #expect(second.state == .cancelled)
     }
 
-    @Test func movingSourcesChangesPriority() {
-        let model = HopperyModel.preview()
+    @Test func movingSourcesChangesPriority() async {
+        let catalog = CountingCatalog()
+        let model = HopperyModel.previewReplacing(catalog: catalog)
         #expect(model.sources.map(\.id) == [.zerobrew, .homebrew])
         model.moveSource(.homebrew, by: -1)
         #expect(model.sources.map(\.id) == [.homebrew, .zerobrew])
+        // The store is built again in the new order, which puts each app's offers in it (`effectiveOffer`).
+        await model.snapshotTask?.value
+        #expect(catalog.inputs.last?.sources.map(\.id) == [.homebrew, .zerobrew])
         model.moveSource(fromOffsets: IndexSet(integer: 0), toOffset: 2)
         #expect(model.sources.map(\.id) == [.zerobrew, .homebrew])
     }
@@ -129,7 +137,7 @@ import Testing
 
     @Test("An app moved to the Trash by hand counts as not installed, has no update, and comes back with Get")
     func appsMovedToTheTrashAreNotInstalled() throws {
-        let model = HopperyModel.preview()
+        let model = HopperyModel.preview(pace: 0)
         model.hasFoundAppBundles = true
         let iterm = AppID.cask("iterm2")
         let source = try #require(model.installedPackage(for: iterm)?.sourceID)
@@ -182,8 +190,33 @@ import Testing
         #expect(model.operations.isEmpty)
     }
 
+    /// Like the App Store: an app someone works in isn't quit for an update; it updates on a later pass.
+    @Test func anAppThatRunsIsNotUpdatedAutomatically() {
+        let model = HopperyModel.preview(pace: 0)
+        func candidates() -> Set<AppID> { Set(model.automaticUpdateCandidates().map(\.appID)) }
+        #expect(candidates() == [.cask("firefox"), .cask("iterm2")])
+        model.isAppRunning = { bundleID, _ in bundleID == "com.googlecode.iterm2" }
+        #expect(candidates() == [.cask("firefox")])
+        model.isAppRunning = { _, path in path == "/Applications/iTerm.app" }
+        #expect(candidates() == [.cask("firefox")])
+        #expect(model.pendingUpdates.contains { $0.appID == .cask("iterm2") }, "Update All still has it")
+    }
+
+    @Test func anAppTurnedOffForAutomaticUpdatesWaitsForTheUser() {
+        let model = HopperyModel.preview(pace: 0)
+        model.preferences.setAutoUpdate(false, for: .cask("iterm2"))
+        func candidates() -> Set<AppID> { Set(model.automaticUpdateCandidates().map(\.appID)) }
+        #expect(candidates() == [.cask("firefox")])
+        #expect(model.pendingUpdates.contains { $0.appID == .cask("iterm2") }, "Update All still has it")
+        // Reset Settings keeps the choice made per app.
+        model.preferences.resetToDefaults()
+        #expect(candidates() == [.cask("firefox")])
+        model.preferences.setAutoUpdate(true, for: .cask("iterm2"))
+        #expect(candidates() == [.cask("firefox"), .cask("iterm2")])
+    }
+
     @Test func updatesNeedingAdministratorRightsWaitUnlessTheHelperAnswers() async throws {
-        let model = HopperyModel.preview()
+        let model = HopperyModel.preview(pace: 0)
         // An installer-package cask, not running (no bundle to match).
         let id = AppID.cask("example-pkg")
         model.installed[id] = InstalledPackage(appID: id, sourceID: .homebrew, token: "example-pkg", kind: .cask,
@@ -230,14 +263,16 @@ import Testing
     }
 
     @Test func installGoesStraightToInstalledWithoutFlicker() async throws {
-        let model = HopperyModel.preview()
+        let reading = Gate()
+        var homebrew = ScriptedBackend(kind: .homebrew)
+        homebrew.installedGate = reading
+        let model = HopperyModel.previewReplacing(backends: [.homebrew: homebrew, .zerobrew: ScriptedBackend(kind: .zerobrew)])
         let op = try #require(model.install(.cask("raycast")))
-        var sawNotInstalledWhileFinalizing = false
-        while !op.isFinished {
-            if op.isFinalizing, model.installState(for: .cask("raycast")) == .notInstalled { sawNotInstalledWhileFinalizing = true }
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        #expect(!sawNotInstalledWhileFinalizing)
+        // Installed, and the model reads the installed apps again: meanwhile the button never says Get.
+        await waitUntil { op.isFinalizing && reading.waiting > 0 }
+        #expect(model.installState(for: .cask("raycast")) == .working(.install, progress: 1))
+        reading.open()
+        await model.wait(for: [op])
         #expect(op.state == .succeeded)
     }
 
@@ -288,7 +323,7 @@ import Testing
     }
 
     @Test func turnedOffSourceIsNotUpdatedAutomatically() async {
-        let model = HopperyModel.preview(expertMode: true)
+        let model = HopperyModel.preview(expertMode: true, pace: 0)
         model.setSource(.zerobrew, enabled: false)
         await model.updateAll(automatic: true)
         #expect(!model.operations.contains { $0.sourceID == .zerobrew })
@@ -297,7 +332,7 @@ import Testing
     }
 
     @Test func maintenanceLeavesTurnedOffManagerAlone() async {
-        let model = HopperyModel.preview()
+        let model = HopperyModel.preview(pace: 0)
         model.setSource(.zerobrew, enabled: false)
         await model.performScheduledMaintenance()
         #expect(!model.operations.contains { $0.sourceID == .zerobrew })
@@ -346,14 +381,17 @@ import Testing
         #expect(model.updates[.cask("iterm2")] != nil)
         #expect(model.updates[.formula("jq")] != nil)
         #expect(model.lastUpdateCheckFailure == "Homebrew: A tap is broken.")
+    }
 
-        let fixed = HopperyModel.previewReplacing(backends: [.homebrew: ScriptedBackend(kind: .homebrew), .zerobrew: ScriptedBackend(kind: .zerobrew)])
+    @Test func appsThatUpdateThemselvesCanBeLeftOut() async {
+        let model = HopperyModel.previewReplacing(backends: [.homebrew: ScriptedBackend(kind: .homebrew), .zerobrew: ScriptedBackend(kind: .zerobrew)])
         // Apps that update themselves are included by default; here they are left out.
-        fixed.preferences.includeSelfUpdatingApps = false
-        await fixed.checkForUpdates(userInitiated: false)
-        #expect(fixed.lastUpdateCheckFailure == nil)
-        // Without --greedy, the self-updating Firefox update isn't reported any more.
-        #expect(fixed.updates[.cask("firefox")] == nil)
+        model.preferences.includeSelfUpdatingApps = false
+        await model.checkForUpdates(userInitiated: false)
+        #expect(model.lastUpdateCheckFailure == nil)
+        // Without --greedy, the self-updating Firefox update isn't reported any more; the others are.
+        #expect(model.updates[.cask("firefox")] == nil)
+        #expect(model.updates[.cask("iterm2")] != nil)
     }
 
     @Test func checkWhileCheckingRunsAgainAndWaits() async throws {
@@ -364,12 +402,7 @@ import Testing
         ])
         async let first: Void = model.checkForUpdates(userInitiated: false)
         // Wait until the first check has started; a fixed sleep is flaky under load.
-        var waited = 0
-        while !model.isCheckingForUpdates, waited < 200 {
-            try await Task.sleep(for: .milliseconds(10))
-            waited += 1
-        }
-        #expect(model.isCheckingForUpdates)
+        await waitUntil { model.isCheckingForUpdates }
         // Settings may have changed since the running check started: it runs again, and this call waits for that.
         await model.checkForUpdates(userInitiated: false)
         #expect(calls.count == 2)
@@ -403,6 +436,26 @@ import Testing
         // Among variants: the more popular one, then the id.
         #expect(HopperyModel.artifactIndex(for: [esr, beta])["firefox.app"] == .cask("firefox@beta"))
         #expect(HopperyModel.artifactIndex(for: [cask("firefox@esr", installs: 901), beta])["firefox.app"] == .cask("firefox@esr"))
+    }
+
+    /// A bundle in Applications that matches a cask nothing installed counts as installed outside Hoppery; one at the
+    /// path an installed cask manages (another variant of the same app) doesn't, however the path is written.
+    @Test func appsOnDiskAreExternalOnlyWhereNoPackageManagesThem() {
+        let index: [String: AppID] = ["firefox.app": .cask("firefox"), "rectangle.app": .cask("rectangle"),
+                                      "iterm.app": .cask("iterm2")]
+        let esr = InstalledPackage(appID: .cask("firefox@esr"), sourceID: .homebrew, token: "firefox@esr", kind: .cask,
+                                   installedVersion: "140.0", appPath: URL(fileURLWithPath: "/Applications/Firefox.app"))
+        let iterm = InstalledPackage(appID: .cask("iterm2"), sourceID: .homebrew, token: "iterm2", kind: .cask,
+                                     installedVersion: "3.6.4")
+        let found = [
+            "firefox.app": URL(fileURLWithPath: "/Applications/./Firefox.app"),
+            "rectangle.app": URL(fileURLWithPath: "/Applications/./Rectangle.app"),
+            "iterm.app": URL(fileURLWithPath: "/Applications/iTerm.app"),
+            "unknown.app": URL(fileURLWithPath: "/Applications/Unknown.app"),
+        ]
+        let external = HopperyModel.externalApps(found: found, artifactIndex: index,
+                                                 installed: [esr.appID: esr, iterm.appID: iterm])
+        #expect(external == [.cask("rectangle"): URL(fileURLWithPath: "/Applications/./Rectangle.app")])
     }
 
     @Test func recommendationsFollowChosenAppsNotDependencies() {

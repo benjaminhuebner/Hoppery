@@ -255,9 +255,12 @@ import Testing
     @Test func didYouMeanSkipsQueriesTooShortToCorrect() {
         #expect(SpellingMatcher(query: "vlx") == nil)
         #expect(SpellingMatcher(query: "  ") == nil)
-        #expect(SpellingMatcher.allowedEdits(forLength: 4) == 1)
-        #expect(SpellingMatcher.allowedEdits(forLength: 7) == 2)
-        #expect(SpellingMatcher.allowedEdits(forLength: 12) == 3)
+    }
+
+    /// Longer queries may be further off, in steps: each length where the allowance changes, and the one before.
+    @Test(arguments: [(3, 0), (4, 1), (5, 1), (6, 2), (9, 2), (10, 3)])
+    func didYouMeanAllowsMoreEditsForLongerQueries(length: Int, edits: Int) {
+        #expect(SpellingMatcher.allowedEdits(forLength: length) == edits)
     }
 
     @Test func didYouMeanPrefersTheMainAppThenPopularity() {

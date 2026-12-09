@@ -137,13 +137,13 @@ struct BrewOutputParserTests {
     @Test("Error lines are collected; repeated lines are logged once")
     func errorCollection() {
         var parser = BrewOutputParser(tool: .homebrew, action: .install)
-        let events = parser.consume(lines: [
-            "Warning: Not upgrading firefox, the latest version is already installed",
-            "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'.",
-            "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'.",
-        ])
-        #expect(parser.errorLines.count == 2)
-        #expect(events.logs.count == 2)
+        let warning = "Warning: Not upgrading firefox, the latest version is already installed"
+        let error = "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'."
+        let events = parser.consume(lines: [warning, error, error])
+        // A warning is no error; each error line counts, without its "Error:".
+        let message = "firefox: It seems there is already an App at '/Applications/Firefox.app'."
+        #expect(parser.errorLines == [message, message])
+        #expect(events.logs == [warning, error])
     }
 
     // MARK: zerobrew

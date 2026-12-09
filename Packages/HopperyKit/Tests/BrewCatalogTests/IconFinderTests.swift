@@ -15,28 +15,28 @@ import Testing
 /// then its homepage (`IconFinder`, `LiveArtworkService`).
 @Suite("Icons from an app's own pages")
 struct IconFinderTests {
-    /// The top of a real README.
+    /// The top of a typical README.
     static let readme = #"""
     <div align="center">
 
-    <img src="Docs/icon.png" width="128" alt="Smuggler app icon">
+    <img src="Docs/icon.png" width="128" alt="Example app icon">
 
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="Docs/title-dark.png">
-      <img src="Docs/title-light.png" alt="Smuggler" height="44">
+      <img src="Docs/title-light.png" alt="Example" height="44">
     </picture>
 
     [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
     </div>
 
-    <img src="Docs/demo.webp" width="100%" alt="Four downloaded files are dragged into the Smuggler window.">
+    <img src="Docs/demo.webp" width="100%" alt="Four downloaded files are dragged into the Example window.">
     """#
-    static let readmeBase = URL(string: "https://raw.githubusercontent.com/benjaminhuebner/Smuggler/HEAD/README.md")!
-    static let repository = URL(string: "https://github.com/benjaminhuebner/Smuggler")!
-    static let homepage = URL(string: "https://smuggler.benjaminhuebner.com/")!
+    static let readmeBase = URL(string: "https://raw.githubusercontent.com/acme/example/HEAD/README.md")!
+    static let repository = URL(string: "https://github.com/acme/example")!
+    static let homepage = URL(string: "https://app.example.com/")!
     static let homepageHTML = #"""
-    <html><head><meta property="og:image" content="https://smuggler.benjaminhuebner.com/assets/img/og-icon.png">
+    <html><head><meta property="og:image" content="https://app.example.com/assets/img/og-icon.png">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/assets/img/favicon-96.png" type="image/png" sizes="96x96">
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png"></head><body></body></html>
@@ -44,7 +44,7 @@ struct IconFinderTests {
 
     @Test func theReadmesIconIsTheImageItCallsOne() {
         #expect(ReadmeImages.iconCandidates(in: Self.readme, base: Self.readmeBase).map(\.absoluteString)
-            == ["https://raw.githubusercontent.com/benjaminhuebner/Smuggler/HEAD/Docs/icon.png"])
+            == ["https://raw.githubusercontent.com/acme/example/HEAD/Docs/icon.png"])
         // By its file name, by what the README says about it, never a badge, an SVG or a banner.
         let other = #"""
         ![Build](https://img.shields.io/badge/build-passing-green)
@@ -64,7 +64,7 @@ struct IconFinderTests {
     @Test func aPagesTouchIconsAreItsOwn() {
         let head = HTMLHead.parse(Self.homepageHTML)
         #expect(head.touchIcons == ["/assets/img/apple-touch-icon.png"])
-        #expect(head.iconLinks.count == 3)
+        #expect(head.iconLinks == ["/favicon.ico", "/assets/img/favicon-96.png", "/assets/img/apple-touch-icon.png"])
     }
 
     @Test func onlyASquarePictureIsAnIcon() {
@@ -76,7 +76,7 @@ struct IconFinderTests {
     }
 
     private func request(pages: [URL]) -> ArtworkRequest {
-        ArtworkRequest(appID: .cask("benjaminhuebner/tap/smuggler"), name: "Smuggler", iconPages: pages)
+        ArtworkRequest(appID: .cask("acme/tap/example"), name: "Example", iconPages: pages)
     }
 
     @Test func theIconComesFromTheReadmeAndIsKept() async {
@@ -85,9 +85,9 @@ struct IconFinderTests {
         let session = StubURLProtocol.session { request in
             log.record(request)
             switch (request.url?.host() ?? "", request.url?.path() ?? "") {
-            case ("raw.githubusercontent.com", "/benjaminhuebner/Smuggler/HEAD/README.md"):
+            case ("raw.githubusercontent.com", "/acme/example/HEAD/README.md"):
                 return StubURLProtocol.Response(body: Data(Self.readme.utf8))
-            case ("raw.githubusercontent.com", "/benjaminhuebner/Smuggler/HEAD/Docs/icon.png"):
+            case ("raw.githubusercontent.com", "/acme/example/HEAD/Docs/icon.png"):
                 return StubURLProtocol.Response(body: icon)
             default: return .notFound
             }
@@ -111,13 +111,13 @@ struct IconFinderTests {
         let session = StubURLProtocol.session { request in
             switch (request.url?.host() ?? "", request.url?.path() ?? "") {
             // A README whose "logo" is a wide banner, not an icon.
-            case ("raw.githubusercontent.com", "/benjaminhuebner/Smuggler/HEAD/README.md"):
-                return StubURLProtocol.Response(body: Data(#"<img src="Docs/logo.png" alt="Smuggler">"#.utf8))
-            case ("raw.githubusercontent.com", "/benjaminhuebner/Smuggler/HEAD/Docs/logo.png"):
+            case ("raw.githubusercontent.com", "/acme/example/HEAD/README.md"):
+                return StubURLProtocol.Response(body: Data(#"<img src="Docs/logo.png" alt="Example">"#.utf8))
+            case ("raw.githubusercontent.com", "/acme/example/HEAD/Docs/logo.png"):
                 return StubURLProtocol.Response(body: wide)
-            case ("smuggler.benjaminhuebner.com", "/"):
+            case ("app.example.com", "/"):
                 return StubURLProtocol.Response(headers: ["Content-Type": "text/html"], body: Data(Self.homepageHTML.utf8))
-            case ("smuggler.benjaminhuebner.com", "/assets/img/apple-touch-icon.png"):
+            case ("app.example.com", "/assets/img/apple-touch-icon.png"):
                 return StubURLProtocol.Response(body: touch)
             default: return .notFound
             }

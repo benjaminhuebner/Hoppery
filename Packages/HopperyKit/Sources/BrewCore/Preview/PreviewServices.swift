@@ -31,7 +31,14 @@ public struct PreviewArtworkService: ArtworkService {
 
 public struct PreviewBackend: PackageBackend {
     public let kind: SourceKind
-    public init(kind: SourceKind) { self.kind = kind }
+    /// Scales the simulated waits: 1 in previews, 0 in tests, where an operation finishes without waiting.
+    let pace: Double
+
+    public init(kind: SourceKind) { self.init(kind: kind, pace: 1) }
+    init(kind: SourceKind, pace: Double) {
+        self.kind = kind
+        self.pace = pace
+    }
 
     public func detect() async -> BackendStatus {
         BackendStatus(isInstalled: true, version: kind == .homebrew ? "7.0.13" : "0.4.2",
@@ -80,15 +87,19 @@ public struct PreviewBackend: PackageBackend {
         reporter.command(commandPreview(.install, token: "…", kind: .cask))
         reporter.phase("Downloading")
         for step in 1...10 {
-            try await Task.sleep(for: .milliseconds(180))
+            try await pause(.milliseconds(180))
             reporter.progress(Double(step) / 10 * 0.8)
         }
         reporter.phase("Installing")
         for line in lines {
-            try await Task.sleep(for: .milliseconds(250))
+            try await pause(.milliseconds(250))
             reporter.output(line)
         }
         reporter.progress(1)
+    }
+
+    private func pause(_ duration: Duration) async throws {
+        if pace > 0 { try await Task.sleep(for: duration * pace) } else { try Task.checkCancellation() }
     }
 }
 
@@ -102,11 +113,15 @@ public struct PreviewLeftoverService: LeftoverService {
 }
 
 extension BrewServices {
-    public static var preview: BrewServices {
+    public static var preview: BrewServices { preview(pace: 1) }
+
+    /// - Parameter pace: how long simulated operations take (`PreviewBackend.pace`).
+    static func preview(pace: Double) -> BrewServices {
         BrewServices(
             catalog: PreviewCatalogService(),
             artwork: PreviewArtworkService(),
-            backends: [.homebrew: PreviewBackend(kind: .homebrew), .zerobrew: PreviewBackend(kind: .zerobrew)],
+            backends: [.homebrew: PreviewBackend(kind: .homebrew, pace: pace),
+                       .zerobrew: PreviewBackend(kind: .zerobrew, pace: pace)],
             leftovers: PreviewLeftoverService()
         )
     }
@@ -116,10 +131,18 @@ extension HopperyModel {
     /// A fully populated model for previews: catalog, installed apps, updates, both managers installed.
     /// - Parameter taps: two third-party taps were added (Settings → Sources).
     public static func preview(expertMode: Bool = false, onboarded: Bool = true, taps: Bool = false) -> HopperyModel {
+        preview(expertMode: expertMode, onboarded: onboarded, taps: taps, pace: 1)
+    }
+
+    /// The preview model whose simulated operations take `pace` times as long (0 in tests). No app counts as
+    /// running, so this Mac's open apps don't change which updates run on their own.
+    static func preview(expertMode: Bool = false, onboarded: Bool = true, taps: Bool = false,
+                        pace: Double) -> HopperyModel {
         let preferences = Preferences.inMemory()
         preferences.expertMode = expertMode
         preferences.hasCompletedOnboarding = onboarded
-        let model = HopperyModel(services: .preview, preferences: preferences, persistsSources: false)
+        let model = HopperyModel(services: .preview(pace: pace), preferences: preferences, persistsSources: false)
+        model.isAppRunning = { _, _ in false }
         // The sample apps come from both package managers: zerobrew is on here (a new install starts with it off).
         model.sources = PackageSource.defaults.map { source in
             var source = source
@@ -139,6 +162,7 @@ extension HopperyModel {
         model.hasLoadedInstalled = true
         model.openableApps = Set(model.installed.filter { $0.value.kind != .formula }.keys)
         model.preferences.lastUpdateCheck = .now.addingTimeInterval(-1800)
+        model.selfUpdater = PreviewSelfUpdater(lastUpdateCheck: .now.addingTimeInterval(-5400))
         if taps { model.tapCatalog = SampleData.tapCatalog }
         return model
     }

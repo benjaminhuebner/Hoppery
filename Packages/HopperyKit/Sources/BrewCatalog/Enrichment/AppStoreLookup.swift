@@ -41,6 +41,8 @@ actor AppStoreLookup {
 
     private let directory: URL
     private let session: URLSession
+    /// The storefront asked first, read at every request.
+    private let storefront: @Sendable () -> String
     private let ttl: TimeInterval = 24 * 3600
     private let batchWindow: Duration = .milliseconds(250)
     private let maxBatch = 100
@@ -61,9 +63,11 @@ actor AppStoreLookup {
 
     private static let backoffs = Mutex<[ObjectIdentifier: Backoff]>([:])
 
-    init(directory: URL, session: URLSession) {
+    init(directory: URL, session: URLSession,
+         storefront: @escaping @Sendable () -> String = { AppStoreLookup.storefront() }) {
         self.directory = directory
         self.session = session
+        self.storefront = storefront
     }
 
     private var isBlocked: Bool {
@@ -114,7 +118,7 @@ actor AppStoreLookup {
         for key in keys { waiters[key] = pending.removeValue(forKey: key) }
         if !pending.isEmpty { scheduleBatch() }
 
-        let results = await fetch(keys)
+        let results = await fetch(keys, country: storefront())
         let now = Date.now
         for key in keys {
             let lookup: Lookup
@@ -130,7 +134,7 @@ actor AppStoreLookup {
     }
 
     /// Nil on network failure (so misses aren't cached when the request didn't happen).
-    private func fetch(_ bundleIDs: [String], country: String = AppStoreLookup.storefront()) async -> [String: AppStoreListing]? {
+    private func fetch(_ bundleIDs: [String], country: String) async -> [String: AppStoreListing]? {
         var components = URLComponents(string: "https://itunes.apple.com/lookup")
         components?.queryItems = [
             URLQueryItem(name: "bundleId", value: bundleIDs.joined(separator: ",")),

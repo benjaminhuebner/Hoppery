@@ -34,7 +34,7 @@ struct CatalogServiceTests {
         #expect(try await client.load(resource, policy: .preferCache) == "one")
         #expect(try await client.load(resource, policy: .preferCache) == "one")
         #expect(log.all.count == 1, "fresh cache answers without the network")
-        #expect(log.all.first?.value(forHTTPHeaderField: "User-Agent") == "Hoppery/1.0 (macOS)")
+        #expect(log.all.first?.value(forHTTPHeaderField: "User-Agent") == UserAgent.hoppery)
 
         #expect(try await client.load(resource, policy: .reload) == "one")
         #expect(log.all.count == 2)
@@ -72,9 +72,10 @@ struct CatalogServiceTests {
     @Test(arguments: [CachePolicy.reload, .preferCache])
     func concurrentLoadsShareOneDownload(secondPolicy: CachePolicy) async throws {
         let log = RequestLog()
+        let gate = StubGate()
         let session = StubURLProtocol.session { request in
             log.record(request)
-            Thread.sleep(forTimeInterval: 0.1)
+            gate.wait()
             return .json("shared")
         }
         let resource = CachedResource<String>(key: "shared-v1", url: URL(string: "https://data.example.com/s.json")!,
@@ -82,9 +83,73 @@ struct CatalogServiceTests {
         let client = CatalogHTTPClient(session: session, store: CatalogDiskStore(directory: temporaryDirectory()))
         async let first = client.load(resource, policy: .reload)
         async let second = client.load(resource, policy: secondPolicy)
+        let joined = await eventually { client.joinedCallers("shared-v1") == 1 }
+        gate.open()
         let values = try await [first, second]
+        #expect(joined, "one load waits for the other's")
         #expect(values == ["shared", "shared"])
         #expect(log.all.count == 1)
+    }
+
+    /// The server confirms the cached copy (304), but it can't be read back: asked again without validators.
+    @Test func aConfirmedCopyThatCantBeReadIsDownloadedAgain() async throws {
+        let directory = temporaryDirectory()
+        let url = URL(string: "https://data.example.com/doc.json")!
+        let store = CatalogDiskStore(directory: directory)
+        try store.write("doc-v1", meta: ResourceMeta(url: url, etag: "\"v1\"", fetchedAt: .distantPast),
+                        payload: Data("not the cached shape".utf8))
+        let log = RequestLog()
+        let session = StubURLProtocol.session { request in
+            log.record(request)
+            if request.value(forHTTPHeaderField: "If-None-Match") == "\"v1\"" { return StubURLProtocol.Response(status: 304) }
+            return .json(#""fresh""#, headers: ["ETag": "\"v2\""])
+        }
+        let resource = CachedResource<String>(key: "doc-v1", url: url, maxAge: 3600) {
+            try JSONDecoder().decode(String.self, from: $0)
+        }
+        let client = CatalogHTTPClient(session: session, store: store)
+        #expect(try await client.load(resource, policy: .reload) == "fresh")
+        #expect(log.all.map { $0.value(forHTTPHeaderField: "If-None-Match") } == ["\"v1\"", nil])
+        #expect(store.meta("doc-v1")?.etag == "\"v2\"")
+    }
+
+    // MARK: Byte limit
+
+    private static func fetch(_ response: StubURLProtocol.Response, maxBytes: Int,
+                              truncate: Bool = false) async throws -> Data {
+        let session = StubURLProtocol.session { _ in response }
+        let request = CatalogHTTPClient.request(URL(string: "https://data.example.com/big.bin")!, timeout: 20)
+        return try await CatalogHTTPClient.fetchLimited(request, maxBytes: maxBytes, deadline: 20, truncate: truncate,
+                                                        session: session).0
+    }
+
+    private static func isTooLarge(_ error: CatalogFetchError?, limit: Int) -> Bool {
+        if case .tooLarge(limit)? = error { true } else { false }
+    }
+
+    @Test func aStatedLengthOverTheLimitIsRefusedBeforeTheBody() async {
+        // The body is short: only the stated length can make it fail.
+        let response = StubURLProtocol.Response(headers: ["Content-Length": "5000"], body: Data(count: 10))
+        let error = await #expect(throws: CatalogFetchError.self) { try await Self.fetch(response, maxBytes: 1000) }
+        #expect(Self.isTooLarge(error, limit: 1000))
+    }
+
+    @Test func aBodyOverTheLimitIsRefusedWhileItStreams() async {
+        let response = StubURLProtocol.Response(body: Data(count: 1001))
+        let error = await #expect(throws: CatalogFetchError.self) { try await Self.fetch(response, maxBytes: 1000) }
+        #expect(Self.isTooLarge(error, limit: 1000))
+    }
+
+    @Test func aBodyOfExactlyTheLimitIsAccepted() async throws {
+        let body = Data((0..<1000).map { UInt8($0 % 256) })
+        let response = StubURLProtocol.Response(headers: ["Content-Length": "1000"], body: body)
+        #expect(try await Self.fetch(response, maxBytes: 1000) == body)
+    }
+
+    @Test func truncatingKeepsTheStartOfALongerBody() async throws {
+        let body = Data((0..<5000).map { UInt8($0 % 256) })
+        let response = StubURLProtocol.Response(headers: ["Content-Length": "5000"], body: body)
+        #expect(try await Self.fetch(response, maxBytes: 1000, truncate: true) == body.prefix(1000))
     }
 
     // MARK: Service end to end
@@ -136,7 +201,7 @@ struct CatalogServiceTests {
         #expect(firefox.iconURL == HopperyAPI.caskFlowIconURL(token: "firefox"))
         #expect(snapshot.app(.cask("rectangle"))?.iconURL == nil, "not in CaskFlow's icon list")
         #expect(snapshot.app(.cask("rectangle"))?.subtitle == "Snap windows with keys or drag", "bundled copy used when the API 404s")
-        #expect(snapshot.app(.cask("rectangle"))?.addedDate != nil)
+        #expect(snapshot.app(.cask("rectangle"))?.addedDate == ISODate.parse("2017-01-01T00:00:00Z"))
         #expect(snapshot.app(.cask("thorium-old"))?.id == .cask("thorium-fixture"))
         #expect(snapshot.stories.map(\.id) == ["2026-12-07-0"])
         #expect(snapshot.analytics[.topFormulae]?[.days30]?.first?.id == .formula("jq"))
@@ -157,6 +222,36 @@ struct CatalogServiceTests {
         await offline.clearCache()
         let cleared = try await offline.loadSnapshot(input, policy: .cachedOnly)
         #expect(cleared.isEmpty)
+    }
+
+    /// Of the downloaded and the bundled `discover.json`, the one updated last is shown.
+    @Test(arguments: [true, false])
+    func theNewerOfTheDownloadedAndTheBundledFileIsShown(downloadIsNewer: Bool) async throws {
+        func discover(_ edition: String, featuring app: AppID, updatedAt: Date) -> APIDiscover {
+            APIDiscover(updatedAt: updatedAt, edition: edition, featured: [
+                .init(app: app, kind: "new", label: ["en": "NEW"], title: ["en": "Featured"], reason: ["en": "Picked."],
+                      validUntil: .distantFuture),
+            ], collections: [])
+        }
+        let bundledDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let bundled = discover("bundled", featuring: .cask("rectangle"), updatedAt: bundledDate)
+        let downloaded = discover("downloaded", featuring: .cask("firefox"),
+                                  updatedAt: bundledDate.addingTimeInterval(downloadIsNewer ? 86_400 : -86_400))
+        let body = try JSONEncoder.brew.encode(downloaded)
+        let log = RequestLog()
+        let homebrew = Self.catalogHandler(log: log)
+        let session = StubURLProtocol.session { request in
+            guard request.url?.host() == "api.example.com", request.url?.path() == "/discover.json" else {
+                return homebrew(request)
+            }
+            log.record(request)
+            return StubURLProtocol.Response(headers: ["Content-Type": "application/json"], body: body)
+        }
+        let service = LiveCatalogService(cacheDirectory: temporaryDirectory(), session: session,
+                                         seed: { APISeed(discover: bundled) })
+        let snapshot = try await service.loadSnapshot(Fixtures.input(cli: false), policy: .preferCache)
+        #expect(log.count(path: "/discover.json") == 1)
+        #expect(snapshot.stories.map(\.id) == [downloadIsNewer ? "downloaded-0" : "bundled-0"])
     }
 
     @Test func firstLaunchOfflineFailsClearly() async throws {

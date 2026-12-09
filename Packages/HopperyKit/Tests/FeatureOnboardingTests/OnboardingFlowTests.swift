@@ -10,11 +10,20 @@
 import Foundation
 import Testing
 
+extension OnboardingFlow {
+    /// Goes forward until `target` shows; fails when the run's pages don't have it.
+    func goForward(to target: OnboardingStep, _ model: HopperyModel,
+                   sourceLocation: SourceLocation = #_sourceLocation) throws {
+        for _ in OnboardingStep.allCases where step != target { goForward(model) }
+        try #require(step == target, "\(target) isn't among \(steps)", sourceLocation: sourceLocation)
+    }
+}
+
 /// Which page the onboarding is on, and what a relaunch in the middle carries on with.
 @MainActor
-@Suite("Onboarding: carrying on after a relaunch")
+@Suite("Onboarding: carrying on after a relaunch", .timeLimit(.minutes(1)))
 struct OnboardingResumeTests {
-    @Test func aRunWritesWhereItIsAndTheNextLaunchCarriesOnThere() {
+    @Test func aRunWritesWhereItIsAndTheNextLaunchCarriesOnThere() throws {
         let model = HopperyModel.previewFirstLaunch()
         let preferences = model.preferences
         let flow = OnboardingFlow(resuming: preferences)
@@ -24,7 +33,7 @@ struct OnboardingResumeTests {
         #expect(flow.step == .mode)
         #expect(preferences.onboardingResumeStep == OnboardingStep.mode.rawValue)
         #expect(preferences.onboardingResumePlan == flow.steps.map(\.rawValue))
-        while flow.step != .appManagement { flow.goForward(model) }
+        try flow.goForward(to: .appManagement, model)
 
         // Hoppery is quit here (macOS's "Quit & Reopen" once App Management is turned on) and opened again.
         let reopened = OnboardingFlow(resuming: preferences)
@@ -33,7 +42,8 @@ struct OnboardingResumeTests {
         #expect(reopened.openedSettings == [.appManagement], "the page knows the user has been to System Settings")
         #expect(!reopened.isFirstStep)
         reopened.goBack()
-        #expect(reopened.step == flow.steps[flow.steps.firstIndex(of: .appManagement)! - 1])
+        let page = try #require(flow.steps.firstIndex(of: .appManagement))
+        #expect(reopened.step == flow.steps[page - 1])
     }
 
     @Test func aFinishedOnboardingStartsAtWelcomeAndWritesNothing() {
@@ -60,7 +70,7 @@ struct OnboardingResumeTests {
         for plan in [[], [0, 1, 5], [5, 4, 3, 2, 1, 0], [1, 4, 5], [0, 4, 99]] {
             preferences.onboardingResumePlan = plan
             let flow = OnboardingFlow(resuming: preferences)
-            #expect(flow.step == .appData)
+            #expect(flow.step == .appData, "\(plan)")
             #expect(flow.steps == OnboardingStep.allCases, "\(plan)")
         }
         // A plan that left a permission out because it was in place is kept.
@@ -74,10 +84,10 @@ struct OnboardingResumeTests {
         #expect(OnboardingFlow(resuming: preferences).step == .welcome)
     }
 
-    @Test func appManagementThatCantBeCheckedLetsThePersonContinueOnceTheyWereSentToSystemSettings() {
+    @Test func appManagementThatCantBeCheckedLetsThePersonContinueOnceTheyWereSentToSystemSettings() throws {
         let model = HopperyModel.previewFirstLaunch()
         let flow = OnboardingFlow(resuming: model.preferences)
-        while flow.step != .appManagement { flow.goForward(model) }
+        try flow.goForward(to: .appManagement, model)
         model.appManagement = .cannotTell
         #expect(!flow.cannotConfirm(.appManagement, model: model), "not before they were sent there")
 
@@ -93,7 +103,7 @@ struct OnboardingResumeTests {
 }
 
 @MainActor
-@Suite("Onboarding: the sheet's height")
+@Suite("Onboarding: the sheet's height", .timeLimit(.minutes(1)))
 struct OnboardingHeightTests {
     @Test func theSheetIsAsDesignedWhereItFitsAndLowerOnALowScreen() {
         // The full 620 points down to a 742-point screen: toolbar, sheet and 70 points under it.
@@ -110,7 +120,7 @@ struct OnboardingHeightTests {
 /// The permission pages: the footer's accent button is the page's own step, and going without is a separate line
 /// above it, so pressing the button at the bottom right never skips a permission.
 @MainActor
-@Suite("Onboarding: the permission pages' button")
+@Suite("Onboarding: the permission pages' button", .timeLimit(.minutes(1)))
 struct OnboardingPermissionActionTests {
     @Test func theAccentButtonLeadsThroughThePasswordPage() {
         let model = HopperyModel.previewFirstLaunch()
@@ -146,10 +156,10 @@ struct OnboardingPermissionActionTests {
         #expect(flow.permissionAction(model) == nil && flow.alternative(model) == nil)
     }
 
-    @Test func goingWithoutAPermissionIsItsOwnChoice() {
+    @Test func goingWithoutAPermissionIsItsOwnChoice() throws {
         let model = HopperyModel.previewFirstLaunch()
         let flow = OnboardingFlow(resuming: model.preferences)
-        while flow.step != .appManagement { flow.goForward(model) }
+        try flow.goForward(to: .appManagement, model)
         model.appManagement = .notAllowed
         #expect(flow.permissionAction(model) == PermissionAction(title: "Open System Settings"))
         #expect(flow.alternative(model)?.button == "Set Up Later")
@@ -172,7 +182,7 @@ struct OnboardingPermissionActionTests {
     @Test func allowAccessOnANewMacSaysWhenMacOSWillAskAndLetsThePersonContinue() async throws {
         let model = HopperyModel.previewFirstLaunch()
         let flow = OnboardingFlow(resuming: model.preferences)
-        while flow.step != .appData { flow.goForward(model) }
+        try flow.goForward(to: .appData, model)
         #expect(!flow.isGranted(.appData, model: model))
         #expect(flow.permissionAction(model) == PermissionAction(title: "Allow Access…"))
 
@@ -187,7 +197,7 @@ struct OnboardingPermissionActionTests {
 
 /// macOS 27 never asks about other apps' data: only Full Disk Access gives it, and checking for it asks nothing.
 @MainActor
-@Suite("Onboarding: app data through Full Disk Access")
+@Suite("Onboarding: app data through Full Disk Access", .timeLimit(.minutes(1)))
 struct OnboardingFullDiskAccessTests {
     /// Only Full Disk Access; a check answers `answer`.
     private struct FullDiskAccessSystem: SystemIntegrating {
@@ -209,14 +219,14 @@ struct OnboardingFullDiskAccessTests {
         return model
     }
 
-    @Test func thePageSendsThePersonToFullDiskAccess() async {
+    @Test func thePageSendsThePersonToFullDiskAccess() async throws {
         let model = Self.firstLaunch(.notAllowed)
         // Nothing asks, so the check runs before anybody pressed anything.
         await model.refreshAppDataAccess(askIfNeeded: false)
         #expect(model.appDataAccess == .notAllowed)
 
         let flow = OnboardingFlow(resuming: model.preferences)
-        while flow.step != .appData { flow.goForward(model) }
+        try flow.goForward(to: .appData, model)
         #expect(flow.usesFullDiskAccess(model))
         #expect(flow.permissionAction(model) == PermissionAction(title: "Open System Settings"))
         #expect(flow.alternative(model)?.button == "Set Up Later")
@@ -246,7 +256,7 @@ struct OnboardingFullDiskAccessTests {
 
 /// The bars above the permission pages that say what was allowed and which page this is.
 @MainActor
-@Suite("Onboarding: permission progress")
+@Suite("Onboarding: permission progress", .timeLimit(.minutes(1)))
 struct OnboardingPermissionProgressTests {
     private static func states(_ flow: OnboardingFlow, _ model: HopperyModel) -> [OnboardingStep: PermissionProgress.State] {
         Dictionary(uniqueKeysWithValues: flow.permissionProgress(model).map { ($0.step, $0.state) })
@@ -312,7 +322,7 @@ struct OnboardingPermissionProgressTests {
         let model = HopperyModel.previewFirstLaunch()
         let flow = OnboardingFlow(resuming: model.preferences)
         flow.successPause = .milliseconds(20)
-        while flow.step != .appManagement { flow.goForward(model) }
+        try flow.goForward(to: .appManagement, model)
         model.appManagement = .allowed
         #expect(flow.permissionAction(model) == nil, "Continue goes on at once")
         #expect(flow.nextAfter(.appManagement, model: model) == "App Data")
@@ -331,7 +341,7 @@ struct OnboardingPermissionProgressTests {
 
 /// The last page offers the apps of the user's other Mac, once.
 @MainActor
-@Suite("Onboarding: apps of another Mac")
+@Suite("Onboarding: apps of another Mac", .timeLimit(.minutes(1)))
 struct OnboardingAppsOfferTests {
     private static func otherMac() -> MacAppList {
         MacAppList(id: "air", name: "Work MacBook Air", updatedAt: .now,

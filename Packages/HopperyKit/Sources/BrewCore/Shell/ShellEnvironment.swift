@@ -31,6 +31,11 @@ public enum ShellEnvironment {
 
     /// Minimal, deterministic environment.
     public static func base(extra: [String: String] = [:]) -> [String: String] {
+        base(extra: extra, proxy: SystemProxy.current())
+    }
+
+    /// - Parameter proxy: the proxy variables (`SystemProxy`), filled in where the environment sets none.
+    static func base(extra: [String: String], proxy: [String: String]) -> [String: String] {
         let info = ProcessInfo.processInfo.environment
         var env: [String: String] = [
             "PATH": searchPath.joined(separator: ":"),
@@ -48,7 +53,7 @@ public enum ShellEnvironment {
         if env["USER"] == nil { env["USER"] = NSUserName() }
         if env["SHELL"] == nil { env["SHELL"] = "/bin/zsh" }
         // The system proxy, unless the environment already sets one.
-        SystemProxy.fill(&env, with: SystemProxy.current())
+        SystemProxy.fill(&env, with: proxy)
         env.merge(extra) { _, new in new }
         return env
     }

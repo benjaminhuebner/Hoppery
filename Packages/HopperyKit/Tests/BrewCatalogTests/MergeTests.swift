@@ -157,7 +157,7 @@ struct MergeTests {
 
         let curated = CuratedCatalog(iconTokens: ["alpha"])
         let limited = merge(Fixtures.input(), casks: casks, curated: curated).snapshot
-        #expect(limited.app(.cask("alpha"))?.iconURL != nil)
+        #expect(limited.app(.cask("alpha"))?.iconURL == HopperyAPI.caskFlowIconURL(token: "alpha"))
         #expect(limited.app(.cask("beta"))?.iconURL == nil)
 
         // An older curated (seed) list doesn't hide icons CaskFlow's live list knows about.
@@ -214,12 +214,7 @@ struct MergeTests {
         #expect(snapshot.collections.map(\.id) == ["c1"])
         #expect(snapshot.collections.first?.appIDs == [.cask("alpha"), .cask("lumen")])
         #expect(snapshot.stories.first?.appIDs == [.cask("alpha")])
-    }
-
-    @Test func renamedTokensBecomeAliases() {
-        let sources = CatalogSources(casks: PackageIndex(packages: [Fixtures.cask("new-name")], renamed: ["old-name": "new-name"]))
-        let snapshot = CatalogMerger(input: Fixtures.input(), sources: sources).merge().snapshot
-        #expect(snapshot.app(.cask("old-name"))?.id == .cask("new-name"))
+        #expect(snapshot.app(.cask("old-lumen"))?.id == .cask("lumen"), "a renamed token is an alias")
     }
 
     @Test func subtitleCleanup() {

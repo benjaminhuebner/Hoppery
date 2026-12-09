@@ -10,9 +10,16 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
+    # Release builds get both from the version tag (.github/scripts/build-release.sh).
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
 packages:
   HopperyKit:
     path: Packages/HopperyKit
+  # Pinned exactly: the generated project and its Package.resolved are not in the repository.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 targets:
   Hoppery:
     type: application
@@ -35,6 +42,7 @@ targets:
     dependencies:
       - package: HopperyKit
         product: HopperyKit
+      - package: Sparkle
       # Helper programs in Contents/MacOS.
       - target: HopperyAgent
         embed: true
@@ -52,8 +60,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benjaminhuebner.Hoppery
         PRODUCT_NAME: Hoppery
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         # LSHandlerRank for .hoppery app lists (Config/Info.plist).

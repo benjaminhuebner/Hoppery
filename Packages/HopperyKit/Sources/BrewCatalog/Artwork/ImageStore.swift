@@ -80,7 +80,8 @@ final class ImageStore: Sendable {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         guard (try? data.write(to: fileURL(key), options: .atomic)) != nil else { return }
         let needsTrim = diskBytes.withLock { known -> Bool in
-            let current = (known ?? measureDisk()) + data.count
+            // The first measurement already counts the file just written.
+            let current = known.map { $0 + data.count } ?? measureDisk()
             known = current
             return current > maxDiskBytes
         }

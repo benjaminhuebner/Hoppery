@@ -40,6 +40,9 @@ public protocol PackageBackend: Sendable {
     func upgrade(_ items: [UpgradeItem], control: UpgradeControl) async -> [String: UpgradeOutcome]
     /// `removeData`: also remove the app's support files (Homebrew `--zap`).
     func uninstall(token: String, kind: PackageKind, removeData: Bool, reporter: OperationReporter) async throws
+    /// Drops the manager's record of a cask whose app is gone already: Hoppery's own, once Uninstall Hoppery moved it
+    /// to the Trash.
+    func forgetRemovedApp(token: String) async throws
     /// Take over an app that is already in /Applications (Homebrew `--adopt`).
     func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws
 
@@ -111,6 +114,9 @@ extension PackageBackend {
     public func installCommandPreview(token: String, kind: PackageKind) -> String {
         commandPreview(.install, token: token, kind: kind)
     }
+
+    /// Managers without casks keep no record of one.
+    public func forgetRemovedApp(token: String) async throws {}
 
     public func runConsoleCommand(_ arguments: [String],
                                   onLine: @escaping @Sendable (ProcessLine) -> Void) async throws -> Int32 {

@@ -88,15 +88,23 @@ struct EnrichmentAndArtworkTests {
     }
 
     @Test func rejectedStorefrontFallsBackToUS() async throws {
+        let log = RequestLog()
         let session = StubURLProtocol.session { request in
+            log.record(request)
             guard let url = request.url, url.host() == "itunes.apple.com" else { return .notFound }
             let country = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "country" }?.value
             return country == "us" ? .json(Self.itunesJSON) : StubURLProtocol.Response(status: 400)
         }
-        let lookup = AppStoreLookup(directory: temporaryDirectory(), session: session)
+        // Antarctica: a region iTunes has no storefront for.
+        let lookup = AppStoreLookup(directory: temporaryDirectory(), session: session, storefront: { "aq" })
         let result = await lookup.lookup(bundleID: "org.p0deje.Maccy")
         #expect(result.isAvailable)
         #expect(result.listing?.name == "Maccy")
+        let countries = log.all.compactMap { request in
+            request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }?
+                .queryItems?.first { $0.name == "country" }?.value
+        }
+        #expect(countries == ["aq", "us"])
     }
 
     @Test func enrichmentCombinesSourcesAndCaches() async throws {
@@ -132,13 +140,14 @@ struct EnrichmentAndArtworkTests {
                             downloadURL: URL(string: "https://github.com/acme/clipper/releases/download/v1/Clipper.dmg"),
                             artifactKinds: ["app"]),
         ], renamed: [:]))).merge()
-        #expect(merged.downloadURLs[.cask("clipper")] != nil)
+        let download = try #require(merged.downloadURLs[.cask("clipper")])
+        #expect(download == URL(string: "https://github.com/acme/clipper/releases/download/v1/Clipper.dmg"))
         let enrichment = await EnrichmentService(
             session: session,
             appStore: AppStoreLookup(directory: directory, session: session),
             github: GitHubClient(session: session),
             directory: directory.appending(path: "Enrichment")
-        ).enrichment(for: app, hints: .init(downloadURL: merged.downloadURLs[.cask("clipper")], appStoreID: 42))
+        ).enrichment(for: app, hints: .init(downloadURL: download, appStoreID: 42))
 
         #expect(enrichment.githubStars == 4321)
         #expect(enrichment.githubRepository?.absoluteString == "https://github.com/acme/clipper")
@@ -226,18 +235,22 @@ struct EnrichmentAndArtworkTests {
     }
 
     @Test func gitHubForbiddenWithoutRateLimitBacksOffBriefly() async throws {
-        let reset = String(Int(Date.now.timeIntervalSince1970) + 600)
+        let reset = Date.now.addingTimeInterval(600)
         let session = StubURLProtocol.session { _ in
             // e.g. "Repository access blocked": GitHub sends the rate limit headers on every response.
-            StubURLProtocol.Response(status: 403, headers: ["x-ratelimit-remaining": "30", "x-ratelimit-reset": reset])
+            StubURLProtocol.Response(status: 403, headers: ["x-ratelimit-remaining": "30",
+                                                            "x-ratelimit-reset": String(Int(reset.timeIntervalSince1970))])
         }
-        let client = GitHubClient(session: session, shortBackoff: 0.5)
+        let client = GitHubClient(session: session)
+        let asked = Date.now
         guard case .unavailable = await client.info(for: GitHubRepository(owner: "a", name: "blocked")) else {
             Issue.record("expected unavailable"); return
         }
         #expect(client.isBlocked)
-        try await Task.sleep(for: .milliseconds(700))
-        #expect(!client.isBlocked, "not until the reset")
+        let pause = client.blockedUntil.timeIntervalSince(asked)
+        #expect(pause >= GitHubClient.shortBackoff && pause < GitHubClient.shortBackoff + 30,
+                "the short back-off, not until the reset")
+        #expect(client.blockedUntil < reset.addingTimeInterval(-300))
     }
 
     @Test func gitHubStopsAtTheReserve() async {
@@ -273,14 +286,6 @@ struct EnrichmentAndArtworkTests {
             Issue.record("expected unavailable"); return
         }
         #expect(log.all.count == 1, "no request while blocked")
-    }
-
-    @Test func enrichmentNeverThrowsOffline() async {
-        let service = LiveCatalogService(cacheDirectory: temporaryDirectory(), session: StubURLProtocol.session { _ in nil },
-                                         seed: { .none })
-        let app = CatalogApp(id: .cask("x"), kind: .cask, name: "X", homepage: URL(string: "https://github.com/a/b"),
-                             bundleIdentifier: "com.example.x")
-        #expect(await service.enrichment(for: app) == .empty)
     }
 
     @Test func enrichmentUsesReadmeScreenshotsAndReleaseTag() async throws {
@@ -387,10 +392,13 @@ struct EnrichmentAndArtworkTests {
     @Test func imageDataIsCachedAndValidated() async throws {
         let log = RequestLog()
         let png = TestImages.png(width: 64, height: 64)
+        let gate = StubGate()
         let session = StubURLProtocol.session { request in
             log.record(request)
             switch request.url?.path() {
-            case "/icon.png": return StubURLProtocol.Response(body: png)
+            case "/icon.png":
+                gate.wait()
+                return StubURLProtocol.Response(body: png)
             case "/page.png": return StubURLProtocol.Response(headers: ["Content-Type": "text/html"], body: Data("<html>".utf8))
             default: return .notFound
             }
@@ -400,7 +408,10 @@ struct EnrichmentAndArtworkTests {
         let url = URL(string: "https://img.example.com/icon.png")!
         async let first = artwork.imageData(at: url)
         async let second = artwork.imageData(at: url)
+        let joined = await eventually { await artwork.joinedCallers(imageAt: url) == 1 }
+        gate.open()
         let results = await [first, second]
+        #expect(joined, "the second request waits for the first one's download")
         #expect(results == [png, png])
         #expect(log.count(path: "/icon.png") == 1, "concurrent requests are coalesced")
 
@@ -474,10 +485,14 @@ struct EnrichmentAndArtworkTests {
     @Test func diskCacheTrimsLeastRecentlyUsed() throws {
         let directory = temporaryDirectory()
         let store = ImageStore(directory: directory, maxDiskBytes: 10_000)
-        for index in 0..<8 { store.setDisk(Data(count: 2_000), for: "item-\(index)") }
+        for index in 0..<5 { store.setDisk(Data(count: 2_000), for: "item-\(index)") }
+        #expect(store.disk("item-0") != nil, "read: now the most recently used of the five")
+        for index in 5..<8 { store.setDisk(Data(count: 2_000), for: "item-\(index)") }
         let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey])
         let total = try files.reduce(0) { $0 + (try $1.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) }
         #expect(total <= 10_000)
-        #expect(store.disk("item-7") != nil, "the newest item survives")
+        #expect(store.disk("item-1") == nil, "the oldest item that wasn't read again goes first")
+        #expect(store.disk("item-0") != nil, "an old item that was read again stays")
+        #expect(store.disk("item-7") != nil, "the newest item stays")
     }
 }

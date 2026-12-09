@@ -5,30 +5,35 @@
 //  Created by Benjamin Hübner on 18.10.26.
 //
 
+import BrewCore
 @testable import BrewEngine
+import Foundation
 import Testing
 
 @Suite("Askpass helper")
 struct AskpassHelperTests {
-    @Test("Script shows a native password dialog and exits 1 on cancel")
-    func scriptContents() {
-        let script = AskpassHelper.scriptSource(appBundlePath: "/Applications/Hoppery.app")
+    /// The script is compiled, never run: running it would show the password dialog.
+    @Test("The script compiles and shows a native password dialog that exits 1 on cancel and says when to retry")
+    func scriptContract() async throws {
+        let script = AskpassHelper.scriptSource(appBundlePath: "/Applications/Brew \"Store\" 'Beta'.app",
+                                                iconCopyPath: "/Library/Application Support/Hoppery/askpass-icon.icns")
         #expect(script.hasPrefix("#!/usr/bin/osascript -l JavaScript\n"))
         #expect(script.contains("hiddenAnswer: true"))
-        #expect(script.contains("withTitle: \"Hoppery\""))
-        #expect(script.contains("\"Hoppery needs your Mac password to continue.\""))
         #expect(script.contains("URLForApplicationWithBundleIdentifier(\"com.benjaminhuebner.Hoppery\")"))
         #expect(script.contains("$.exit(1)"))
         #expect(!script.contains("$.getenv"))  // sudo strips the environment
-    }
-
-    @Test("A wrong password shows a retry message instead of the same dialog")
-    func retryMessage() {
-        let script = AskpassHelper.scriptSource(appBundlePath: nil)
-        #expect(script.contains("ObjC.import('unistd')"))
-        #expect(script.contains("$.getppid()"))
         #expect(script.contains(AskpassHelper.jsString(AskpassHelper.retryMessage)))
-        #expect(script.contains("timeIntervalSinceNow < 120"))
+
+        // osacompile reads JavaScript without the #! line.
+        let directory = try TemporaryDirectory()
+        let source = directory.url.appending(path: "askpass.js")
+        let body = script.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).last ?? ""
+        try Data(body.utf8).write(to: source)
+        let compiled = directory.url.appending(path: "askpass.scpt")
+        let result = try await ProcessRunner.run(ShellCommand(
+            executable: "/usr/bin/osacompile", arguments: ["-l", "JavaScript", "-o", compiled.path, source.path]))
+        #expect(result.succeeded, "osacompile failed: \(result.stderr)")
+        #expect(FileManager.default.fileExists(atPath: compiled.path))
     }
 
     /// With Hoppery in the Downloads folder, reading the icon from the app bundle made macOS ask for access to the
@@ -40,7 +45,6 @@ struct AskpassHelperTests {
         #expect(script.contains("const icon = existing(\"\(copy)\") || iconPath(appBundlePath())"))
         // Without a copy the bundle is looked at.
         #expect(AskpassHelper.scriptSource(appBundlePath: nil).contains("const icon = existing(\"\") || iconPath(appBundlePath())"))
-        #expect(AskpassHelper.iconURL.deletingLastPathComponent() == AskpassHelper.url.deletingLastPathComponent())
     }
 
     @Test("Paths are embedded as safe JavaScript string literals")

@@ -157,6 +157,16 @@ extension HopperyModel {
                 return
             }
         }
+        await forgetHopperyInHomebrew()
         state.phase = .finished
+    }
+
+    /// Hoppery installed from its tap stays in Homebrew's list once its app is in the Trash, and
+    /// `brew upgrade --greedy` would bring it back. Only when the cask's app is gone; a failure changes nothing.
+    private func forgetHopperyInHomebrew() async {
+        guard let package = installed.values.first(where: { $0.sourceID == .homebrew && isHopperyItself($0.appID) }),
+              package.kind == .cask, !(package.appPath.map { FileManager.default.fileExists(atPath: $0.path) } ?? false),
+              let backend = services.backends[.homebrew] else { return }
+        try? await backend.forgetRemovedApp(token: package.token)
     }
 }

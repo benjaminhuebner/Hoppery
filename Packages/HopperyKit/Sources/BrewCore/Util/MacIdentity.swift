@@ -16,10 +16,7 @@ public enum MacIdentity {
     /// Assistant doesn't carry to a new Mac (a saved id in the preferences would, and the new Mac would overwrite the
     /// old one's list). Hashed, so the hardware UUID itself never leaves the Mac.
     public static let id: String = {
-        if let uuid = platformUUID {
-            let digest = SHA256.hash(data: Data("Hoppery.mac.\(uuid)".utf8))
-            return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
-        }
+        if let uuid = platformUUID { return MacIdentity.id(forPlatformUUID: uuid) }
         // No hardware UUID (never seen): a random id kept in the preferences.
         let key = "Hoppery.macID"
         if let saved = UserDefaults.standard.string(forKey: key) { return saved }
@@ -27,6 +24,12 @@ public enum MacIdentity {
         UserDefaults.standard.set(String(made), forKey: key)
         return String(made)
     }()
+
+    /// 16 hex digits of a hash of the hardware UUID.
+    static func id(forPlatformUUID uuid: String) -> String {
+        let digest = SHA256.hash(data: Data("Hoppery.mac.\(uuid)".utf8))
+        return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
 
     /// This Mac's name from System Settings → General → Sharing, on one line and without path separators, so it can
     /// go into a file name. Read from the system configuration store, which answers at once (`Host.current()` can

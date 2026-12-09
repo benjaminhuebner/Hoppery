@@ -19,6 +19,8 @@ public final class HopperyModel {
     public let housekeeping: Housekeeping
     /// The uninstall sheet's steps and progress (`HopperyModel+SelfUninstall`).
     public let selfUninstall: SelfUninstall
+    /// Updates of Hoppery itself, set by the app; nil where nothing updates it (HopperyAgent, tests).
+    public var selfUpdater: (any SelfUpdater)?
 
     /// Sources in priority order. Index 0 wins when several sources offer the same app.
     public internal(set) var sources: [PackageSource]
@@ -147,6 +149,9 @@ public final class HopperyModel {
     // Operations
     /// The last operation queued in each lane; the next one waits for it.
     @ObservationIgnored var laneTails: [Lane: Task<Void, Never>] = [:]
+    /// Whether an app with this bundle id or bundle path runs now (`automaticUpdateCandidates`).
+    @ObservationIgnored var isAppRunning: @MainActor (_ bundleIdentifier: String?, _ path: String?) -> Bool
+        = HopperyModel.isRunningOnThisMac
 
     // Blocked managers
     /// What the user started while a manager was blocked. Runs once the blocker is gone.
@@ -356,7 +361,19 @@ public final class HopperyModel {
     }
 
     func setUpdates(_ value: [AppID: PendingUpdate]) {
+        // Hoppery's own cask updates through Sparkle: `brew upgrade` would quit and replace the running app.
+        let value = value.filter { !isHopperyItself($0.key) }
         if value != updates { updates = value }
+    }
+
+    /// Hoppery's own cask, installed from its tap. Sparkle updates it and Uninstall Hoppery removes it; Homebrew never
+    /// touches it while it runs.
+    public func isHopperyItself(_ id: AppID) -> Bool {
+        guard id.kind == .cask else { return false }
+        if let bundleID = installed[id]?.bundleIdentifier ?? app(id)?.bundleIdentifier {
+            return bundleID == HopperyCode.appIdentifier
+        }
+        return app(id)?.appArtifacts.contains("Hoppery.app") ?? false
     }
 
     /// Maps alias ids (a renamed package's old `cask:<token>`) to canonical catalog ids.

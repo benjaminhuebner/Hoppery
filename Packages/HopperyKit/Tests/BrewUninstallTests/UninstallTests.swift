@@ -167,6 +167,12 @@ struct UninstallPathValidatorTests {
 
 @Suite("Leftover scanning")
 struct LeftoverScannerTests {
+    /// The items' paths below the sandbox, sorted (the scan reports them with the sandbox's real path).
+    private func relativePaths(_ items: [LeftoverItem], in box: Sandbox) -> [String] {
+        let root = Fixtures.realPath(box.root) + "/"
+        return items.map { $0.url.path.hasPrefix(root) ? String($0.url.path.dropFirst(root.count)) : $0.url.path }.sorted()
+    }
+
     @Test func findsExactMatchesOnly() async throws {
         let box = try Sandbox()
         let id = "com.example.app"
@@ -198,19 +204,26 @@ struct LeftoverScannerTests {
 
         let scanner = LeftoverScanner(homeDirectory: box.home, systemLibrary: box.systemLibrary, isOtherApp: { _ in false })
         let items = await scanner.scan(bundleIdentifier: id, appName: "Example", declaredPaths: ["~/Library/Logs/Example Debug"])
-        let names = Set(items.map(\.url.lastPathComponent))
 
-        #expect(names.isSuperset(of: [
-            "Example", "com.example.app", "com.example.app.plist", "com.example.app.0000-1111.plist",
-            "ABCDE12345.com.example.app", "com.example.app.savedState", "com.example.app.binarycookies",
-            "com.example.app.updater.plist", "com.example.app.helper", "com.example.app.helper.plist", uuid,
-        ]))
-        #expect(!names.contains("com.example.application"))
-        #expect(!names.contains("Example Pro"))
-        #expect(!names.contains("group.com.example.apps"))
-        #expect(!names.contains("com.example.app.extra.plist"))
-        // The declared path doesn't exist, so it isn't reported.
-        #expect(!names.contains("Example Debug"))
+        // Not "com.example.application", "Example Pro", "group.com.example.apps" or "com.example.app.extra.plist";
+        // the declared path doesn't exist, so it isn't reported.
+        #expect(relativePaths(items, in: box) == [
+            "Library/LaunchDaemons/com.example.app.helper.plist",
+            "Library/PrivilegedHelperTools/com.example.app.helper",
+            "home/Library/Application Support/Example",
+            "home/Library/Application Support/com.example.app",
+            "home/Library/Caches/com.example.app",
+            "home/Library/Containers/\(uuid)",
+            "home/Library/Containers/com.example.app",
+            "home/Library/Cookies/com.example.app.binarycookies",
+            "home/Library/Group Containers/ABCDE12345.com.example.app",
+            "home/Library/HTTPStorages/com.example.app.binarycookies",
+            "home/Library/LaunchAgents/com.example.app.updater.plist",
+            "home/Library/Preferences/ByHost/com.example.app.0000-1111.plist",
+            "home/Library/Preferences/com.example.app.plist",
+            "home/Library/Saved Application State/com.example.app.savedState",
+            "home/Library/WebKit/com.example.app",
+        ].sorted())
 
         let cache = try #require(items.first { $0.kind == .caches })
         #expect((cache.sizeBytes ?? 0) >= 10_000)
@@ -247,16 +260,14 @@ struct LeftoverScannerTests {
 
         let scanner = LeftoverScanner(homeDirectory: box.home, systemLibrary: box.systemLibrary,
                                       isOtherApp: { $0 == "com.example.app.beta" })
-        let names = Set(await scanner.scan(bundleIdentifier: "com.example.app", appName: "Example", declaredPaths: [])
-            .map(\.url.lastPathComponent))
-        #expect(names.isSuperset(of: [
-            "com.example.app.updater.plist", "com.example.app.0000-1111.plist", "ABCDE12345.com.example.app",
-            "com.example.app.helper",
-        ]))
-        #expect(names.isDisjoint(with: [
-            "com.example.app.beta.updater.plist", "com.example.app.beta.0000-1111.plist", "ABCDE12345.com.example.app.beta",
-            "com.example.app.widget.beta", "com.example.app.beta.helper",
-        ]))
+        let items = await scanner.scan(bundleIdentifier: "com.example.app", appName: "Example", declaredPaths: [])
+        // None of the beta's: its updater, ByHost preferences, group container, widget scripts and helper.
+        #expect(relativePaths(items, in: box) == [
+            "Library/PrivilegedHelperTools/com.example.app.helper",
+            "home/Library/Group Containers/ABCDE12345.com.example.app",
+            "home/Library/LaunchAgents/com.example.app.updater.plist",
+            "home/Library/Preferences/ByHost/com.example.app.0000-1111.plist",
+        ])
     }
 
     @Test func ignoresShortOrMissingIdentifiers() async throws {

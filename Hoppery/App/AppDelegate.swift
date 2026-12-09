@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         // Don't wait for the main window: a login launch may not show one. `start()` runs only once.
         Task { @MainActor in await AppDelegate.model?.start() }
+        (AppDelegate.model?.selfUpdater as? AppUpdater)?.start()
         // Safe-mode Debug runs share the real app's preferences, so they leave the crash check to it.
         #if DEBUG
         if !LaunchOptions.safeMode { AppDelegate.model?.noteCrashSinceLastLaunch() }

@@ -37,7 +37,7 @@ struct HomebrewDecodingTests {
         #expect(firefox.hasZap)
         #expect(firefox.zapPaths.contains("~/Library/Preferences/org.mozilla.firefox.plist"))
         #expect(!firefox.zapPaths.contains("~/Library/Caches/Mozilla"), "rmdir paths name shared vendor folders")
-        #expect(firefox.zapPaths.count == 8)
+        #expect(firefox.zapPaths.count == 9)
         #expect(firefox.minimumMacOS == nil)
         #expect(firefox.isGUIApp)
         #expect(!firefox.isCommandLine)

@@ -12,7 +12,7 @@ import Synchronization
 import Testing
 
 /// Cancelling an operation: stop only before the point of no return, then let the tool finish.
-@Suite("Cancellation")
+@Suite("Cancellation", .timeLimit(.minutes(1)))
 struct CancellationTests {
     private func command(_ arguments: [String]) -> ShellCommand {
         ShellCommand(executable: "/usr/bin/true", arguments: arguments, usePTY: true)
@@ -78,7 +78,7 @@ struct CancellationTests {
     func cancelAfterCommit() async throws {
         let executor = FakeExecutor([
             "install --cask rectangle": .init(output: "==> Moving App 'Rectangle.app' to '/Applications/Rectangle.app'\r\n",
-                                              hold: .milliseconds(200)),
+                                              waitsForRelease: true),
         ])
         let recorder = EventRecorder()
         let task = Task {
@@ -88,6 +88,7 @@ struct CancellationTests {
         }
         for await _ in executor.holding.stream { break }
         task.cancel()
+        executor.release()
         let outcome = try await task.value
         #expect(outcome.result.succeeded)
         #expect(!executor.sawCancel)
@@ -96,7 +97,7 @@ struct CancellationTests {
 
     @Test("Uninstalls are never interrupted once started, but don't start when already cancelled")
     func uninstallIsNeverInterrupted() async throws {
-        let executor = FakeExecutor(["uninstall jq": .init(output: "==> Uninstalling jq...\r\n", hold: .milliseconds(200))])
+        let executor = FakeExecutor(["uninstall jq": .init(output: "==> Uninstalling jq...\r\n", waitsForRelease: true)])
         let task = Task {
             try await StreamedCommand.run(command(["uninstall", "jq"]), executor: executor,
                                           parser: BrewOutputParser(tool: .zerobrew, activity: .uninstall),
@@ -104,6 +105,7 @@ struct CancellationTests {
         }
         for await _ in executor.holding.stream { break }
         task.cancel()
+        executor.release()
         #expect(try await task.value.result.succeeded)
         #expect(!executor.sawCancel)
 

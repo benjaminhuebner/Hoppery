@@ -45,6 +45,11 @@ final class SharedTasks<Key: Hashable & Sendable, Value: Sendable>: Sendable {
         return value
     }
 
+    /// How many callers wait for the work running for `key`.
+    func callerCount(_ key: Key) -> Int {
+        state.withLock { $0.entries[key]?.callers.count ?? 0 }
+    }
+
     /// Removes `caller`; the last one to leave removes the entry, so the next call starts new work.
     private func leave(_ key: Key, caller: Int, task: Task<Value, Never>, cancelsWhenLast: Bool) {
         let cancel = state.withLock { state -> Bool in

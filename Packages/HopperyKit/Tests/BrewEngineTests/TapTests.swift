@@ -216,7 +216,7 @@ struct TapTests {
             try await brew.removeTap("openai/tools", reporter: .discard)
         }
         #expect(error?.errorDescription == "Couldn’t remove openai/tools because apps or tools from it are still installed: softnet and tart. Remove them first.")
-        #expect(!fake.argumentLines.contains { $0.contains("--force") || $0.contains("-f") })
+        #expect(fake.argumentLines == ["untap foo/bar", "untap openai/tools"])
         #expect(fake.commands.allSatisfy { !$0.usePTY }, "without a terminal Homebrew can't be talked into it")
     }
 

@@ -89,9 +89,28 @@ import Testing
         #expect(AppManagementStatus.isRefusal(AppManagementStatus.refusalMessage))
         #expect(!AppManagementStatus.isRefusal("The download failed."))
     }
+
+    /// A refusal is recognized by the pane's name, so each translation of the message must name the pane as the
+    /// translation of "App Management" does.
+    @Test(arguments: ["de", "fr"])
+    func appManagementRefusalsNameThePaneInEveryLanguage(language: String) throws {
+        let catalogURL = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Sources/BrewCore/Resources/Localizable.xcstrings")
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: catalogURL)) as? [String: Any]
+        let strings = try #require(catalog?["strings"] as? [String: Any])
+        func translation(of key: String) -> String? {
+            let entry = strings[key] as? [String: Any]
+            let localization = (entry?["localizations"] as? [String: Any])?[language] as? [String: Any]
+            return (localization?["stringUnit"] as? [String: Any])?["value"] as? String
+        }
+        let message = try #require(translation(of: AppManagementStatus.refusalMessage))
+        let pane = try #require(translation(of: "App Management"))
+        #expect(message.contains(pane))
+    }
 }
 
-@MainActor @Suite struct ConsoleInputTests {
+@MainActor @Suite(.timeLimit(.minutes(1))) struct ConsoleInputTests {
     @Test func runsATypedCommandAndShowsItsOutput() async throws {
         let commands = LineCollector()
         var homebrew = ScriptedBackend(kind: .homebrew)
@@ -100,8 +119,7 @@ import Testing
         model.runConsoleCommand("brew info 'my app'")
         #expect(model.consoleCommand?.arguments == ["info", "my app"])
         model.runConsoleCommand("brew list")
-        for _ in 0..<200 where model.consoleCommand != nil { try await Task.sleep(for: .milliseconds(10)) }
-        #expect(model.consoleCommand == nil)
+        await waitUntil { model.consoleCommand == nil }
         #expect(commands.lines == ["info my app"], "one command at a time: the second line waited for nothing and was dropped")
         CommandJournal.shared.drain()
         #expect(CommandJournal.shared.entries.contains { $0.kind == .output && $0.text == "Output of info my app" })
@@ -110,7 +128,7 @@ import Testing
     @Test func aCommandTheBackendRefusesIsShownWithTheReason() async throws {
         let model = HopperyModel.previewReplacing(backends: [.homebrew: ScriptedBackend(kind: .homebrew)])
         model.runConsoleCommand("brew install --cask firefox")
-        for _ in 0..<200 where model.consoleCommand != nil { try await Task.sleep(for: .milliseconds(10)) }
+        await waitUntil { model.consoleCommand == nil }
         CommandJournal.shared.drain()
         // Other tests write to the same journal at the same time: look for the two lines, not at the end.
         let texts = CommandJournal.shared.entries.filter { $0.kind == .note }.map(\.text)
@@ -118,12 +136,15 @@ import Testing
         #expect(texts[(line + 1)...].contains("No console"))
     }
 
-    @Test func linesItWontRunAreAnsweredInTheConsole() {
+    @Test func linesItWontRunAreAnsweredInTheConsole() throws {
         let model = HopperyModel.previewReplacing(backends: [.homebrew: ScriptedBackend(kind: .homebrew)])
         model.runConsoleCommand("brew list | grep x")
         #expect(model.consoleCommand == nil)
         CommandJournal.shared.drain()
-        #expect(CommandJournal.shared.entries.last?.text == ConsoleCommand.ParseError.shellSyntax("|").message)
+        // Other tests write to the same journal at the same time: look for the two lines, not at the end.
+        let texts = CommandJournal.shared.entries.filter { $0.kind == .note }.map(\.text)
+        let line = try #require(texts.lastIndex(of: "$ brew list | grep x"))
+        #expect(texts[(line + 1)...].contains(ConsoleCommand.ParseError.shellSyntax("|").message))
     }
 }
 

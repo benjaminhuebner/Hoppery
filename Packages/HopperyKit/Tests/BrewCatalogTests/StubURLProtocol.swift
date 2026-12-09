@@ -25,6 +25,8 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
             Response(headers: headers.merging(["Content-Type": "application/json"]) { a, _ in a }, body: Data(string.utf8))
         }
         static let notFound = Response(status: 404)
+        /// Sends nothing and never finishes, like a server that accepted the connection and doesn't answer.
+        static let silent = Response(status: 0)
     }
 
     typealias Handler = @Sendable (URLRequest) -> Response?
@@ -55,6 +57,7 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
             return
         }
+        if response.status == Response.silent.status { return }
         let http = HTTPURLResponse(url: url, statusCode: response.status, httpVersion: "HTTP/1.1", headerFields: response.headers)
         // Redirects go through the session's redirect handling (and its task delegate), like real ones.
         if let http, (300..<400).contains(response.status), let location = response.headers["Location"],

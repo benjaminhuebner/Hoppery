@@ -42,6 +42,17 @@ import Testing
         #expect(sources.map(\.isEnabled) == [true, true])
     }
 
+    /// Homebrew can't be turned off, so nothing could turn it back on: a file that says otherwise doesn't count.
+    @Test func homebrewAlwaysLoadsTurnedOn() throws {
+        let dir = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try Data(#"[{"id":"zerobrew","isEnabled":false},{"id":"homebrew","isEnabled":false}]"#.utf8)
+            .write(to: dir.appending(path: "sources.json"))
+        let sources = try #require(SourcesPersistence(directory: dir).loadSources())
+        #expect(sources.map(\.id) == [.zerobrew, .homebrew])
+        #expect(sources.map(\.isEnabled) == [false, true])
+    }
+
     @Test func aMissingBuiltInIsAddedAtTheEnd() throws {
         let dir = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }

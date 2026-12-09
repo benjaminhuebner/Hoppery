@@ -102,7 +102,8 @@ struct LockRetryTests {
             ],
             "info --json=v2 --installed --cask": [.init(output: Fixtures.brewInfoInstalledJSON)],
         ])
-        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor, lockWait: pauses.lockWait)
+        let brew = HomebrewBackend(executablePath: fakeTool, executor: executor, lockWait: pauses.lockWait,
+                                   readApp: { _ in nil })
         let updates = try await brew.outdatedPackages(includeSelfUpdating: false)
         #expect(!updates.isEmpty)
         #expect(executor.argumentLines.filter { $0 == "outdated --json=v2" }.count == 2)
@@ -131,7 +132,8 @@ struct LockRetryTests {
         #expect(executor.argumentLines.filter { $0.hasPrefix("upgrade") } == ["upgrade --formula jq wget", "upgrade --formula jq"])
         #expect(jq.phases.contains(HomebrewLock.waitingPhase))
         #expect(!wget.phases.contains(HomebrewLock.waitingPhase))
-        #expect(!pauses.pauses.isEmpty)
+        // The first pause, taken in steps of at most a second so a cancel ends it early.
+        #expect(pauses.pauses.reduce(.zero, +) == .seconds(2))
     }
 
     @Test("Portable Ruby is set up on its own after installing and updating Homebrew")

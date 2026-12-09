@@ -11,16 +11,7 @@ extension HopperyModel {
     /// Plain-text diagnostics for Help → Copy Support Information; nothing is sent. The home folder is written as `~`
     /// so the account name stays out.
     public func supportInformation(now: Date = .now) -> String {
-        let info = Bundle.main.infoDictionary ?? [:]
-        let version = info["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info["CFBundleVersion"] as? String ?? "?"
-        let system = ProcessInfo.processInfo.operatingSystemVersion
-        var lines = [
-            "Hoppery \(version) (\(build))",
-            "macOS \(system.majorVersion).\(system.minorVersion).\(system.patchVersion), "
-                + (ShellEnvironment.isAppleSilicon ? "Apple silicon" : "Intel"),
-            "",
-        ]
+        var lines = ["Hoppery \(AppVersion.display)", AppVersion.system, ""]
 
         for kind in [SourceKind.homebrew, .zerobrew] {
             let status = managerStatus[kind]

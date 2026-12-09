@@ -130,10 +130,16 @@ struct HomebrewInstaller: Sendable {
         reporter.command(command.shortDisplayString)
         let result = try await executor.run(command, timeout: .seconds(60))
         result.stdout.split(whereSeparator: \.isNewline).prefix(6).forEach { reporter.output(String($0)) }
-        let status = Self.signatureStatus(in: result.stdout)
-        guard result.succeeded, status.hasPrefix("signed"), !status.localizedCaseInsensitiveContains("untrusted") else {
+        guard Self.isTrusted(result.stdout, exitCode: result.exitCode) else {
             throw BrewError.verificationFailed(String(localized: "Couldn’t install Homebrew because its installer isn’t signed by a trusted developer.", bundle: #bundle))
         }
+    }
+
+    /// Whether `pkgutil --check-signature` (its output and exit status) accepts the package as signed by a trusted
+    /// developer.
+    static func isTrusted(_ output: String, exitCode: Int32) -> Bool {
+        let status = signatureStatus(in: output)
+        return exitCode == 0 && status.hasPrefix("signed") && !status.localizedCaseInsensitiveContains("untrusted")
     }
 
     /// The `Status:` line of `pkgutil --check-signature`, e.g. "signed by a developer certificate issued by Apple for distribution".

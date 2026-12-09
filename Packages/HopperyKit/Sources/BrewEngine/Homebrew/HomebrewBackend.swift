@@ -31,6 +31,9 @@ public struct HomebrewBackend: PackageBackend {
     let administrator: AdministratorAccess
     /// When `brew doctor` last ran after a failure, and its report until the model takes it.
     let health = HomebrewHealthState()
+    /// The home folder and Info.plist reader for installed casks' apps; tests pass their own.
+    private let home: @Sendable () -> URL
+    private let readApp: @Sendable (URL) -> AppBundleInfo?
 
     public init() {
         self.init(executablePath: nil, executor: LiveCommandExecutor(),
@@ -39,12 +42,16 @@ public struct HomebrewBackend: PackageBackend {
 
     init(executablePath: String?, executor: any CommandExecuting,
          askpass: @escaping @Sendable () -> URL? = { nil }, lockWait: LockWait = .standard,
-         administrator: AdministratorAccess = .live) {
+         administrator: AdministratorAccess = .live,
+         home: @escaping @Sendable () -> URL = { ShellEnvironment.homeDirectory },
+         readApp: @escaping @Sendable (URL) -> AppBundleInfo? = { AppBundleReader.read(at: $0) }) {
         self.customPath = executablePath
         self.executor = executor
         self.askpass = askpass
         self.lockWait = lockWait
         self.administrator = administrator
+        self.home = home
+        self.readApp = readApp
     }
 
     /// The `brew` executable that will be used, if any.
@@ -186,8 +193,9 @@ public struct HomebrewBackend: PackageBackend {
     public func installedPackages() async throws -> [InstalledPackage] {
         let path = try requirePath()
         let result = try await runQuery(command(["info", "--json=v2", "--installed"], at: path))
-        let home = ShellEnvironment.homeDirectory
-        let filesystem = HomebrewFilesystem(prefix: HomebrewFilesystem.prefix(forBrewAt: path), home: home)
+        let home = self.home()
+        let filesystem = HomebrewFilesystem(prefix: HomebrewFilesystem.prefix(forBrewAt: path), home: home,
+                                            readApp: readApp)
 
         guard let response = try? HomebrewInfoResponse.decode(result.stdout) else {
             // brew couldn't produce JSON at all (e.g. a broken tap): read the Caskroom and Cellar directly.
@@ -198,7 +206,7 @@ public struct HomebrewBackend: PackageBackend {
             return scanned
         }
 
-        var packages = response.casks.map { HomebrewMapping.installedPackage($0, home: home) }
+        var packages = response.casks.map { HomebrewMapping.installedPackage($0, home: home, readApp: readApp) }
         packages += response.formulae.compactMap(HomebrewMapping.installedPackage)
         // Formulae from untrusted taps fail to load and are left out of the JSON; they're still installed.
         packages += filesystem.formulae(excluding: Set(response.formulae.flatMap(\.allNames)))
@@ -231,9 +239,9 @@ public struct HomebrewBackend: PackageBackend {
         // updates are still reported, just unfiltered.
         var casks: [String: InstalledCaskInfo] = [:]
         if let casksResult = try? await casksRun, let info = try? HomebrewInfoResponse.decode(casksResult.stdout) {
-            let home = ShellEnvironment.homeDirectory
+            let home = self.home()
             for cask in info.casks {
-                let app = HomebrewMapping.appBundle(for: cask.artifacts, home: home, readApp: AppBundleReader.read)
+                let app = HomebrewMapping.appBundle(for: cask.artifacts, home: home, readApp: readApp)
                 let needsAdministrator = cask.artifacts.contains(where: \.needsAdministrator)
                 casks[cask.token] = InstalledCaskInfo(token: cask.canonicalToken, appVersion: app?.version,
                                                       autoUpdates: cask.autoUpdates, needsAdministrator: needsAdministrator)
@@ -295,6 +303,15 @@ public struct HomebrewBackend: PackageBackend {
 
     public func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
         try await perform(.adopt, token: token, kind: kind, reporter: reporter)
+    }
+
+    /// `--force`: without it Homebrew refuses because the app isn't where it put it.
+    public func forgetRemovedApp(token: String) async throws {
+        let token = try PackageToken.validated(token)
+        let path = try requirePath()
+        try await runWaitingForLock(command(["uninstall", "--cask", "--force", token], at: path),
+                                    parser: { BrewOutputParser(tool: .homebrew, action: .uninstall) },
+                                    token: token, reporter: .discard)
     }
 
     private func perform(_ action: PackageAction, token: String, kind: PackageKind,

@@ -73,8 +73,13 @@ import Testing
 @Suite struct CatalogDecodingTests {
     @Test func datesInHopperyJSON() throws {
         let decode = { (text: String) in try? JSONDecoder.brew.decode(Date.self, from: Data(#""\#(text)""#.utf8)) }
-        #expect(decode("2026-07-07") != nil)
-        #expect(decode("2026-07-09T09:30:00Z") != nil)
+        let midnightUTC = Date(timeIntervalSince1970: 1_783_382_400)
+        let halfPastNineUTC = Date(timeIntervalSince1970: 1_783_589_400)
+        #expect(decode("2026-07-07") == midnightUTC, "a plain date is midnight UTC")
+        #expect(decode("2026-07-09T09:30:00Z") == halfPastNineUTC)
+        #expect(decode("2026-07-09T10:30:00+0100") == halfPastNineUTC)
+        #expect(decode("2026-07-09T10:30:00+01:00") == halfPastNineUTC)
+        #expect(decode("2026-07-09T09:30:00.250Z") == halfPastNineUTC.addingTimeInterval(0.25))
         #expect(decode("2026-07-09T09:30:00") == nil, "a date-time needs its time zone")
     }
 

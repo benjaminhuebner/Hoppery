@@ -26,7 +26,8 @@ struct SourcesPersistence: Sendable {
             guard let saved = entry.value,
                   var source = PackageSource.defaults.first(where: { $0.id == saved.id }),
                   !sources.contains(where: { $0.id == saved.id }) else { continue }
-            source.isEnabled = saved.isEnabled
+            // A source that can't be turned off (Homebrew) has no switch that could turn it back on.
+            source.isEnabled = saved.isEnabled || !source.canBeTurnedOff
             sources.append(source)
         }
         for builtIn in PackageSource.defaults where !sources.contains(where: { $0.id == builtIn.id }) {

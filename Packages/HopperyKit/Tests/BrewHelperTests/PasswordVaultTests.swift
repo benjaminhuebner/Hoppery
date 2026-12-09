@@ -73,6 +73,26 @@ struct SystemKeychainTests {
         #expect(!vault.hasPassword(for: 501))
     }
 
+    /// The System keychain holds other items too (Wi-Fi passwords among them): removing takes only the vault's own
+    /// service, also where another item has the same account.
+    @Test func removingLeavesOtherServicesItems() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "brewvault-\(UUID().uuidString).keychain")
+        let created = try TemporaryKeychain(path: file.path)
+        defer { created.delete() }
+        try created.addItem(service: "AirPort", account: "501")
+        let keychain = SystemKeychain(path: file.path)
+
+        try keychain.set(Data("first".utf8), account: "501")
+        try keychain.remove(account: "501")
+        #expect(try keychain.data(account: "501") == nil)
+        #expect(created.hasItem(service: "AirPort", account: "501"))
+
+        try keychain.set(Data("again".utf8), account: "501")
+        try keychain.removeAll()
+        #expect(try keychain.data(account: "501") == nil)
+        #expect(created.hasItem(service: "AirPort", account: "501"))
+    }
+
     /// macOS opens a keychain file that isn't there without complaint, and an item added to it would land in the
     /// account's default keychain. Only reading is tried here, which can't leave anything behind; adding goes through
     /// the same check first.
@@ -86,10 +106,19 @@ struct SystemKeychainTests {
 /// A keychain file made for one test and deleted after it.
 private struct TemporaryKeychain {
     private let calls: any TemporaryKeychainCalls = DeprecatedTemporaryKeychainCalls()
-    private let reference: SecKeychain
+    let reference: SecKeychain
 
     init(path: String) throws {
         reference = try calls.create(path: path)
+    }
+
+    /// Adds a generic password of another service to this keychain.
+    func addItem(service: String, account: String) throws {
+        try calls.addItem(service: service, account: account, to: reference)
+    }
+
+    func hasItem(service: String, account: String) -> Bool {
+        calls.hasItem(service: service, account: account, in: reference)
     }
 
     func delete() {
@@ -99,6 +128,8 @@ private struct TemporaryKeychain {
 
 private protocol TemporaryKeychainCalls {
     func create(path: String) throws -> SecKeychain
+    func addItem(service: String, account: String, to keychain: SecKeychain) throws
+    func hasItem(service: String, account: String, in keychain: SecKeychain) -> Bool
     func delete(_ keychain: SecKeychain)
 }
 
@@ -111,6 +142,31 @@ private struct DeprecatedTemporaryKeychainCalls: TemporaryKeychainCalls {
         let status = SecKeychainCreate(path, UInt32(password.utf8.count), password, false, nil, &keychain)
         guard status == errSecSuccess, let keychain else { throw KeychainFailure(status: status) }
         return keychain
+    }
+
+    @available(macOS, deprecated: 10.10)
+    func addItem(service: String, account: String, to keychain: SecKeychain) throws {
+        let item: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: service,
+            kSecAttrAccount: account,
+            kSecValueData: Data("other".utf8),
+            kSecUseKeychain: keychain,
+        ]
+        let status = SecItemAdd(item as CFDictionary, nil)
+        guard status == errSecSuccess else { throw KeychainFailure(status: status) }
+    }
+
+    @available(macOS, deprecated: 10.10)
+    func hasItem(service: String, account: String, in keychain: SecKeychain) -> Bool {
+        let query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: service,
+            kSecAttrAccount: account,
+            kSecMatchSearchList: [keychain],
+            kSecMatchLimit: kSecMatchLimitOne,
+        ]
+        return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
     }
 
     @available(macOS, deprecated: 10.10)

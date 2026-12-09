@@ -9,7 +9,7 @@ import Foundation
 import Testing
 @testable import BrewCore
 
-@Suite struct ShellTests {
+@Suite(.timeLimit(.minutes(1))) struct ShellTests {
     @Test func quoting() {
         #expect(ShellCommand.quote("firefox") == "firefox")
         #expect(ShellCommand.quote("two words") == "'two words'")
@@ -61,9 +61,11 @@ import Testing
     }
 
     @Test func timeoutStopsProcess() async throws {
-        await #expect(throws: BrewError.self) {
+        let start = ContinuousClock.now
+        await #expect(throws: BrewError.timedOut("sleep 30")) {
             try await ProcessRunner.run(ShellCommand(executable: "/bin/sleep", arguments: ["30"]), timeout: .milliseconds(300))
         }
+        #expect(ContinuousClock.now - start < .seconds(5))
     }
 
     @Test func launchFailureThrows() async {
@@ -79,12 +81,13 @@ import Testing
         let task = Task {
             withUnsafeCurrentTask { $0?.cancel() }
             return try await ProcessRunner.run(ShellCommand(
-                executable: "/bin/sh", arguments: ["-c", "sleep 2; touch \"$1\"", "sh", marker.path]
+                executable: "/bin/sh", arguments: ["-c", "touch \"$1\"", "sh", marker.path]
             ))
         }
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(ContinuousClock.now - start < .milliseconds(500))
-        try await Task.sleep(for: .seconds(2.5))
+        // A launched shell would have touched it by now.
+        try await Task.sleep(for: .milliseconds(300))
         #expect(!FileManager.default.fileExists(atPath: marker.path))
     }
 

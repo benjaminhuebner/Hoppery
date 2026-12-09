@@ -96,11 +96,15 @@ final class FakeExecutor: CommandExecuting {
         /// After its output, a streamed reply keeps "running" this long unless its task is cancelled, which ends it
         /// as a stopped process.
         var hold: Duration?
+        /// Like `hold`, but until the test calls `release()`.
+        var waitsForRelease = false
     }
 
     private let script: Mutex<[String: [Reply]]>
     private let recorded = Mutex<[ShellCommand]>([])
+    private let missing = Mutex<[String]>([])
     private let cancelled = Mutex(false)
+    private let gate = AsyncStream<Void>.makeStream()
     /// Yields the arguments of a streamed command once it holds.
     let holding = AsyncStream<String>.makeStream()
 
@@ -109,14 +113,20 @@ final class FakeExecutor: CommandExecuting {
 
     var commands: [ShellCommand] { recorded.withLock { $0 } }
     var argumentLines: [String] { commands.map { $0.arguments.joined(separator: " ") } }
+    /// Commands that had no reply: they "failed" with exit 1, which a test may not have meant.
+    var unscripted: [String] { missing.withLock { $0 } }
     /// A holding command saw its task cancelled (a real process would have been interrupted).
     var sawCancel: Bool { cancelled.withLock { $0 } }
+
+    /// Lets a reply that `waitsForRelease` finish.
+    func release() { gate.continuation.yield() }
 
     private func reply(for command: ShellCommand) -> Reply {
         recorded.withLock { $0.append(command) }
         let key = command.arguments.joined(separator: " ")
         return script.withLock { script in
             guard var replies = script[key], let first = replies.first else {
+                missing.withLock { $0.append(key) }
                 return Reply(exitCode: 1, stderr: "Error: no fake reply for \(key)")
             }
             if replies.count > 1 { replies.removeFirst(); script[key] = replies }
@@ -136,10 +146,16 @@ final class FakeExecutor: CommandExecuting {
         reply.stderr.split(whereSeparator: \.isNewline).forEach {
             onLine(ProcessLine(text: String($0), stream: .stderr))
         }
-        if let hold = reply.hold {
+        if reply.hold != nil || reply.waitsForRelease {
             holding.continuation.yield(command.arguments.joined(separator: " "))
             do {
-                try await Task.sleep(for: hold)
+                if let hold = reply.hold {
+                    try await Task.sleep(for: hold)
+                } else {
+                    // The stream ends early when the task is cancelled.
+                    for await _ in gate.stream { break }
+                    try Task.checkCancellation()
+                }
             } catch {
                 cancelled.withLock { $0 = true }
                 throw CancellationError()

@@ -71,6 +71,8 @@ final class CatalogHTTPClient: Sendable {
     /// Network fetches by resource key, shared across policies: a `.reload` and a `.preferCache` that both reach
     /// the network download, transform and write the same index once.
     private let fetches = Mutex<[String: Task<any Sendable, any Error>]>([:])
+    /// Callers waiting on a load or download of a resource key that another caller started.
+    private let joined = Mutex<[String: Int]>([:])
     /// Last network failure per key, so `.preferCache` rebuilds don't wait on a dead or hanging host again.
     private let failures = Mutex<[String: (date: Date, reason: String)]>([:])
     private static let failureBackoff: TimeInterval = 120
@@ -93,9 +95,20 @@ final class CatalogHTTPClient: Sendable {
         defer {
             if isOwner { _ = inFlight.withLock { $0.removeValue(forKey: flightKey) } }
         }
-        let value = try await task.value
+        let value = try await isOwner ? task.value : awaitJoined(task, key: resource.key)
         guard let typed = value as? Value else { throw CatalogFetchError.notCached }
         return typed
+    }
+
+    /// How many callers now wait on a load or download of `key` that another caller started.
+    func joinedCallers(_ key: String) -> Int {
+        joined.withLock { $0[key] ?? 0 }
+    }
+
+    private func awaitJoined(_ task: Task<any Sendable, any Error>, key: String) async throws -> any Sendable {
+        joined.withLock { $0[key, default: 0] += 1 }
+        defer { joined.withLock { $0[key] = $0[key].flatMap { $0 > 1 ? $0 - 1 : nil } } }
+        return try await task.value
     }
 
     /// Validators and fetch date of the cached copy, if any.
@@ -156,16 +169,17 @@ final class CatalogHTTPClient: Sendable {
     /// when it finishes, so a retry after `.notModifiedButUnreadable` starts a new fetch.
     private func sharedFetch<Value>(_ resource: CachedResource<Value>, validators: ResourceMeta?) async throws -> Value {
         let key = resource.key
-        let task = fetches.withLock { tasks -> Task<any Sendable, any Error> in
-            if let running = tasks[key] { return running }
+        let (task, isOwner) = fetches.withLock { tasks -> (Task<any Sendable, any Error>, Bool) in
+            if let running = tasks[key] { return (running, false) }
             let task = Task<any Sendable, any Error> {
                 defer { _ = self.fetches.withLock { $0.removeValue(forKey: key) } }
                 return try await self.fetch(resource, validators: validators)
             }
             tasks[key] = task
-            return task
+            return (task, true)
         }
-        guard let value = try await task.value as? Value else { throw CatalogFetchError.notCached }
+        let shared = try await isOwner ? task.value : awaitJoined(task, key: key)
+        guard let value = shared as? Value else { throw CatalogFetchError.notCached }
         return value
     }
 

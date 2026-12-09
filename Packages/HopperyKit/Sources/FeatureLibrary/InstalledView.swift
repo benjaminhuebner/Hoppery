@@ -226,7 +226,12 @@ public struct InstalledView: View {
     }
 
     private func requestUninstall(_ ids: [AppID]) {
-        let removable = ids.filter { model.activeOperation(for: $0) == nil }
+        // Hoppery itself goes through Uninstall Hoppery, which also removes its helpers.
+        if ids.count == 1, let only = ids.first, model.isHopperyItself(only) {
+            model.requestSelfUninstall()
+            return
+        }
+        let removable = ids.filter { model.activeOperation(for: $0) == nil && !model.isHopperyItself($0) }
         guard !removable.isEmpty else { return }
         uninstallRequest = UninstallRequest(appIDs: removable)
     }

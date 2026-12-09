@@ -21,11 +21,23 @@ struct HopperyApp: App {
     @State private var appLists = AppListTransfer()
 
     init() {
-        let model = HopperyModel(services: .live(), preferences: Preferences())
+        #if DEBUG
+        // Sample data reads and writes none of this Mac's sources, taps, update history or housekeeping record.
+        let keepsData = !(LaunchOptions.safeMode && LaunchOptions.sampleLibrary)
+        #else
+        let keepsData = true
+        #endif
+        let model = HopperyModel(services: .live(), preferences: Preferences(), persistsSources: keepsData)
         _model = State(initialValue: model)
         AppDelegate.model = model
         // For a view that SwiftUI draws while its host has no environment (`EnvironmentModel`).
         EnvironmentModel.appModel = model
+        #if DEBUG
+        // A Debug build shares the real app's preferences, Sparkle's settings among them.
+        model.selfUpdater = LaunchOptions.usesUpdater ? AppUpdater(model: model) : PreviewSelfUpdater()
+        #else
+        model.selfUpdater = AppUpdater(model: model)
+        #endif
     }
 
     var body: some Scene {

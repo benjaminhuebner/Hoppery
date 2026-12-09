@@ -18,6 +18,8 @@ public actor LiveArtworkService: ArtworkService {
     private let session: URLSession
     private let appStore: AppStoreLookup
     private var inFlight: [String: Task<Data?, Never>] = [:]
+    /// Callers waiting on an `inFlight` task that another caller started.
+    private var joined: [String: Int] = [:]
     /// What `IconFinder` found for each app (`found-icons.json` in the cache folder), read on first use.
     private var foundIcons: [String: FoundIcon]?
     private let foundIconsURL: URL
@@ -83,8 +85,17 @@ public actor LiveArtworkService: ArtworkService {
 
     // MARK: Internals
 
+    /// How many callers now wait on the download of `url` that another caller started.
+    func joinedCallers(imageAt url: URL) -> Int {
+        joined["image|" + url.absoluteString] ?? 0
+    }
+
     private func coalesced(_ key: String, _ work: @escaping @Sendable (LiveArtworkService) async -> Data?) async -> Data? {
-        if let running = inFlight[key] { return await running.value }
+        if let running = inFlight[key] {
+            joined[key, default: 0] += 1
+            defer { joined[key] = joined[key].flatMap { $0 > 1 ? $0 - 1 : nil } }
+            return await running.value
+        }
         let task = Task { await work(self) }
         inFlight[key] = task
         let data = await task.value

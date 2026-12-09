@@ -80,9 +80,9 @@ struct ZerobrewInstallerTests {
 
     @Test("Admin setup script quotes every path")
     func adminScript() {
-        let installer = ZerobrewInstaller(executor: FakeExecutor([:]), root: "/opt/zerobrew")
+        let installer = ZerobrewInstaller(executor: FakeExecutor([:]), root: "/opt/zero brew")
         let script = ZerobrewInstaller.adminSetupScript(directories: installer.requiredDirectories,
-                                                        root: "/opt/zerobrew", user: "jane doe")
-        #expect(script == "/bin/mkdir -p /opt/zerobrew /opt/zerobrew/store /opt/zerobrew/db /opt/zerobrew/cache /opt/zerobrew/locks /opt/zerobrew/bin /opt/zerobrew/Cellar && /usr/sbin/chown -R 'jane doe:staff' /opt/zerobrew")
+                                                        root: "/opt/zero brew", user: "jane doe")
+        #expect(script == "/bin/mkdir -p '/opt/zero brew' '/opt/zero brew/store' '/opt/zero brew/db' '/opt/zero brew/cache' '/opt/zero brew/locks' '/opt/zero brew/bin' '/opt/zero brew/Cellar' && /usr/sbin/chown -R 'jane doe:staff' '/opt/zero brew'")
     }
 }
