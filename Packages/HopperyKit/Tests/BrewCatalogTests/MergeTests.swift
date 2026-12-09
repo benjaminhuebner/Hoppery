@@ -15,11 +15,11 @@ struct MergeTests {
     private func merge(_ input: CatalogBuildInput, casks: [HomebrewPackage] = [], formulae: [HomebrewPackage]? = nil,
                        curated: CuratedCatalog = .empty, caskFlow: CaskFlowData = .empty,
                        analytics: [AnalyticsEndpoint: [ChartPeriod: AnalyticsTable]] = [:],
-                       addedDates: [String: Date] = [:]) -> MergeResult {
+                       addedDates: [String: Date] = [:], updated: APIUpdated? = nil) -> MergeResult {
         let sources = CatalogSources(
             casks: PackageIndex(packages: casks, renamed: [:]),
             formulae: formulae.map { PackageIndex(packages: $0, renamed: [:]) },
-            analytics: analytics, curated: curated, caskFlow: caskFlow, addedDates: addedDates)
+            analytics: analytics, curated: curated, caskFlow: caskFlow, addedDates: addedDates, updated: updated)
         return CatalogMerger(input: input, sources: sources).merge()
     }
 
@@ -192,6 +192,7 @@ struct MergeTests {
         #expect(snapshot.app(.cask("beta"))?.installs30d == 5_000)
         #expect(snapshot.app(.formula("jq"))?.installs30d == 20_000)
         #expect(snapshot.app(.cask("alpha"))?.addedDate == added)
+        #expect(snapshot.app(.cask("alpha"))?.updatedDate == nil, "no updated.json")
 
         #expect(snapshot.analytics[.topCasks]?[.days30]?.map(\.id) == [.cask("beta"), .cask("alpha")],
                 "unknown and command line casks are left out of Top Apps")
@@ -222,5 +223,30 @@ struct MergeTests {
         #expect(CatalogMerger.cleanedSubtitle("macOS menu bar app") == "macOS menu bar app")
         #expect(CatalogMerger.cleanedSubtitle("Loading...") == "Loading...")
         #expect(CatalogMerger.cleanedSubtitle("   ") == nil)
+    }
+
+    // MARK: New versions
+
+    @Test func updatedDatesFollowTheirSide() throws {
+        let cask = try #require(ISODate.parse("2026-12-08T23:53:24Z"))
+        let formula = try #require(ISODate.parse("2026-12-01T10:00:00Z"))
+        // The same name on both sides: a cask's date never goes to the formula of that name, or the other way round.
+        let updated = APIUpdated(updatedAt: formula, days: 30, casks: ["alpha": cask, "jq": cask],
+                                 formulae: ["jq": formula])
+        let snapshot = merge(Fixtures.input(), casks: [Fixtures.cask("alpha"), Fixtures.cask("beta")],
+                             formulae: [Fixtures.formula("jq")], updated: updated).snapshot
+        #expect(snapshot.app(.cask("alpha"))?.updatedDate == cask)
+        #expect(snapshot.app(.cask("beta"))?.updatedDate == nil)
+        #expect(snapshot.app(.formula("jq"))?.updatedDate == formula)
+    }
+
+    @Test func updatedFileDecodes() throws {
+        let json = Data("""
+        {"updatedAt":"2026-12-09T04:41:00Z","days":30,"casks":{"firefox":"2026-12-08T23:53:24Z"},
+         "formulae":{"python@3.13":"2026-12-01T10:00:00Z"}}
+        """.utf8)
+        let file = try JSONDecoder.brew.decode(APIUpdated.self, from: json)
+        #expect(file.casks["firefox"] == ISODate.parse("2026-12-08T23:53:24Z"))
+        #expect(file.formulae["python@3.13"] == ISODate.parse("2026-12-01T10:00:00Z"))
     }
 }

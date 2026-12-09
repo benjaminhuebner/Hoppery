@@ -171,6 +171,8 @@ struct CatalogServiceTests {
                 return .json(#"{"tokenToCategory":{"firefox":{"primary":"browsers","secondary":[]}},"iconTokens":["firefox"],"appIdentities":{}}"#)
             case ("github.com", "/alielsokary/CaskFlow/releases/latest/download/added_dates.json"):
                 return .json(#"{"tokenAddedDates":{"rectangle":"2017-01-01T00:00:00Z"}}"#)
+            case ("api.example.com", "/updated.json"):
+                return .json(#"{"updatedAt":"2026-12-09T04:41:00Z","days":30,"casks":{"firefox":"2026-12-08T23:53:24Z"},"formulae":{"jq":"2026-12-01T10:00:00Z"}}"#)
             default:
                 return .notFound
             }
@@ -202,15 +204,20 @@ struct CatalogServiceTests {
         #expect(snapshot.app(.cask("rectangle"))?.iconURL == nil, "not in CaskFlow's icon list")
         #expect(snapshot.app(.cask("rectangle"))?.subtitle == "Snap windows with keys or drag", "bundled copy used when the API 404s")
         #expect(snapshot.app(.cask("rectangle"))?.addedDate == ISODate.parse("2017-01-01T00:00:00Z"))
+        #expect(firefox.updatedDate == ISODate.parse("2026-12-08T23:53:24Z"))
+        #expect(snapshot.app(.formula("jq"))?.updatedDate == ISODate.parse("2026-12-01T10:00:00Z"))
+        #expect(snapshot.app(.cask("rectangle"))?.updatedDate == nil)
         #expect(snapshot.app(.cask("thorium-old"))?.id == .cask("thorium-fixture"))
         #expect(snapshot.stories.map(\.id) == ["2026-12-07-0"])
         #expect(snapshot.analytics[.topFormulae]?[.days30]?.first?.id == .formula("jq"))
-        #expect(["/casks.json", "/formulae.json", "/discover.json"].map { log.count(path: $0) } == [1, 1, 1])
+        #expect(["/casks.json", "/formulae.json", "/discover.json", "/updated.json"].map { log.count(path: $0) }
+                == [1, 1, 1, 1])
 
         // A new process, offline: the cache serves everything.
         let offline = LiveCatalogService(cacheDirectory: directory, session: StubURLProtocol.session { _ in nil }, seed: { .none })
         let cached = try await offline.loadSnapshot(input, policy: .cachedOnly)
         #expect(Set(cached.apps.keys) == Set(snapshot.apps.keys))
+        #expect(cached.app(.cask("firefox"))?.updatedDate == firefox.updatedDate)
         let stale = try await offline.loadSnapshot(input, policy: .reload)
         #expect(stale.apps.count == snapshot.apps.count)
 

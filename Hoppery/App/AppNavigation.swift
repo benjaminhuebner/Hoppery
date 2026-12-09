@@ -6,6 +6,7 @@
 //
 
 import BrewCore
+import BrewDesign
 import Observation
 import SwiftUI
 
@@ -15,7 +16,10 @@ import SwiftUI
 @Observable
 final class AppNavigation {
     private(set) var selection: SidebarItem = .discover {
-        didSet { UserDefaults.standard.set(selection.id, forKey: Self.lastPageKey) }
+        didSet {
+            //TMP UserDefaults.standard.set(selection.id, forKey: Self.lastPageKey)
+            keepShownStack()
+        }
     }
     /// The pages pushed over the shown destination's start page. Empty after every `show(_:)`.
     private var destinationPath = NavigationPath()
@@ -26,8 +30,8 @@ final class AppNavigation {
         case search
         case destination(SidebarItem)
 
-        /// The identity of its `NavigationStack`: every destination gets a fresh one, so switching never animates a
-        /// push or pop.
+        /// The identity of its `NavigationStack`: every destination has its own, so switching never animates a push
+        /// or pop.
         var id: String {
             switch self {
             case .search: "search"
@@ -37,6 +41,71 @@ final class AppNavigation {
     }
 
     var currentStack: Stack { isSearching ? .search : .destination(selection) }
+
+    /// The stacks the detail column keeps, in the order they were first shown: the shown one and up to
+    /// `keptDestinations` destinations shown before it. Coming back to one shows it as it was left; building a whole
+    /// page again took up to a second. The search's stack goes with the query.
+    private(set) var keptStacks: [Stack] = []
+    @ObservationIgnored private var lastShown: [Stack: Int] = [:]
+    /// Each kept stack's visibility, the same object for as long as the stack is kept.
+    @ObservationIgnored private var visibilities: [Stack: PageVisibility] = [:]
+    @ObservationIgnored private var showCount = 0
+    private static let keptDestinations = 8
+
+    /// Whether a destination's page stays once another one is shown. Not the pages that are a `List`: their rows are
+    /// AppKit's table rows, which leave the window and come back on every switch, and kept they made every switch
+    /// cost several hundred milliseconds.
+    private static func keepsPage(_ stack: Stack) -> Bool {
+        switch stack {
+        case .search: true
+        case .destination(let item): item != .installed && item != .otherMacs
+        }
+    }
+
+    private func keepShownStack() {
+        let shown = currentStack
+        showCount += 1
+        lastShown[shown] = showCount
+        var kept = keptStacks.filter { stack in
+            stack == shown || (stack == .search ? isSearching : Self.keepsPage(stack))
+        }
+        if !kept.contains(shown) { kept.append(shown) }
+        let destinations = kept.filter { $0 != .search && $0 != shown }
+        if destinations.count >= Self.keptDestinations,
+           let oldest = destinations.min(by: { lastShown[$0, default: 0] < lastShown[$1, default: 0] }) {
+            kept.removeAll { $0 == oldest }
+            lastShown[oldest] = nil
+        }
+        if kept != keptStacks { keptStacks = kept }
+        updateVisibilities()
+    }
+
+    /// Whether `stack` is the shown one, for the pages in it.
+    func visibility(of stack: Stack) -> PageVisibility {
+        if let visibility = visibilities[stack] { return visibility }
+        let visibility = PageVisibility(isShown: stack == currentStack)
+        visibilities[stack] = visibility
+        return visibility
+    }
+
+    private func updateVisibilities() {
+        let shown = currentStack
+        visibilities = visibilities.filter { keptStacks.contains($0.key) }
+        for (stack, visibility) in visibilities where visibility.isShown != (stack == shown) {
+            visibility.isShown = stack == shown
+        }
+    }
+
+    /// Lets go of the kept pages of destinations the sidebar no longer has (expert mode turned off, a category
+    /// unpinned).
+    func forgetStacks(notIn contents: SidebarContents) {
+        let kept = keptStacks.filter { stack in
+            guard case .destination(let item) = stack else { return true }
+            return item == selection || contents.contains(item)
+        }
+        if kept != keptStacks { keptStacks = kept }
+        updateVisibilities()
+    }
 
     /// The path of the shown stack.
     var path: NavigationPath {
@@ -60,7 +129,7 @@ final class AppNavigation {
     private func path(of stack: Stack) -> NavigationPath {
         switch stack {
         case .search: searchPath
-        // A destination that isn't shown has no pages: its stack is on its way out.
+        // A destination that isn't shown has no pages: it comes back on its start page.
         case .destination(let item): item == selection ? destinationPath : NavigationPath()
         }
     }
@@ -101,7 +170,9 @@ final class AppNavigation {
         }
     }
 
-    private(set) var isSearching = false
+    private(set) var isSearching = false {
+        didSet { keepShownStack() }
+    }
 
     /// Incremented by ⌘F; the toolbar's search field takes keyboard focus when it changes.
     private(set) var searchFocusRequest = 0
@@ -128,6 +199,10 @@ final class AppNavigation {
         if let open = LaunchOptions.openAppID { path.append(AppID(rawValue: open)) }
         if let route = LaunchOptions.route.flatMap(Self.debugRoute) { path.append(route) }
         #endif
+        // Only the page the window opens on; the assignments above may have kept another one.
+        keptStacks = []
+        lastShown = [:]
+        keepShownStack()
     }
 
     /// Shows a sidebar destination's start page, also for the destination already shown: ends the search, pops every

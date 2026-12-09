@@ -122,6 +122,7 @@ public struct PageScroll<Content: View>: View {
     private let content: Content
     // Starts at the last page's width, so a page opened in the same window lays out its rows in its first frame.
     @State private var contentWidth: CGFloat? = PageMetrics.lastContentWidth
+    @Environment(\.pageVisibility) private var visibility
 
     public init(title: String, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -152,6 +153,10 @@ public struct PageScroll<Content: View>: View {
             ScrollActivity.shared.isScrolling = phase != .idle
         }
         .onDisappear { ScrollActivity.shared.isScrolling = false }
+        // A kept page that goes behind another doesn't disappear.
+        .onChange(of: visibility.isShown) { _, shown in
+            if !shown { ScrollActivity.shared.isScrolling = false }
+        }
         .navigationTitle(title)
         .toolbar(removing: .title)
     }
@@ -161,6 +166,23 @@ extension EnvironmentValues {
     /// The width between `PageScroll`'s margins; nil outside a page and before it was measured. For lists whose rows
     /// are direct children of the page's lazy stack, which have no container of their own to measure.
     @Entry public var pageContentWidth: CGFloat? = nil
+    /// Whether the page is the one the window shows (`PageVisibility`).
+    @Entry public var pageVisibility = PageVisibility.alwaysShown
+}
+
+/// Whether a page is the one the window shows or one it keeps behind it, which declares no toolbar items. An object,
+/// not a Boolean in the environment: a changed environment value has every text and control of the page checked
+/// again, which made switching pages slow.
+@Observable
+public final class PageVisibility {
+    public var isShown: Bool
+
+    /// For pages that are never kept behind another (a sheet, a preview).
+    public static let alwaysShown = PageVisibility(isShown: true)
+
+    public init(isShown: Bool) {
+        self.isShown = isShown
+    }
 }
 
 @MainActor

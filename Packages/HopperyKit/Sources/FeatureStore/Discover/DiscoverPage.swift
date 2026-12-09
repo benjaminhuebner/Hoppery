@@ -227,7 +227,7 @@ private struct TopAppsSection: View {
 /// A section of lockups in one row that scrolls sideways (trackpad, Magic Mouse, Shift-wheel) and runs to the page's
 /// edges. Its lockups are as wide as Trending's columns, so the two line up; the row snaps to them. Round glass
 /// arrows appear while the pointer is over it, 12 pt inside the first and last lockup.
-private struct AppShelf: View {
+struct AppShelf: View {
     struct Item: Identifiable {
         let app: CatalogApp
         /// A quiet line under what the app does ("Yesterday").
@@ -270,7 +270,6 @@ private struct AppShelf: View {
             .scrollPosition(id: $leadingID, anchor: .leading)
             .contentMargins(.horizontal, Theme.Spacing.pageMargin, for: .scrollContent)
             .scrollIndicators(.never)
-            .discoverRowScrolling()
             .onGeometryChange(for: CGFloat.self) { [columns] proxy in
                 let gap = Theme.Spacing.itemGap
                 let room = proxy.size.width - 2 * Theme.Spacing.pageMargin
@@ -444,7 +443,6 @@ private struct TileShelf<Item: Identifiable, Tile: View>: View {
             .scrollPosition(id: $leadingID, anchor: .leading)
             .contentMargins(.horizontal, Theme.Spacing.pageMargin, for: .scrollContent)
             .scrollIndicators(.never)
-            .discoverRowScrolling()
             .onGeometryChange(for: ShelfLayout.self) { [minTileWidth, counts] proxy in
                 ShelfLayout(width: proxy.size.width, minTileWidth: minTileWidth, counts: counts)
             } action: { layout = $0 }
@@ -591,16 +589,6 @@ private struct CategoryTiles: View {
                 CategoryCard(category: tile.category, showsSidebarCheckbox: false)
             }
         }
-    }
-}
-
-// MARK: - Shelf scrolling
-
-extension View {
-    /// What every sideways row of Discover (the hero, the shelves) does with its scroll view: it is clipped to the
-    /// page's column, so what scrolls past the leading edge isn't drawn under the sidebar's glass.
-    func discoverRowScrolling() -> some View {
-        clipped()
     }
 }
 

@@ -43,6 +43,16 @@ struct APIFormulae: Codable, Sendable {
     var formulae: [APIPackage]
 }
 
+/// `updated.json`: when Homebrew last got a new version of each cask and formula, within the last `days` days.
+struct APIUpdated: Codable, Sendable {
+    var updatedAt: Date
+    var days: Int
+    /// Cask token → the time of its newest version.
+    var casks: [String: Date]
+    /// Formula name → the time of its newest version.
+    var formulae: [String: Date]
+}
+
 /// `discover.json`: the featured apps and the collections, each shown until its `validUntil`.
 struct APIDiscover: Codable, Sendable {
     struct Featured: Codable, Sendable, Hashable {

@@ -11,7 +11,7 @@ import SwiftUI
 
 /// How a category's apps are ordered.
 enum CategorySort: String, CaseIterable, Identifiable {
-    case popular, name, newest
+    case popular, name, newest, updated
 
     var id: String { rawValue }
 
@@ -20,6 +20,9 @@ enum CategorySort: String, CaseIterable, Identifiable {
         case .popular: String(localized: "Most Popular", bundle: #bundle, comment: "A sort order.")
         case .name: String(localized: "Name", bundle: #bundle, comment: "A sort order.")
         case .newest: String(localized: "Recently Added", bundle: #bundle, comment: "A sort order.")
+        case .updated:
+            String(localized: "Recently Updated (sort)", defaultValue: "Recently Updated", bundle: #bundle,
+                   comment: "A sort order: the newest version first.")
         }
     }
 }
@@ -37,6 +40,9 @@ struct CategoryDetailView: View {
     @State private var immediate = Memo<ListKey, [CatalogApp]>()
     /// The list sorted by name, once it's ready.
     @State private var byName: SortedByName?
+    @State private var shelves = Memo<ShelvesKey, CategoryShelves>()
+    /// Lockup columns of the shelves, as on Discover.
+    @State private var columns = 3
 
     private static let panelCount = 5
     /// The apps the hero may feature come from this many of the most popular.
@@ -73,11 +79,31 @@ struct CategoryDetailView: View {
                             .onPreferenceChange(RankedPanelShownApps.self) { shownTop = $0 }
                         SectionDivider()
                     }
+                    // Lockups, so the apps' side only (formulae are rows). They run to the page's edges, like
+                    // Discover's shelves.
+                    let shelves = kind == .formula ? .empty : self.shelves(
+                        ShelvesKey(stamp: key.stamp, category: category, kind: kind, shownAbove: top.map(\.app.id))
+                    ) {
+                        CategoryShelves(RecentApps(apps: model.apps(in: category, kind: kind),
+                                                   excluding: Set(top.map(\.app.id))))
+                    }
+                    if shelves.new.count >= CategoryShelves.minimumCount {
+                        AppShelf(title: String(localized: "Just Added", bundle: #bundle), seeAll: nil,
+                                 items: shelves.new, columns: columns)
+                            .padding(.horizontal, -Theme.Spacing.pageMargin)
+                        SectionDivider()
+                    }
+                    if shelves.updated.count >= CategoryShelves.minimumCount {
+                        AppShelf(title: String(localized: "Recently Updated", bundle: #bundle), seeAll: nil,
+                                 items: shelves.updated, columns: columns)
+                            .padding(.horizontal, -Theme.Spacing.pageMargin)
+                        SectionDivider()
+                    }
                     let allTitle = Self.allTitle(noun.variant)
                     SectionHeader(allTitle) {
                         if total > 1 {
                             Picker(localized("Sort by"), selection: $sort) {
-                                ForEach(CategorySort.allCases) { sort in
+                                ForEach(sorts) { sort in
                                     Text(sort.title).tag(sort)
                                 }
                             }
@@ -99,6 +125,9 @@ struct CategoryDetailView: View {
                     }
                 }
             }
+            .onGeometryChange(for: Int.self) { proxy in
+                proxy.size.width - 2 * Theme.Spacing.pageMargin >= 860 ? 3 : 2
+            } action: { columns = $0 }
             // On the page, which stays: on the list's rows it would run once per row, and on a row that scrolls
             // out of the window it would be cancelled.
             .task(id: key) {
@@ -118,19 +147,34 @@ struct CategoryDetailView: View {
     /// apps Top Apps shows right above it (`ListKey.shownAbove`).
     private func apps(for key: ListKey) -> [CatalogApp]? {
         switch sort {
-        case .popular, .newest:
+        case .popular, .newest, .updated:
             return immediate(key) {
                 // The model's category list is already in order of 30-day installs, channel variants after the apps.
                 let popular = model.apps(in: category, kind: kind, includingVariants: true)
-                if sort == .newest {
-                    return popular.sorted { ($0.addedDate ?? .distantPast) > ($1.addedDate ?? .distantPast) }
+                switch sort {
+                case .newest: return RecentApps.newestFirst(popular, by: \.addedDate)
+                case .updated: return RecentApps.newestFirst(popular, by: \.updatedDate)
+                default:
+                    let above = Set(key.shownAbove)
+                    return above.isEmpty ? popular : popular.filter { !above.contains($0.id) }
                 }
-                let above = Set(key.shownAbove)
-                return above.isEmpty ? popular : popular.filter { !above.contains($0.id) }
             }
         case .name:
             return byName?.apps
         }
+    }
+
+    /// The orders the picker offers: Recently Updated only while some app of the category has a date for it.
+    private var sorts: [CategorySort] {
+        let hasUpdates = model.apps(in: category, kind: kind, includingVariants: true).contains { $0.updatedDate != nil }
+        return CategorySort.allCases.filter { $0 != .updated || hasUpdates || sort == .updated }
+    }
+
+    private struct ShelvesKey: Hashable {
+        let stamp: CatalogStamp
+        let category: AppCategory
+        let kind: PackageKind
+        let shownAbove: [AppID]
     }
 
     private struct SortedByName {
@@ -182,6 +226,27 @@ struct CategoryDetailView: View {
         // "0 formulae" would contradict the loading rows below while the formulae are still being added.
         if total == 0, kind == .formula, model.isLoadingFormulae { return noun.pluralTitle }
         return noun.count(total)
+    }
+}
+
+/// The two shelves under a category's top row (`RecentApps`), with the date under each app.
+struct CategoryShelves {
+    /// A shelf with fewer apps is left out, with its line.
+    static let minimumCount = 3
+
+    let new: [AppShelf.Item]
+    let updated: [AppShelf.Item]
+
+    static let empty = CategoryShelves(new: [], updated: [])
+
+    private init(new: [AppShelf.Item], updated: [AppShelf.Item]) {
+        self.new = new
+        self.updated = updated
+    }
+
+    init(_ recent: RecentApps) {
+        new = recent.added.map { AppShelf.Item(app: $0, note: $0.addedDate.map { StoreText.addedShort($0) }) }
+        updated = recent.updated.map { AppShelf.Item(app: $0, note: $0.updatedDate.map { StoreText.addedShort($0) }) }
     }
 }
 

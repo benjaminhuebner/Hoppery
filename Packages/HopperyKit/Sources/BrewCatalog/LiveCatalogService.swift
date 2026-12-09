@@ -120,6 +120,8 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
         async let curated = loadCurated(base: input.apiBaseURL, policy: policy)
         async let caskFlow = try? http.load(caskFlowCategoriesResource, policy: policy)
         async let addedDates = try? http.load(caskFlowAddedDatesResource, policy: policy)
+        async let updated = try? http.load(apiResource(APIUpdated.self, "updated", base: input.apiBaseURL),
+                                           policy: policy)
 
         let caskIndex: PackageIndex
         do {
@@ -142,7 +144,8 @@ public final class LiveCatalogService: CatalogService, DownloadSizeService {
             analytics: analytics,
             curated: curated,
             caskFlow: caskFlow ?? .empty,
-            addedDates: addedDates ?? [:]
+            addedDates: addedDates ?? [:],
+            updated: updated
         )
     }
 

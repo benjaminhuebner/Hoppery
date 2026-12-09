@@ -28,7 +28,9 @@ extension BrewServices {
         )
         #if DEBUG
         if LaunchOptions.safeMode {
-            return SafeMode.wrap(LaunchOptions.sampleLibrary ? SampleLibrary.wrap(services) : services)
+            var wrapped = LaunchOptions.sampleLibrary ? SampleLibrary.wrap(services) : services
+            if LaunchOptions.sampleUpdateDates { wrapped.catalog = SampleUpdateDates(base: wrapped.catalog) }
+            return SafeMode.wrap(wrapped)
         }
         #endif
         return services

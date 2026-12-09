@@ -145,7 +145,7 @@ enum DebugAutoScroll {
         var bestArea: CGFloat = 0
         var stack: [NSView] = [root]
         while let view = stack.popLast() {
-            if let scrollView = view as? NSScrollView, scrollView.documentView != nil {
+            if let scrollView = view as? NSScrollView, scrollView.documentView != nil, scrollView.isDrawnInWindow {
                 let area = scrollView.frame.width * scrollView.frame.height
                 if area > bestArea { best = scrollView; bestArea = area }
             }

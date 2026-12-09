@@ -75,37 +75,24 @@ struct RootView: View {
                 // The sidebar is always there.
                 .toolbar(removing: .sidebarToggle)
         } detail: {
-            // Each stack writes only into its own path: the search's stack, taken down when the query is cleared,
-            // must not empty the destination that shows again.
-            NavigationStack(path: navigation.binding(for: navigation.currentStack)) {
-                DetailRoot()
-                    .canvasPage(page)
-                    #if DEBUG
-                    .modifier(DebugRequestUninstall())
-                    #endif
-                    .navigationDestination(for: AppID.self) { id in
-                        AppDetailView(appID: id)
-                            .canvasPage(page)
-                    }
-                    .navigationDestination(for: StoreRoute.self) { route in
-                        Group {
-                            // The table of sources lives with Settings' views (FeatureSettings), which FeatureStore
-                            // can't show.
-                            if route == .sources {
-                                SourcesView()
-                            } else {
-                                StoreRouteView(route: route)
-                            }
-                        }
-                            // A fresh page per route, never one carried over from another category or source.
-                            .id(route)
-                            .canvasPage(page)
-                    }
+            // A stack of its own per destination, kept once shown (`keptStacks`): switching shows the other one's
+            // start page without a push or pop animation, and without building it again. Only the shown stack is
+            // seen, takes clicks, keys and shortcuts, and declares toolbar items.
+            ZStack {
+                ForEach(navigation.keptStacks, id: \.self) { stack in
+                    let isShown = stack == navigation.currentStack
+                    // `.disabled` keeps the hidden pages out of the Tab order (their lists, and every control with
+                    // Full Keyboard Access). Whether a page is shown is otherwise an object, not an environment value:
+                    // each changed one has SwiftUI check every text and control of both pages again.
+                    DetailStack(stack: stack, page: page.visible(navigation.visibility(of: stack)))
+                        .opacity(isShown ? 1 : 0)
+                        .allowsHitTesting(isShown)
+                        .accessibilityHidden(!isShown)
+                        .disabled(!isShown)
+                        .zIndex(isShown ? 1 : 0)
+                }
             }
-            // A stack of its own per destination: switching shows the new one's start page without a push or pop
-            // animation.
-            .id(navigation.stackID)
-            // The swap itself is never animated either (a second guard beside the sidebar's own).
+            // The swap itself is never animated (a second guard beside the sidebar's own).
             .animation(nil, value: navigation.stackID)
             .environment(\.showAppDetails, page.showAppDetails)
             // "Open" in a list page's context menu (a Categories tile): pushes it onto the shown stack.
@@ -194,6 +181,10 @@ struct RootView: View {
                 MainWindowObserver()
                 // Nothing of the window's chrome stands over the screenshot viewer but the traffic lights.
                 WindowToolbarVisibility(isHidden: screenshotViewer.hidesWindowToolbar)
+                WindowTitle(title: navigation.isSearching
+                    ? String(localized: "Search (window title)", defaultValue: "Search",
+                             comment: "The window’s name while the search results show.")
+                    : navigation.selection.title(expert: model.preferences.expertMode))
                 SearchFocusRelease()
                 BackGestures(goBack: { navigation.goBack() }, goForward: { navigation.goForward() })
             }
@@ -221,8 +212,10 @@ struct RootView: View {
             // formulae's pages, Homebrew) or the last list of another Mac was removed. It shows the nearest one
             // that is still there.
             .onChange(of: SidebarContents(model: model)) { _, contents in
-                guard !contents.contains(navigation.selection) else { return }
-                navigation.show(contents.replacement(for: navigation.selection))
+                if !contents.contains(navigation.selection) {
+                    navigation.show(contents.replacement(for: navigation.selection))
+                }
+                navigation.forgetStacks(notIn: contents)
             }
             // ⌘F: the search field is AppKit's, reached through the window's first responder (`ToolbarSearch`).
             .onChange(of: navigation.searchFocusRequest) { _, _ in
@@ -261,19 +254,90 @@ private struct WindowToolbarVisibility: NSViewRepresentable {
     }
 }
 
-/// The root page of the detail stack: search results while a query is typed, otherwise the selected destination.
-///
-/// Every destination has its own identity: two pinned categories render through the same view type, and without it
-/// the next one would take over the previous one's scroll position, sort choice and, for a frame, its apps.
-private struct DetailRoot: View {
+/// Names the window after the shown destination, as Mail names it after the mailbox, for VoiceOver and Mission
+/// Control. SwiftUI names it after a page's `navigationTitle`, but only when the kept stacks change, and then after
+/// the first kept one, so its name is put back whenever SwiftUI sets another.
+private struct WindowTitle: NSViewRepresentable {
+    let title: String
+
+    func makeNSView(context: Context) -> TitleView { TitleView(frame: .zero) }
+
+    func updateNSView(_ view: TitleView, context: Context) {
+        view.title = title
+    }
+
+    final class TitleView: NSView {
+        var title = "" {
+            didSet { if title != oldValue { apply() } }
+        }
+        private var observation: NSKeyValueObservation?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observation = window?.observe(\.title) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.apply() }
+            }
+            apply()
+        }
+
+        /// After SwiftUI's own changes to the window in this pass.
+        private func apply() {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let window, !title.isEmpty, window.title != title else { return }
+                window.title = title
+            }
+        }
+    }
+}
+
+/// One destination's navigation stack, or the search's. Each stack writes only into its own path: the search's stack,
+/// taken down when the query is cleared, must not empty the destination that shows again.
+private struct DetailStack: View {
+    let stack: AppNavigation.Stack
+    let page: PageEnvironment
+
     @Environment(AppNavigation.self) private var navigation
 
     var body: some View {
-        if navigation.isSearching {
-            SearchPage()
-        } else {
-            page(navigation.selection)
-                .id(navigation.selection)
+        NavigationStack(path: navigation.binding(for: stack)) {
+            DetailRoot(stack: stack)
+                .canvasPage(page)
+                #if DEBUG
+                .modifier(DebugRequestUninstall())
+                #endif
+                .navigationDestination(for: AppID.self) { id in
+                    AppDetailView(appID: id)
+                        .canvasPage(page)
+                }
+                .navigationDestination(for: StoreRoute.self) { route in
+                    Group {
+                        // The table of sources lives with Settings' views (FeatureSettings), which FeatureStore
+                        // can't show.
+                        if route == .sources {
+                            SourcesView()
+                        } else {
+                            StoreRouteView(route: route)
+                        }
+                    }
+                        // A fresh page per route, never one carried over from another category or source.
+                        .id(route)
+                        .canvasPage(page)
+                }
+        }
+    }
+}
+
+/// The root page of a detail stack: the search results, or the destination's start page.
+///
+/// Every destination has a stack of its own: two pinned categories render through the same view type, and in one
+/// stack the next would take over the previous one's scroll position, sort choice and, for a frame, its apps.
+private struct DetailRoot: View {
+    let stack: AppNavigation.Stack
+
+    var body: some View {
+        switch stack {
+        case .search: SearchPage()
+        case .destination(let item): page(item)
         }
     }
 
@@ -326,6 +390,14 @@ private struct PageEnvironment {
     let showAppDetails: AppAction
     let openStoreRoute: StoreRouteAction
     let requestUninstall: AppAction
+    /// Whether the stack is shown or kept behind the shown one.
+    var visibility = PageVisibility.alwaysShown
+
+    func visible(_ visibility: PageVisibility) -> PageEnvironment {
+        var page = self
+        page.visibility = visibility
+        return page
+    }
 }
 
 extension View {
@@ -354,6 +426,7 @@ private struct CanvasPage: ViewModifier {
             .environment(\.showAppDetails, page.showAppDetails)
             .environment(\.openStoreRoute, page.openStoreRoute)
             .environment(\.requestUninstall, page.requestUninstall)
+            .environment(\.pageVisibility, page.visibility)
             // The activity indicator must be the toolbar's trailing-most item. SwiftUI lists a view's toolbar items
             // before those of the views inside it and an overlay's after its content's, and a pushed page shows only
             // its own items, so each page declares it in a zero-sized overlay outside its own toolbar.
@@ -361,12 +434,14 @@ private struct CanvasPage: ViewModifier {
                 Color.clear
                     .frame(width: 0, height: 0)
                     .toolbar {
-                        ActivityToolbarItem(
-                            model: model,
-                            state: page.activity,
-                            showLog: { openWindow(id: AppWindow.activityLog) },
-                            showApp: { id in navigation.path.append(id) }
-                        )
+                        if page.visibility.isShown {
+                            ActivityToolbarItem(
+                                model: model,
+                                state: page.activity,
+                                showLog: { openWindow(id: AppWindow.activityLog) },
+                                showApp: { id in navigation.path.append(id) }
+                            )
+                        }
                     }
             }
     }

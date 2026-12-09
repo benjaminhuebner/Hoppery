@@ -115,6 +115,8 @@ private struct FeaturedCarousel: View {
     /// The featured apps' download sizes, looked up once for all copies of a card: a lockup that is made when its
     /// card comes near shows its facts complete in its first frame.
     @State private var sizes: [AppID: Int64] = [:]
+    /// The scroll view's width, for the neighbours' places in the page margins.
+    @State private var width: CGFloat = 0
     @EnvironmentModel private var model
 
     init(items: [HeroItem]) {
@@ -149,7 +151,7 @@ private struct FeaturedCarousel: View {
                                              showsLockup: isShown || slot.isBeside(anchored, pages: items.count))
                                     .disabled(!isShown)
                                     .accessibilityHidden(!isShown)
-                                    .overlay { HeroPreviewCover(isOn: !isShown) { show(slot.id) } }
+                                    .overlay { HeroPreviewVeil(isOn: !isShown) }
                                     .brewAnimation(Theme.Motion.page, value: isShown)
                                     // A card that comes into being while the carousel pages is simply there.
                                     .transition(.identity)
@@ -168,7 +170,16 @@ private struct FeaturedCarousel: View {
             .swipePaging(.viewAligned(step: nil, limitBehavior: .alwaysByOne))
             .scrollPosition($position, anchor: .center)
             .scrollIndicators(.never)
-            .discoverRowScrolling()
+            // A click on a neighbour where it shows in the page margin pages to it. There the scroll view's content
+            // takes no clicks, but the scroll view itself does; a view laid over it would take the swipes too.
+            .onTapGesture(coordinateSpace: .local) { location in
+                let preview = Theme.Spacing.pageMargin - HeroGeometry.cardGap
+                if location.x < preview {
+                    step(-1, in: slots, from: shown)
+                } else if location.x > width - preview {
+                    step(1, in: slots, from: shown)
+                }
+            }
             .frame(height: HeroGeometry.cardHeight)
             .task(id: items.map(\.id)) {
                 for item in items where sizes[item.app.id] == nil {
@@ -191,7 +202,8 @@ private struct FeaturedCarousel: View {
             }
             // A scroll view keeps its offset when its width changes, which puts another card in the middle; the shown
             // card is put back in the same update.
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { newWidth in
+                width = newWidth
                 place(shown.id)
             }
             // The same when the insets change: on macOS 26 the scroll view gets the sidebar's width as its leading
@@ -417,21 +429,15 @@ private final class CarouselMotion {
     var isUnderHand = false
 }
 
-/// Over a card that is the previous or the next one: veils it and makes the whole card one target that pages to
-/// it. Not a button, so the keyboard never stops on a card that is mostly outside the window; the arrows and the
-/// carousel's own keys do that.
-private struct HeroPreviewCover: View {
+/// Over a card that is the previous or the next one: veils it with the window's own ground, so the neighbours step
+/// back pale in a light window and dark in a dark one.
+private struct HeroPreviewVeil: View {
     let isOn: Bool
-    let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: FeaturedHero.cornerRadius, style: .continuous)
-        // The window's own ground: the neighbours step back pale in a light window and dark in a dark one.
-        shape
+        RoundedRectangle(cornerRadius: FeaturedHero.cornerRadius, style: .continuous)
             .fill(Color.brewCanvas.opacity(isOn ? HeroGeometry.previewDim : 0))
-            .contentShape(shape)
-            .onTapGesture(perform: action)
-            .allowsHitTesting(isOn)
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 }

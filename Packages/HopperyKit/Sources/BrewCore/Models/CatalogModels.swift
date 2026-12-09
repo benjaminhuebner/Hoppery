@@ -63,6 +63,9 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
     public var isCommandLine: Bool
     /// When the package first appeared in Homebrew (CaskFlow `added_dates`), for "New" shelves.
     public var addedDate: Date?
+    /// When Homebrew got the package's newest version, if that was within the last weeks (the Hoppery API's
+    /// `updated.json`), for Recently Updated.
+    public var updatedDate: Date?
     /// Leftover paths declared by the package (cask `zap`), `~` unexpanded.
     public var declaredLeftovers: [String]
     /// Every source that can install this app, sorted by the user's source priority.
@@ -89,7 +92,7 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
         isDeprecated: Bool = false, isOpenSource: Bool? = nil, license: String? = nil, caveats: String? = nil,
         editorsNote: String? = nil, installs30d: Int? = nil, appArtifacts: [String] = [],
         dependencies: [String] = [], hasDeepUninstall: Bool = false, isCommandLine: Bool? = nil, addedDate: Date? = nil,
-        declaredLeftovers: [String] = [], offers: [SourceOffer] = [], searchText: String? = nil,
+        updatedDate: Date? = nil, declaredLeftovers: [String] = [], offers: [SourceOffer] = [], searchText: String? = nil,
         repository: URL? = nil
     ) {
         self.id = id; self.kind = kind; self.name = name; self.subtitle = subtitle; self.summary = summary
@@ -101,7 +104,8 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
         self.appArtifacts = appArtifacts; self.dependencies = dependencies
         self.hasDeepUninstall = hasDeepUninstall; self.offers = offers
         self.isCommandLine = isCommandLine ?? (kind == .formula)
-        self.addedDate = addedDate; self.declaredLeftovers = declaredLeftovers; self.repository = repository
+        self.addedDate = addedDate; self.updatedDate = updatedDate
+        self.declaredLeftovers = declaredLeftovers; self.repository = repository
         self.searchText = searchText ?? CatalogApp.makeSearchText(
             name: name, token: id.token, subtitle: subtitle, summary: summary, tags: [], developer: developer)
     }

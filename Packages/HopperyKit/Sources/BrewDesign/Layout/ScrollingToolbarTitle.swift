@@ -13,6 +13,7 @@ struct ScrollingToolbarTitle: ViewModifier {
     let title: String
     @State private var isShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.pageVisibility) private var visibility
 
     // About the large title's height.
     private static let threshold: CGFloat = 44
@@ -25,16 +26,18 @@ struct ScrollingToolbarTitle: ViewModifier {
                 withBrewAnimation(.smooth(duration: 0.25)) { isShown = shown }
             }
             .toolbar {
-                ToolbarItem(placement: .navigation) {
-                    Text(title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .lineLimit(1)
-                        .padding(.leading, 10)
-                        .opacity(isShown ? 1 : 0)
-                        .offset(y: isShown || reduceMotion ? 0 : 6)
-                        .accessibilityHidden(!isShown)
+                if visibility.isShown {
+                    ToolbarItem(placement: .navigation) {
+                        Text(title)
+                            .font(.system(size: 15, weight: .semibold))
+                            .lineLimit(1)
+                            .padding(.leading, 10)
+                            .opacity(isShown ? 1 : 0)
+                            .offset(y: isShown || reduceMotion ? 0 : 6)
+                            .accessibilityHidden(!isShown)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
                 }
-                .sharedBackgroundVisibility(.hidden)
             }
     }
 }

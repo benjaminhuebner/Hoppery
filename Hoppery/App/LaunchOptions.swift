@@ -35,6 +35,7 @@ import SwiftUI
 ///     -debugAppData allowed|notAllowed|cannotTell                            (safe mode)
 ///     -importApps /path/List.hoppery   opens that app list
 ///     -debugCloudLists YES        two other Macs' lists, in memory
+///     -debugSampleUpdateDates YES made-up new-version dates where the API has none (safe mode; Recently Updated)
 ///     -debugBanner done|info|problem   a sample toast after `-debugBannerDelay` seconds
 ///     -debugInstall cask:firefox  safe mode: plays an install once the catalog is loaded
 ///     -debugPreparing 6           seconds a played install stays in "Preparing"
@@ -99,6 +100,7 @@ enum LaunchOptions {
     }
     nonisolated static var debugCloudLists: Bool { defaults.bool(forKey: "debugCloudLists") }
     nonisolated static var sampleLibrary: Bool { defaults.bool(forKey: "debugSampleLibrary") }
+    nonisolated static var sampleUpdateDates: Bool { defaults.bool(forKey: "debugSampleUpdateDates") }
 
     /// Set once the launch actions ran, so reopening the main window doesn't run them again.
     static var didRunLaunchActions = false
@@ -172,7 +174,7 @@ struct DebugLaunchActions: ViewModifier {
         for window in NSApp.windows where window.isVisible {
             var stack: [NSView] = window.contentView.map { [$0] } ?? []
             while let view = stack.popLast() {
-                if let scrollView = view as? NSScrollView, scrollView.frame.width > 600,
+                if let scrollView = view as? NSScrollView, scrollView.frame.width > 600, scrollView.isDrawnInWindow,
                    (scrollView.documentView?.frame.height ?? 0) > (best?.documentView?.frame.height ?? 0) {
                     best = scrollView
                 }
@@ -321,6 +323,18 @@ enum DebugClick {
             try? await Task.sleep(for: .milliseconds(80))
             if let up = event(.leftMouseUp) { NSApp.postEvent(up, atStart: false) }
         }
+    }
+}
+
+extension NSView {
+    /// Neither it nor an ancestor is hidden or faded out: the pages the window keeps behind the shown one are.
+    var isDrawnInWindow: Bool {
+        var view: NSView? = self
+        while let current = view {
+            if current.isHidden || current.alphaValue < 0.01 || (current.layer?.opacity ?? 1) < 0.01 { return false }
+            view = current.superview
+        }
+        return true
     }
 }
 

@@ -17,12 +17,14 @@ struct CatalogSources: Sendable {
     var curated: CuratedCatalog
     var caskFlow: CaskFlowData
     var addedDates: [String: Date]
+    /// When packages got their newest version (the Hoppery API's `updated.json`); nil when it couldn't be loaded.
+    var updated: APIUpdated?
 
     init(casks: PackageIndex, formulae: PackageIndex? = nil,
          analytics: [AnalyticsEndpoint: [ChartPeriod: AnalyticsTable]] = [:], curated: CuratedCatalog = .empty,
-         caskFlow: CaskFlowData = .empty, addedDates: [String: Date] = [:]) {
+         caskFlow: CaskFlowData = .empty, addedDates: [String: Date] = [:], updated: APIUpdated? = nil) {
         self.casks = casks; self.formulae = formulae; self.analytics = analytics; self.curated = curated
-        self.caskFlow = caskFlow; self.addedDates = addedDates
+        self.caskFlow = caskFlow; self.addedDates = addedDates; self.updated = updated
     }
 }
 
@@ -193,6 +195,7 @@ struct CatalogMerger {
             hasDeepUninstall: package.hasZap,
             isCommandLine: package.isCommandLine,
             addedDate: isCask ? sources.addedDates[package.token] : nil,
+            updatedDate: isCask ? sources.updated?.casks[package.token] : sources.updated?.formulae[package.token],
             declaredLeftovers: package.zapPaths,
             offers: offers,
             searchText: Self.searchText(name: name, token: id.token, subtitle: subtitle, summary: package.desc,
