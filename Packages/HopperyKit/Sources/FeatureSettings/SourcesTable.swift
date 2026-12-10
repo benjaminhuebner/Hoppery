@@ -308,7 +308,7 @@ nonisolated struct SourceItem: Identifiable, Sendable {
     let lastChangeText: String?
     var id: String { tap.name }
     var name: String { tap.name }
-    var casks: Int { tap.caskTokens.count }
+    var casks: Int { tap.listedCaskTokens.count }
     var formulae: Int { tap.formulaNames.count }
     /// Newest first when sorted descending; sources without a date sort as the oldest.
     var lastChangeSortKey: Date { tap.lastChange ?? .distantPast }

@@ -212,7 +212,10 @@ extension HopperyModel {
     }
 
     private func listStatus(_ entry: AppList.Entry, id: AppID, app: CatalogApp?) -> AppListPlanItem.Status {
-        if installedPackage(for: id) != nil || externallyInstalled[id] != nil { return .installed }
+        // Hoppery itself is on this Mac, wherever it runs from.
+        if installedPackage(for: id) != nil || externallyInstalled[id] != nil || isHopperyItself(id) {
+            return .installed
+        }
         if let operation = activeOperation(for: id), operation.kind == .install { return .installing }
         guard isReadyForAppList else { return .checking }
 

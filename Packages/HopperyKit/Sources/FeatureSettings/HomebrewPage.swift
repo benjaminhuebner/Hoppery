@@ -538,7 +538,7 @@ private struct SourcesSummaryGroup: View {
     /// "4 casks and 20 formulae · last change 2 hours ago".
     private func detail(_ taps: [HomebrewTap]) -> String {
         guard !taps.isEmpty else { return String(localized: "Add one a developer gave you", bundle: #bundle) }
-        let counts = Self.counts(casks: taps.reduce(0) { $0 + $1.caskTokens.count },
+        let counts = Self.counts(casks: taps.reduce(0) { $0 + $1.listedCaskTokens.count },
                                  formulae: taps.reduce(0) { $0 + $1.formulaNames.count })
         guard let last = taps.compactMap(\.lastChange).max() else { return counts }
         return String(localized: "\(counts) · last change \(Formatters.relativeDateInSentence(last))", bundle: #bundle)

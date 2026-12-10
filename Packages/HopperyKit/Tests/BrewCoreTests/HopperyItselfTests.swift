@@ -59,6 +59,74 @@ struct HopperyItselfTests {
         #expect(!model.isHopperyItself(.cask("firefox")))
     }
 
+    // MARK: The store
+
+    /// Hoppery's cask as Homebrew would describe it; as its tap lists it before Homebrew describes it; and described
+    /// by its tap with a bundle id guessed wrong from `zap`.
+    nonisolated static let storeEntries: [CatalogApp] = {
+        let offer = SampleData.app("raycast").offers.first.map { [$0] } ?? []
+        return [
+            CatalogApp(id: .cask("hoppery"), kind: .cask, name: "Hoppery", developer: "Example Developer",
+                       categories: [.utilities], bundleIdentifier: HopperyCode.appIdentifier, installs30d: 9_000_000,
+                       appArtifacts: ["Hoppery.app"], addedDate: .now, offers: offer),
+            CatalogApp(id: .hopperyCask, kind: .cask, name: "hoppery", developer: "Example Developer",
+                       categories: [.utilities], installs30d: 9_000_000, addedDate: .now, offers: offer),
+            CatalogApp(id: .hopperyCask, kind: .cask, name: "Hoppery", developer: "Example Developer",
+                       categories: [.utilities], bundleIdentifier: HopperyCode.agentIdentifier,
+                       installs30d: 9_000_000, appArtifacts: ["Hoppery.app"], addedDate: .now, offers: offer),
+        ]
+    }()
+
+    /// The preview catalog with `app` at the top of a category, the charts and Just Added.
+    private static func storeModel(with app: CatalogApp) -> HopperyModel {
+        let model = HopperyModel.preview(pace: 0)
+        var snapshot = model.snapshot
+        snapshot.apps[app.id] = app
+        snapshot.categoryIndex[.utilities] = [app.id] + (snapshot.categoryIndex[.utilities] ?? [])
+        snapshot.analytics[.topCasks]?[.days30]?.insert(AnalyticsEntry(id: app.id, rank: 0, count: 9_000_000), at: 0)
+        model.snapshot = snapshot
+        return model
+    }
+
+    @Test(arguments: storeEntries)
+    func theStoreNeverOffersIt(_ app: CatalogApp) {
+        let model = Self.storeModel(with: app)
+        #expect(app.isHoppery)
+        #expect(!model.isVisible(app))
+        #expect(!model.chart(.topCasks).contains { $0.app.id == app.id })
+        #expect(!model.apps(in: .utilities).contains { $0.id == app.id })
+        #expect(!model.newApps().contains { $0.id == app.id })
+        #expect(model.apps(byDeveloper: "Example Developer").isEmpty)
+        #expect(!model.recommendations(limit: 50).contains { $0.id == app.id })
+        #expect(model.isHopperyItself(app.id))
+    }
+
+    @Test func anAppNamedLikeItStaysInTheStore() {
+        var app = Self.storeEntries[0]
+        app.bundleIdentifier = "com.example.hoppery"
+        let model = Self.storeModel(with: app)
+        #expect(!app.isHoppery)
+        #expect(model.chart(.topCasks).first?.app.id == app.id)
+        #expect(model.apps(in: .utilities).first?.id == app.id)
+    }
+
+    /// Another Mac's list with Hoppery on it: it is on this Mac already, whether Homebrew installed it or not.
+    @Test func anotherMacsListDoesNotOfferIt() {
+        let model = Self.storeModel(with: Self.storeEntries[0])
+        let list = AppList(taps: [], entries: [.cask("hoppery"), .cask(AppID.hopperyCask.token), .cask("raycast")])
+        let plan = model.appListPlan(list)
+        #expect(plan.map(\.status) == [.installed, .installed, .available])
+    }
+
+    /// Its tap's counts match what the tap's page lists.
+    @Test func itsTapCountsTheOtherCasks() {
+        let own = HomebrewTap(name: TapReference.hoppery.name, isTrusted: true,
+                              caskTokens: [AppID.hopperyCask.token, "\(TapReference.hoppery.name)/lumen"])
+        #expect(own.listedCaskTokens == ["\(TapReference.hoppery.name)/lumen"])
+        let other = HomebrewTap(name: "example/tap", isTrusted: true, caskTokens: ["example/tap/hoppery"])
+        #expect(other.listedCaskTokens == ["example/tap/hoppery"])
+    }
+
     /// Uninstall Hoppery moved the app to the Trash; `brew upgrade --greedy` would otherwise install it again.
     @Test func uninstallHopperyForgetsItsCaskOnceTheAppIsGone() async {
         let backend = ForgetRecordingBackend()

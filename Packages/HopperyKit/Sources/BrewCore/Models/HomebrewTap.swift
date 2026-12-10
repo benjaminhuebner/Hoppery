@@ -41,6 +41,11 @@ public struct HomebrewTap: Hashable, Codable, Sendable, Identifiable {
         self.lastChange = lastChange
     }
 
+    /// The casks the store lists: all but Hoppery's own, which it never offers (`CatalogApp.isHoppery`).
+    public var listedCaskTokens: [String] {
+        caskTokens.filter { AppID.cask($0) != .hopperyCask }
+    }
+
     /// Whether Homebrew loads this package of the tap (its full name).
     public func trusts(_ token: String) -> Bool {
         isTrusted || trustedPackages.contains(token.lowercased())
@@ -183,6 +188,11 @@ public struct TapReference: Hashable, Sendable {
         guard parts.count == 2 else { return name }
         return "https://github.com/\(parts[0])/homebrew-\(parts[1])"
     }
+}
+
+extension AppID {
+    /// Hoppery's cask in its own tap (`TapReference.hoppery`).
+    public static let hopperyCask = AppID.cask("\(TapReference.hoppery.name)/hoppery")
 }
 
 /// What the third-party taps on this Mac offer (`PackageBackend.tapCatalog(previous:)`), as the catalog merges it.

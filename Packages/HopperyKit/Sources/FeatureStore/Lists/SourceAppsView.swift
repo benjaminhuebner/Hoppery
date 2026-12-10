@@ -124,7 +124,7 @@ private struct SourceFacts: View {
     private var facts: String {
         let preferences = model.preferences
         var items: [String] = []
-        if !tap.caskTokens.isEmpty { items.append(preferences.noun(for: .cask).count(tap.caskTokens.count)) }
+        if !tap.listedCaskTokens.isEmpty { items.append(preferences.noun(for: .cask).count(tap.listedCaskTokens.count)) }
         if preferences.showCommandLineTools, !tap.formulaNames.isEmpty {
             items.append(preferences.noun(for: .formula).count(tap.formulaNames.count))
         }
@@ -302,7 +302,7 @@ private struct SourceEmptyState: View {
     @EnvironmentModel private var model
 
     var body: some View {
-        if tap.caskTokens.isEmpty, !tap.formulaNames.isEmpty, !model.preferences.showCommandLineTools {
+        if tap.listedCaskTokens.isEmpty, !tap.formulaNames.isEmpty, !model.preferences.showCommandLineTools {
             ExpertModeRequiredState(String(
                 localized: "This source offers command line tools, which are part of expert mode.", bundle: #bundle
             ))

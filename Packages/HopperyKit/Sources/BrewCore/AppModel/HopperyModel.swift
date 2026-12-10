@@ -205,9 +205,10 @@ public final class HopperyModel {
         return nil
     }
 
-    /// Whether the app should appear in store listings with the current settings.
+    /// Whether the app should appear in store listings with the current settings. Hoppery's own cask never does:
+    /// the store doesn't offer the app it runs in.
     public func isVisible(_ app: CatalogApp) -> Bool {
-        !app.offers.isEmpty && (preferences.showCommandLineTools || !app.isCommandLine)
+        !app.offers.isEmpty && (preferences.showCommandLineTools || !app.isCommandLine) && !app.isHoppery
     }
 
     public func apps(_ ids: [AppID]) -> [CatalogApp] {
@@ -370,10 +371,8 @@ public final class HopperyModel {
     /// touches it while it runs.
     public func isHopperyItself(_ id: AppID) -> Bool {
         guard id.kind == .cask else { return false }
-        if let bundleID = installed[id]?.bundleIdentifier ?? app(id)?.bundleIdentifier {
-            return bundleID == HopperyCode.appIdentifier
-        }
-        return app(id)?.appArtifacts.contains("Hoppery.app") ?? false
+        if let bundleID = installed[id]?.bundleIdentifier { return bundleID == HopperyCode.appIdentifier }
+        return app(id)?.isHoppery ?? (id == .hopperyCask)
     }
 
     /// Maps alias ids (a renamed package's old `cask:<token>`) to canonical catalog ids.

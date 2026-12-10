@@ -83,6 +83,14 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
     /// A cask's release channel (`firefox@nightly`), which shelves and recommendations skip. Versioned formulae
     /// (`python@3.13`) are often the main package and don't count.
     public var isChannelVariant: Bool { kind == .cask && id.rawValue.contains("@") }
+    /// Hoppery's own cask, in its tap or any other. In Hoppery's tap the id tells, also before Homebrew described the
+    /// cask; elsewhere the bundle id, which is often guessed from `zap`, else the app it installs.
+    public var isHoppery: Bool {
+        guard kind == .cask else { return false }
+        if id == .hopperyCask { return true }
+        if let bundleIdentifier { return bundleIdentifier == HopperyCode.appIdentifier }
+        return appArtifacts.contains("Hoppery.app")
+    }
 
     public init(
         id: AppID, kind: PackageKind, name: String, subtitle: String? = nil, summary: String? = nil,

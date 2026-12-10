@@ -85,14 +85,14 @@ struct TapRow: View {
     // MARK: Text
 
     /// The same rule as the expert table's Show Apps.
-    private var hasContents: Bool { tap.caskTokens.count + tap.formulaNames.count > 0 }
+    private var hasContents: Bool { tap.listedCaskTokens.count + tap.formulaNames.count > 0 }
 
     /// "1 app · Not trusted". This pane exists only outside expert mode, where the store has no command line tools, so
     /// a source with nothing else says "Command line tools only", never "No apps" next to Show Apps.
     private var subtitle: String {
         let summary: String
-        if !tap.caskTokens.isEmpty {
-            summary = PackageKind.cask.noun(expert: false).count(tap.caskTokens.count)
+        if !tap.listedCaskTokens.isEmpty {
+            summary = PackageKind.cask.noun(expert: false).count(tap.listedCaskTokens.count)
         } else if !tap.formulaNames.isEmpty {
             summary = String(localized: "Command line tools only", bundle: #bundle)
         } else {
