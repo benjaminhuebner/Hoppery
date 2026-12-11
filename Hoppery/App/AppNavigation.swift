@@ -17,7 +17,7 @@ import SwiftUI
 final class AppNavigation {
     private(set) var selection: SidebarItem = .discover {
         didSet {
-            //TMP UserDefaults.standard.set(selection.id, forKey: Self.lastPageKey)
+            UserDefaults.standard.set(selection.id, forKey: Self.lastPageKey)
             keepShownStack()
         }
     }
@@ -174,7 +174,7 @@ final class AppNavigation {
         didSet { keepShownStack() }
     }
 
-    /// Incremented by ⌘F; the toolbar's search field takes keyboard focus when it changes.
+    /// Incremented by ⌘F; the sidebar's search field takes keyboard focus when it changes.
     private(set) var searchFocusRequest = 0
 
     /// Whether expert mode's console is expanded; remembered between launches.
@@ -208,6 +208,7 @@ final class AppNavigation {
     /// Shows a sidebar destination's start page, also for the destination already shown: ends the search, pops every
     /// page and clears Forward.
     func show(_ item: SidebarItem) {
+        SearchFocusRelease.releasePageFocus()
         if !searchText.isEmpty { searchText = "" }
         if selection != item { selection = item }
         if !destinationPath.isEmpty { destinationPath = NavigationPath() }
@@ -217,6 +218,7 @@ final class AppNavigation {
     /// Ends the search and pushes a page another window asked for (Settings → Sources → Show Apps) onto the current
     /// destination's stack.
     func open(_ route: StoreRoute) {
+        SearchFocusRelease.releasePageFocus()
         if !searchText.isEmpty { searchText = "" }
         path.append(route)
     }
@@ -224,12 +226,14 @@ final class AppNavigation {
     /// Pops the top page of the detail stack (Forward brings it back).
     func goBack() {
         guard !path.isEmpty else { return }
+        SearchFocusRelease.releasePageFocus()
         path.removeLast()
     }
 
     /// Shows the page the last Back left.
     func goForward() {
         guard let page = forward[currentStack]?.popLast() else { return }
+        SearchFocusRelease.releasePageFocus()
         isMovingThroughHistory = true
         path = NavigationPath(page)
         isMovingThroughHistory = false

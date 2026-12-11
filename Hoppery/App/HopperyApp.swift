@@ -22,6 +22,7 @@ struct HopperyApp: App {
 
     init() {
         #if DEBUG
+        LaunchOptions.requestLightSystemAppearance()
         // Sample data reads and writes none of this Mac's sources, taps, update history or housekeeping record.
         let keepsData = !(LaunchOptions.safeMode && LaunchOptions.sampleLibrary)
         #else

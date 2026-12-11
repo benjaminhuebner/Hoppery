@@ -78,7 +78,7 @@ struct SidebarWidthPin: NSViewRepresentable {
             self.item = item
             splitView.autosaveName = nil
             Self.prepareList(in: splitView.arrangedSubviews.first)
-            // SwiftUI focuses the toolbar's search field a moment after the window appears: during the window's
+            // SwiftUI focuses the sidebar's search field a moment after the window appears: during the window's
             // first second take the cursor out again, unless the user clicked or typed.
             launchFocus?.start()
             for delay in [0.1, 0.5, 1.0] {
@@ -248,7 +248,7 @@ struct SidebarWidthPin: NSViewRepresentable {
     }
 }
 
-/// Undoes SwiftUI's automatic focus of the toolbar search field as the main window opens, only within `period` and
+/// Undoes SwiftUI's automatic focus of the sidebar's search field as the main window opens, only within `period` and
 /// until the user clicks or types. The event monitor is removed when the period ends.
 final class LaunchSearchFocus {
     /// How long after the window appears a focus counts as automatic.

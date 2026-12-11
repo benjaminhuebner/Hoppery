@@ -60,6 +60,15 @@ enum LaunchOptions {
     static var scrollY: CGFloat { CGFloat(defaults.double(forKey: "scrollY")) }
     static var scrollDelay: Double { defaults.object(forKey: "scrollDelay") == nil ? 4 : defaults.double(forKey: "scrollDelay") }
     static var appearance: String? { defaults.string(forKey: "debugAppearance") }
+
+    /// `-debugAppearance light` on a Mac in dark mode: with only the app's appearance set, the sidebar's search field
+    /// draws its text for dark mode. The system's own light-only switch fixes that; AppKit reads it at launch.
+    static func requestLightSystemAppearance() {
+        guard appearance == "light" else { return }
+        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        arguments["NSRequiresAquaSystemAppearance"] = true
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+    }
     /// The step itself is read by `OnboardingView`.
     static var showsOnboarding: Bool { defaults.object(forKey: "onboardingStep") != nil }
     static var sidebarNeverSettles: Bool { defaults.bool(forKey: "debugSidebarNeverSettles") }

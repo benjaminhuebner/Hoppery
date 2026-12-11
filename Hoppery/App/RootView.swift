@@ -24,6 +24,8 @@ struct RootView: View {
     @State private var showsOnboarding = false
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var launchFocus = LaunchSearchFocus()
+    /// The sidebar's search field has the cursor; ⌘F sets it, `SearchFocusRelease` ends it.
+    @State private var isSearchPresented = false
     /// The sidebar's width on screen, as `SidebarWidthPin` measures it; on macOS 26.4.1 it can stay wider than pinned.
     @State private var sidebarWidth = SidebarWidthPin.width
     @AppStorage(RootView.consoleHeightKey) private var consoleHeight = ConsolePanel.defaultHeight
@@ -102,7 +104,7 @@ struct RootView: View {
             // The toast sits at the top center of the detail column, not of the window.
             .brewBanner()
             // No `.toolbarBackgroundVisibility(.hidden, for: .windowToolbar)`: it switches off the scroll edge
-            // effect, so pages would slide sharply under the search field.
+            // effect, so pages would slide sharply under the toolbar.
         }
         // Expert mode's console sits on the split view, not inside the navigation stack: a pushed page takes the
         // whole detail column, so a view beside the stack would vanish behind it. Each page keeps the console's
@@ -121,7 +123,15 @@ struct RootView: View {
         // The viewer belongs to the page it was opened on.
         .onChange(of: navigation.path) { screenshotViewer.dismiss() }
         .onChange(of: navigation.selection) { screenshotViewer.dismiss() }
-        .modifier(ToolbarSearch(text: $navigation.searchText))
+        // The search field heads the sidebar, above the destinations it searches across.
+        .searchable(text: $navigation.searchText, isPresented: $isSearchPresented, placement: .sidebar,
+                    prompt: Text("Search apps"))
+        .toolbar(removing: .title)
+        .toolbar {
+            // The window has no title, so without the spacer the trailing items would line up beside Back.
+            // No Forward button: ⌘], the mouse's forward button and a swipe go forward.
+            ToolbarSpacer(.flexible)
+        }
     }
 
     /// The onboarding and the sheets the window shows.
@@ -175,8 +185,8 @@ struct RootView: View {
     /// Launch, focus, page requests from other windows, and the views that watch the window's events.
     private func lifecycle(_ content: some View) -> some View {
         content
-            // Closing this window quits Hoppery (`MainWindowLifecycle`); a click outside the search field ends
-            // typing in it (`SearchFocusRelease`).
+            // Closing this window quits Hoppery (`MainWindowLifecycle`); a click outside the search field, or Esc
+            // in the empty field, ends typing in it (`SearchFocusRelease`).
             .background {
                 MainWindowObserver()
                 // Nothing of the window's chrome stands over the screenshot viewer but the traffic lights.
@@ -185,7 +195,7 @@ struct RootView: View {
                     ? String(localized: "Search (window title)", defaultValue: "Search",
                              comment: "The window’s name while the search results show.")
                     : navigation.selection.title(expert: model.preferences.expertMode))
-                SearchFocusRelease()
+                SearchFocusRelease(isSearchPresented: $isSearchPresented, sidebarWidth: sidebarWidth)
                 BackGestures(goBack: { navigation.goBack() }, goForward: { navigation.goForward() })
             }
             .onAppear { launchFocus.start() }
@@ -217,15 +227,15 @@ struct RootView: View {
                 }
                 navigation.forgetStacks(notIn: contents)
             }
-            // ⌘F: the search field is AppKit's, reached through the window's first responder (`ToolbarSearch`).
             .onChange(of: navigation.searchFocusRequest) { _, _ in
-                ToolbarSearchFocus.focus()
+                isSearchPresented = true
             }
             // Opening a page (a result, a lockup, See All) ends typing in the search field, as a click elsewhere does
             // (`SearchFocusRelease`); the query and its results stay. Only a push: typing never pushes.
             .onChange(of: navigation.path.count) { old, new in
                 guard new > old else { return }
                 SearchFocusRelease.release()
+                isSearchPresented = false
             }
             // The sidebar can't be hidden (⌃⌘S): it always comes back.
             .onChange(of: columnVisibility) { _, visibility in
@@ -378,7 +388,7 @@ private struct SearchPage: View {
     @Environment(AppNavigation.self) private var navigation
 
     var body: some View {
-        // Clear Search empties the toolbar's field itself: it is AppKit's, which `dismissSearch` doesn't reach.
+        // Clear Search empties the query, and with it the sidebar's search field.
         SearchResultsView(query: navigation.searchText, clearSearch: { navigation.searchText = "" })
     }
 }
