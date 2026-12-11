@@ -14,7 +14,6 @@ enum ProductLinks {
     static let support = url("https://hoppery.benjaminhuebner.com/support")
     static let guide = url("https://github.com/benjaminhuebner/Hoppery#readme")
     static let sourceCode = url("https://github.com/benjaminhuebner/Hoppery")
-    static let developer = url("https://benjaminhuebner.com")
     static let email = "hello@benjaminhuebner.com"
 
     /// A new GitHub issue from the bug report form, with the version and the Mac filled in.

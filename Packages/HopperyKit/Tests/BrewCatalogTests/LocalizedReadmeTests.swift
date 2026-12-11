@@ -121,6 +121,8 @@ struct LocalizedReadmeTests {
         #expect(!stripped.contains("English"))
         #expect(stripped.contains("> Fenster schnell anordnen."))
         #expect(stripped.contains("Rectangle verschiebt Fenster."))
+        #expect(L.strippingTranslationNotes(readme.replacingOccurrences(of: "\n", with: "\r\n")) == stripped,
+                "Windows line endings")
     }
 
     @Test func readsFrenchTranslationsAndTheirNotes() {

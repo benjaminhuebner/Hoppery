@@ -168,14 +168,8 @@ struct TrendingSection: View {
     private var lockupGrid: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.titleGap) {
             SectionHeader(String(localized: "Trending", bundle: #bundle), seeAll: .chart(.trending))
-            LazyVGrid(
-                columns: Array(
-                    repeating: GridItem(.flexible(), spacing: Theme.Spacing.itemGap, alignment: .top),
-                    count: columns
-                ),
-                alignment: .leading,
-                spacing: Theme.Spacing.itemRowGap
-            ) {
+            LazyVGrid(columns: GridItem.lockupColumns(columns), alignment: .leading,
+                      spacing: Theme.Spacing.itemRowGap) {
                 ForEach(lockups) { AppCard(app: $0) }
             }
         }
@@ -191,6 +185,13 @@ struct TrendingSection: View {
     private struct LookupKey: Equatable {
         let ids: [AppID]
         let starts: Bool
+    }
+}
+
+extension GridItem {
+    /// Equal columns for Discover's lockups, their rows aligned at the top.
+    static func lockupColumns(_ count: Int) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.itemGap, alignment: .top), count: count)
     }
 }
 

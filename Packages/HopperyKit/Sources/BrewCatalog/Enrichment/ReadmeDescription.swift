@@ -20,7 +20,7 @@ enum ReadmeDescription {
     ///   - base: the README's raw URL; relative links resolve against the repository's page for it.
     ///   - names: the app's name and the repository's name: a first title that is one of them is left out.
     static func markdown(from readme: String, base: URL, names: [String]) -> String? {
-        let definitions = referenceDefinitions(in: readme)
+        let definitions = ReadmeImages.referenceDefinitions(in: readme)
         let linkBase = githubPageBase(for: base)
         let text = htmlToMarkdown(stripCodeAndComments(readme))
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
@@ -296,7 +296,7 @@ enum ReadmeDescription {
         }
         result += rest
         outside += rest
-        let letters = outside.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+        let letters = outside.unicodeScalars.count { CharacterSet.letters.contains($0) }
         let collapsed = result.replacingOccurrences(of: #"[ ]{2,}"#, with: " ", options: .regularExpression)
         return (collapsed, linkCount, letters)
     }
@@ -362,26 +362,19 @@ enum ReadmeDescription {
         var text = markdown.replacingOccurrences(of: "\r\n", with: "\n")
         text = text.replacingOccurrences(of: #"<!--[\s\S]*?(-->|$)"#, with: "", options: .regularExpression)
         var lines: [Substring] = []
-        var fence: (marker: Character, count: Int)?
+        var fence = MarkdownFence()
         var previousBlank = true
         var inIndentedCode = false
         var lastNonBlank: Substring?
         for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            let trimmed = line.drop { $0 == " " || $0 == "\t" }
-            let marker = trimmed.first
-            let run = marker.map { m in trimmed.prefix { $0 == m }.count } ?? 0
-            if let open = fence {
-                if marker == open.marker, run >= open.count, trimmed.dropFirst(run).allSatisfy(\.isWhitespace) {
-                    fence = nil
-                    lines.append("")
-                }
+            switch fence.classify(line) {
+            case .code: continue
+            case .closing:
+                lines.append("")
                 continue
+            case .text: break
             }
-            if let marker, marker == "`" || marker == "~", run >= 3 {
-                fence = (marker, run)
-                continue
-            }
-            let isBlank = trimmed.isEmpty
+            let isBlank = line.allSatisfy { $0 == " " || $0 == "\t" }
             let isIndented = line.hasPrefix("    ") || line.hasPrefix("\t")
             if isIndented, !isBlank {
                 // After a blank line, an indented line is code unless a list goes on above it.
@@ -454,17 +447,6 @@ enum ReadmeDescription {
         result = HTMLHead.decodeEntities(result)
         for (index, code) in codes.enumerated() {
             result = result.replacingOccurrences(of: "\u{1}\(index)\u{2}", with: code)
-        }
-        return result
-    }
-
-    /// `[label]: destination` definitions, keyed by the normalized label.
-    private static func referenceDefinitions(in text: String) -> [String: String] {
-        var result: [String: String] = [:]
-        for line in text.split(separator: "\n") {
-            guard let match = line.firstMatch(of: #/^\s{0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?/#) else { continue }
-            let key = ReadmeImages.normalizedLabel(match.output.1)
-            if result[key] == nil { result[key] = String(match.output.2) }
         }
         return result
     }

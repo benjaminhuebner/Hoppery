@@ -10,6 +10,13 @@ import Testing
 @testable import BrewCore
 
 @Suite struct LoopbackURLTests {
+    @Test func theHostWithoutItsWWW() throws {
+        #expect(try #require(URL(string: "https://www.example.com/app")).hostWithoutWWW == "example.com")
+        #expect(try #require(URL(string: "https://WWW.example.com")).hostWithoutWWW == "example.com")
+        #expect(try #require(URL(string: "https://docs.example.com")).hostWithoutWWW == "docs.example.com")
+        #expect(try #require(URL(string: "mailto:hello@example.com")).hostWithoutWWW == nil)
+    }
+
     @Test(arguments: [
         ("https://example.com/catalog.json", true),
         ("https://localhost:8787/api/v1", true),

@@ -139,30 +139,19 @@ enum ReadmeImages {
         withoutComments += rest
 
         var lines: [Substring] = []
-        var fence: (marker: Character, count: Int)?
-        for line in withoutComments.split(separator: "\n", omittingEmptySubsequences: false) {
-            let trimmed = line.drop { $0 == " " || $0 == "\t" }
-            let marker = trimmed.first
-            let run = marker.map { m in trimmed.prefix { $0 == m }.count } ?? 0
-            if let open = fence {
-                if marker == open.marker, run >= open.count, trimmed.dropFirst(run).allSatisfy(\.isWhitespace) {
-                    fence = nil
-                }
-                continue
-            }
-            if let marker, marker == "`" || marker == "~", run >= 3 {
-                fence = (marker, run)
-                continue
-            }
+        var fence = MarkdownFence()
+        for line in withoutComments.split(separator: "\n", omittingEmptySubsequences: false)
+        where fence.classify(line) == .text {
             lines.append(line)
         }
         return lines.joined(separator: "\n")
     }
 
     /// `[label]: destination "title"` lines, keyed by normalized label.
-    private static func referenceDefinitions(in text: String) -> [String: String] {
+    static func referenceDefinitions(in text: String) -> [String: String] {
         var result: [String: String] = [:]
-        for line in text.split(separator: "\n") {
+        // Any line ending: "\r\n" is one character, which a split at "\n" doesn't see.
+        for line in text.split(whereSeparator: \.isNewline) {
             let trimmed = line.drop { $0 == " " }
             guard line.count - trimmed.count <= 3, trimmed.first == "[",
                   let close = trimmed.firstIndex(of: "]") else { continue }
@@ -365,5 +354,36 @@ enum ReadmeImages {
         guard let value = value?.trimmingCharacters(in: .whitespaces), !value.contains("%") else { return nil }
         let digits = value.prefix { $0.isASCII && $0.isNumber }
         return digits.isEmpty ? nil : Int(digits)
+    }
+}
+
+/// Follows fenced code blocks (``` and ~~~) through a Markdown text, line by line.
+struct MarkdownFence {
+    enum Line {
+        case text
+        /// Inside a block, or the line that opens one.
+        case code
+        /// The line that closes a block.
+        case closing
+    }
+
+    private var open: (marker: Character, count: Int)?
+
+    mutating func classify(_ line: Substring) -> Line {
+        let trimmed = line.drop { $0 == " " || $0 == "\t" }
+        let marker = trimmed.first
+        let run = marker.map { m in trimmed.prefix { $0 == m }.count } ?? 0
+        if let open {
+            guard marker == open.marker, run >= open.count, trimmed.dropFirst(run).allSatisfy(\.isWhitespace) else {
+                return .code
+            }
+            self.open = nil
+            return .closing
+        }
+        if let marker, marker == "`" || marker == "~", run >= 3 {
+            open = (marker, run)
+            return .code
+        }
+        return .text
     }
 }

@@ -323,7 +323,8 @@ enum LocalizedReadme {
     /// A README without what it says about its languages: a translator's disclaimer at the top (that the text was
     /// machine translated or may be out of date, Co-op Translator's block) and the links to the other languages.
     static func strippingTranslationNotes(_ markdown: String) -> String {
-        var text = markdown.replacing(
+        // "\r\n" is one character, which the split into lines below doesn't see.
+        var text = markdown.replacingOccurrences(of: "\r\n", with: "\n").replacing(
             /(?s)<!--\s*CO-OP TRANSLATOR DISCLAIMER START\s*-->.*?<!--\s*CO-OP TRANSLATOR DISCLAIMER END\s*-->/,
             with: ""
         )

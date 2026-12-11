@@ -25,61 +25,33 @@ struct BlockerSheet: View {
     var body: some View {
         let isWorking = model.isResolvingBlocker
 
-        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-            HStack(alignment: .top, spacing: Theme.Spacing.l) {
-                XcodeIcon()
-                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    Text("Accept the Xcode License Agreement?", bundle: #bundle)
-                        .panelTitle()
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Homebrew can’t install or update apps until Xcode’s license is accepted. You’ll be asked for your password.",
-                         bundle: #bundle)
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(.brewTextSecondary)
-                        .lineSpacing(Theme.Typography.bodyLineSpacing)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let agreement = XcodeLicense.agreementURL {
-                        Button(localized("Read the Agreement")) { NSWorkspace.shared.open(agreement) }
-                            .buttonStyle(.brewText)
-                            .help(localized("Opens Apple’s agreement for Xcode"))
-                    }
+        QuestionLayout(
+            title: Text("Accept the Xcode License Agreement?", bundle: #bundle),
+            explanation: Text("Homebrew can’t install or update apps until Xcode’s license is accepted. You’ll be asked for your password.",
+                              bundle: #bundle),
+            failure: failure,
+            isWorking: isWorking,
+            workingLabel: localized("Accepting the agreement…"),
+            cancel: { model.dismissBlockerRequest() }
+        ) {
+            XcodeIcon()
+        } link: {
+            if let agreement = XcodeLicense.agreementURL {
+                Button(localized("Read the Agreement")) { NSWorkspace.shared.open(agreement) }
+                    .buttonStyle(.brewText)
+                    .help(localized("Opens Apple’s agreement for Xcode"))
+            }
+        } answer: {
+            Button(localized("Agree")) {
+                Task {
+                    failure = nil
+                    failure = await model.resolveBlocker()
                 }
             }
-
-            if let failure {
-                Label(failure, systemImage: "exclamationmark.triangle.fill")
-                    .font(Theme.Typography.body)
-                    .foregroundStyle(.brewDanger)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-            }
-
-            HStack(spacing: Theme.Spacing.s) {
-                if isWorking {
-                    ProgressView()
-                        .controlSize(.small)
-                        .accessibilityLabel(localized("Accepting the agreement…"))
-                }
-                Spacer()
-                Button(localized("Cancel"), role: .cancel) { model.dismissBlockerRequest() }
-                    .pillButton(.neutral, size: .large)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(isWorking)
-                Button(localized("Agree")) {
-                    Task {
-                        failure = nil
-                        failure = await model.resolveBlocker()
-                    }
-                }
-                .pillButton(.primary, size: .large)
-                .keyboardShortcut(.defaultAction)
-                .disabled(isWorking)
-            }
+            .pillButton(.primary, size: .large)
+            .keyboardShortcut(.defaultAction)
+            .disabled(isWorking)
         }
-        .padding(Theme.Spacing.xl)
-        .frame(width: 480)
-        .background(Color.brewSurfaceRaised)
-        .tint(.brewGold)
     }
 }
 
@@ -119,61 +91,33 @@ struct TapTrustSheet: View {
     var body: some View {
         let isWorking = model.isTrustingTap
 
-        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-            HStack(alignment: .top, spacing: Theme.Spacing.l) {
-                icon
-                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    Text("Trust “\(request.tap)”?", bundle: #bundle,
-                         comment: "Title of a sheet. The variable is a developer’s source such as “acme/apps”.")
-                        .panelTitle()
-                        .fixedSize(horizontal: false, vertical: true)
-                    explanation
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(.brewTextSecondary)
-                        .lineSpacing(Theme.Typography.bodyLineSpacing)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let page = model.tapCatalog.tap(named: request.tap)?.webURL {
-                        Button(localized("Show the Source")) { NSWorkspace.shared.open(page) }
-                            .buttonStyle(.brewText)
-                            .help(page.absoluteString)
-                    }
+        QuestionLayout(
+            title: Text("Trust “\(request.tap)”?", bundle: #bundle,
+                        comment: "Title of a sheet. The variable is a developer’s source such as “acme/apps”."),
+            explanation: explanation,
+            failure: failure,
+            isWorking: isWorking,
+            workingLabel: localized("Trusting \(request.tap)…"),
+            cancel: { model.dismissTrustRequest() }
+        ) {
+            icon
+        } link: {
+            if let page = model.tapCatalog.tap(named: request.tap)?.webURL {
+                Button(localized("Show the Source")) { NSWorkspace.shared.open(page) }
+                    .buttonStyle(.brewText)
+                    .help(page.absoluteString)
+            }
+        } answer: {
+            Button(localized("Trust")) {
+                Task {
+                    failure = nil
+                    failure = await model.trustRequestedTap()
                 }
             }
-
-            if let failure {
-                Label(failure, systemImage: "exclamationmark.triangle.fill")
-                    .font(Theme.Typography.body)
-                    .foregroundStyle(.brewDanger)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-            }
-
-            HStack(spacing: Theme.Spacing.s) {
-                if isWorking {
-                    ProgressView()
-                        .controlSize(.small)
-                        .accessibilityLabel(localized("Trusting \(request.tap)…"))
-                }
-                Spacer()
-                Button(localized("Cancel"), role: .cancel) { model.dismissTrustRequest() }
-                    .pillButton(.neutral, size: .large)
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(isWorking)
-                Button(localized("Trust")) {
-                    Task {
-                        failure = nil
-                        failure = await model.trustRequestedTap()
-                    }
-                }
-                // Not the default button: trusting a source nobody reviewed is never one press of Return.
-                .pillButton(.primary, size: .large)
-                .disabled(isWorking)
-            }
+            // Not the default button: trusting a source nobody reviewed is never one press of Return.
+            .pillButton(.primary, size: .large)
+            .disabled(isWorking)
         }
-        .padding(Theme.Spacing.xl)
-        .frame(width: 480)
-        .background(Color.brewSurfaceRaised)
-        .tint(.brewGold)
     }
 
     private var explanation: Text {
@@ -196,6 +140,66 @@ struct TapTrustSheet: View {
             SourceIcon(kind: .homebrew, size: 56)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// What both questions share: the icon beside the title, the explanation and a link, a failure, and Cancel beside
+/// the answer, with a spinner while the answer is carried out.
+private struct QuestionLayout<Icon: View, Link: View, Answer: View>: View {
+    let title: Text
+    let explanation: Text
+    let failure: String?
+    let isWorking: Bool
+    /// What VoiceOver reads for the spinner.
+    let workingLabel: LocalizedStringResource
+    let cancel: () -> Void
+    @ViewBuilder let icon: Icon
+    @ViewBuilder let link: Link
+    @ViewBuilder let answer: Answer
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+            HStack(alignment: .top, spacing: Theme.Spacing.l) {
+                icon
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    title
+                        .panelTitle()
+                        .fixedSize(horizontal: false, vertical: true)
+                    explanation
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(.brewTextSecondary)
+                        .lineSpacing(Theme.Typography.bodyLineSpacing)
+                        .fixedSize(horizontal: false, vertical: true)
+                    link
+                }
+            }
+
+            if let failure {
+                Label(failure, systemImage: "exclamationmark.triangle.fill")
+                    .font(Theme.Typography.body)
+                    .foregroundStyle(.brewDanger)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+
+            HStack(spacing: Theme.Spacing.s) {
+                if isWorking {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityLabel(workingLabel)
+                }
+                Spacer()
+                Button(localized("Cancel"), role: .cancel, action: cancel)
+                    .pillButton(.neutral, size: .large)
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(isWorking)
+                answer
+            }
+        }
+        .padding(Theme.Spacing.xl)
+        .frame(width: 480)
+        .background(Color.brewSurfaceRaised)
+        .tint(.brewGold)
     }
 }
 

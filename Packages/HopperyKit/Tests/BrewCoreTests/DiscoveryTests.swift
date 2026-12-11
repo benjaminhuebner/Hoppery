@@ -233,7 +233,8 @@ import Testing
     }
 
     private func suggestion(for query: String) -> AppID? {
-        SpellingMatcher(query: query)?.bestMatch(in: Self.searchApps)?.id
+        let candidates = Self.searchApps.map { (app: $0, name: SpellingMatcher.fold($0.name), token: $0.token) }
+        return SpellingMatcher(query: query)?.bestMatch(in: candidates)?.id
     }
 
     @Test func didYouMeanFindsMisspelledNames() {

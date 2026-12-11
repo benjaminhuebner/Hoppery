@@ -26,8 +26,6 @@ struct ReadmeScreenshotFinder: Sendable {
 
     static let ttl: TimeInterval = 24 * 3600
     static let maxReadmeBytes = 512 * 1024
-    /// Enough of the file for ImageIO to read type and pixel size (PNG IHDR, JPEG SOF after EXIF/ICC, WebP, GIF).
-    static let imageProbeBytes = 256 * 1024
     /// Larger files (long GIF recordings) would make the carousel slow; they're skipped when the size is announced.
     static let maxImageBytes = 10 * 1024 * 1024
     /// Images probed per README at most, `concurrency` at a time, in document order.
@@ -151,25 +149,19 @@ struct ReadmeScreenshotFinder: Sendable {
         return (accepted, complete)
     }
 
-    /// Downloads the first `imageProbeBytes` of the image and checks its type and pixel size.
+    /// Checks the image's type, pixel size and announced length from the start of the file. The request has the
+    /// artwork service's shape, which later downloads the full image for the carousel.
     private func probe(_ url: URL) async -> Probe {
-        // Same request shape as the artwork service, which later downloads the full image for the carousel.
-        let request = CatalogHTTPClient.request(url, timeout: 20, accept: "image/*")
-        let data: Data, response: HTTPURLResponse
-        do {
-            (data, response) = try await CatalogHTTPClient.fetchLimited(
-                request, maxBytes: Self.imageProbeBytes, deadline: 20, truncate: true, session: session,
-                delegate: RedirectPolicy(maxHops: 10, allowsHTTP: true))
-        } catch {
-            return CatalogFetchError.isTransient(error) ? .unavailable : .rejected
-        }
-        if response.expectedContentLength > Int64(Self.maxImageBytes) { return .rejected }
-        guard let info = ScreenshotHeuristics.imageInfo(of: data), ScreenshotHeuristics.isReadmeScreenshot(info) else {
+        switch await ImageProbe.fetch(url, session: session) {
+        case nil:
+            return .unavailable
+        case .some(nil):
             return .rejected
+        case .some(let image?):
+            guard image.expectedLength <= Int64(Self.maxImageBytes),
+                  ScreenshotHeuristics.isReadmeScreenshot(image.info) else { return .rejected }
+            return .screenshot(digest: image.digest)
         }
-        // The whole probe plus the announced length: screenshots made from one template (same window chrome or
-        // header band) can share their first tens of kilobytes without being the same picture.
-        return .screenshot(digest: "\(data.sha256Hex):\(response.expectedContentLength)")
     }
 
     // MARK: Disk cache

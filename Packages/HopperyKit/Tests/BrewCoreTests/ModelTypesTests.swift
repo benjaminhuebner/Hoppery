@@ -96,3 +96,48 @@ import Testing
         #expect(collection.appIDs == [.cask("firefox"), .formula("jq")])
     }
 }
+
+// MARK: - Install state
+
+@Suite struct InstallStateTests {
+    /// An app that is being updated or removed is still there; one that is being installed isn't yet.
+    @Test(arguments: [
+        (InstallState.notInstalled, false),
+        (.queued(.install), false),
+        (.working(.install, progress: 0.5), false),
+        (.queued(.update), true),
+        (.working(.uninstall, progress: nil), true),
+        (.installed(version: "1.0"), true),
+        (.updateAvailable(installed: "1.0", available: "1.1"), true),
+        (.installedExternally, true),
+    ])
+    func isInstalled(state: InstallState, expected: Bool) {
+        #expect(state.isInstalled == expected)
+    }
+
+    @Test func onlyQueuedAndRunningWorkIsBusy() {
+        #expect(InstallState.queued(.install).isBusy && InstallState.working(.update, progress: nil).isBusy)
+        #expect(!InstallState.installed(version: nil).isBusy && !InstallState.notInstalled.isBusy)
+    }
+}
+
+// MARK: - Routes
+
+@Suite struct RouteTests {
+    @Test func aSearchScopeIncludesItsOwnKind() {
+        #expect(SearchScope.all.includes(.cask) && SearchScope.all.includes(.formula))
+        #expect(SearchScope.kind(.formula).includes(.formula) && !SearchScope.kind(.formula).includes(.cask))
+        let ids = Set([SearchScope.all, .kind(.cask), .kind(.formula)].map(\.id))
+        #expect(ids.count == 3)
+    }
+
+    @Test func theFormulaeHaveTheirOwnSideOfTheSidebar() {
+        let formulaSide: [SidebarItem] = [.charts(.formula), .categories(.formula), .category(.developerTools, .formula)]
+        let other: [SidebarItem] = [.discover, .charts(.cask), .categories(.cask), .category(.developerTools, .cask),
+                                    .updates, .installed, .otherMacs, .homebrew]
+        let onFormulaSide = formulaSide.map(\.isFormulaSide)
+        let wronglyThere = other.filter(\.isFormulaSide)
+        #expect(onFormulaSide == [true, true, true])
+        #expect(wronglyThere.isEmpty)
+    }
+}

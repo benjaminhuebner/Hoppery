@@ -244,6 +244,7 @@ struct AdminTrashScriptTests {
         // The last line is Hoppery's own sentence ("Couldn’t …"), so AdminRunner shows it as the failure line.
         let lastLine = outcome.errors.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
         #expect(lastLine.hasPrefix("Couldn’t move “Cache.db” to the Trash"))
+        #expect(TrashMover.scriptFailure(lastLine) == lastLine)
     }
 }
 
@@ -255,6 +256,18 @@ struct TrashFailureLineTests {
         outcome.failures = failures
         outcome.blockedByMacOS = blocked
         return outcome
+    }
+
+    /// The root script prints English; its own reasons are shown, any other line of it isn't a failure line.
+    @Test func theRootScriptsReasonsAreShown() {
+        for reason in ["it changed after Hoppery checked it", "the Trash folder changed after Hoppery checked it",
+                       "something with its name is already there"] {
+            let line = "Couldn’t move “Cache.db” to the Trash because \(reason). Try again."
+            #expect(TrashMover.scriptFailure(line) == line)
+        }
+        let unknown = "Couldn’t move “Cache.db” to the Trash because of something new. Try again."
+        #expect(TrashMover.scriptFailure(unknown) == unknown, "a reason without a translation is shown as it is")
+        #expect(TrashMover.scriptFailure("mv: rename Cache.db: Operation not permitted") == nil)
     }
 
     @Test func oneItemKeepsItsOwnLine() {

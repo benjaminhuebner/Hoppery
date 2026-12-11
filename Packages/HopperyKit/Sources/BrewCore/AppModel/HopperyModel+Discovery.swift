@@ -293,11 +293,6 @@ public struct SpellingMatcher: Sendable {
         return best?.app
     }
 
-    /// `bestMatch(in:)` for apps whose names aren't folded yet.
-    public func bestMatch(in apps: some Sequence<CatalogApp>) -> CatalogApp? {
-        bestMatch(in: apps.lazy.map { (app: $0, name: Self.fold($0.name), token: $0.token) })
-    }
-
     /// The fewest edits from the query to the name, the token or (one-word query) a word of the name.
     private func distance(toName name: String, token: String, limit: Int, rows: inout EditRows) -> Int? {
         var best = rows.distance(from: letters, to: name, limit: limit)

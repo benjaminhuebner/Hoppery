@@ -55,7 +55,8 @@ struct TapRow: View {
                     .help(localized("Shows what \(tap.name) offers in the Hoppery window"))
                     .accessibilityLabel(localized("Show apps from \(tap.name)"))
             }
-            moreMenu
+            RowMoreMenu(label: localized("More options for \(tap.name)")) { menuItems }
+                .disabled(isWorking)
         }
         .padding(.vertical, Theme.Spacing.xxs)
         .contextMenu { menuItems }
@@ -85,7 +86,7 @@ struct TapRow: View {
     // MARK: Text
 
     /// The same rule as the expert table's Show Apps.
-    private var hasContents: Bool { tap.listedCaskTokens.count + tap.formulaNames.count > 0 }
+    private var hasContents: Bool { !tap.listedCaskTokens.isEmpty || !tap.formulaNames.isEmpty }
 
     /// "1 app · Not trusted". This pane exists only outside expert mode, where the store has no command line tools, so
     /// a source with nothing else says "Command line tools only", never "No apps" next to Show Apps.
@@ -104,23 +105,6 @@ struct TapRow: View {
     }
 
     // MARK: Controls
-
-    private var moreMenu: some View {
-        Menu {
-            menuItems
-        } label: {
-            Label(localized("More"), systemImage: "ellipsis.circle")
-                .labelStyle(.iconOnly)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.borderless)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .foregroundStyle(.brewTextSecondary)
-        .help(localized("More"))
-        .accessibilityLabel(localized("More options for \(tap.name)"))
-        .disabled(isWorking)
-    }
 
     @ViewBuilder
     private var menuItems: some View {

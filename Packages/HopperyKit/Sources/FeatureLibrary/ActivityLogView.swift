@@ -143,7 +143,7 @@ private struct ActivityRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.s) {
-            ActivityIcon(operation: operation, size: 28)
+            OperationIcon(operation: operation, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(operation.title)
                     .font(Theme.Typography.rowTitle)
@@ -219,7 +219,7 @@ private struct ActivityDetail: View {
         let expert = model.preferences.expertMode
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             HStack(alignment: .center, spacing: Theme.Spacing.m) {
-                ActivityIcon(operation: operation, size: 48)
+                OperationIcon(operation: operation, size: 48)
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(operation.title)
                         .panelTitle()
@@ -278,25 +278,6 @@ private struct ActivityDetail: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.brewCanvas)
         .brewAnimation(Theme.Motion.smooth, value: operation.isFinished)
-    }
-}
-
-/// The app's icon, or the package manager's logo for a source operation.
-private struct ActivityIcon: View {
-    let operation: BrewOperation
-    let size: CGFloat
-
-    @EnvironmentModel private var model
-
-    var body: some View {
-        if let id = operation.appID, let app = model.app(id) {
-            AppIconView(app: app, size: size)
-        } else if let id = operation.appID {
-            AppIconView(request: ArtworkRequest(appID: id, name: operation.title), isCommandLine: id.kind == .formula,
-                        size: size)
-        } else {
-            SourceIcon(kind: operation.sourceID.map { model.sourceKind(of: $0) } ?? .homebrew, size: size)
-        }
     }
 }
 

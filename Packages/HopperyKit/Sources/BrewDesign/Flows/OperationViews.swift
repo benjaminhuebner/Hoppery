@@ -145,13 +145,18 @@ private struct StatusLine: View {
 }
 
 /// The app's icon, or the package manager's for its own operations.
-private struct OperationIcon: View {
+public struct OperationIcon: View {
     let operation: BrewOperation
     let size: CGFloat
 
     @EnvironmentModel private var model
 
-    var body: some View {
+    public init(operation: BrewOperation, size: CGFloat) {
+        self.operation = operation
+        self.size = size
+    }
+
+    public var body: some View {
         if let id = operation.appID, let app = model.app(id) {
             AppIconView(app: app, size: size)
         } else if let id = operation.appID {

@@ -16,7 +16,7 @@ extension HopperyModel {
     public func moveSource(fromOffsets offsets: IndexSet, toOffset destination: Int) {
         let moving = offsets.map { sources[$0] }
         var remaining = sources.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
-        let insertAt = destination - offsets.filter { $0 < destination }.count
+        let insertAt = destination - offsets.count { $0 < destination }
         remaining.insert(contentsOf: moving, at: max(0, min(insertAt, remaining.count)))
         guard remaining != sources else { return }
         sources = remaining

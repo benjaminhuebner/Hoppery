@@ -226,7 +226,7 @@ struct TrashMover: Sendable {
         if taken(candidate) {
             let ext = (name as NSString).pathExtension
             let base = ext.isEmpty ? name : (name as NSString).deletingPathExtension
-            let stamp = Date().formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).second(.twoDigits))
+            let stamp = Date.now.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).second(.twoDigits))
                 .replacingOccurrences(of: ":", with: ".")
             var counter = 1
             repeat {

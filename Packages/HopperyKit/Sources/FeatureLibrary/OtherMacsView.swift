@@ -27,16 +27,9 @@ public struct OtherMacsView: View {
 
             OtherMacsRows { macToRemove = $0 }
 
-            Color.clear
-                .frame(height: Theme.Spacing.pageBottom - ListPage.styleVertical)
-                .modifier(PageRow(top: 0, bottom: 0))
-                .accessibilityHidden(true)
+            ListPageBottom()
         }
-        .listStyle(.inset)
-        .scrollContentBackground(.hidden)
-        .alternatingRowBackgrounds(.disabled)
-        .safeAreaPadding(.horizontal, ListPage.scrollPadding)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .listPageStyle()
         .scrollingToolbarTitle(String(localized: "On Other Macs", bundle: #bundle))
         .libraryPageTitle(String(localized: "On Other Macs", bundle: #bundle))
         .acceptsAppListDrop()

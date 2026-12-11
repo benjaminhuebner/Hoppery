@@ -34,15 +34,6 @@ extension EnvironmentValues {
     @Entry public var requestUninstall = AppAction { _ in }
 }
 
-extension View {
-    /// Sets an app action from a closure: `.environment(\.requestUninstall) { id in … }`.
-    public func environment(
-        _ keyPath: WritableKeyPath<EnvironmentValues, AppAction>, _ run: @escaping @MainActor (AppID) -> Void
-    ) -> some View {
-        environment(keyPath, AppAction(run))
-    }
-}
-
 /// An app's right-click menu, the same everywhere the app appears.
 public struct AppContextMenu: View {
     let app: CatalogApp

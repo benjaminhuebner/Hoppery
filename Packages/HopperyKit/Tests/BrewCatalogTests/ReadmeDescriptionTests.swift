@@ -178,6 +178,62 @@ struct ReadmeDescriptionTests {
         }
     }
 
+    @Test func referenceLinksFindTheirDefinitions() throws {
+        let readme = """
+        Clipper keeps a history of everything you copy, so nothing you copied an hour ago is lost. Read the
+        [manual][Docs] and the [release  notes][] to see what it can do, or the [roadmap][plans] for what comes next.
+
+        [docs]: <https://clipper.example.com/manual> "The manual"
+           [Release Notes]: https://clipper.example.com/releases
+        [^1]: A footnote is not a link.
+        """
+        let text = try #require(describe(readme))
+        #expect(text.contains("[manual](https://clipper.example.com/manual)"), "the label matches without its case")
+        #expect(text.contains("[release notes](https://clipper.example.com/releases)"), "an indented definition")
+        #expect(text.contains("[roadmap][plans]"), "without a definition it stays text")
+        #expect(describe(readme.replacingOccurrences(of: "\n", with: "\r\n")) == text, "Windows line endings")
+    }
+
+    @Test func fencesCloseWithTheirOwnMarker() {
+        var fence = MarkdownFence()
+        let lines: [(Substring, MarkdownFence.Line)] = [
+            ("Text", .text),
+            ("```swift", .code),
+            ("let a = 1", .code),
+            ("~~~", .code),
+            ("``` swift", .code),
+            ("````", .closing),
+            ("After", .text),
+            ("  ~~~~ sh", .code),
+            ("~~~", .code),
+            ("~~~~~  ", .closing),
+            ("``", .text),
+        ]
+        for (line, expected) in lines {
+            #expect(fence.classify(line) == expected, "\(line)")
+        }
+    }
+
+    @Test func codeBlocksAreLeftOutOfTheDescription() throws {
+        let readme = """
+        Clipper keeps a history of everything you copy, so nothing you copied an hour ago is lost.
+
+        ~~~sh
+        clipper --paste 3
+        ```
+        ~~~
+
+        Every entry can be pinned, searched and pasted again with a shortcut you choose.
+
+            clipper --indented-code
+
+        It works with text, pictures and files alike.
+        """
+        let text = try #require(describe(readme))
+        #expect(text.contains("lost.") && text.contains("Every entry can be pinned") && text.contains("pictures and files"))
+        #expect(!text.contains("--paste") && !text.contains("--indented-code") && !text.contains("~~~"))
+    }
+
     @Test func releaseNotesLoseImagesAndHTML() {
         let body = """
         ## What's new

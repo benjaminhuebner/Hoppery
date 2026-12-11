@@ -60,7 +60,7 @@ struct SourceRow: View {
                 .help(source.isEnabled ? localized("Turn off \(source.name)") : localized("Turn on \(source.name)"))
             }
             if canReorder {
-                moreMenu
+                RowMoreMenu(label: localized("More options for \(source.name)")) { menuItems }
             }
         }
         .padding(.vertical, Theme.Spacing.xxs)
@@ -104,22 +104,6 @@ struct SourceRow: View {
     }
 
     // MARK: Controls
-
-    private var moreMenu: some View {
-        Menu {
-            menuItems
-        } label: {
-            Label(localized("More"), systemImage: "ellipsis.circle")
-                .labelStyle(.iconOnly)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.borderless)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .foregroundStyle(.brewTextSecondary)
-        .help(localized("More"))
-        .accessibilityLabel(localized("More options for \(source.name)"))
-    }
 
     @ViewBuilder
     private var menuItems: some View {

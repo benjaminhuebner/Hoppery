@@ -47,4 +47,32 @@ import Testing
         op.drain()
         #expect(op.log.count == 200)
     }
+
+    @Test func thePhaseCountsOnceABackendReportedOne() {
+        let op = BrewOperation(kind: .install, title: "Test")
+        #expect(op.reportedPhase == nil, "waiting is the operation's own placeholder")
+        op.markRunning()
+        #expect(op.reportedPhase == nil, "and so is starting")
+        op.apply(.phase("Downloading"))
+        #expect(op.reportedPhase == "Downloading")
+    }
+
+    @Test func theTranscriptMarksCommandLines() {
+        let op = BrewOperation(kind: .update, title: "Test")
+        op.markRunning()
+        op.apply(.command("brew upgrade --cask raycast"))
+        op.apply(.echo("Downloading Raycast", .stdout))
+        op.apply(.echo("Warning: slow mirror", .stderr))
+        #expect(op.transcript == "$ brew upgrade --cask raycast\nDownloading Raycast\nWarning: slow mirror")
+    }
+
+    @Test func aLongLogKeepsItsNewestLines() throws {
+        let op = BrewOperation(kind: .install, title: "Test")
+        op.markRunning()
+        let written = 20_000
+        for index in 0..<written { op.apply(.echo("line \(index)", .stdout)) }
+        #expect(op.log.count < written)
+        #expect(op.log.last?.text == "line \(written - 1)")
+        #expect(try #require(op.log.first).text == "line \(written - op.log.count)")
+    }
 }

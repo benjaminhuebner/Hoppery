@@ -38,14 +38,8 @@ private struct DiscoverPlaceholder: View {
             SectionDivider()
             SkeletonShape(width: 140, height: 20)
                 .padding(.bottom, Theme.Spacing.titleGap)
-            LazyVGrid(
-                columns: Array(
-                    repeating: GridItem(.flexible(), spacing: Theme.Spacing.itemGap, alignment: .top),
-                    count: columns
-                ),
-                alignment: .leading,
-                spacing: Theme.Spacing.itemRowGap
-            ) {
+            LazyVGrid(columns: GridItem.lockupColumns(columns), alignment: .leading,
+                      spacing: Theme.Spacing.itemRowGap) {
                 ForEach(0..<6, id: \.self) { _ in
                     LockupSkeleton()
                 }

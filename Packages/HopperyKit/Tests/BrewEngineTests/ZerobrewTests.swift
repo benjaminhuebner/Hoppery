@@ -8,6 +8,7 @@
 import BrewCore
 @testable import BrewEngine
 import Foundation
+import SQLite3
 import Testing
 
 @Suite("zerobrew parsing")
@@ -84,5 +85,41 @@ struct ZerobrewInstallerTests {
         let script = ZerobrewInstaller.adminSetupScript(directories: installer.requiredDirectories,
                                                         root: "/opt/zero brew", user: "jane doe")
         #expect(script == "/bin/mkdir -p '/opt/zero brew' '/opt/zero brew/store' '/opt/zero brew/db' '/opt/zero brew/cache' '/opt/zero brew/locks' '/opt/zero brew/bin' '/opt/zero brew/Cellar' && /usr/sbin/chown -R 'jane doe:staff' '/opt/zero brew'")
+    }
+}
+
+@Suite("zerobrew's database")
+struct ZerobrewDatabaseTests {
+    @Test func installDatesComeFromTheKegsTable() throws {
+        let directory = try TemporaryDirectory()
+        let path = directory.url.appending(path: "zb.sqlite3").path
+        var database: OpaquePointer?
+        #expect(sqlite3_open(path, &database) == SQLITE_OK)
+        let setUp = """
+            CREATE TABLE installed_kegs (name TEXT, installed_at INTEGER);
+            INSERT INTO installed_kegs VALUES ('ripgrep', 1750000000), ('jq', 0), (NULL, 1750000000);
+            """
+        #expect(sqlite3_exec(database, setUp, nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(database)
+
+        // A keg without a name or a date has none.
+        #expect(ZerobrewDatabase.installedDates(databasePath: path)
+            == ["ripgrep": Date(timeIntervalSince1970: 1_750_000_000)])
+    }
+
+    @Test func aMissingOrForeignFileHasNoDates() throws {
+        let directory = try TemporaryDirectory()
+        #expect(ZerobrewDatabase.installedDates(databasePath: directory.url.appending(path: "none.sqlite3").path).isEmpty)
+
+        let text = directory.url.appending(path: "notes.sqlite3")
+        try Data("not a database".utf8).write(to: text)
+        #expect(ZerobrewDatabase.installedDates(databasePath: text.path).isEmpty)
+
+        let other = directory.url.appending(path: "other.sqlite3").path
+        var database: OpaquePointer?
+        #expect(sqlite3_open(other, &database) == SQLITE_OK)
+        #expect(sqlite3_exec(database, "CREATE TABLE kegs (name TEXT);", nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(database)
+        #expect(ZerobrewDatabase.installedDates(databasePath: other).isEmpty)
     }
 }

@@ -37,6 +37,28 @@ struct GitHubLinksTests {
     }
 }
 
+/// A release's notes as the version history shows them.
+struct ReleaseMarkdownTests {
+    @Test func headingsRulesCommentsAndBookkeepingGo() {
+        let raw = "## What's Changed\r\n<!-- Release notes generated -->\r\n* Faster search (#1448)\r\n"
+            + "- [x] Dark mode for the editor (#12, #13)\n+ Fixes a crash\n---\n\n\n**Thanks** to everyone\n<!-- never closed"
+        #expect(ReleaseNotes.markdown(raw) == """
+            What's Changed
+
+            • Faster search
+            • Dark mode for the editor
+            • Fixes a crash
+
+            **Thanks** to everyone
+            """)
+    }
+
+    @Test func pullRequestLinksBecomeShortLinks() {
+        #expect(ReleaseNotes.markdown("* Fix in https://github.com/a/b/pull/42")
+            == "• Fix in [#42](https://github.com/a/b/pull/42)")
+    }
+}
+
 /// What an update row shows of a release's notes, and when the notes are only a link.
 struct ReleaseNotesTests {
     @Test func excerptDropsHeadingsAndBoilerplate() throws {

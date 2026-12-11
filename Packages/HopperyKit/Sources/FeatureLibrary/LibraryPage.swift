@@ -86,12 +86,6 @@ extension LibrarySectionHeader where Icon == EmptyView, Trailing == EmptyView {
     }
 }
 
-extension LibrarySectionHeader where Icon == EmptyView {
-    init(_ title: String, count: Int? = nil, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
-        self.init(title, count: count, subtitle: subtitle, icon: { EmptyView() }, trailing: trailing)
-    }
-}
-
 /// Expert mode's switch between casks and formulae on Updates and Installed, each segment with its side's count.
 /// Each page remembers its choice under its own key.
 struct LibraryKindSwitch: View {

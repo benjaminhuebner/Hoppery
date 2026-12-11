@@ -14,8 +14,6 @@ import SwiftUI
 /// swipes move one scroll position with one animation; slots repeat (`CarouselSlot`) so it loops endlessly. Without
 /// screenshots, the first candidate is an icon card of the same size.
 struct FeaturedHero: View {
-    @EnvironmentModel private var model
-
     /// The ground of the card without a screenshot.
     static let stage = Color.brewFill
     /// The card's corner radius; nonisolated for `HeroCardShape`.

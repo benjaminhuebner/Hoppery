@@ -143,6 +143,29 @@ struct CodeText: View {
     }
 }
 
+/// The ellipsis button at the end of a source's row, opening the row's menu.
+struct RowMoreMenu<Items: View>: View {
+    /// What VoiceOver reads; it names the row.
+    let label: LocalizedStringResource
+    @ViewBuilder let items: Items
+
+    var body: some View {
+        Menu {
+            items
+        } label: {
+            Label(localized("More"), systemImage: "ellipsis.circle")
+                .labelStyle(.iconOnly)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .foregroundStyle(.brewTextSecondary)
+        .help(localized("More"))
+        .accessibilityLabel(label)
+    }
+}
+
 // MARK: - Helpers
 
 extension HopperyModel {

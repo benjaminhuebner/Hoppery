@@ -130,3 +130,45 @@ struct ScriptProcessTests {
         #expect(!result.errorOutput.isEmpty)
     }
 }
+
+/// What the helper reads about the processes that ask it for something.
+@Suite struct ProcessTableTests {
+    @Test func knowsThisProcess() throws {
+        let pid = getpid()
+        #expect(ProcessTable.parent(of: pid) == getppid())
+        #expect(ProcessTable.owner(of: pid) == getuid())
+        let path = try #require(ProcessTable.executablePath(of: pid))
+        #expect(FileManager.default.isExecutableFile(atPath: path))
+        #expect(ProcessTable.ancestors(of: pid).first == getppid())
+    }
+
+    @Test func aProcessThatDoesNotExistHasNothing() {
+        // Above the highest pid macOS gives out.
+        let nobody: pid_t = 9_999_999
+        #expect(ProcessTable.parent(of: nobody) == nil)
+        #expect(ProcessTable.owner(of: nobody) == nil)
+        #expect(ProcessTable.executablePath(of: nobody) == nil)
+        #expect(ProcessTable.ancestors(of: nobody).isEmpty)
+    }
+
+    @Test func ancestorsStopAtLaunchdAtALoopAndAtTheLimit() {
+        let parents: [pid_t: pid_t] = [50: 40, 40: 30, 30: 1, 7: 8, 8: 7]
+        #expect(ProcessTable.ancestors(of: 50) { parents[$0] } == [40, 30])
+        #expect(ProcessTable.ancestors(of: 7) { parents[$0] } == [8, 7])
+        #expect(ProcessTable.ancestors(of: 50, limit: 1) { parents[$0] } == [40])
+    }
+}
+
+@Suite struct FileDigestTests {
+    private static let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+
+    @Test func aFilesDigestIsThatOfItsContents() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "hoppery-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data("abc".utf8).write(to: file)
+        #expect(try FileDigest.sha256Hex(of: file) == Self.abc)
+        #expect(Data("abc".utf8).sha256Hex == Self.abc)
+        try FileManager.default.removeItem(at: file)
+        #expect(throws: (any Error).self) { try FileDigest.sha256Hex(of: file) }
+    }
+}

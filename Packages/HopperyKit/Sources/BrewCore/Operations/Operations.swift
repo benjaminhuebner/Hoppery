@@ -96,7 +96,7 @@ public final class BrewOperation: Identifiable {
     public let title: String
     public let appID: AppID?
     public let sourceID: SourceID?
-    public let createdAt = Date()
+    public let createdAt = Date.now
 
     public private(set) var state: OperationState = .queued
     public private(set) var progress: Double?

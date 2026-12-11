@@ -25,8 +25,6 @@ struct HomepageImageFinder: Sendable {
 
     let session: URLSession
     static let maxHTMLBytes = 1024 * 1024
-    /// Enough of the file for ImageIO to read the pixel size (PNG IHDR, JPEG SOF after EXIF/ICC, HEIC ispe).
-    static let imageProbeBytes = 256 * 1024
     /// Pages often repeat one image under several tags; only the first few distinct ones are checked.
     static let maxCandidates = 3
     /// Page images checked at most, and screenshots taken from a page at most.
@@ -76,8 +74,8 @@ struct HomepageImageFinder: Sendable {
             .prefix(Self.maxPageProbes)
         for candidate in pageCandidates where pageShots.count < Self.maxPageScreenshots {
             switch await probe(candidate.url) {
-            case .some(let info?) where ScreenshotHeuristics.isReadmeScreenshot(info.info):
-                if digests.insert(info.digest).inserted { pageShots.append(candidate.url) }
+            case .some(let image?) where ScreenshotHeuristics.isReadmeScreenshot(image.info):
+                if digests.insert(image.digest).inserted { pageShots.append(candidate.url) }
             case .some:
                 continue
             case nil:
@@ -95,7 +93,7 @@ struct HomepageImageFinder: Sendable {
                   !skip.contains(url), url.host()?.lowercased() != "opengraph.githubassets.com",
                   !Self.isLikelyLogo(url), seen.insert(url).inserted else { continue }
             switch await probe(url) {
-            case .some(let info?) where Self.isAcceptable(width: info.info.width, height: info.info.height):
+            case .some(let image?) where Self.isAcceptable(width: image.info.width, height: image.info.height):
                 return .socialImage(url)
             case .some:
                 continue
@@ -112,26 +110,9 @@ struct HomepageImageFinder: Sendable {
         return words.contains(where: screenshotWords.contains)
     }
 
-    private struct ProbedImage {
-        var info: ScreenshotHeuristics.ImageInfo
-        var digest: String
-    }
-
-    /// The image's type and size from the start of the file. `.some(nil)` when it isn't an image, nil when it
-    /// couldn't be fetched for a transient reason.
-    private func probe(_ url: URL) async -> ProbedImage?? {
-        let request = CatalogHTTPClient.request(url, timeout: 20, userAgent: UserAgent.browser, accept: "image/*")
-        // Only the start of the file: the pixel size is in the header, and the carousel downloads the full image later.
-        let data: Data, response: HTTPURLResponse
-        do {
-            (data, response) = try await CatalogHTTPClient.fetchLimited(
-                request, maxBytes: Self.imageProbeBytes, deadline: 20, truncate: true, session: session,
-                delegate: RedirectPolicy(maxHops: 10, allowsHTTP: true))
-        } catch {
-            return CatalogFetchError.isTransient(error) ? nil : .some(nil)
-        }
-        guard let info = ScreenshotHeuristics.imageInfo(of: data) else { return .some(nil) }
-        return .some(ProbedImage(info: info, digest: "\(data.sha256Hex):\(response.expectedContentLength)"))
+    /// Only the start of the file: the pixel size is in the header, and the carousel downloads the full image later.
+    private func probe(_ url: URL) async -> ImageProbe?? {
+        await ImageProbe.fetch(url, userAgent: UserAgent.browser, session: session)
     }
 
     /// Named like a logo, icon, avatar or badge, an SVG, or served by an avatar or badge host.
