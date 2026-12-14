@@ -215,7 +215,8 @@ extension View {
     func unneededToolsRemovalDialog(isPresented: Binding<Bool>, count: Int, noun: KindNoun,
                                     remove: @escaping () -> Void) -> some View {
         confirmationDialog(Text("Remove \(noun.count(count))?", bundle: #bundle), isPresented: isPresented) {
-            Button(localized("Remove"), role: .destructive, action: remove)
+            // Confirms what the person chose, so not destructive-styled (red text is unreadable on the glass).
+            Button(localized("Remove"), action: remove)
             Button(localized("Cancel"), role: .cancel) {}
         } message: {
             Text("These came with \(noun.plural) you removed. Keep them if you use them in Terminal.", bundle: #bundle)

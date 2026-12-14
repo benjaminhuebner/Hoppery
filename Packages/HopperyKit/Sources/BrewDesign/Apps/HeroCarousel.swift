@@ -36,6 +36,9 @@ public struct HeroCarousel: View {
 
     // Nil until the first scroll (the first page).
     @State private var currentID: HeroItem.ID?
+    @State private var pageWidth: CGFloat = 0
+    /// The page a trackpad swipe began on.
+    @State private var swipeStart: Int?
 
     private static let arrowInset: CGFloat = 12
 
@@ -60,6 +63,16 @@ public struct HeroCarousel: View {
                             }
                         }
                         .scrollTargetLayout()
+                        .pageSwipeTracking(pitch: { pageWidth }) { began in
+                            if began { swipeStart = current }
+                        } onPage: { pages in
+                            let index = (swipeStart ?? current) + pages
+                            swipeStart = nil
+                            if items.indices.contains(index) { currentID = items[index].id }
+                        }
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.width } action: { _, width in
+                        pageWidth = width
                     }
                     .swipePaging(.paging)
                     .scrollPosition(id: $currentID)

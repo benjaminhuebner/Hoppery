@@ -80,7 +80,8 @@ public struct SourcesView: View {
         .confirmationDialog(removalTitle, isPresented: Binding(
             get: { !pendingRemoval.isEmpty }, set: { if !$0 { pendingRemoval = [] } }
         )) {
-            Button(localized("Remove"), role: .destructive) {
+            // Confirms what the person chose, so not destructive-styled (red text is unreadable on the glass).
+            Button(localized("Remove")) {
                 let names = pendingRemoval
                 pendingRemoval = []
                 run(names) { try await model.removeTap($0) }

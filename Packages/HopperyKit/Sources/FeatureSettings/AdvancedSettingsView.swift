@@ -64,7 +64,8 @@ struct AdvancedSettingsView: View {
         }
         .formStyle(.grouped)
         .confirmationDialog(Text("Reset All Settings?", bundle: #bundle), isPresented: $isConfirmingReset) {
-            Button(localized("Reset"), role: .destructive, action: resetSettings)
+            // Confirms what the person chose, so not destructive-styled (red text is unreadable on the glass).
+            Button(localized("Reset"), action: resetSettings)
             Button(localized("Cancel"), role: .cancel) {}
         } message: {
             // With the settings in iCloud the other Macs take the reset over.

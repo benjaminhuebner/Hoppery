@@ -124,8 +124,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.messageText = String(localized: "Hoppery Is Still Working")
         alert.informativeText = Self.quitWarning(for: model.activeOperations)
         alert.addButton(withTitle: String(localized: "Keep Running"))
-        alert.addButton(withTitle: String(localized: "Quit Anyway"))
-        alert.buttons[1].hasDestructiveAction = true
+        // Not destructive-styled: quitting is what the person chose, and red text on the alert's glass is unreadable
+        // over a red desktop.
+        alert.addButton(withTitle: String(localized: "Quit"))
         guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
         return cancelThenQuit(model.activeOperations)
     }

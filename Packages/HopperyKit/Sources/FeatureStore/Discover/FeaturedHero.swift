@@ -161,6 +161,23 @@ private struct FeaturedCarousel: View {
                     }
                 }
                 .scrollTargetLayout()
+                // A trackpad swipe pages by AppKit's own swipe tracking, which follows the fingers and finishes the
+                // turn from the swipe's speed; scrolling with snapping is left for a mouse and for "Swipe between
+                // pages" turned off.
+                .pageSwipeTracking(pitch: { motion.pitch }) { began in
+                    motion.isSwiping = began
+                    motion.isUnderHand = began
+                    guard began else { return }
+                    anchorUpdate?.cancel()
+                    motion.swipeStart = current ?? CarouselSlot.home(in: slots).id
+                } onPage: { pages in
+                    if let start = slots.firstIndex(where: { $0.id == motion.swipeStart }),
+                       slots.indices.contains(start + pages) {
+                        current = slots[start + pages].id
+                    }
+                    motion.swipeStart = nil
+                    settle()
+                }
             }
             // The shown card stands between the page margins; the gap leaves 28 pt of its neighbours in them.
             .contentMargins(.horizontal, Theme.Spacing.pageMargin, for: .scrollContent)
@@ -185,6 +202,8 @@ private struct FeaturedCarousel: View {
                 }
             }
             .onScrollPhaseChange { _, phase in
+                // The swipe tracking moves the row itself and settles it when it rests.
+                guard !motion.isSwiping else { return }
                 motion.isUnderHand = phase == .tracking || phase == .interacting || phase == .decelerating
                 if phase == .idle { settle() } else { anchorUpdate?.cancel() }
             }
@@ -197,6 +216,11 @@ private struct FeaturedCarousel: View {
             } action: { _, index in
                 guard motion.isUnderHand, slots.indices.contains(index), slots[index].id != current else { return }
                 current = slots[index].id
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.containerSize.width + HeroGeometry.cardGap
+            } action: { _, pitch in
+                motion.pitch = pitch
             }
             // A scroll view keeps its offset when its width changes, which puts another card in the middle; the shown
             // card is put back in the same update.
@@ -425,6 +449,12 @@ private struct CarouselSlot: Identifiable {
 @MainActor
 private final class CarouselMotion {
     var isUnderHand = false
+    /// A trackpad swipe moves the row (`pageSwipeTracking`), until it rests on a card.
+    var isSwiping = false
+    /// One card's place to the next one's, for a trackpad swipe (`pageSwipeTracking`).
+    var pitch: CGFloat = 0
+    /// The card shown when the trackpad swipe began.
+    var swipeStart: String?
 }
 
 /// Over a card that is the previous or the next one: veils it with the window's own ground, so the neighbours step

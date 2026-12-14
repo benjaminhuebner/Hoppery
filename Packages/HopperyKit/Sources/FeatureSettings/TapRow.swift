@@ -61,7 +61,8 @@ struct TapRow: View {
         .padding(.vertical, Theme.Spacing.xxs)
         .contextMenu { menuItems }
         .confirmationDialog(Text("Remove “\(tap.name)”?", bundle: #bundle), isPresented: $isConfirmingRemoval) {
-            Button(localized("Remove"), role: .destructive) { run { try await model.removeTap(tap.name) } }
+            // Confirms what the person chose, so not destructive-styled (red text is unreadable on the glass).
+            Button(localized("Remove")) { run { try await model.removeTap(tap.name) } }
             Button(localized("Cancel"), role: .cancel) {}
         } message: {
             Text("Its apps disappear from Hoppery.", bundle: #bundle)

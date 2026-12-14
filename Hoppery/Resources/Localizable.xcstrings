@@ -337,18 +337,18 @@
         }
       }
     },
-    "Quit Anyway" : {
+    "Quit" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trotzdem beenden"
+            "value" : "Beenden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter malgré tout"
+            "value" : "Quitter"
           }
         }
       }

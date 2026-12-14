@@ -31,7 +31,8 @@ private struct CloudListRemovalAlert: ViewModifier {
             isPresented: Binding(get: { mac != nil }, set: { if !$0 { mac = nil } }),
             presenting: mac
         ) { mac in
-            Button(localized("Remove"), role: .destructive) {
+            // Confirms what the person chose, so not destructive-styled (red text is unreadable on the glass).
+            Button(localized("Remove")) {
                 model.removeAppListFromICloud(mac.id)
                 onRemoved()
             }
