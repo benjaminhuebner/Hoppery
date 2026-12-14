@@ -8,14 +8,13 @@
 import BrewCore
 import Foundation
 
-/// Installs Homebrew: on Apple silicon the signed `Homebrew.pkg` from the latest GitHub release, checked against its
-/// published SHA-256 (the pkg is Apple silicon only); on Intel `install.sh` with `NONINTERACTIVE=1` and askpass.
+/// Installs Homebrew from the signed `Homebrew.pkg` of the latest GitHub release, checked against its published
+/// SHA-256.
 struct HomebrewInstaller: Sendable {
     let executor: any CommandExecuting
 
     static let repository = "Homebrew/brew"
     static let packageAssetName = "Homebrew.pkg"
-    static let installScriptURL = URL(string: "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh")
 
     func installFromPackage(reporter: OperationReporter) async throws {
         reporter.phase(String(localized: "Checking for the latest Homebrew", bundle: #bundle))
@@ -78,29 +77,6 @@ struct HomebrewInstaller: Sendable {
 
     /// What `BrewError.notFound` names when the installer isn't there.
     static var installerName: String { String(localized: "Homebrew’s installer", bundle: #bundle) }
-
-    func installWithScript(reporter: OperationReporter) async throws {
-        guard let scriptURL = Self.installScriptURL else { throw BrewError.notFound(Self.installerName) }
-        reporter.phase(String(localized: "Downloading the Homebrew installer", bundle: #bundle))
-        let workDir = try Downloader.makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: workDir) }
-        let localScript = workDir.appending(path: "install.sh")
-        try await Downloader.download(from: scriptURL, to: localScript)
-        guard let head = try? String(contentsOf: localScript, encoding: .utf8), head.hasPrefix("#!/bin/bash") else {
-            throw BrewError.verificationFailed(String(localized: "Couldn’t verify Homebrew’s installer, so it wasn’t run. Try again later.", bundle: #bundle))
-        }
-
-        reporter.phase(String(localized: "Installing Homebrew", bundle: #bundle))
-        reporter.info(String(localized: "On an Intel Mac, Homebrew installs with its own script. This can take a while, especially when Apple’s command line tools are installed too.", bundle: #bundle))
-        var extra = ["NONINTERACTIVE": "1"]
-        if let askpass = AskpassHelper.forSudo() { extra["SUDO_ASKPASS"] = askpass.path }
-        let command = ShellCommand(executable: "/bin/bash", arguments: [localScript.path],
-                                   environment: ShellEnvironment.base(extra: extra))
-        try await StreamedCommand.run(command, executor: executor,
-                                      parser: BrewOutputParser(tool: .homebrew, activity: .maintenance),
-                                      token: nil, reporter: reporter)
-        try await verifyInstallation(at: HomebrewBackend.intelLocation, reporter: reporter)
-    }
 
     /// The line `rootInstallScript` prints when the copy no longer matches the checked one.
     static let changedInstallerLine =

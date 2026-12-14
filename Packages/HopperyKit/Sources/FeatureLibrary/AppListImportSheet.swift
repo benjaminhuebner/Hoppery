@@ -550,6 +550,7 @@ private struct NoteLine<Action: View>: View {
                 .layoutPriority(1)
             Spacer(minLength: Theme.Spacing.m)
             action
+                .fixedSize()
         }
     }
 }

@@ -164,19 +164,19 @@ extension BrewOutputParser {
                 // Without a package to sit next to, the app in the way is named by its file.
                 if token == nil,
                    let app = firstQuoted(in: line).map({ URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent }) {
-                    return failed(String(localized: "Couldn’t install \(app) because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle))
+                    return failed(String(localized: "Couldn’t install \(app) because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy.", bundle: #bundle))
                 }
                 return failed(subject.say(
-                    String(localized: "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle),
-                    tool: String(localized: "Couldn’t install this tool because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle),
-                    app: String(localized: "Couldn’t install this app because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy.", bundle: #bundle)))
+                    String(localized: "Couldn’t install it because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t install this tool because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy.", bundle: #bundle),
+                    app: String(localized: "Couldn’t install this app because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy.", bundle: #bundle)))
             }
             if find("is different from the one being installed") != nil {
                 // Adopt refused; Homebrew's line with both versions stays in the output.
                 return failed(subject.say(
-                    String(localized: "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle),
-                    tool: String(localized: "Couldn’t keep this tool up to date because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle),
-                    app: String(localized: "Couldn’t keep this app up to date because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle)))
+                    String(localized: "Couldn’t manage it with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle),
+                    tool: String(localized: "Couldn’t manage this tool with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle),
+                    app: String(localized: "Couldn’t manage this app with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again.", bundle: #bundle)))
             }
             // "Refusing to load cask user/tap/name from untrusted tap user/tap.": the model asks about the tap
             // (`TapTrust`), so the message names it instead of Homebrew's `brew trust` fix.
@@ -206,14 +206,8 @@ extension BrewOutputParser {
                     app: String(localized: "Couldn’t remove this app because \(list) need it. Remove them first.", bundle: #bundle)))
             }
             if let line = find("depends on hardware architecture") {
-                // "… but you are running {:type=>:intel, :bits=>64}." / "… running arm64."
+                // "… but you are running {:type=>:arm, :bits=>64}."
                 let running = line.range(of: "you are running").map { line[$0.upperBound...].lowercased() } ?? ""
-                if running.contains("intel") || running.contains("x86") {
-                    return .unsupported(subject.say(
-                        String(localized: "Couldn’t install it because it isn’t available for Intel-based Macs.", bundle: #bundle),
-                        tool: String(localized: "Couldn’t install this tool because it isn’t available for Intel-based Macs.", bundle: #bundle),
-                        app: String(localized: "Couldn’t install this app because it isn’t available for Intel-based Macs.", bundle: #bundle)))
-                }
                 if running.contains("arm") {
                     return .unsupported(subject.say(
                         String(localized: "Couldn’t install it because it isn’t available for Macs with Apple silicon.", bundle: #bundle),

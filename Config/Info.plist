@@ -2,9 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Never under Rosetta on Apple silicon: Homebrew started from a translated process reads the Intel variant of casks. -->
-	<key>LSRequiresNativeExecution</key>
-	<true/>
 	<!-- Sparkle: the feed is attached to the newest GitHub release, signed like every update in it. -->
 	<key>SUFeedURL</key>
 	<string>https://github.com/benjaminhuebner/Hoppery/releases/latest/download/appcast.xml</string>

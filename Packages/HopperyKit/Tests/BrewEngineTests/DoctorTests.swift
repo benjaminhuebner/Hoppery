@@ -173,7 +173,6 @@ struct DoctorTests {
         #expect(remedy("Your Command Line Tools are too outdated.\n") == .notice(.developerToolsOutdated))
         #expect(remedy("Your Xcode (15.0) at /Applications/Xcode.app is too outdated.\n") == .notice(.xcodeOutdated))
         #expect(remedy("You are using macOS 13.\nWe (and Apple) do not provide support for this old version.\n") == .notice(.macOSUnsupported))
-        #expect(remedy("You are using macOS on Intel x86_64.\nWe do not provide support for this platform (as-of September 2026, announced August 2025).\n") == .notice(.intelUnsupported))
         // A pre-release macOS is the user's own choice: logged only.
         #expect(remedy("You are using macOS 28.\nWe do not provide support for this pre-release version.\n") == .log)
         // Only a newer release available: Software Update says so itself.

@@ -99,7 +99,7 @@ struct BatchUpgradeTests {
         let result = router.result
         let lane = try #require(result.lane("rectangle"))
         let error = result.failure(of: lane, exitCode: 1, command: "brew upgrade --cask firefox rectangle")
-        #expect(error.errorDescription?.contains("Keep Up to Date with Hoppery") == true)
+        #expect(error.errorDescription?.contains("Manage with Hoppery") == true)
         #expect(result.lane("firefox")?.parser.errorLines.isEmpty == true)
     }
 
@@ -216,7 +216,7 @@ struct BatchUpgradeTests {
             Issue.record("rectangle should have failed")
             return
         }
-        #expect(error.brewMessage.contains("Keep Up to Date with Hoppery"))
+        #expect(error.brewMessage.contains("Manage with Hoppery"))
     }
 
     @Test("Formulae run as their own `brew upgrade --formula`")

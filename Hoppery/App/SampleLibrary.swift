@@ -8,6 +8,7 @@
 #if DEBUG
 import BrewCore
 import Foundation
+import Synchronization
 
 /// `-debugSampleLibrary YES` (safe mode): a made-up Homebrew library in place of this Mac's apps, updates and app
 /// data, so pictures of the store show nobody's own Mac.
@@ -53,7 +54,18 @@ nonisolated enum SampleLibrary {
         entries.map {
             InstalledPackage(appID: .cask($0.cask), sourceID: .homebrew, token: $0.cask, kind: .cask,
                              installedVersion: $0.version, bundleIdentifier: $0.bundleID)
+        } + played.withLock { $0 }
+    }
+
+    /// Casks a played install finished in this run; they count as installed like the sample apps.
+    private static let played = Mutex<[InstalledPackage]>([])
+
+    static func recordInstall(token: String, appName: String?, version: String) {
+        played.withLock {
+            $0.append(InstalledPackage(appID: .cask(token), sourceID: .homebrew, token: token, kind: .cask,
+                                       installedVersion: version))
         }
+        if let appName { SampleAppBundles.bundles?[appName.lowercased()] = folder.appending(path: appName) }
     }
 
     fileprivate static var updates: [PendingUpdate] {

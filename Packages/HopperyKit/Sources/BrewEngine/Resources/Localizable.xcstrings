@@ -657,19 +657,19 @@
         }
       }
     },
-    "Couldn’t install %@ because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
-      "comment" : "%@ is an app’s name. “Keep Up to Date with Hoppery” is a menu item.",
+    "Couldn’t install %@ because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy." : {
+      "comment" : "%@ is an app’s name. “Manage with Hoppery” is a menu item.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+            "value" : "%@ konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery verwalten“, um deine Kopie zu verwenden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’installer %@, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+            "value" : "Impossible d’installer %@, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Gérer avec Hoppery » pour utiliser votre copie."
           }
         }
       }
@@ -745,19 +745,19 @@
         }
       }
     },
-    "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
-      "comment" : "Shown beside the app. “Keep Up to Date with Hoppery” is a menu item.",
+    "Couldn’t install it because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy." : {
+      "comment" : "Shown beside the app. “Manage with Hoppery” is a menu item.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoppery konnte es nicht installieren, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+            "value" : "Hoppery konnte es nicht installieren, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery verwalten“, um deine Kopie zu verwenden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de l’installer, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+            "value" : "Impossible de l’installer, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Gérer avec Hoppery » pour utiliser votre copie."
           }
         }
       }
@@ -775,23 +775,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de l’installer, car cette version de macOS n’est pas prise en charge."
-          }
-        }
-      }
-    },
-    "Couldn’t install it because it isn’t available for Intel-based Macs." : {
-      "comment" : "Shown beside the app or tool.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoppery konnte es nicht installieren, weil es für Macs mit Intel-Prozessor nicht verfügbar ist."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de l’installer, car il n’en existe pas de version pour les Mac avec processeur Intel."
           }
         }
       }
@@ -971,18 +954,18 @@
         }
       }
     },
-    "Couldn’t install this app because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
+    "Couldn’t install this app because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese App konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+            "value" : "Diese App konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery verwalten“, um deine Kopie zu verwenden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’installer cette app, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+            "value" : "Impossible d’installer cette app, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Gérer avec Hoppery » pour utiliser votre copie."
           }
         }
       }
@@ -999,22 +982,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’installer cette app, car elle ne fonctionne pas avec cette version de macOS."
-          }
-        }
-      }
-    },
-    "Couldn’t install this app because it isn’t available for Intel-based Macs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese App konnte nicht installiert werden, weil Macs mit Intel-Prozessor nicht unterstützt werden."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’installer cette app, car elle n’est pas disponible pour les Mac avec processeur Intel."
           }
         }
       }
@@ -1170,18 +1137,18 @@
         }
       }
     },
-    "Couldn’t install this tool because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy." : {
+    "Couldn’t install this tool because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Tool konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery aktuell halten“, um deine Kopie zu verwenden."
+            "value" : "Dieses Tool konnte nicht installiert werden, weil bereits eine Kopie im Ordner „Programme“ liegt. Wähle „Mit Hoppery verwalten“, um deine Kopie zu verwenden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’installer cet outil, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Maintenir à jour avec Hoppery » pour utiliser votre copie."
+            "value" : "Impossible d’installer cet outil, car une copie se trouve déjà dans votre dossier Applications. Choisissez « Gérer avec Hoppery » pour utiliser votre copie."
           }
         }
       }
@@ -1198,22 +1165,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’installer cet outil, car il ne fonctionne pas avec cette version de macOS."
-          }
-        }
-      }
-    },
-    "Couldn’t install this tool because it isn’t available for Intel-based Macs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Tool konnte nicht installiert werden, weil Macs mit Intel-Prozessor nicht unterstützt werden."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’installer cet outil, car il n’est pas disponible pour les Mac avec processeur Intel."
           }
         }
       }
@@ -1369,67 +1320,67 @@
         }
       }
     },
-    "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again." : {
+    "Couldn’t manage it with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again." : {
       "comment" : "Shown beside the app.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoppery kann es nicht aktuell halten, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
+            "value" : "Hoppery kann es nicht verwalten, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de le maintenir à jour, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-le de nouveau."
+            "value" : "Impossible de le gérer avec Hoppery, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-le de nouveau."
           }
         }
       }
     },
-    "Couldn’t keep this app up to date because your copy is a different version. Move your copy to the Trash, then get it again." : {
+    "Couldn’t manage this app with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese App konnte nicht aktuell gehalten werden, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
+            "value" : "Hoppery kann diese App nicht verwalten, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de maintenir cette app à jour, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-la de nouveau."
+            "value" : "Impossible de gérer cette app avec Hoppery, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-la de nouveau."
           }
         }
       }
     },
-    "Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way." : {
+    "Couldn’t manage this app with zerobrew. Use Homebrew for apps you installed another way." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese App kann nicht mit zerobrew aktuell gehalten werden. Verwende Homebrew für Apps, die du auf andere Weise installiert hast."
+            "value" : "zerobrew kann diese App nicht verwalten. Verwende Homebrew für Apps, die du auf andere Weise installiert hast."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de maintenir cette app à jour avec zerobrew. Utilisez Homebrew pour les apps installées d’une autre manière."
+            "value" : "Impossible de gérer cette app avec zerobrew. Utilisez Homebrew pour les apps installées d’une autre manière."
           }
         }
       }
     },
-    "Couldn’t keep this tool up to date because your copy is a different version. Move your copy to the Trash, then get it again." : {
+    "Couldn’t manage this tool with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Tool konnte nicht aktuell gehalten werden, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade sie dann erneut."
+            "value" : "Hoppery kann dieses Tool nicht verwalten, weil deine Kopie eine andere Version ist. Lege deine Kopie in den Papierkorb und lade es dann erneut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de maintenir cet outil à jour, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-le de nouveau."
+            "value" : "Impossible de gérer cet outil avec Hoppery, car la version de votre copie est différente. Placez votre copie dans la corbeille, puis obtenez-le de nouveau."
           }
         }
       }
@@ -2062,22 +2013,6 @@
         }
       }
     },
-    "Couldn’t verify Homebrew’s installer, so it wasn’t run. Try again later." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Installationsprogramm von Homebrew wurde nicht ausgeführt, weil es nicht überprüft werden konnte. Versuche es später erneut."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le programme d’installation de Homebrew n’a pas pu être vérifié et n’a donc pas été exécuté. Réessayez plus tard."
-          }
-        }
-      }
-    },
     "Couldn’t verify the download. Try again later." : {
       "localizations" : {
         "de" : {
@@ -2220,23 +2155,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Téléchargement de Homebrew %1$@ depuis %2$@"
-          }
-        }
-      }
-    },
-    "Downloading the Homebrew installer" : {
-      "comment" : "Status of an app’s install, update or removal. Views add “…”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installationsprogramm von Homebrew wird geladen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargement du programme d’installation de Homebrew"
           }
         }
       }
@@ -3002,22 +2920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
-          }
-        }
-      }
-    },
-    "On an Intel Mac, Homebrew installs with its own script. This can take a while, especially when Apple’s command line tools are installed too." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf einem Mac mit Intel-Prozessor installiert sich Homebrew mit einem eigenen Skript. Das kann eine Weile dauern, vor allem wenn auch die Befehlszeilen-Tools von Apple installiert werden."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur un Mac Intel, Homebrew s’installe avec son propre script. Cela peut prendre un moment, surtout si les outils en ligne de commande d’Apple sont installés en même temps."
           }
         }
       }

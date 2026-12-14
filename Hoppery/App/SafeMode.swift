@@ -123,7 +123,6 @@ nonisolated private struct ReadOnlyBackend: PackageBackend {
         case "toolsOutdated": return .developerToolsOutdated
         case "xcode": return .xcodeOutdated
         case "macos": return .macOSUnsupported
-        case "intel": return .intelUnsupported
         default: return nil
         }
     }
@@ -171,7 +170,7 @@ nonisolated private struct ReadOnlyBackend: PackageBackend {
     /// `-safeModeOutcome success`. An install from an untrusted tap stops first, as the real one does.
     private func simulate(_ action: PackageAction, token: String, kind: PackageKind, reporter: OperationReporter) async throws {
         let name = kind == .cask ? "Cask \(token)" : "Bottle \(token)"
-        reporter.phase("Preparing")
+        reporter.phase(simulatedPhase("Preparing"))
         if action == .install, let tap = await untrustedTap(of: token, kind: kind) {
             throw BrewError.commandFailed(command: "brew info --json=v2 \(token)", exitCode: 1,
                                           message: TapTrust.refusal(tap: tap))
@@ -182,30 +181,44 @@ nonisolated private struct ReadOnlyBackend: PackageBackend {
             : base.commandPreview(action, token: token, kind: kind)
         reporter.command(commandLine)
         let journal = CommandJournal.begin(commandLine: commandLine)
-        defer { journal.end(exitCode: nil, failure: "simulated in safe mode") }
+        let looksReal = LaunchOptions.sampleLibrary && LaunchOptions.safeModeOutcome == "success"
+        defer { looksReal ? journal.end(exitCode: 0) : journal.end(exitCode: nil, failure: "simulated in safe mode") }
+        let version = LaunchOptions.simulatedVersion ?? "1.0"
         try await Task.sleep(for: .seconds(LaunchOptions.preparingSeconds))
         reporter.output("==> Fetching downloads for: \(token)")
-        reporter.phase("Downloading")
-        let megabytes = 48.0
+        reporter.phase(simulatedPhase("Downloading"))
+        let megabytes = LaunchOptions.downloadMegabytes ?? 48.0
         for step in 1...60 {
             try await Task.sleep(for: .milliseconds(90))
             let fraction = Double(step) / 60
             reporter.progress(fraction * 0.85)
             if step % 12 == 0 {
-                reporter.output(String(format: "⠙ %@ (1.0)  Downloading %5.1fMB/%5.1fMB", name, fraction * megabytes, megabytes))
+                reporter.output(String(format: "⠙ %@ (%@)  Downloading %5.1fMB/%5.1fMB", name, version, fraction * megabytes, megabytes))
             }
         }
-        reporter.output(String(format: "✔︎ %@ (1.0)  Verified %5.1fMB/%5.1fMB", name, megabytes, megabytes))
-        reporter.phase("Installing")
+        reporter.output(String(format: "✔︎ %@ (%@)  Verified %5.1fMB/%5.1fMB", name, version, megabytes, megabytes))
+        reporter.phase(simulatedPhase("Installing"))
         reporter.progress(0.88)
         reporter.output("==> Installing \(name)")
         try await Task.sleep(for: .milliseconds(900))
-        reporter.phase(kind == .cask ? "Moving to Applications" : "Setting up")
+        reporter.phase(simulatedPhase(kind == .cask ? "Moving to Applications" : "Setting up"))
         reporter.progress(0.93)
-        reporter.output(kind == .cask ? "==> Moving App to '/Applications'" : "==> Linking \(token)")
+        if kind == .cask {
+            let app = LaunchOptions.simulatedAppName
+            reporter.output(app.map { "==> Moving App '\($0)' to '/Applications/\($0)'" } ?? "==> Moving App to '/Applications'")
+        } else {
+            reporter.output("==> Linking \(token)")
+        }
         try await Task.sleep(for: .milliseconds(700))
         guard LaunchOptions.safeModeOutcome == "success" else { throw SafeMode.refusal }
-        reporter.output("Safe mode: nothing was installed.", stream: .info)
+        if looksReal, kind == .cask {
+            SampleLibrary.recordInstall(token: token, appName: LaunchOptions.simulatedAppName, version: version)
+            reporter.output("🍺  \(token) was successfully installed!")
+            // The reporter's lines reach the console after a moment; the command's end line follows them.
+            try await Task.sleep(for: .milliseconds(250))
+        } else {
+            reporter.output("Safe mode: nothing was installed.", stream: .info)
+        }
     }
 
     /// Plays updates started together the way Homebrew runs them (one command for all, the downloads side by side,
@@ -239,13 +252,13 @@ nonisolated private struct ReadOnlyBackend: PackageBackend {
         }
 
         for item in items {
-            item.reporter.phase("Preparing")
+            item.reporter.phase(simulatedPhase("Preparing"))
             item.reporter.command(commandLine)
             item.reporter.echo("==> Fetching downloads for: \(items.map(\.token).joined(separator: ", "))")
         }
         try? await Task.sleep(for: .milliseconds(1200))
         // Downloads side by side, each at its own pace.
-        for item in items { item.reporter.phase("Downloading") }
+        for item in items { item.reporter.phase(simulatedPhase("Downloading")) }
         for step in 1...80 {
             try? await Task.sleep(for: .milliseconds(90))
             dropCancelled()
@@ -256,20 +269,20 @@ nonisolated private struct ReadOnlyBackend: PackageBackend {
         }
         for item in items where live(item) {
             item.reporter.echo("✔︎ \(item.kind == .cask ? "Cask" : "Bottle") \(item.token) (1.0)  Verified")
-            item.reporter.phase("Waiting to install")
+            item.reporter.phase(simulatedPhase("Waiting to install"))
         }
         // Installs one after another.
         for item in items {
             dropCancelled()
             guard live(item) else { continue }
             item.reporter.echo("==> Upgrading \(item.token)")
-            item.reporter.phase("Installing")
+            item.reporter.phase(simulatedPhase("Installing"))
             item.reporter.progress(0.88)
             try? await Task.sleep(for: .milliseconds(900))
-            item.reporter.phase(item.kind == .cask ? "Moving to Applications" : "Setting up")
+            item.reporter.phase(simulatedPhase(item.kind == .cask ? "Moving to Applications" : "Setting up"))
             item.reporter.progress(0.93)
             try? await Task.sleep(for: .milliseconds(700))
-            item.reporter.phase("Finishing")
+            item.reporter.phase(simulatedPhase("Finishing"))
             item.reporter.progress(0.99)
             outcomes[item.token] = success ? .succeeded : .failed(SafeMode.refusal)
             // As Homebrew's success line does: the app's row finishes while the others still install.
@@ -282,6 +295,12 @@ nonisolated private struct ReadOnlyBackend: PackageBackend {
         }
         return outcomes
     }
+}
+
+/// A phase name in the shown language, as Homebrew's output parser reports it (BrewEngine's catalog).
+nonisolated private func simulatedPhase(_ name: String) -> String {
+    let bundle = Bundle.main.url(forResource: "HopperyKit_BrewEngine", withExtension: "bundle").flatMap(Bundle.init(url:))
+    return bundle?.localizedString(forKey: name, value: name, table: nil) ?? name
 }
 
 nonisolated private struct ReadOnlyLeftovers: LeftoverService {

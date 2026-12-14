@@ -204,7 +204,7 @@ extension HomebrewBackend {
             }
             return await checkHealth(HealthCheckRequest(trigger: .requested, allowsAdministratorPrompt: true),
                                      reporter: reporter)
-        case .developerToolsOutdated, .xcodeOutdated, .macOSUnsupported, .intelUnsupported:
+        case .developerToolsOutdated, .xcodeOutdated, .macOSUnsupported:
             throw BrewError.unsupported(String(localized: "Couldn’t change that from Hoppery.", bundle: #bundle))
         }
     }

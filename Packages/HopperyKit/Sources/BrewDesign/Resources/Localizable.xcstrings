@@ -777,22 +777,6 @@
         }
       }
     },
-    "Homebrew no longer supports Intel Macs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew unterstützt keine Intel-Macs mehr"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Homebrew ne prend plus en charge les Mac Intel"
-          }
-        }
-      }
-    },
     "Homebrew’s folders need a repair. Hoppery can do it with your password." : {
       "localizations" : {
         "de" : {
@@ -955,22 +939,6 @@
         }
       }
     },
-    "Keep Up to Date with Hoppery" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Hoppery aktuell halten"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenir à jour avec Hoppery"
-          }
-        }
-      }
-    },
     "Last checked %@" : {
       "comment" : "The variable is a relative time such as “5 min ago”, “yesterday” or “on Jun 12, 2025”.",
       "localizations" : {
@@ -1020,18 +988,18 @@
         }
       }
     },
-    "Most apps still install, but problems on this Mac won’t be fixed." : {
+    "Manage with Hoppery" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die meisten Apps lassen sich weiter installieren, aber Probleme auf diesem Mac werden nicht mehr behoben."
+            "value" : "Mit Hoppery verwalten"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La plupart des apps s’installent encore, mais les problèmes sur ce Mac ne seront plus corrigés."
+            "value" : "Gérer avec Hoppery"
           }
         }
       }

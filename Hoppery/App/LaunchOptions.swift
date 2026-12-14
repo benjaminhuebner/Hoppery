@@ -29,7 +29,7 @@ import SwiftUI
 ///     -safeModeOutcome success    a simulated install finishes instead of being refused
 ///     -debugSampleLibrary YES     safe mode: sample apps, updates and app data instead of this Mac's (`SampleLibrary`)
 ///     -debugXcodeLicense YES      Xcode's license counts as not accepted until Agree
-///     -debugHomebrewNotice permissions|tools|toolsOutdated|xcode|macos|intel   (safe mode)
+///     -debugHomebrewNotice permissions|tools|toolsOutdated|xcode|macos         (safe mode)
 ///     -debugAppManagement allowed|notAllowed|cannotTell                        (safe mode)
 ///     -debugAppDataFullDiskAccess YES|NO   only Full Disk Access gives other apps' data (default: macOS 27)
 ///     -debugAppData allowed|notAllowed|cannotTell                            (safe mode)
@@ -39,6 +39,8 @@ import SwiftUI
 ///     -debugBanner done|info|problem   a sample toast after `-debugBannerDelay` seconds
 ///     -debugInstall cask:firefox  safe mode: plays an install once the catalog is loaded
 ///     -debugPreparing 6           seconds a played install stays in "Preparing"
+///     -debugDownloadMB 160.8      the size of a played install's download
+///     -debugVersion 1.4.0 -debugAppName Ghostty.app   what a played install prints
 ///     -debugRequestUninstall cask:firefox
 ///     -debugSidebarNeverSettles YES   (`SidebarWidthPin`)
 ///     -debugLooksActive YES       (`DebugLooksActive`)
@@ -109,6 +111,13 @@ enum LaunchOptions {
     }
     nonisolated static var debugCloudLists: Bool { defaults.bool(forKey: "debugCloudLists") }
     nonisolated static var sampleLibrary: Bool { defaults.bool(forKey: "debugSampleLibrary") }
+    /// The size of safe mode's played download, in MB.
+    nonisolated static var downloadMegabytes: Double? {
+        defaults.object(forKey: "debugDownloadMB") == nil ? nil : defaults.double(forKey: "debugDownloadMB")
+    }
+    /// The version and app name safe mode's played install prints.
+    nonisolated static var simulatedVersion: String? { defaults.string(forKey: "debugVersion") }
+    nonisolated static var simulatedAppName: String? { defaults.string(forKey: "debugAppName") }
     nonisolated static var sampleUpdateDates: Bool { defaults.bool(forKey: "debugSampleUpdateDates") }
 
     /// Set once the launch actions ran, so reopening the main window doesn't run them again.

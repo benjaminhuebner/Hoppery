@@ -57,8 +57,6 @@ public enum HomebrewNotice: String, Codable, Sendable, Hashable, CaseIterable {
     case xcodeOutdated
     /// This macOS version is too old for Homebrew (`check_for_unsupported_macos`, tier 3).
     case macOSUnsupported
-    /// Homebrew no longer supports Intel Macs (`check_for_unsupported_macos`, tier 3).
-    case intelUnsupported
 
     /// The order the card picks from when there are several.
     public static var priority: [HomebrewNotice] { allCases }
@@ -67,7 +65,7 @@ public enum HomebrewNotice: String, Codable, Sendable, Hashable, CaseIterable {
     public var hasAction: Bool {
         switch self {
         case .repairNeedsPermission, .developerToolsMissing, .developerToolsOutdated: true
-        case .xcodeOutdated, .macOSUnsupported, .intelUnsupported: false
+        case .xcodeOutdated, .macOSUnsupported: false
         }
     }
 }

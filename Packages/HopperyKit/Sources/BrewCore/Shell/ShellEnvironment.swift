@@ -73,13 +73,4 @@ public enum ShellEnvironment {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
-
-    public static var isAppleSilicon: Bool {
-        var sysinfo = utsname()
-        uname(&sysinfo)
-        let machine = withUnsafePointer(to: &sysinfo.machine) {
-            $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
-        }
-        return machine.hasPrefix("arm64")
-    }
 }

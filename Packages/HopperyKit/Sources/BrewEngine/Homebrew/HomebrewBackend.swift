@@ -14,9 +14,7 @@ public struct HomebrewBackend: PackageBackend {
     public var kind: SourceKind { .homebrew }
 
     static let appleSiliconLocation = "/opt/homebrew/bin/brew"
-    static let intelLocation = "/usr/local/bin/brew"
-    /// Standard locations, Apple silicon first.
-    static let defaultLocations = [appleSiliconLocation, intelLocation]
+    static let defaultLocations = [appleSiliconLocation]
 
     static let queryTimeout: Duration = .seconds(180)
     static let versionTimeout: Duration = .seconds(20)
@@ -376,11 +374,7 @@ public struct HomebrewBackend: PackageBackend {
             return
         }
         let installer = HomebrewInstaller(executor: executor)
-        if ShellEnvironment.isAppleSilicon {
-            try await installer.installFromPackage(reporter: reporter)
-        } else {
-            try await installer.installWithScript(reporter: reporter)
-        }
+        try await installer.installFromPackage(reporter: reporter)
         // The queries that follow would otherwise all start installing Portable Ruby at once.
         if let path = executablePath { await setUpRuby(at: path, reporter: reporter) }
     }

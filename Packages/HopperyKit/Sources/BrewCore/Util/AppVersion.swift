@@ -15,11 +15,10 @@ public enum AppVersion {
     /// "1.0 (42)".
     public static var display: String { "\(version) (\(build))" }
 
-    /// "macOS 26.1.0, Apple silicon".
+    /// "macOS 26.1.0".
     public static var system: String {
         let version = ProcessInfo.processInfo.operatingSystemVersion
-        let chip = ShellEnvironment.isAppleSilicon ? "Apple silicon" : "Intel"
-        return "macOS \(version.majorVersion).\(version.minorVersion).\(version.patchVersion), \(chip)"
+        return "macOS \(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
     }
 
     private static func string(_ key: String) -> String? {

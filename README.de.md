@@ -54,7 +54,7 @@ Hoppery ist eine kostenlose, quelloffene grafische Oberfläche für [Homebrew](h
 
 ## Installation
 
-Hoppery erfordert macOS 26 oder neuer. Lade `Hoppery.dmg` von der [Release-Seite](https://github.com/benjaminhuebner/Hoppery/releases/latest) oder installiere Hoppery mit Homebrew:
+Hoppery erfordert macOS 26 oder neuer und einen Mac mit Apple Chip. Lade `Hoppery.dmg` von der [Release-Seite](https://github.com/benjaminhuebner/Hoppery/releases/latest) oder installiere Hoppery mit Homebrew:
 
 ```sh
 brew install --cask benjaminhuebner/tap/hoppery

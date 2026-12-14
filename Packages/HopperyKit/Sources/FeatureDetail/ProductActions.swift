@@ -124,7 +124,7 @@ private struct ProductActionsMenu: View {
             }
             if canAdopt {
                 Divider()
-                Button(localized("Keep Up to Date with Hoppery"), systemImage: "shippingbox") {
+                Button(localized("Manage with Hoppery"), systemImage: "shippingbox") {
                     model.adopt(app.id)
                 }
             }

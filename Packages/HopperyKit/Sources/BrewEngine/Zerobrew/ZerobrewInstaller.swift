@@ -22,7 +22,7 @@ struct ZerobrewInstaller: Sendable {
     static let latestDownloadBase = "https://github.com/zerobrewhq/zerobrew/releases/latest/download/"
     static let binaries = ["zb", "zbx"]
 
-    static var architectureSuffix: String { ShellEnvironment.isAppleSilicon ? "darwin-arm64" : "darwin-x64" }
+    static let architectureSuffix = "darwin-arm64"
     static var binDirectory: URL { ShellEnvironment.homeDirectory.appending(path: ".local/bin", directoryHint: .isDirectory) }
     static var zerobrewDirectory: URL { ShellEnvironment.homeDirectory.appending(path: ".zerobrew", directoryHint: .isDirectory) }
 
@@ -177,7 +177,7 @@ struct ZerobrewInstaller: Sendable {
 
     /// Homebrew's copy updates with the Homebrew packages.
     private static func isManagedByHomebrew(_ directory: URL) -> Bool {
-        directory.path.hasPrefix("/opt/homebrew/") || directory.path.hasPrefix("/usr/local/")
+        directory.path.hasPrefix("/opt/homebrew/")
     }
 
     // MARK: - Binaries

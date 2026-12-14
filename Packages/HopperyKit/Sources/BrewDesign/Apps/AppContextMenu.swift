@@ -117,7 +117,7 @@ public struct AppContextMenu: View {
         case .showInFinder:
             Button(localized("Show in Finder")) { model.revealInFinder(app.id) }
         case .adopt:
-            Button(localized("Keep Up to Date with Hoppery")) { model.adopt(app.id) }
+            Button(localized("Manage with Hoppery")) { model.adopt(app.id) }
         }
     }
 

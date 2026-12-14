@@ -1103,22 +1103,6 @@
         }
       }
     },
-    "Keep Up to Date with Hoppery" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Hoppery aktuell halten"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenir à jour avec Hoppery"
-          }
-        }
-      }
-    },
     "Kind" : {
       "localizations" : {
         "de" : {
@@ -1243,6 +1227,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gérer avec Homebrew"
+          }
+        }
+      }
+    },
+    "Manage with Hoppery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Hoppery verwalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer avec Hoppery"
           }
         }
       }

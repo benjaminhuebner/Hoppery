@@ -142,7 +142,6 @@ enum HomebrewDoctor {
         if text.hasPrefix("Your Command Line Tools are too outdated") { return .notice(.developerToolsOutdated) }
         if text.hasPrefix("Your Xcode ("), text.contains("is too outdated") { return .notice(.xcodeOutdated) }
         if text.hasPrefix("You are using macOS") {
-            if text.contains("Intel x86_64") { return .notice(.intelUnsupported) }
             if text.contains("old version") { return .notice(.macOSUnsupported) }
         }
         return .log

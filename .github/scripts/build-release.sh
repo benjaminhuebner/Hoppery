@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: build-release.sh <version> <build-number> <empty-output-dir>
-# Builds Hoppery.app for Apple silicon and Intel, signs it with Developer ID (Scripts/sign-app.sh, which needs
+# Builds Hoppery.app for Apple silicon, signs it with Developer ID (Scripts/sign-app.sh, which needs
 # Config/Hoppery.provisionprofile for iCloud), checks the result, notarizes the app and packs it into Hoppery.dmg.
 # Notary credentials: NOTARY_KEY_PATH + NOTARY_KEY_ID + NOTARY_ISSUER_ID, or NOTARY_PROFILE.
 # SKIP_NOTARIZATION=1 only builds and signs, for a local dry run.
@@ -61,7 +61,6 @@ notarize() {
 }
 
 (cd "$root" && xcodegen generate --quiet)
-# A generic destination builds every architecture; "My Mac" would build only the runner's.
 xcodebuild build \
   -project "$root/Hoppery.xcodeproj" \
   -scheme Hoppery \
@@ -121,7 +120,7 @@ checks = {
         identifier(f"{app}/Contents/MacOS/{name}") == f"com.benjaminhuebner.Hoppery.{suffix}"
         for name, suffix in tools.items()
     ),
-    "Apple silicon and Intel": all(architectures(path) >= {"arm64", "x86_64"} for path in programs),
+    "Apple silicon only": all(architectures(path) == {"arm64"} for path in programs),
 }
 failed = [name for name, passed in checks.items() if not passed]
 if failed:

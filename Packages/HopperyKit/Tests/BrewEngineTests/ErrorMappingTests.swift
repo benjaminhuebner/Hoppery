@@ -43,22 +43,22 @@ struct ErrorMappingTests {
         Mapping(lines: ["==> Installing Cask firefox",
                         "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'."],
                 package: "firefox",
-                message: "Couldn’t install it because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy."),
+                message: "Couldn’t install it because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy."),
         // Without a package the app in the way is named by its file.
         Mapping(lines: ["==> Installing Cask firefox",
                         "Error: firefox: It seems there is already an App at '/Applications/Firefox.app'."],
                 package: nil,
-                message: "Couldn’t install Firefox because a copy is already in your Applications folder. Choose Keep Up to Date with Hoppery to use your copy."),
+                message: "Couldn’t install Firefox because a copy is already in your Applications folder. Choose Manage with Hoppery to use your copy."),
         // Adopting a copy of another version.
         Mapping(lines: ["==> Adopting existing App at '/Applications/Foo.app'",
                         "Error: The bundle short version of /opt/homebrew/Caskroom/foo/2.0/Foo.app is 2.0 but is 1.5 for /Applications/Foo.app!",
                         "Error: It seems the existing App is different from the one being installed."],
                 package: "foo",
-                message: "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again."),
+                message: "Couldn’t manage it with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again."),
         // Without Info.plists Homebrew compares the bundles with diff and prints only the CaskError.
         Mapping(lines: ["Error: It seems the existing App is different from the one being installed."],
                 package: "foo",
-                message: "Couldn’t keep it up to date because your copy is a different version. Move your copy to the Trash, then get it again."),
+                message: "Couldn’t manage it with Hoppery because your copy is a different version. Move your copy to the Trash, then get it again."),
         // The app being installed is "it" (its row says "Docker Desktop"); the other one only has its short name.
         Mapping(lines: ["Error: Cask 'docker-desktop' conflicts with 'docker'."],
                 package: "docker-desktop",
@@ -138,9 +138,9 @@ struct ErrorMappingTests {
 
     @Test("Wrong processor architecture")
     func architecture() {
-        let error = brewFailure(["Error: whisky: This cask depends on hardware architecture being one of [{:type=>:arm, :bits=>64}], but you are running {:type=>:intel, :bits=>64}."], token: "whisky")
+        let error = brewFailure(["Error: legacy-app: This cask depends on hardware architecture being one of [{:type=>:intel, :bits=>64}], but you are running {:type=>:arm, :bits=>64}."], token: "legacy-app")
         guard case .unsupported(let text) = error else { Issue.record("expected .unsupported, got \(error)"); return }
-        #expect(text == "Couldn’t install it because it isn’t available for Intel-based Macs.")
+        #expect(text == "Couldn’t install it because it isn’t available for Macs with Apple silicon.")
     }
 
     @Test("Minimum macOS version")
@@ -251,7 +251,7 @@ struct ErrorMappingTests {
             ["Error: Refusing to load cask a/b/c from untrusted tap a/b."],
             ["Error: Refusing to uninstall /opt/homebrew/Cellar/softnet/0.26.0",
              "because it is required by openai/tools/tart and orbstack, which are currently installed."],
-            ["Error: whisky: This cask depends on hardware architecture being one of [{:type=>:arm, :bits=>64}], but you are running {:type=>:intel, :bits=>64}."],
+            ["Error: legacy-app: This cask depends on hardware architecture being one of [{:type=>:intel, :bits=>64}], but you are running {:type=>:arm, :bits=>64}."],
             ["Error: Cask 'foo' does not run on macOS versions older than Sequoia."],
             ["Error: This cask requires macOS 27."],
             ["Error: Cask 'docker-desktop' conflicts with 'docker'."],

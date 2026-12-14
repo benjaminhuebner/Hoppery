@@ -54,7 +54,7 @@ Hoppery is a free, open-source [Homebrew](https://brew.sh) GUI for macOS. It ins
 
 ## Install
 
-Hoppery requires macOS 26 or later. Download `Hoppery.dmg` from the [releases page](https://github.com/benjaminhuebner/Hoppery/releases/latest) or install it with Homebrew:
+Hoppery requires macOS 26 or later and a Mac with Apple silicon. Download `Hoppery.dmg` from the [releases page](https://github.com/benjaminhuebner/Hoppery/releases/latest) or install it with Homebrew:
 
 ```sh
 brew install --cask benjaminhuebner/tap/hoppery

@@ -396,7 +396,7 @@ extension SourceKind {
     /// Where the package manager lives on this Mac.
     fileprivate var installLocation: String {
         switch self {
-        case .homebrew: ShellEnvironment.isAppleSilicon ? "/opt/homebrew" : "/usr/local"
+        case .homebrew: "/opt/homebrew"
         case .zerobrew: "/opt/zerobrew"
         }
     }

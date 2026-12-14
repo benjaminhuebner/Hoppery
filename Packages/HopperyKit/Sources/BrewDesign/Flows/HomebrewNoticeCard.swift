@@ -42,7 +42,7 @@ public struct HomebrewNoticeCard: View {
         switch notice {
         case .repairNeedsPermission: "wrench.and.screwdriver.fill"
         case .developerToolsMissing, .developerToolsOutdated, .xcodeOutdated: "hammer.fill"
-        case .macOSUnsupported, .intelUnsupported: "exclamationmark.triangle.fill"
+        case .macOSUnsupported: "exclamationmark.triangle.fill"
         }
     }
 
@@ -53,7 +53,6 @@ public struct HomebrewNoticeCard: View {
         case .developerToolsOutdated: String(localized: "Apple’s developer tools need an update", bundle: #bundle)
         case .xcodeOutdated: String(localized: "Xcode needs an update", bundle: #bundle)
         case .macOSUnsupported: String(localized: "Some apps may not install on this version of macOS", bundle: #bundle)
-        case .intelUnsupported: String(localized: "Homebrew no longer supports Intel Macs", bundle: #bundle)
         }
     }
 
@@ -78,8 +77,6 @@ public struct HomebrewNoticeCard: View {
                    bundle: #bundle, comment: "“It” is Xcode.")
         case .macOSUnsupported:
             String(localized: "Updating macOS fixes this.", bundle: #bundle)
-        case .intelUnsupported:
-            String(localized: "Most apps still install, but problems on this Mac won’t be fixed.", bundle: #bundle)
         }
     }
 
@@ -89,7 +86,7 @@ public struct HomebrewNoticeCard: View {
         case .developerToolsMissing: String(localized: "Install…", bundle: #bundle)
         case .developerToolsOutdated: String(localized: "Software Update…", bundle: #bundle,
                                              comment: "Opens System Settings → General → Software Update.")
-        case .xcodeOutdated, .macOSUnsupported, .intelUnsupported: nil
+        case .xcodeOutdated, .macOSUnsupported: nil
         }
     }
 

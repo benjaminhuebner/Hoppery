@@ -227,7 +227,7 @@ public struct ZerobrewBackend: PackageBackend {
     }
 
     public func adopt(token: String, kind: PackageKind, reporter: OperationReporter) async throws {
-        throw BrewError.unsupported(String(localized: "Couldn’t keep this app up to date with zerobrew. Use Homebrew for apps you installed another way.", bundle: #bundle))
+        throw BrewError.unsupported(String(localized: "Couldn’t manage this app with zerobrew. Use Homebrew for apps you installed another way.", bundle: #bundle))
     }
 
     @discardableResult
