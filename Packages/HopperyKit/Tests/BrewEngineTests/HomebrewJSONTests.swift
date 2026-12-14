@@ -81,10 +81,10 @@ struct HomebrewJSONTests {
         let response = try HomebrewInfoResponse.decode(json)
         let casks = response.casks.map { HomebrewMapping.installedPackage($0, home: URL(fileURLWithPath: "/tmp"), readApp: { _ in nil }) }
         #expect(casks[0].displayName == "Ultimate Vocal Remover")
-        #expect(casks[0].retirement == "unsigned")
+        #expect(casks[0].retirement == Retirement(reason: "unsigned", isDisabled: true))
         #expect(casks[1].retirement == nil)
         let formula = try #require(response.formulae.compactMap(HomebrewMapping.installedPackage).first)
-        #expect(formula.retirement == "unsupported")
+        #expect(formula.retirement == Retirement(reason: "unsupported", isDisabled: false))
     }
 
     @Test("Formulae: active keg, dependency flag, tap names")

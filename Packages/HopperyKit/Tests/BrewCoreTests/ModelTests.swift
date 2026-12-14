@@ -262,6 +262,51 @@ import Testing
         #expect(op.log.contains { $0.text == leftover.path })
     }
 
+    @Test("Removing a sandboxed app keeps macOS's answer about other apps' data; other removals ask nothing")
+    func scanningAContainerKeepsTheAppDataAnswer() async throws {
+        struct FoundLeftovers: LeftoverService {
+            let kind: LeftoverItem.Kind
+            func scan(bundleIdentifier: String?, appName: String, declaredPaths: [String]) async -> [LeftoverItem] {
+                [LeftoverItem(url: URL(fileURLWithPath: "/Users/someone/Library/Containers/com.example.app"), kind: kind)]
+            }
+            func moveToTrash(_ items: [LeftoverItem], bundleIdentifier: String?, appName: String,
+                             reporter: OperationReporter) async throws {}
+        }
+        struct FixedSystem: SystemIntegrating {
+            let answer: AppDataAccessStatus
+            func status(of item: BackgroundItem) -> BackgroundItemStatus { .unavailable }
+            func register(_ item: BackgroundItem) throws {}
+            func unregister(_ item: BackgroundItem) async throws {}
+            func openLoginItemsSettings() {}
+            var selfUninstaller: any SelfUninstalling { UnavailableSelfUninstaller() }
+            func appDataAccessStatus() async -> AppDataAccessStatus { answer }
+        }
+        let app = try #require(HopperyModel.preview().app(.cask("iterm2")))
+
+        let plain = HopperyModel.previewReplacing(leftovers: FoundLeftovers(kind: .preferences),
+                                                  system: FixedSystem(answer: .allowed))
+        _ = await plain.scanLeftovers(for: app)
+        #expect(plain.appDataAccess == .unknown)
+        #expect(!plain.preferences.hasAskedForAppData)
+
+        let sandboxed = HopperyModel.previewReplacing(leftovers: FoundLeftovers(kind: .containers),
+                                                      system: FixedSystem(answer: .allowed))
+        _ = await sandboxed.scanLeftovers(for: app)
+        #expect(sandboxed.appDataAccess == .allowed)
+        #expect(sandboxed.preferences.hasAskedForAppData)
+
+        // A later launch with no other app's data to look at: macOS asks again at the next removal, but a refusal
+        // lasts and leaves only Full Disk Access.
+        var services = BrewServices.preview(pace: 0)
+        services.system = FixedSystem(answer: .cannotTell)
+        let later = HopperyModel(services: services, preferences: sandboxed.preferences, persistsSources: false)
+        await later.refreshAppDataAccess(askIfNeeded: false)
+        #expect(later.appDataAccess == .cannotTell)
+        later.preferences.appDataWasAllowed = false
+        await later.refreshAppDataAccess(askIfNeeded: false)
+        #expect(later.appDataAccess == .notAllowed)
+    }
+
     @Test func installGoesStraightToInstalledWithoutFlicker() async throws {
         let reading = Gate()
         var homebrew = ScriptedBackend(kind: .homebrew)

@@ -77,6 +77,8 @@ public struct UninstallHopperySheet: View {
             // removed; on again otherwise, since a window that wasn't restorable at quit doesn't reopen at launch.
             let restorable = phase != .running && phase != .finished
             NSApplication.shared.windows.forEach { $0.isRestorable = restorable }
+            // Settings goes back to its first pane once the preferences are removed and would save its new frame.
+            if phase == .running { closeOtherWindows() }
         }
         .onDisappear {
             if model.selfUninstall.phase != .finished { NSApplication.shared.windows.forEach { $0.isRestorable = true } }
@@ -119,6 +121,15 @@ public struct UninstallHopperySheet: View {
     }
 
     // MARK: Running
+
+    /// Closes Hoppery's other windows (Settings, the Activity Log); the one with this sheet stays.
+    private func closeOtherWindows() {
+        for window in NSApplication.shared.windows
+        where window.isVisible && window.styleMask.contains(.titled) && window.parent == nil
+            && window.sheetParent == nil && window.attachedSheet == nil {
+            window.close()
+        }
+    }
 
     /// Runs the steps, or goes on from the failed one. Quits with `exit`, not `NSApplication.terminate`, which would
     /// write window state back into the preferences and the folder that were just removed.

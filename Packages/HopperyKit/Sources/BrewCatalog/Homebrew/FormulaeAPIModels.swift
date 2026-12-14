@@ -62,6 +62,8 @@ struct RawCask: Decodable {
     var autoUpdates = false
     var deprecated = false
     var disabled = false
+    /// Homebrew's reason for `deprecated` ("discontinued", "fails_gatekeeper_check" …).
+    var deprecationReason: String?
     var caveats: String?
     /// The download's checksum; "no_check" when the cask has none.
     var sha256: String?
@@ -79,6 +81,8 @@ struct RawCask: Decodable {
         case dependsOn = "depends_on"
         case oldTokens = "old_tokens"
         case supportedPlatforms = "supported_platforms"
+        case deprecationReason = "deprecation_reason"
+        case disableReason = "disable_reason"
     }
 
     private enum DependsOnKeys: String, CodingKey { case macos, linux }
@@ -99,6 +103,9 @@ struct RawCask: Decodable {
         version = try? c.decodeIfPresent(String.self, forKey: .version)
         autoUpdates = (try? c.decodeIfPresent(Bool.self, forKey: .autoUpdates)) ?? false
         deprecated = (try? c.decodeIfPresent(Bool.self, forKey: .deprecated)) ?? false
+        // A cask disabled from a later date is deprecated until then, with the reason as its disable reason.
+        deprecationReason = (try? c.decodeIfPresent(String.self, forKey: .deprecationReason))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .disableReason)) ?? nil
         caveats = try? c.decodeIfPresent(String.self, forKey: .caveats)
         sha256 = try? c.decodeIfPresent(String.self, forKey: .sha256)
         if let depends {

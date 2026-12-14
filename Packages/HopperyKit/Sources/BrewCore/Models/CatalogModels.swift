@@ -27,6 +27,21 @@ public struct SourceOffer: Hashable, Codable, Sendable, Identifiable {
 }
 
 /// The merged, de-duplicated app the UI shows. Built by `CatalogService.loadSnapshot(_:policy:)`.
+/// Homebrew deprecated a package (it still installs and updates, for now) or disabled it (it no longer does).
+public struct Retirement: Hashable, Codable, Sendable {
+    /// Homebrew's reason, such as "discontinued" or "fails_gatekeeper_check".
+    public var reason: String?
+    public var isDisabled: Bool
+
+    public init(reason: String?, isDisabled: Bool) {
+        self.reason = reason?.isEmpty == true ? nil : reason
+        self.isDisabled = isDisabled
+    }
+
+    /// macOS's Gatekeeper rejects it: the app isn't signed or notarized.
+    public var failsGatekeeper: Bool { reason == "fails_gatekeeper_check" }
+}
+
 public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
     public var id: AppID
     public var kind: PackageKind
@@ -50,6 +65,8 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
     public var minimumSystemVersion: String?
     public var autoUpdates: Bool
     public var isDeprecated: Bool
+    /// Why and how far Homebrew retired it, when `isDeprecated`.
+    public var retirement: Retirement?
     public var isOpenSource: Bool?
     public var license: String?
     public var caveats: String?
@@ -101,13 +118,14 @@ public struct CatalogApp: Hashable, Codable, Sendable, Identifiable {
         editorsNote: String? = nil, installs30d: Int? = nil, appArtifacts: [String] = [],
         dependencies: [String] = [], hasDeepUninstall: Bool = false, isCommandLine: Bool? = nil, addedDate: Date? = nil,
         updatedDate: Date? = nil, declaredLeftovers: [String] = [], offers: [SourceOffer] = [], searchText: String? = nil,
-        repository: URL? = nil
+        repository: URL? = nil, retirement: Retirement? = nil
     ) {
         self.id = id; self.kind = kind; self.name = name; self.subtitle = subtitle; self.summary = summary
         self.longDescription = longDescription; self.developer = developer; self.homepage = homepage
         self.version = version; self.iconURL = iconURL; self.screenshots = screenshots; self.categories = categories
         self.bundleIdentifier = bundleIdentifier; self.minimumSystemVersion = minimumSystemVersion
         self.autoUpdates = autoUpdates; self.isDeprecated = isDeprecated; self.isOpenSource = isOpenSource
+        self.retirement = retirement
         self.license = license; self.caveats = caveats; self.editorsNote = editorsNote; self.installs30d = installs30d
         self.appArtifacts = appArtifacts; self.dependencies = dependencies
         self.hasDeepUninstall = hasDeepUninstall; self.offers = offers

@@ -1345,6 +1345,22 @@
         }
       }
     },
+    "No longer maintained. Homebrew no longer updates it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nicht mehr gepflegt. Über Homebrew gibt es keine Updates mehr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N’est plus maintenue. Elle ne reçoit plus de mises à jour via Homebrew."
+          }
+        }
+      }
+    },
     "No longer maintained. It may stop getting updates." : {
       "localizations" : {
         "de" : {
@@ -1389,6 +1405,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas forcément lié à cette app"
+          }
+        }
+      }
+    },
+    "Not verified by Apple. Homebrew no longer updates it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht von Apple überprüft. Über Homebrew gibt es keine Updates mehr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vérifiée par Apple. Elle ne reçoit plus de mises à jour via Homebrew."
+          }
+        }
+      }
+    },
+    "Not verified by Apple. Homebrew will soon stop updating it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht von Apple überprüft. Über Homebrew gibt es bald keine Updates mehr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vérifiée par Apple. Elle ne recevra bientôt plus de mises à jour via Homebrew."
           }
         }
       }

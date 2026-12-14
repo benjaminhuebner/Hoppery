@@ -141,6 +141,22 @@
         }
       }
     },
+    "%@ is no longer maintained, and Homebrew no longer updates it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird nicht mehr gepflegt und erhält über Homebrew keine Updates mehr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’est plus maintenue et ne reçoit plus de mises à jour via Homebrew."
+          }
+        }
+      }
+    },
     "%@ is no longer maintained, so it may stop getting updates." : {
       "localizations" : {
         "de" : {
@@ -656,6 +672,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placer aussi les données d’app dans la corbeille"
+          }
+        }
+      }
+    },
+    "Apple hasn’t verified %@, so Homebrew no longer updates it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde nicht von Apple überprüft und erhält deshalb über Homebrew keine Updates mehr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas été vérifiée par Apple et ne reçoit donc plus de mises à jour via Homebrew."
+          }
+        }
+      }
+    },
+    "Apple hasn’t verified %@, so Homebrew will soon stop updating it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde nicht von Apple überprüft und erhält deshalb über Homebrew bald keine Updates mehr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas été vérifiée par Apple et ne recevra donc bientôt plus de mises à jour via Homebrew."
           }
         }
       }
@@ -2669,6 +2717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non installé. Utilisé pour les %@."
+          }
+        }
+      }
+    },
+    "Not verified by Apple" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht von Apple überprüft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vérifiée par Apple"
           }
         }
       }

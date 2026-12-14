@@ -110,12 +110,17 @@ jobs:
             gh release upload "$tag" Hoppery.dmg --clobber
             exit 0
           fi
-          previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$tag^" 2>/dev/null || true)
-          {
-            git log --first-parent --no-merges --format='- %s' "${previous:+$previous..}$tag"
-            echo
-            echo '<!-- The in-app updater shows these notes too. "## Deutsch" and "## Français" sections at the end give German and French users their own text; edits reach the update feed automatically. -->'
-          } >notes.md
+          # Notes written for the tag win; otherwise the commit subjects since the previous tag.
+          if [[ -f .github/release-notes/$tag.md ]]; then
+            cp ".github/release-notes/$tag.md" notes.md
+          else
+            previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$tag^" 2>/dev/null || true)
+            {
+              git log --first-parent --no-merges --format='- %s' "${previous:+$previous..}$tag"
+              echo
+              echo '<!-- The in-app updater shows these notes too. "## Deutsch" and "## Français" sections at the end give German and French users their own text; edits reach the update feed automatically. -->'
+            } >notes.md
+          fi
           # The appcast job marks it latest once its appcast.xml is attached; the app reads the feed from there.
           gh release create "$tag" Hoppery.dmg --verify-tag --latest=false --title "Hoppery ${tag#v}" --notes-file notes.md
 

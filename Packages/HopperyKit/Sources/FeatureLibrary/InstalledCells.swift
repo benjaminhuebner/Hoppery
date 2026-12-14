@@ -136,22 +136,38 @@ struct InstalledDetailLine: View {
             facts.append(String(localized: "Manual", bundle: #bundle))
         }
         if row.app.isDeprecated {
-            facts.append(String(localized: "No longer maintained", bundle: #bundle))
+            facts.append(row.app.retirement?.failsGatekeeper == true
+                ? String(localized: "Not verified by Apple", bundle: #bundle)
+                : String(localized: "No longer maintained", bundle: #bundle))
         }
         return facts
     }
 }
 
-/// The reason behind "No longer maintained", as a tooltip on the rows that say it.
+/// The reason behind "No longer maintained" or "Not verified by Apple", as a tooltip on the rows that say it.
 private struct DeprecationHelp: ViewModifier {
     let app: CatalogApp
 
     func body(content: Content) -> some View {
         if app.isDeprecated {
-            content.help(localized("\(app.name) is no longer maintained, so it may stop getting updates."))
+            content.help(text)
         } else {
             content
         }
+    }
+
+    /// Disabled: Homebrew no longer installs or updates it. Deprecated: it still does, for now.
+    private var text: String {
+        let isDisabled = app.retirement?.isDisabled == true
+        if app.retirement?.failsGatekeeper == true {
+            return isDisabled
+                ? String(localized: "Apple hasn’t verified \(app.name), so Homebrew no longer updates it.", bundle: #bundle)
+                : String(localized: "Apple hasn’t verified \(app.name), so Homebrew will soon stop updating it.",
+                         bundle: #bundle)
+        }
+        return isDisabled
+            ? String(localized: "\(app.name) is no longer maintained, and Homebrew no longer updates it.", bundle: #bundle)
+            : String(localized: "\(app.name) is no longer maintained, so it may stop getting updates.", bundle: #bundle)
     }
 }
 

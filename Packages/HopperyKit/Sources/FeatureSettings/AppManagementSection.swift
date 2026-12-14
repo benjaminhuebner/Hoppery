@@ -89,9 +89,9 @@ private struct AppDataRow: View {
             case .notAllowed:
                 openSettingsButton
             case .unknown, .cannotTell:
-                if model.preferences.hasAskedForAppData || model.appDataNeedsFullDiskAccess {
+                if showsFullDiskAccessStep {
                     openSettingsButton
-                } else {
+                } else if !model.preferences.hasAskedForAppData {
                     Button(localized("Allow…")) {
                         Task {
                             await model.refreshAppDataAccess(askIfNeeded: true)
@@ -113,6 +113,13 @@ private struct AppDataRow: View {
         }
     }
 
+    /// Only Full Disk Access gives it now: always on macOS 27, and after a refusal, which macOS keeps. An allowed
+    /// answer lasts until Hoppery quits, so with nothing to look at, macOS asks again at the next removal.
+    private var showsFullDiskAccessStep: Bool {
+        model.appDataNeedsFullDiskAccess
+            || (model.preferences.hasAskedForAppData && model.preferences.appDataWasAllowed != true)
+    }
+
     private var openSettingsButton: some View {
         Button(localized("Open System Settings")) {
             openedSettings = true
@@ -127,8 +134,11 @@ private struct AppDataRow: View {
         case .notAllowed:
             Self.fullDiskAccessStep
         case .unknown, .cannotTell:
-            if model.preferences.hasAskedForAppData || model.appDataNeedsFullDiskAccess {
+            if showsFullDiskAccessStep {
                 Self.fullDiskAccessStep
+            } else if model.preferences.hasAskedForAppData {
+                String(localized: "No other app keeps data on this Mac right now. macOS will ask again the next time you remove an app.",
+                       bundle: #bundle)
             } else if hadNothingToAskAbout {
                 String(localized: "No other app keeps data on this Mac yet. macOS will ask the first time you remove an app.",
                        bundle: #bundle)

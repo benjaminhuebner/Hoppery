@@ -93,6 +93,8 @@ struct MergeTests {
         #expect(snapshot.app(.cask("font-fira-code")) == nil)
         #expect(snapshot.app(.cask("old-app")) == nil)
         #expect(snapshot.app(.cask("legacy"))?.isDeprecated == true, "deprecated casks stay, flagged")
+        #expect(snapshot.app(.cask("legacy"))?.retirement == Retirement(reason: nil, isDisabled: false))
+        #expect(snapshot.app(.cask("font-fira-code"))?.retirement == nil)
     }
 
     // MARK: Metadata

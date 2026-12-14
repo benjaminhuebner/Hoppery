@@ -118,7 +118,7 @@ private struct HeaderRow: View {
                 .padding(.top, Theme.Spacing.s)
             }
             if app.isDeprecated {
-                DeprecationNote()
+                DeprecationNote(retirement: app.retirement)
                     .padding(.top, Theme.Spacing.s)
             }
         }
@@ -207,17 +207,32 @@ private struct AppStoreLink: View {
 
 // MARK: - Deprecation
 
-/// "No longer maintained": the same words as Installed, without Homebrew's ("deprecated", "package").
+/// "No longer maintained" or "Not verified by Apple": the same words as Installed, without Homebrew's ("deprecated",
+/// "package"). Disabled: Homebrew no longer installs or updates it; deprecated: it still does, for now.
 private struct DeprecationNote: View {
+    let retirement: Retirement?
+
     var body: some View {
         Label {
-            Text("No longer maintained. It may stop getting updates.", bundle: #bundle)
+            Text(text)
         } icon: {
             Image(systemName: "exclamationmark.triangle")
         }
         .font(Theme.Typography.secondary)
         .foregroundStyle(.brewTextSecondary)
         .accessibilityElement(children: .combine)
+    }
+
+    private var text: String {
+        let isDisabled = retirement?.isDisabled == true
+        if retirement?.failsGatekeeper == true {
+            return isDisabled
+                ? String(localized: "Not verified by Apple. Homebrew no longer updates it.", bundle: #bundle)
+                : String(localized: "Not verified by Apple. Homebrew will soon stop updating it.", bundle: #bundle)
+        }
+        return isDisabled
+            ? String(localized: "No longer maintained. Homebrew no longer updates it.", bundle: #bundle)
+            : String(localized: "No longer maintained. It may stop getting updates.", bundle: #bundle)
     }
 }
 

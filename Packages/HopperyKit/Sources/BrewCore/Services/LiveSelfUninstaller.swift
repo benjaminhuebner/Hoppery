@@ -85,6 +85,8 @@ public struct LiveSelfUninstaller: SelfUninstalling {
     var moveToTrash: @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
     var removePreferences: @Sendable (_ domain: String) -> Void = { LiveSelfUninstaller.removePreferencesDomain($0) }
     var moveAppToTrash: @Sendable () async throws -> Void = { try await LiveSelfUninstaller.recycleRunningApp() }
+    /// How long the last step waits for cfprefsd to write the emptied preferences domain.
+    var preferencesWriteTimeout: Duration = .seconds(15)
 
     public func plan() async -> [SelfUninstallStep] {
         let keepsPassword = await keychainHasPassword(files.passwordKeychain)
@@ -108,9 +110,10 @@ public struct LiveSelfUninstaller: SelfUninstalling {
         case .userFiles: try removeUserFiles()
         case .application:
             try await moveAppToTrash()
-            // Once more, last: anything written since the previous step (the Settings window's frame) recreates the
-            // preferences file.
+            // Once more, last: anything written since the previous step recreates the preferences file.
+            let emptied = Date()
             removePreferences(HopperyFiles.preferencesDomain)
+            await deletePreferencesFile(writtenSince: emptied)
         }
     }
 
@@ -188,11 +191,34 @@ public struct LiveSelfUninstaller: SelfUninstalling {
         (try? FileManager.default.attributesOfItem(atPath: url.path)) != nil
     }
 
-    /// Removes the domain through cfprefsd (which deletes the file once the domain is empty), not by deleting the file
-    /// under it.
+    /// Empties the domain through cfprefsd, which writes it out as an empty file seconds later. The key set first
+    /// makes sure the domain changes, so that write comes even when the domain was empty already.
     static func removePreferencesDomain(_ domain: String) {
+        CFPreferencesSetAppValue("Hoppery.isUninstalling" as CFString, kCFBooleanTrue, domain as CFString)
+        CFPreferencesAppSynchronize(domain as CFString)
         UserDefaults.standard.removePersistentDomain(forName: domain)
         CFPreferencesAppSynchronize(domain as CFString)
+    }
+
+    /// cfprefsd never deletes a domain's file, and a file deleted before its write of the emptied domain comes back.
+    /// So the file goes once it holds that write, or after `preferencesWriteTimeout`.
+    private func deletePreferencesFile(writtenSince start: Date) async {
+        let file = files.preferencesFile
+        let clock = ContinuousClock()
+        let deadline = clock.now + preferencesWriteTimeout
+        while clock.now < deadline, !Self.holdsEmptyDomain(file, writtenSince: start) {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        if Self.exists(file) { try? FileManager.default.removeItem(at: file) }
+    }
+
+    static func holdsEmptyDomain(_ file: URL, writtenSince start: Date) -> Bool {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
+              let modified = attributes[.modificationDate] as? Date, modified >= start,
+              let data = try? Data(contentsOf: file),
+              let domain = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return false }
+        return domain.isEmpty
     }
 
     /// `security find-generic-password` for the helper's service in that keychain: status 0 when an item is there.

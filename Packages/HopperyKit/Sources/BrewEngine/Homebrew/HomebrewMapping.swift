@@ -110,7 +110,7 @@ struct InstalledCaskInfo: Sendable, Hashable {
 }
 
 extension InstalledPackage {
-    fileprivate func with(displayName: String?, retirement: String?) -> InstalledPackage {
+    fileprivate func with(displayName: String?, retirement: Retirement?) -> InstalledPackage {
         var package = self
         package.displayName = displayName
         package.retirement = retirement

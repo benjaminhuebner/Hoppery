@@ -85,7 +85,8 @@ extension CatalogMerger {
             offers: offers,
             searchText: searchText(name: name, token: id.token, subtitle: subtitle, summary: package.desc, tags: [],
                                    developer: nil, extra: extraNames),
-            repository: repository?.htmlURL
+            repository: repository?.htmlURL,
+            retirement: package.retirement
         )
     }
 

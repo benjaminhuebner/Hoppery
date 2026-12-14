@@ -57,7 +57,7 @@ struct HomebrewInfoResponse: Decodable, Sendable {
         let aliases: [String]
         let oldNames: [String]
         /// Homebrew deprecated or disabled it (`HomebrewRetirement`).
-        let retirement: String?
+        let retirement: Retirement?
 
         enum CodingKeys: String, CodingKey {
             case name, tap, installed, aliases, deprecated, disabled
@@ -112,7 +112,7 @@ struct HomebrewInfoResponse: Decodable, Sendable {
         /// The app's name ("Ultimate Vocal Remover"), for an installed cask the catalog doesn't list.
         let displayName: String?
         /// Homebrew deprecated or disabled it (`HomebrewRetirement`).
-        let retirement: String?
+        let retirement: Retirement?
 
         enum CodingKeys: String, CodingKey {
             case token, tap, installed, artifacts, caveats, name, deprecated, disabled
@@ -355,13 +355,10 @@ struct HomebrewOutdatedResponse: Decodable, Sendable {
     }
 }
 
-/// Homebrew deprecated a package (it still installs, may go away) or disabled it (it no longer installs or updates).
-/// Hoppery's catalog leaves disabled ones out, so an installed one is only known from `brew info --installed`.
+/// Hoppery's catalog leaves disabled packages out, so an installed one is only known from `brew info --installed`.
 enum HomebrewRetirement {
-    /// "disabled", "deprecated", or Homebrew's reason ("discontinued", "unsigned" …).
-    static func describe(deprecated: Bool, disabled: Bool, reason: String?) -> String? {
+    static func describe(deprecated: Bool, disabled: Bool, reason: String?) -> Retirement? {
         guard deprecated || disabled else { return nil }
-        if let reason, !reason.isEmpty { return reason }
-        return disabled ? "disabled" : "deprecated"
+        return Retirement(reason: reason, isDisabled: disabled)
     }
 }

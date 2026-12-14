@@ -22,9 +22,8 @@ public struct InstalledPackage: Hashable, Codable, Sendable, Identifiable {
     public var isDependency: Bool
     /// Homebrew's name for the package ("Ultimate Vocal Remover"), for installed apps the catalog doesn't list.
     public var displayName: String?
-    /// Set when Homebrew deprecated or disabled the package: its reason ("discontinued", "unsigned") or just
-    /// "deprecated"/"disabled".
-    public var retirement: String?
+    /// Set when Homebrew deprecated or disabled the package.
+    public var retirement: Retirement?
 
     public var id: String { "\(sourceID.rawValue)|\(appID.rawValue)" }
 

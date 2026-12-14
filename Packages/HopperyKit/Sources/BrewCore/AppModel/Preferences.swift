@@ -130,6 +130,9 @@ public final class Preferences {
     /// macOS already asked whether Hoppery may read other apps' data (`AppDataAccessProbe`); from then on Hoppery
     /// checks without making it ask.
     public var hasAskedForAppData: Bool { didSet { save(hasAskedForAppData, .hasAskedForAppData) } }
+    /// The last answer a check got about other apps' data. macOS keeps a refusal; an allowed answer lasts only until
+    /// Hoppery quits (macOS 26).
+    public var appDataWasAllowed: Bool? { didSet { save(appDataWasAllowed, .appDataWasAllowed) } }
     /// Hoppery's own source (`TapReference.hoppery`) was added on this Mac, or the user removed it here. From
     /// then on it is theirs like any other source: Hoppery never adds it again, so one they removed stays removed
     /// (`HopperyModel.addHopperyTapIfNeeded`). It belongs to this Mac like its sources: not shared through
@@ -147,7 +150,8 @@ public final class Preferences {
              lastUpdateCheck, pinnedCategories, adminAccess, keepsAppListInICloud, hasOfferedCloudList,
              hasAskedForAppData, autoUpdateHomebrew, autoUpdateZerobrew, autoCleanup, dailyHealthCheck,
              lastHomebrewUpdate, lastZerobrewUpdate, onboardingResumeStep, onboardingResumePlan,
-             onboardingResumeAllowed, keepsSettingsInICloud, sharedSettingDates, pinnedFormulaCategories, hasAddedHopperyTap
+             onboardingResumeAllowed, keepsSettingsInICloud, sharedSettingDates, pinnedFormulaCategories, hasAddedHopperyTap,
+             appDataWasAllowed
         var name: String { "Hoppery.\(rawValue)" }
     }
 
@@ -196,6 +200,7 @@ public final class Preferences {
         keepsAppListInICloud = bool(.keepsAppListInICloud, Default.keepsAppListInICloud)
         hasOfferedCloudList = bool(.hasOfferedCloudList, false)
         hasAskedForAppData = bool(.hasAskedForAppData, false)
+        appDataWasAllowed = defaults.object(forKey: Key.appDataWasAllowed.name) as? Bool
         hasAddedHopperyTap = bool(.hasAddedHopperyTap, false)
         keepsSettingsInICloud = bool(.keepsSettingsInICloud, Default.keepsSettingsInICloud)
         sharedSettingDates = (defaults.object(forKey: Key.sharedSettingDates.name) as? [String: Date]) ?? [:]

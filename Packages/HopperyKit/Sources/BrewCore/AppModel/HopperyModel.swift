@@ -401,7 +401,8 @@ public final class HopperyModel {
             isCommandLine: pkg.kind == .formula,
             offers: offers ?? [SourceOffer(sourceID: pkg.sourceID, sourceKind: sourceKind(of: pkg.sourceID),
                                            sourceName: sourceName(of: pkg),
-                                           token: pkg.token, kind: pkg.kind, version: pkg.installedVersion)]
+                                           token: pkg.token, kind: pkg.kind, version: pkg.installedVersion)],
+            retirement: pkg.retirement
         )
     }
 }

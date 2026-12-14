@@ -62,6 +62,23 @@ struct HomebrewDecodingTests {
         #expect(index.renamed["thorium-old"] == "thorium-fixture")
     }
 
+    @Test("A deprecated cask keeps Homebrew's reason, also when it is the reason of a later disable date")
+    func deprecationReason() throws {
+        let json = #"""
+        [{"token":"unnotarized","name":["Unnotarized"],"version":"1.0","artifacts":[{"app":["Unnotarized.app"]}],
+          "deprecated":true,"disabled":false,"deprecation_reason":null,"disable_reason":"fails_gatekeeper_check"},
+         {"token":"old","name":["Old"],"version":"1.0","artifacts":[{"app":["Old.app"]}],
+          "deprecated":true,"disabled":false,"deprecation_reason":"discontinued"}]
+        """#
+        let packages = try HomebrewNormalizer.decodeCasks(Data(json.utf8)).packages
+        let unnotarized = try #require(packages.first { $0.token == "unnotarized" })
+        #expect(unnotarized.retirement == Retirement(reason: "fails_gatekeeper_check", isDisabled: false))
+        #expect(unnotarized.retirement?.failsGatekeeper == true)
+        let old = try #require(packages.first { $0.token == "old" })
+        #expect(old.retirement?.reason == "discontinued")
+        #expect(old.retirement?.failsGatekeeper == false)
+    }
+
     @Test func binaryOnlyCaskIsCommandLine() throws {
         let codex = try #require(byToken["codex"])
         #expect(codex.isCommandLine)

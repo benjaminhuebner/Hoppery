@@ -200,7 +200,8 @@ struct DebugLaunchActions: ViewModifier {
             }
         }
         guard let best else { return }
-        best.contentView.scroll(to: NSPoint(x: 0, y: y))
+        // Pages that reach under the sidebar start at a negative x: keep it.
+        best.contentView.scroll(to: NSPoint(x: best.contentView.bounds.origin.x, y: y))
         best.reflectScrolledClipView(best.contentView)
     }
 }

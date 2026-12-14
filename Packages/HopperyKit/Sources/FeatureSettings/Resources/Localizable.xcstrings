@@ -2229,6 +2229,22 @@
         }
       }
     },
+    "No other app keeps data on this Mac right now. macOS will ask again the next time you remove an app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derzeit speichert keine andere App Daten auf diesem Mac. macOS fragt erneut, wenn du das nächste Mal eine App entfernst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune autre app ne stocke de données sur ce Mac pour le moment. macOS vous redemandera l’autorisation la prochaine fois que vous supprimerez une app."
+          }
+        }
+      }
+    },
     "No other app keeps data on this Mac yet. macOS will ask the first time you remove an app." : {
       "localizations" : {
         "de" : {

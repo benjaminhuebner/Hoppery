@@ -306,6 +306,45 @@ struct SelfUninstallRemovalTests {
         #expect(trashed.lines.count == 1)
     }
 
+    @Test("The last step deletes the preferences file after cfprefsd wrote the emptied domain into it")
+    func theLastStepWaitsForTheEmptiedDomain() async throws {
+        let fake = FakeHome()
+        defer { fake.remove() }
+        let file = fake.files.preferencesFile
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let uninstaller = LiveSelfUninstaller(
+            system: FakeSystem(), files: fake.files,
+            removePreferences: { _ in
+                // The key that makes the domain change is written at once, the emptied domain later.
+                _ = (["Hoppery.isUninstalling": true] as NSDictionary).write(to: file, atomically: true)
+                Task.detached {
+                    try? await Task.sleep(for: .milliseconds(600))
+                    _ = NSDictionary().write(to: file, atomically: true)
+                }
+            },
+            moveAppToTrash: {},
+            preferencesWriteTimeout: .seconds(10)
+        )
+        let started = ContinuousClock.now
+        try await uninstaller.perform(.application)
+        #expect(!LiveSelfUninstaller.exists(file))
+        #expect(ContinuousClock.now - started >= .milliseconds(600))
+        #expect(ContinuousClock.now - started < .seconds(5))
+    }
+
+    @Test func withoutAWriteThePreferencesFileGoesAfterTheTimeout() async throws {
+        let fake = FakeHome()
+        defer { fake.remove() }
+        try fake.makeFile("Library/Preferences/com.benjaminhuebner.Hoppery.plist")
+        let uninstaller = LiveSelfUninstaller(
+            system: FakeSystem(), files: fake.files,
+            removePreferences: { _ in }, moveAppToTrash: {},
+            preferencesWriteTimeout: .milliseconds(300)
+        )
+        try await uninstaller.perform(.application)
+        #expect(!LiveSelfUninstaller.exists(fake.files.preferencesFile))
+    }
+
     @Test func savedPasswordsGoThroughTheHelper() async throws {
         let fake = FakeHome()
         defer { fake.remove() }
@@ -406,7 +445,8 @@ struct SelfUninstallRemovalTests {
         let uninstaller = LiveSelfUninstaller(
             system: FakeSystem(), files: FakeHome().files,
             removePreferences: { calls.append("preferences \($0)") },
-            moveAppToTrash: { calls.append("app") }
+            moveAppToTrash: { calls.append("app") },
+            preferencesWriteTimeout: .zero
         )
         try await uninstaller.perform(.application)
         // What was written while the steps ran doesn't stay behind.

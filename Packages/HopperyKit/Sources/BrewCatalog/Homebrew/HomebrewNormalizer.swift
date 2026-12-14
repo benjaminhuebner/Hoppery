@@ -92,6 +92,7 @@ enum HomebrewNormalizer {
             autoUpdates: cask.autoUpdates,
             isDeprecated: cask.deprecated,
             isDisabled: cask.disabled,
+            deprecationReason: cask.deprecationReason?.nonBlank,
             caveats: cask.caveats?.nonBlank,
             appArtifacts: appArtifacts,
             bundleIdentifiers: BundleIDHeuristics.rank(quit: quit, zapTrash: zapTrash, appNames: appArtifacts, token: cask.token),

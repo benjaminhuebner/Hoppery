@@ -46,8 +46,15 @@ extension HopperyModel {
     public func refreshAppDataAccess(askIfNeeded: Bool) async {
         guard askIfNeeded || preferences.hasAskedForAppData || appDataNeedsFullDiskAccess else { return }
         let status = await services.system.appDataAccessStatus()
-        if status != .cannotTell { preferences.hasAskedForAppData = true }
-        appDataAccess = status
+        switch status {
+        case .allowed, .notAllowed:
+            preferences.hasAskedForAppData = true
+            preferences.appDataWasAllowed = status == .allowed
+            appDataAccess = status
+        case .cannotTell, .unknown:
+            // Nothing to look at now. A refusal lasts; macOS asks again after an allowed launch.
+            appDataAccess = preferences.appDataWasAllowed == false ? .notAllowed : status
+        }
     }
 
     /// Opens System Settings → Privacy & Security → Full Disk Access (after a "Don't Allow", and on macOS 27, the

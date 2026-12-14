@@ -199,7 +199,8 @@ struct CatalogMerger {
             declaredLeftovers: package.zapPaths,
             offers: offers,
             searchText: Self.searchText(name: name, token: id.token, subtitle: subtitle, summary: package.desc,
-                                        tags: tags, developer: developer, extra: extraNames)
+                                        tags: tags, developer: developer, extra: extraNames),
+            retirement: package.retirement
         )
     }
 

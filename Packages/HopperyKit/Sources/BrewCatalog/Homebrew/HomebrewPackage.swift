@@ -20,6 +20,11 @@ struct HomebrewPackage: Hashable, Codable, Sendable, Identifiable {
     var autoUpdates: Bool
     var isDeprecated: Bool
     var isDisabled: Bool
+    /// Homebrew's reason for `isDeprecated` or `isDisabled`.
+    var deprecationReason: String?
+    var retirement: Retirement? {
+        isDeprecated || isDisabled ? Retirement(reason: deprecationReason, isDisabled: isDisabled) : nil
+    }
     var caveats: String?
     /// App bundle names as installed, e.g. ["Firefox.app"].
     var appArtifacts: [String]
@@ -76,14 +81,14 @@ struct HomebrewPackage: Hashable, Codable, Sendable, Identifiable {
     init(
         token: String, kind: PackageKind, names: [String] = [], desc: String? = nil, homepage: URL? = nil,
         version: String? = nil, autoUpdates: Bool = false, isDeprecated: Bool = false,
-        isDisabled: Bool = false, caveats: String? = nil, appArtifacts: [String] = [], bundleIdentifiers: [String] = [],
+        isDisabled: Bool = false, deprecationReason: String? = nil, caveats: String? = nil, appArtifacts: [String] = [], bundleIdentifiers: [String] = [],
         minimumMacOS: String? = nil, license: String? = nil, dependencies: [String] = [], downloadURL: URL? = nil,
         hasZap: Bool = false, artifactKinds: [String] = [], skipsChecksum: Bool = false, zapPaths: [String] = [],
         quitBundleIdentifiers: [String] = []
     ) {
         self.token = token; self.kind = kind; self.names = names; self.desc = desc; self.homepage = homepage
         self.version = version; self.autoUpdates = autoUpdates; self.isDeprecated = isDeprecated
-        self.isDisabled = isDisabled; self.caveats = caveats; self.appArtifacts = appArtifacts
+        self.isDisabled = isDisabled; self.deprecationReason = deprecationReason; self.caveats = caveats; self.appArtifacts = appArtifacts
         self.bundleIdentifiers = bundleIdentifiers; self.minimumMacOS = minimumMacOS; self.license = license
         self.dependencies = dependencies; self.downloadURL = downloadURL; self.hasZap = hasZap
         self.artifactKinds = artifactKinds; self.skipsChecksum = skipsChecksum; self.zapPaths = zapPaths

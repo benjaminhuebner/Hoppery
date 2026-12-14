@@ -247,6 +247,10 @@ extension HopperyModel {
         let bundleID = installed[app.id]?.bundleIdentifier ?? app.bundleIdentifier
         let items = await services.leftovers.scan(bundleIdentifier: bundleID, appName: app.name,
                                                   declaredPaths: app.declaredLeftovers)
+        // Looking into a container is what makes macOS ask about other apps' data: keep the answer it got.
+        if items.contains(where: { $0.kind == .containers || $0.kind == .groupContainers }) {
+            await refreshAppDataAccess(askIfNeeded: true)
+        }
         let declared = declaredLeftovers(for: app).classify(items)
         return AppDataScan(items: items, owned: declared.owned, unclear: declared.unclear)
     }

@@ -259,6 +259,21 @@ final class TapBackend: PackageBackend {
         #expect(model.app(id)?.offers.first?.sourceName == "Homebrew (cameroncooke/axe)")
     }
 
+    @Test("An installed cask Homebrew disabled keeps why: not verified by Apple")
+    func disabledInstalledCaskKeepsItsRetirement() {
+        let model = HopperyModel.previewReplacing(backends: [.homebrew: TapBackend()])
+        let id = AppID.cask("unnotarized-fixture")
+        var package = InstalledPackage(appID: id, sourceID: .homebrew, token: id.token, kind: .cask, installedVersion: "2.0")
+        package.retirement = Retirement(reason: "fails_gatekeeper_check", isDisabled: true)
+        model.installed[id] = package
+        let app = model.app(id)
+        #expect(app?.isDeprecated == true)
+        #expect(app?.retirement?.failsGatekeeper == true)
+        #expect(app?.retirement?.isDisabled == true)
+        // Homebrew no longer updates it: its version is the installed one.
+        #expect(app?.version == "2.0")
+    }
+
     // MARK: Adding and removing taps
 
     @Test func addingATapTapsAndTrustsItInOneGo() async throws {
